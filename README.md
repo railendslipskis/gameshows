@@ -49,13 +49,16 @@ Kad izmaiņas saglabātas, tās uzreiz redzamas spēlē.
 | **Dziesmu saraksts** | `/dziesmas/editor.html` |
 
 **Kā spēlē:**
-1. Spēlētāji telefonā izvēlas komandu.
-2. Vadītājs spiež fragmentu: dziesma skan 2 s, tad 5 s, 10 s un 20 s.
-3. Jebkurš komandas biedrs var spiest pogu. Tad mūzika apstājas, un komanda telefonā ieraksta dziesmas nosaukumu un izpildītāju.
-4. Serveris pats salīdzina atbildi ar pareizo, un vadītājs to apstiprina.
-   - Par pareizu nosaukumu komanda saņem fragmenta punktus (500/300/200/100), par izpildītāju vēl pusi klāt.
-   - Ja nosaukums nepareizs, šī komanda uz šo dziesmu tiek bloķēta, un turpina pārējās.
-5. Pēc atklāšanas TV parāda albuma vāciņu, un dziesma skan tālāk.
+1. Vadītājs izvēlas režīmu: **👥 komandās** (spēlētāji telefonā izvēlas komandu) vai **👤 individuāli** (katrs par sevi).
+2. Fragmenti skan arvien garāki: 2 s → 5 s → 10 s → 20 s. Punkti ir 500 / 300 / 200 / 100.
+3. Kurš pirmais nospiež pogu, tas ieraksta telefonā dziesmas nosaukumu un izpildītāju. Serveris atbildi salīdzina pats, un vadītājs to apstiprina.
+   - Par nosaukumu saņem fragmenta punktus, par izpildītāju pusi no tiem.
+4. Katrā fragmentā ir **līdz 2 mēģinājumiem pēc kārtas**, un katru reizi min cits.
+   - Ja kāds uzmin tikai vienu daļu, nākamie min tikai atlikušo.
+   - Ja divos mēģinājumos dziesma nav uzminēta, automātiski skan nākamais, garākais fragments, un visi var minēt atkal.
+5. Kad uzminēts viss vai beigušies fragmenti, TV parāda albuma vāciņu, un dziesma skan tālāk.
+
+**Dziesmas:** sarakstā ir ~1900 dziesmu no 1950. gadiem līdz mūsdienām, gan zināmi hiti, gan mazāk zināmas dziesmas, tostarp latviešu dziesmas. Ja Spotify kādu dziesmu neatrod, spēle to automātiski izlaiž.
 
 **Spotify iestatīšana (vienreiz):**
 1. https://developer.spotify.com/dashboard → **Create app**.

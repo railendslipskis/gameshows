@@ -25,6 +25,13 @@
   .tl .m { display: flex; flex-wrap: wrap; gap: .8vh; }
   .tl .m span { background: rgba(255,255,255,.1); border-radius: 999px; padding: .3em .9em; font-size: 2.4vh; animation: bounceIn .5s both; }
   .tl .m .empty { opacity: .5; background: none; }
+  .solo-list { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1.4vh; justify-content: center; }
+  .solo-list span { font-size: 3vh; font-weight: 700; padding: .4em 1.1em; border-radius: 999px; border: 4px solid var(--c); color: var(--c); background: rgba(20,0,60,.4); animation: bounceIn .5s both; }
+  .known { display: flex; flex-direction: column; gap: .8vh; font-size: 3vh; }
+  .known div { background: rgba(125,255,176,.15); border: 2px solid #7dffb0; border-radius: 14px; padding: .4em .9em; animation: pop .4s both; }
+  .known b { color: var(--gold); }
+  .attempts { font-size: 2.6vh; color: var(--muted); }
+  .countdown { font-family: var(--display); font-size: 5vh; color: var(--gold); animation: pulse 1s infinite; }
   #unassigned { grid-column: 1 / -1; color: var(--muted); font-size: 2.4vh; text-align: center; }
 
   /* Kārta */
@@ -245,6 +252,7 @@ socket.on('play', async (cmd) => {
     if (cmd.action === 'resume') resumePlayback();
     if (cmd.action === 'reveal') { stopFragTimer(); await startPlayback(current); }
   } catch (e) {
+    if (/^Spotify neatrada/.test(e.message) && current) socket.emit('screen:notFound', current.id);
     setSp(spStatus === 'gatavs' ? 'gatavs' : 'kļūda', 'Atskaņošana: ' + e.message);
   }
 });
@@ -264,8 +272,10 @@ socket.on('fx', (f) => {
 
 // ---------- Zīmēšana ----------
 socket.on('connect', () => { socket.emit('screen:join'); report(); });
+let autoAt = null;
 socket.on('state', (s) => {
   S = s;
+  autoAt = s.round?.autoNextIn != null ? Date.now() + s.round.autoNextIn : null;
   VK.setTimer(s.timer);
   const firstClient = !SP.clientId() && s.spotifyClientId;
   SP.setClientId(s.spotifyClientId);
@@ -285,6 +295,11 @@ socket.on('state', (s) => {
 socket.on('draft', () => { const t = document.getElementById('typing'); if (t) VK.restart(t, 'pop'); });
 
 function renderLobby() {
+  if (S.mode === 'solo') {
+    $('teamsLobby').innerHTML = `<div class="solo-list">${S.teams.map((t) => `<span style="--c:${t.color}">${esc(t.name)}</span>`).join('') || '<span style="--c:var(--muted)">Vēl neviena…</span>'}</div>
+      <div id="unassigned">👤 Katrs spēlē par sevi</div>`;
+    return;
+  }
   $('teamsLobby').innerHTML = S.teams.map((t) => `
     <div class="tl" style="--c:${t.color}"><h3>${esc(t.name)}</h3>
       <div class="m">${t.members.map((m) => `<span>${esc(m.name)}</span>`).join('') || '<span class="empty">Vēl neviena…</span>'}</div></div>`).join('')
@@ -325,12 +340,16 @@ function renderRound() {
       } else h += `<div class="sub" id="typing">✍️ Raksta atbildi…</div>`;
     } else if (R.log.length && R.log.at(-1)) {
       const l = R.log.at(-1), t = team(l.teamId);
-      h += `<div class="ans" style="border:3px solid ${t?.color}"><b style="color:${t?.color}">${esc(t?.name || '')}</b>: ${esc(l.answer?.title || '—')} / ${esc(l.answer?.artist || '—')}
-        <span class="mk">${l.title ? '✔' : '✘'} dziesma ${l.artist ? '✔' : '✘'} izpildītājs</span></div>`;
+      const parts = [l.need?.title !== false && `🎵 ${esc(l.answer?.title || '—')} ${l.title ? '✔' : '✘'}`, l.need?.artist !== false && `🎤 ${esc(l.answer?.artist || '—')} ${l.artist ? '✔' : '✘'}`].filter(Boolean).join('<br>');
+      h += `<div class="ans" style="border:3px solid ${t?.color}"><b style="color:${t?.color}">${esc(t?.name || '')}</b><br>${parts}</div>`;
       if (l.gained) h += `<div class="gain">+${l.gained}</div>`;
-      if (R.buzzOpen) h += `<div class="sub">Pārējās komandas — spiediet pogu!</div>`;
+      if (R.exhausted) h += `<div class="countdown" id="cd">${R.lastStage ? 'Atklājam…' : 'Garāks fragments pēc 3…'}</div>`;
+      else if (R.buzzOpen) h += `<div class="sub">Vēl ${S.attemptsPerFragment - R.attempts} mēģinājums šajā fragmentā — spiediet pogu!</div>`;
     } else if (R.stage < 0) h += `<div class="big">Gatavojieties!</div><div class="sub">Klausieties uzmanīgi…</div>`;
     else if (R.buzzOpen) h += `<div class="big">Kas tā par dziesmu?</div><div class="sub">Spiediet pogu, kad zināt!</div>`;
+    const k = R.known || {};
+    if (k.title || k.artist) h += `<div class="known">${k.title ? `<div>🎵 Dziesma: <b>${esc(k.title)}</b> ✔</div>` : ''}${k.artist ? `<div>🎤 Izpildītājs: <b>${esc(k.artist)}</b> ✔</div>` : ''}</div>`;
+    if (R.stage >= 0 && !R.exhausted) h += `<div class="attempts">Mēģinājums ${Math.min(R.attempts + (R.buzzed ? 1 : 0) || 1, S.attemptsPerFragment)} / ${S.attemptsPerFragment}</div>`;
     h += `<div class="eq ${R.playing ? 'on' : ''}">${'<i></i>'.repeat(14)}</div>`;
   }
   if ($('info').dataset.h !== h) { $('info').innerHTML = h; $('info').dataset.h = h; }
@@ -367,6 +386,8 @@ function renderEnd() {
 (function tick() {
   const cur = document.querySelector('.rung.cur .fill');
   if (cur) cur.style.width = progress ? Math.min(100, (performance.now() - progress.start) / progress.ms * 100) + '%' : (S?.round?.playing ? '0%' : '100%');
+  const cd = document.getElementById('cd');
+  if (cd && autoAt) { const left = Math.ceil((autoAt - Date.now()) / 1000); if (left > 0 && !S.round?.lastStage) cd.textContent = `Garāks fragments pēc ${left}…`; }
   const t = VK.timer();
   const bar = $('timerbar').firstElementChild;
   if (t && t.total) { bar.style.width = t.left / t.total * 100 + '%'; $('timerbar').classList.toggle('low', t.left / t.total < 0.3); }

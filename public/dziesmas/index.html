@@ -116,9 +116,10 @@ function render() {
   }
   document.body.style.setProperty('--c', team.color);
   $('tName').textContent = team.name;
-  $('who').textContent = `${me.name} · ${team.members.map((m) => m.name).filter((n) => n !== me.name).join(', ') || 'viens pats'}`;
+  const solo = S.mode === 'solo';
+  $('who').textContent = solo ? 'Spēlē individuāli' : `${me.name} · ${team.members.map((m) => m.name).filter((n) => n !== me.name).join(', ') || 'viens pats'}`;
   $('tScore').textContent = team.score;
-  show('changeTeam', S.phase === 'lobby');
+  show('changeTeam', S.phase === 'lobby' && !solo);
 
   const R = S.round, ph = S.phase;
   const myBuzz = R && R.buzzed === team.id;
@@ -130,9 +131,10 @@ function render() {
   let key, html = '';
   if (ph === 'round' && myBuzz && !R.answer) {
     key = 'form' + S.roundNo + R.log.length;
-    html = `<form class="ans" id="ansForm"><h2>🎤 Jūsu atbilde!</h2>
-      <input id="aTitle" placeholder="Dziesmas nosaukums" autocomplete="off" maxlength="80">
-      <input id="aArtist" placeholder="Izpildītājs" autocomplete="off" maxlength="80">
+    const k = R.known || {};
+    html = `<form class="ans" id="ansForm"><h2>🎤 ${solo ? 'Tava' : 'Jūsu'} atbilde!</h2>
+      ${R.need.title ? '<input id="aTitle" placeholder="Dziesmas nosaukums" autocomplete="off" maxlength="80">' : `<div class="result">✔ Dziesma jau uzminēta: <b>${esc(k.title)}</b></div><input id="aTitle" type="hidden">`}
+      ${R.need.artist ? '<input id="aArtist" placeholder="Izpildītājs" autocomplete="off" maxlength="80">' : `<div class="result">✔ Izpildītājs jau uzminēts: <b>${esc(k.artist)}</b></div><input id="aArtist" type="hidden">`}
       <div class="timerbar" id="tb"><div></div></div>
       <button class="gold">Iesniegt atbildi</button></form>`;
   } else if (ph === 'reveal' || ph === 'end') {
@@ -148,12 +150,12 @@ function render() {
     $('stage').innerHTML = html;
     if ($('buzzBtn')) $('buzzBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); buzz(); });
     if ($('ansForm')) {
-      $('aTitle').focus();
+      (R.need.title ? $('aTitle') : $('aArtist')).focus();
       $('aTitle').oninput = $('aArtist').oninput = sendDraft;
       $('ansForm').onsubmit = (e) => { e.preventDefault(); clearTimeout(draftT); socket.emit('player:answer', { title: $('aTitle').value, artist: $('aArtist').value }); };
     }
   }
-  const canBuzz = ph === 'round' && R && R.buzzOpen && !R.buzzed && !locked;
+  const canBuzz = ph === 'round' && R && R.buzzOpen && !R.buzzed && !locked && !R.exhausted;
   if ($('buzzBtn')) { $('buzzBtn').disabled = !canBuzz; $('buzzBtn').classList.toggle('ready', canBuzz); }
 
   let st = '';
@@ -162,10 +164,14 @@ function render() {
     if (myBuzz && R.answer) st = '⏳ Atbilde nosūtīta — gaidām vadītāju…';
     else if (myBuzz) st = '';
     else if (buzzedTeam) st = `🔔 ${buzzedTeam.name} atbild…`;
-    else if (locked) st = lastLog ? `Jūsu atbilde: ${lastLog.title ? '✔' : '✘'} dziesma, ${lastLog.artist ? '✔' : '✘'} izpildītājs. Šo dziesmu vairs minēt nevarat.` : 'Šo dziesmu vairs minēt nevarat 🙈';
+    else if (R.exhausted) st = R.lastStage ? '⏳ Mēģinājumi beigušies — atklājam dziesmu…' : '⏭ Mēģinājumi beigušies — tūlīt skanēs garāks fragments!';
+    else if (locked) st = lastLog && lastLog.stage === R.stage ? `${lastLog.title || lastLog.artist ? '½ Daļēji pareizi' : '✘ Nepareizi'} — šajā fragmentā vairs minēt nevar, gaidiet nākamo.` : 'Šajā fragmentā vairs minēt nevar 🙈';
     else if (R.stage < 0) st = '🎧 Gatavojieties klausīties…';
-    else if (R.playing) st = `🎵 Skan… (${S.points[R.stage]} punkti)`;
-    else st = `Zināt? Spiediet! (${S.points[R.stage]} punkti)`;
+    else {
+      const left = [R.need.title && 'nosaukums', R.need.artist && 'izpildītājs'].filter(Boolean).join(' un ');
+      const known = [R.known?.title && `🎵 ${R.known.title}`, R.known?.artist && `🎤 ${R.known.artist}`].filter(Boolean).join(' · ');
+      st = (R.playing ? '🎵 Skan…' : 'Zināt? Spiediet!') + ` Jāmin: ${left}` + (known ? ` (jau zināms: ${known})` : '');
+    }
   } else if (ph === 'reveal') st = R.titleBy ? `Uzminēja: ${S.teams.find((t) => t.id === R.titleBy)?.name}` : 'Neviens neuzminēja';
   else if (ph === 'end') st = 'Spēle beigusies!';
   if ($('status').textContent !== st) { $('status').textContent = st; VK.restart($('status'), 'chg'); }

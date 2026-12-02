@@ -58,6 +58,7 @@
         </div>
       </div>
       <div id="spInfo" style="margin-top:8px"></div>
+      <div id="notice" class="err hidden" style="margin-top:6px"></div>
     </section>
 
     <section id="roundSec" class="sticky hidden">
@@ -80,9 +81,13 @@
     </section>
 
     <section>
-      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Komandas</h2>
-        <div class="row"><button id="teamAdd">+ Komanda</button><button id="autoTeams">🔀 Sadalīt automātiski</button></div></div>
-      <p class="muted" style="margin:6px 0 10px">Spēlētāji paši izvēlas komandu telefonā. Šeit vari pārdēvēt komandas, pārvietot spēlētājus un labot punktus.</p>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="teamsTitle">Komandas</h2>
+        <div class="row">
+          <span class="muted">Režīms:</span>
+          <button id="modeTeams">👥 Komandās</button><button id="modeSolo">👤 Individuāli</button>
+          <span style="width:12px"></span>
+          <button id="teamAdd">+ Komanda</button><button id="autoTeams">🔀 Sadalīt automātiski</button></div></div>
+      <p class="muted" style="margin:6px 0 10px" id="teamsHint"></p>
       <div class="teams" id="teams"></div>
       <div id="unassigned" class="muted" style="margin-top:8px"></div>
     </section>
@@ -119,6 +124,9 @@ $('resumeBtn').onclick = () => emit('host:resume');
 $('revealBtn').onclick = () => emit('host:reveal');
 $('nextBtn').onclick = () => emit('host:next');
 $('teamAdd').onclick = () => emit('host:teamAdd');
+$('modeTeams').onclick = () => emit('host:mode', 'teams');
+$('modeSolo').onclick = () => emit('host:mode', 'solo');
+socket.on('notice', (t) => { $('notice').textContent = '⚠ ' + t; show('notice', true); setTimeout(() => show('notice', false), 8000); });
 $('autoTeams').onclick = () => confirm('Sadalīt visus spēlētājus pa komandām nejauši?') && emit('host:autoTeams');
 $('frags').onclick = (e) => { const b = e.target.closest('button'); if (b) emit('host:play', +b.dataset.i); };
 $('answerBox').onclick = (e) => {
@@ -180,10 +188,13 @@ function renderRound() {
   const bz = R.buzzed && team(R.buzzed);
   let info;
   if (ph === 'reveal') info = R.titleBy ? `🎉 Uzminēja ${team(R.titleBy)?.name}` : '😮 Neviens neuzminēja — spied "Nākamā dziesma"';
+  else if (R.exhausted) info = R.lastStage ? '⏳ Mēģinājumi beigušies — tūlīt atklāsies dziesma' : '⏭ Mēģinājumi beigušies — pēc 3 s automātiski skanēs nākamais fragments';
   else if (bz) info = R.answer ? `🔔 ${bz.name} atbildēja — novērtē:` : `🔔 ${bz.name} (${R.draft?.by || ''}) raksta… ${R.draft && (R.draft.title || R.draft.artist) ? `„${esc(R.draft.title)}” / „${esc(R.draft.artist)}”` : ''}`;
   else if (R.stage < 0) info = '▶ Spied pirmo fragmentu (vai atstarpi)';
   else if (R.playing) info = '🎵 Skan fragments…';
-  else info = `🟢 Gaidām pogu… Ja neviens nezina — spied nākamo fragmentu.${R.locked.length ? ' Bloķētas: ' + R.locked.map((id) => team(id)?.name).join(', ') : ''}`;
+  else info = `🟢 Gaidām pogu… (mēģinājums ${R.attempts + 1}/${S.attemptsPerFragment}) Ja neviens nezina — spied nākamo fragmentu.${R.locked.length ? ' Šajā fragmentā jau minēja: ' + R.locked.map((id) => team(id)?.name).join(', ') : ''}`;
+  const known = [R.titleBy && `🎵 nosaukumu uzminēja ${team(R.titleBy)?.name}`, R.artistBy && `🎤 izpildītāju uzminēja ${team(R.artistBy)?.name}`].filter(Boolean).join(' · ');
+  if (known && ph === 'round') info += `<div class="muted" style="font-weight:400;margin-top:4px">✔ ${known}</div>`;
   $('info').innerHTML = info;
 
   let a = '';
@@ -191,11 +202,11 @@ function renderRound() {
     a = `<div class="answer" style="--c:${bz.color}">
       <div class="t">🎵 <b>${esc(R.answer.title || '—')}</b> &nbsp; 🎤 <b>${esc(R.answer.artist || '—')}</b> <span class="muted">(${esc(R.answer.by || '')})</span></div>
       <div style="margin:8px 0">
-        <label><input type="checkbox" id="jT" ${R.suggest?.title ? 'checked' : ''}> Dziesma pareiza (+${R.points})</label>
-        <label><input type="checkbox" id="jA" ${R.suggest?.artist ? 'checked' : ''}> Izpildītājs pareizs (+${Math.round(R.points / 2)})</label>
+        ${R.need.title ? `<label><input type="checkbox" id="jT" ${R.suggest?.title ? 'checked' : ''}> Dziesma pareiza (+${R.points})</label>` : '<input type="checkbox" id="jT" class="hidden"><span class="muted">🎵 jau uzminēta</span> '}
+        ${R.need.artist ? `<label><input type="checkbox" id="jA" ${R.suggest?.artist ? 'checked' : ''}> Izpildītājs pareizs (+${Math.round(R.points / 2)})</label>` : '<input type="checkbox" id="jA" class="hidden"><span class="muted">🎤 jau uzminēts</span>'}
         <span class="muted">${R.suggest?.title || R.suggest?.artist ? '✨ automātiski atzīmēts' : ''}</span>
       </div>
-      <div class="row"><button class="gold" data-act="judge">✔ Apstiprināt</button><button class="green" data-act="all">Viss pareizi</button><button class="red" data-act="none">✘ Nepareizi</button></div>
+      <div class="row"><button class="gold" data-act="judge">✔ Apstiprināt</button><button class="green" data-act="all">Viss pareizi</button><button class="red" data-act="none">✘ Viss nepareizi</button></div>
     </div>`;
   }
   const key = a ? R.answer.title + R.answer.artist + R.buzzed : '';
@@ -204,14 +215,22 @@ function renderRound() {
 }
 
 function renderTeams() {
+  const solo = S.mode === 'solo', canMode = S.phase === 'lobby' || S.phase === 'end';
+  $('modeTeams').className = solo ? '' : 'gold'; $('modeSolo').className = solo ? 'gold' : '';
+  $('modeTeams').disabled = $('modeSolo').disabled = !canMode;
+  show('teamAdd', !solo); show('autoTeams', !solo);
+  $('teamsTitle').textContent = solo ? 'Spēlētāji' : 'Komandas';
+  $('teamsHint').textContent = solo ? 'Katrs spēlē par sevi — punkti katram atsevišķi. Režīmu var mainīt tikai pirms spēles.'
+    : 'Spēlētāji paši izvēlas komandu telefonā. Šeit vari pārdēvēt komandas, pārvietot spēlētājus un labot punktus.';
   const ae = document.activeElement;
   if (ae && ae.closest && ae.closest('#teams') && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT')) return;
   const opts = (sel) => S.teams.map((t) => `<option value="${t.id}" ${t.id === sel ? 'selected' : ''}>${esc(t.name)}</option>`).join('') + `<option value="" ${!sel ? 'selected' : ''}>— bez komandas</option>`;
   const html = S.teams.map((t) => `
     <div class="team" style="--c:${t.color}">
-      <div class="row"><input class="nm" data-id="${t.id}" value="${esc(t.name)}" style="flex:1"><button data-act="rm" data-id="${t.id}" title="Dzēst">🗑</button></div>
+      ${solo ? `<div class="row"><b style="color:${t.color};flex:1;font-size:1.15em">${esc(t.name)}</b><button data-act="kick" data-pid="${t.solo}" title="Izmest">✕</button></div>`
+        : `<div class="row"><input class="nm" data-id="${t.id}" value="${esc(t.name)}" style="flex:1"><button data-act="rm" data-id="${t.id}" title="Dzēst">🗑</button></div>`}
       <div class="row"><span class="sc">${t.score}</span><button data-act="score" data-id="${t.id}" data-d="100">+100</button><button data-act="score" data-id="${t.id}" data-d="-100">−100</button></div>
-      <div>${t.members.map((m) => `<span class="chip ${m.connected ? '' : 'off'}">${esc(m.name)}<select data-pid="${m.id}">${opts(t.id)}</select><button data-act="kick" data-pid="${m.id}" style="padding:0 6px">✕</button></span>`).join('') || '<span class="muted">Nav spēlētāju</span>'}</div>
+      <div class="${solo ? 'hidden' : ''}">${t.members.map((m) => `<span class="chip ${m.connected ? '' : 'off'}">${esc(m.name)}<select data-pid="${m.id}">${opts(t.id)}</select><button data-act="kick" data-pid="${m.id}" style="padding:0 6px">✕</button></span>`).join('') || '<span class="muted">Nav spēlētāju</span>'}</div>
     </div>`).join('');
   if ($('teams').dataset.h !== html) { $('teams').innerHTML = html; $('teams').dataset.h = html; }
   $('unassigned').innerHTML = S.unassigned.length ? 'Bez komandas: ' + S.unassigned.map((u) => `<span class="chip">${esc(u.name)}<select data-pid="${u.id}">${opts(null)}</select></span>`).join('') : '';

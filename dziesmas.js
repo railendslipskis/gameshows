@@ -62,6 +62,7 @@ function validate(b) {
     points: (frags.length ? frags : [1, 2, 3, 4]).map((_, i) => (Number.isFinite(pts[i]) ? pts[i] : [500, 300, 200, 100, 50, 50, 50, 50][i])),
     songsPerGame: num(b.songsPerGame, 15, 1, 500),
     answerSeconds: num(b.answerSeconds, 30, 0, 600),
+    attemptsPerFragment: num(b.attemptsPerFragment, 2, 1, 10),
     songs: b.songs.filter((s) => str(s.title)).map((s, i) => ({
       id: str(s.id) || 'u' + crypto.randomBytes(4).toString('hex') + i,
       title: str(s.title), artist: str(s.artist),
@@ -76,7 +77,7 @@ function validate(b) {
 function clean(b) {
   return {
     title: b.title, updatedAt: b.updatedAt, spotifyClientId: b.spotifyClientId,
-    fragments: b.fragments, points: b.points, songsPerGame: b.songsPerGame, answerSeconds: b.answerSeconds,
+    fragments: b.fragments, points: b.points, songsPerGame: b.songsPerGame, answerSeconds: b.answerSeconds, attemptsPerFragment: b.attemptsPerFragment,
     songs: b.songs.map((s) => {
       const o = { id: s.id, title: s.title, artist: s.artist };
       for (const k of ['year', 'uri', 'cover', 'audio']) if (s[k]) o[k] = s[k];
@@ -93,6 +94,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
   const save = () => { try { fs.writeFileSync(SONGS_FILE, JSON.stringify(clean(lib), null, 1)); } catch (_) {} };
 
   const state = {
+    mode: 'teams',    // teams | solo (katrs spēlē par sevi)
     phase: 'lobby',   // lobby | round | reveal | end
     teams: DEFAULT_TEAMS.map((name, i) => ({ id: 't' + i, name, color: COLORS[i], score: 0 })),
     players: {},      // id -> { id, token, name, teamId, connected }
@@ -104,6 +106,22 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
     playSeq: 0,
   };
   let teamSeq = DEFAULT_TEAMS.length;
+
+  // Individuālajā režīmā katram spēlētājam ir sava "komanda"
+  const soloColor = (i) => COLORS[i] || `hsl(${(i * 67 + 20) % 360} 85% 66%)`;
+  function syncSolo() {
+    if (state.mode !== 'solo') return;
+    const old = new Map(state.teams.map((t) => [t.solo, t]));
+    state.teams = state.order.map((id, i) => {
+      const p = state.players[id];
+      const t = old.get(id) || { id: 'p' + id, score: 0, solo: id };
+      Object.assign(t, { name: p.name, color: soloColor(i) });
+      p.teamId = t.id;
+      return t;
+    });
+  }
+  let autoNext = null;
+  const clearAuto = () => { if (autoNext) clearTimeout(autoNext.h); autoNext = null; };
 
   // ---------- Taimeris atbildei ----------
   let timer = null;
@@ -134,6 +152,8 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
     const showSong = forHost || state.phase === 'reveal' || state.phase === 'end';
     return {
       title: lib.title,
+      mode: state.mode,
+      attemptsPerFragment: lib.attemptsPerFragment,
       phase: state.phase,
       fragments: lib.fragments,
       points: lib.points,
@@ -149,8 +169,13 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
         stage: R.stage, playing: R.playing, buzzOpen: R.buzzOpen, buzzed: R.buzzed, locked: R.locked,
         answer: R.answer, draft: forHost ? R.draft : undefined, judged: R.judged,
         titleBy: R.titleBy, artistBy: R.artistBy, log: R.log,
+        attempts: R.attempts, exhausted: R.exhausted,
+        need: { title: !R.titleBy, artist: !R.artistBy },
+        known: s && { title: R.titleBy ? s.title : null, artist: R.artistBy ? s.artist : null },
+        autoNextIn: autoNext ? Math.max(0, autoNext.at - Date.now()) : null,
+        lastStage: R.stage >= lib.fragments.length - 1,
         points: stagePoints(),
-        suggest: forHost && R.answer ? { title: similar(R.answer.title, s?.title), artist: artistMatch(R.answer.artist, s?.artist) } : undefined,
+        suggest: forHost && R.answer ? { title: !R.titleBy && similar(R.answer.title, s?.title), artist: !R.artistBy && artistMatch(R.answer.artist, s?.artist) } : undefined,
         song: s && showSong ? { title: s.title, artist: s.artist, year: s.year, cover: s.cover } : null,
       },
       timer: timer && { remaining: Math.max(0, timer.end - Date.now()), total: timer.total },
@@ -164,28 +189,47 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
   function nextSong() {
-    clearTimer();
+    clearTimer(); clearAuto();
     const id = state.deck.shift();
     if (!id) { state.phase = 'end'; state.round = null; playCmd('stop'); fx('fanfare'); return; }
     state.roundNo++;
     state.phase = 'round';
-    state.round = { songId: id, stage: -1, playing: false, buzzOpen: false, buzzed: null, locked: [], answer: null, draft: null, judged: null, titleBy: null, artistBy: null, log: [] };
+    state.round = { songId: id, stage: -1, playing: false, buzzOpen: false, buzzed: null, locked: [], attempts: 0, exhausted: false, answer: null, draft: null, judged: null, titleBy: null, artistBy: null, log: [] };
     playCmd('load');
   }
 
   function playStage(stage) {
     const R = state.round;
     if (!R || state.phase !== 'round' || stage < 0 || stage >= lib.fragments.length) return;
-    clearTimer();
+    const replay = stage === R.stage;
+    clearTimer(); clearAuto();
     R.stage = stage;
     R.playing = true;
     R.buzzed = null; R.answer = null; R.draft = null; R.judged = null;
-    R.buzzOpen = state.teams.some((t) => !R.locked.includes(t.id));
+    // jaunā fragmentā visi atkal var minēt (līdz N mēģinājumiem); atkārtojot to pašu — skaitītājs paliek
+    if (!replay) { R.locked = []; R.attempts = 0; R.exhausted = false; }
+    R.buzzOpen = !R.exhausted && state.teams.some((t) => !R.locked.includes(t.id));
+    if (R.exhausted) stageExhausted();
     playCmd('fragment', { seconds: lib.fragments[stage] });
   }
 
+  // Fragmentā mēģinājumi beigušies → pēc brīža automātiski nākamais fragments (vai atklāšana)
+  function stageExhausted() {
+    const R = state.round;
+    R.buzzOpen = false; R.exhausted = true;
+    const stage = R.stage, songId = R.songId, last = stage >= lib.fragments.length - 1;
+    clearAuto();
+    autoNext = { at: Date.now() + 3500, h: setTimeout(() => {
+      autoNext = null;
+      const r = state.round;
+      if (!r || r.songId !== songId || r.stage !== stage || state.phase !== 'round') return;
+      if (last) reveal(); else playStage(stage + 1);
+      broadcast();
+    }, 3500) };
+  }
+
   function reveal() {
-    clearTimer();
+    clearTimer(); clearAuto();
     if (!state.round) return;
     state.phase = 'reveal';
     state.round.buzzOpen = false;
@@ -219,19 +263,20 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       p.connected = true;
       socket.data.playerId = p.id;
       socket.join('public');
+      syncSolo();
       cb({ id: p.id, token: p.token, name: p.name });
       broadcast();
     });
     socket.on('player:team', (teamId) => {
       const p = me();
-      if (!p || !state.teams.some((t) => t.id === teamId)) return;
+      if (!p || state.mode === 'solo' || !state.teams.some((t) => t.id === teamId)) return;
       if (state.round && state.round.buzzed === p.teamId) return; // nevar pārbēgt atbildes laikā
       p.teamId = teamId;
       broadcast();
     });
     socket.on('player:buzz', () => {
       const p = me(), R = state.round;
-      if (!p || !p.teamId || !R || state.phase !== 'round' || !R.buzzOpen || R.buzzed || R.locked.includes(p.teamId)) return;
+      if (!p || !p.teamId || !R || state.phase !== 'round' || !R.buzzOpen || R.buzzed || R.exhausted || R.locked.includes(p.teamId)) return;
       R.buzzed = p.teamId; R.buzzOpen = false; R.playing = false;
       R.draft = { title: '', artist: '', by: p.name };
       playCmd('pause');
@@ -274,6 +319,13 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       state.round.playing = false;
       broadcast();
     });
+    socket.on('screen:notFound', (id) => {
+      if (!socket.data.isScreen || !state.round || state.round.songId !== id || state.phase !== 'round') return;
+      const s = song();
+      io.to('host').emit('notice', `Spotify neatrada „${s?.artist} — ${s?.title}” — dziesma izlaista`);
+      state.roundNo--;
+      nextSong(); broadcast();
+    });
     // Ekrāns atrada dziesmu Spotify — saglabājam, lai nākamreiz nav jāmeklē
     socket.on('screen:resolved', ({ id, uri, cover } = {}) => {
       if (!socket.data.isScreen) return;
@@ -294,7 +346,18 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
     });
     const hostOn = (ev, fn) => socket.on(ev, (...a) => { if (!socket.data.isHost) return; fn(...a); broadcast(); });
 
+    hostOn('host:mode', (m) => {
+      if (!['teams', 'solo'].includes(m) || m === state.mode || !['lobby', 'end'].includes(state.phase)) return;
+      state.mode = m;
+      if (m === 'solo') { state.teams = []; syncSolo(); }
+      else {
+        teamSeq = DEFAULT_TEAMS.length;
+        state.teams = DEFAULT_TEAMS.map((name, i) => ({ id: 't' + i, name, color: COLORS[i], score: 0 }));
+        for (const p of Object.values(state.players)) p.teamId = null;
+      }
+    });
     hostOn('host:teamAdd', () => {
+      if (state.mode === 'solo') return;
       if (state.teams.length >= COLORS.length) return;
       const used = new Set(state.teams.map((t) => t.color));
       state.teams.push({ id: 't' + teamSeq++, name: `Komanda ${state.teams.length + 1}`, color: COLORS.find((c) => !used.has(c)), score: 0 });
@@ -315,10 +378,12 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
     hostOn('host:kick', (id) => {
       for (const s of io.sockets.values()) if (s.data.playerId === id) { s.emit('kicked'); s.data.playerId = null; }
       delete state.players[id]; state.order = state.order.filter((x) => x !== id);
+      syncSolo();
     });
 
     hostOn('host:start', () => {
       if (!lib.songs.length) return;
+      syncSolo();
       for (const t of state.teams) t.score = 0;
       state.deck = shuffle(lib.songs.map((s) => s.id)).slice(0, lib.songsPerGame);
       state.roundNo = 0;
@@ -333,25 +398,30 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       if (!R.answer) submitAnswer();
       const team = state.teams.find((t) => t.id === R.buzzed);
       const pts = stagePoints();
+      // var minēt tikai to, kas vēl nav uzminēts
+      const need = { title: !R.titleBy, artist: !R.artistBy };
+      const gotT = !!title && need.title, gotA = !!artist && need.artist;
       let gained = 0;
-      if (title && !R.titleBy) { gained += pts; R.titleBy = R.buzzed; }
-      if (artist && !R.artistBy) { gained += Math.round(pts / 2); R.artistBy = R.buzzed; }
+      if (gotT) { gained += pts; R.titleBy = R.buzzed; }
+      if (gotA) { gained += Math.round(pts / 2); R.artistBy = R.buzzed; }
       if (team) team.score += gained;
-      R.judged = { title: !!title, artist: !!artist, gained };
-      R.log.push({ teamId: R.buzzed, answer: R.answer, title: !!title, artist: !!artist, gained });
-      fx(title ? 'correct' : gained ? 'partial' : 'wrong', { teamId: R.buzzed, delta: gained });
-      if (title) return reveal();
-      // nepareizi — komanda bloķēta, pārējie var minēt tālāk
+      const done = R.titleBy && R.artistBy;
+      R.judged = { title: gotT, artist: gotA, gained };
+      R.log.push({ teamId: R.buzzed, answer: R.answer, title: gotT, artist: gotA, gained, stage: R.stage, need });
+      fx(done ? 'correct' : gained ? 'partial' : 'wrong', { teamId: R.buzzed, delta: gained });
+      if (done) return reveal();
+      // vēl nav viss uzminēts — nākamais mēģinājums citai komandai/spēlētājam
       R.locked.push(R.buzzed);
+      R.attempts++;
       R.buzzed = null; R.answer = null; R.draft = null;
-      if (state.teams.every((t) => R.locked.includes(t.id))) return reveal();
+      if (R.attempts >= lib.attemptsPerFragment || state.teams.every((t) => R.locked.includes(t.id))) return stageExhausted();
       R.buzzOpen = R.stage >= 0;
     });
     hostOn('host:reveal', reveal);
     hostOn('host:next', nextSong);
-    hostOn('host:end', () => { clearTimer(); state.phase = 'end'; state.round = null; playCmd('stop'); fx('fanfare'); });
+    hostOn('host:end', () => { clearTimer(); clearAuto(); state.phase = 'end'; state.round = null; playCmd('stop'); fx('fanfare'); });
     hostOn('host:reset', () => {
-      clearTimer();
+      clearTimer(); clearAuto();
       for (const t of state.teams) t.score = 0;
       Object.assign(state, { phase: 'lobby', round: null, deck: [], roundNo: 0 });
       playCmd('stop');

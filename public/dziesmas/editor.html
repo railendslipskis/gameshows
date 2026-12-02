@@ -67,8 +67,9 @@
         <label>Laiks atbildes ierakstīšanai (sek., 0 = bez)<input data-f="answerSeconds" type="number" min="0"></label>
         <label>Fragmentu garumi (sek.)<input id="frags" placeholder="2, 5, 10, 20"></label>
         <label>Punkti par katru fragmentu<input id="pts" placeholder="500, 300, 200, 100"></label>
+        <label>Mēģinājumi katrā fragmentā<input data-f="attemptsPerFragment" type="number" min="1" max="10"></label>
       </div>
-      <p class="hint">Par pareizu dziesmas nosaukumu komanda saņem fragmenta punktus, par izpildītāju — pusi no tiem klāt.</p>
+      <p class="hint">Par pareizu dziesmas nosaukumu saņem fragmenta punktus, par izpildītāju — pusi no tiem. Katrā fragmentā var minēt N reizes pēc kārtas (katru reizi cita komanda/spēlētājs). Ja kāds uzmin tikai vienu daļu, nākamie min tikai atlikušo. Ja mēģinājumi beidzas, automātiski skan nākamais, garākais fragments.</p>
     </section>
 
     <section>
@@ -186,9 +187,11 @@ $('spLogin').onclick = () => {
 };
 
 const source = (s) => s.audio ? '<span class="badge b-mp3">mp3</span>' : s.uri ? `<a class="badge b-sp" href="https://open.spotify.com/track/${s.uri.split(':')[2]}" target="_blank">Spotify ↗</a>` : '<span class="badge b-auto">meklēs</span>';
+let showLimit = 150;
 function renderSongs() {
   const f = $('filter').value.trim().toLowerCase();
-  const list = L.songs.map((s, i) => [s, i]).filter(([s]) => !f || (s.title + ' ' + s.artist + ' ' + (s.year || '')).toLowerCase().includes(f));
+  const all = L.songs.map((s, i) => [s, i]).filter(([s]) => !f || (s.title + ' ' + s.artist + ' ' + (s.year || '')).toLowerCase().includes(f));
+  const list = all.slice(0, showLimit);
   $('count').textContent = `Dziesmas (${L.songs.length})`;
   $('songs').innerHTML = list.map(([s, i]) => `
     <tr data-i="${i}" class="${newIds.has(s.id) ? 'new' : ''}">
@@ -199,10 +202,11 @@ function renderSongs() {
       <td class="st"><input data-k="start" type="number" min="0" value="${s.start || 0}"></td>
       <td>${source(s)}</td>
       <td><button class="icon" data-act="del" title="Dzēst">🗑</button></td>
-    </tr>`).join('');
+    </tr>`).join('') + (all.length > list.length ? `<tr><td colspan="7" style="text-align:center;padding:12px"><button id="more">Rādīt vēl (${all.length - list.length})</button></td></tr>` : '');
+  if ($('more')) $('more').onclick = () => { showLimit += 300; renderSongs(); };
   newIds.clear();
 }
-$('filter').oninput = renderSongs;
+$('filter').oninput = () => { showLimit = 150; renderSongs(); };
 
 document.addEventListener('input', (e) => {
   const el = e.target; if (!L || !$('app').contains(el)) return;
