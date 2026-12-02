@@ -1,0 +1,109 @@
+/* Kopīgais stils komandu spēļu telefoniem un TV (Alias, Mēmais šovs) */
+
+/* ---------- Telefons ---------- */
+body.phone { display: flex; flex-direction: column; min-height: 100dvh; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); user-select: none; --c: var(--gold); }
+.phone h1 { margin: 4px 0 2px; font-size: 2rem; font-weight: 800; letter-spacing: -.03em; }
+.phone .center-box { margin: auto; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; animation: fadeUp .4s both; }
+.phone .center-box p { margin: 0 0 8px; }
+.phone #err { color: var(--red); min-height: 1.2em; font-size: .9rem; }
+.phone .teams { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+.phone .teams button { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 16px 18px; border-radius: 14px;
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--tc); animation: fadeUp .35s both; }
+.phone .teams button b { color: var(--tc); font-size: 1.2rem; font-weight: 800; }
+.phone .teams button span { color: var(--muted); font-size: .9rem; }
+.phone .teams button.sel { background: color-mix(in srgb, var(--tc), transparent 82%); border-color: var(--tc); }
+.phone #game { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: fadeUp .4s both; }
+.phone .card { width: 100%; border-radius: 16px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+  background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); }
+.phone .card .tn { color: var(--c); font-size: 1.15rem; font-weight: 800; }
+.phone .card .who { color: var(--muted); font-size: .82rem; margin-top: 2px; }
+.phone .card .pts { font-family: var(--display); font-weight: 600; font-size: 2.3rem; line-height: 1; }
+.phone #status { min-height: 2.6em; text-align: center; font-size: 1.05rem; font-weight: 600; line-height: 1.4; display: flex; align-items: center; justify-content: center; }
+.phone .stage { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; text-align: center; }
+.phone #lb { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px; }
+.phone #lb .r { display: flex; justify-content: space-between; padding: 8px 2px; font-size: .95rem; font-weight: 600; }
+.phone #lb .r + .r { border-top: 1px solid var(--line); }
+.phone #lb .r b { font-family: var(--display); font-weight: 600; color: var(--text); }
+.phone .link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 4px; font-size: .85rem; font-weight: 500; }
+
+/* Vārda kartīte skaidrotājam / aktierim */
+.wordcard { width: 100%; border-radius: 22px; padding: 28px 18px; background: var(--text); color: var(--ink); box-shadow: var(--shadow); animation: pop .3s both; }
+.wordcard .cat { font: 700 .72rem/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #6b6290; margin-bottom: 12px; }
+.wordcard .w { font-size: clamp(30px, 9vw, 46px); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; word-break: break-word; }
+.wordcard .lvl { margin-top: 12px; font-size: .85rem; font-weight: 600; color: #6b6290; }
+.bigbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+.bigbtns button { padding: 22px 10px; font-size: 1.2rem; font-weight: 800; border-radius: 16px; }
+.bigbtns .yes { background: var(--green); color: #052e1c; border: 0; }
+.bigbtns .no { background: rgba(248,113,113,.16); color: #fca5a5; border-color: rgba(248,113,113,.4); }
+.teambtns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
+.teambtns button { padding: 16px 8px; border-radius: 14px; font-weight: 800; background: color-mix(in srgb, var(--tc), transparent 80%); border-color: var(--tc); color: var(--text); }
+.ptimer { font-family: var(--display); font-weight: 600; font-size: 2.4rem; color: var(--c); line-height: 1; }
+.startbtn { width: 100%; padding: 26px; font-size: 1.4rem; border-radius: 18px; }
+.rolehint { color: var(--muted); font-size: .95rem; line-height: 1.5; max-width: 320px; }
+.biglabel { font-size: 1.8rem; font-weight: 800; letter-spacing: -.03em; }
+
+/* ---------- TV ---------- */
+body.tv { display: flex; flex-direction: column; height: 100vh; padding: 2.2vh 2.4vw 2vh; gap: 2vh; overflow: hidden; }
+.tv header { display: flex; justify-content: center; align-items: center; gap: 1.4vw; animation: fadeUp .5s both; }
+.tv header h1 { margin: 0; font-size: 4.2vh; font-weight: 800; letter-spacing: -.01em; }
+.tv header .tag { font: 700 1.6vh/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); border: 1px solid var(--line-2); border-radius: 999px; padding: .7em 1.1em; }
+.tv header .tag:empty { display: none; }
+.tv main { flex: 1; min-height: 0; position: relative; }
+.tv .view { position: absolute; inset: 0; }
+.tv .lobby { display: grid; grid-template-columns: auto 1fr; gap: 5vw; align-items: center; padding: 0 3vw; }
+.tv .qr { text-align: center; }
+.tv .qr img { height: 36vh; background: #fff; border-radius: 24px; padding: 2vh; box-shadow: var(--shadow); animation: pop .6s both; }
+.tv .qr .u { font-size: 3vh; font-weight: 700; margin-top: 1vh; color: var(--gold); }
+.tv .teams-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(22vw, 1fr)); gap: 2vh 1.6vw; align-content: center; }
+.tv .tl { border-radius: 22px; padding: 2.4vh 1.8vw; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); animation: fadeUp .45s both; }
+.tv .tl h3 { margin: 0 0 1.4vh; font-size: 3.2vh; font-weight: 800; color: var(--c); }
+.tv .tl .m { display: flex; flex-wrap: wrap; gap: .8vh; }
+.tv .tl .m span { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: .35em .9em; font-size: 2.2vh; font-weight: 600; animation: bounceIn .4s both; }
+.tv .tl .m .empty { color: var(--muted); background: none; border-color: transparent; padding-left: 0; }
+.tv .unassigned { grid-column: 1 / -1; color: var(--muted); font-size: 2.2vh; }
+.tv footer { display: flex; gap: 1vw; justify-content: center; flex-wrap: wrap; }
+.tv .team { border-radius: 16px; padding: 1.2vh 1.8vw; min-width: 13vw; text-align: center; background: var(--surface); border: 1px solid var(--line);
+  border-top: 3px solid var(--c); transition: transform .3s, background .3s; position: relative; }
+.tv .team .n { font: 700 1.7vh/1.2 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.tv .team .sc { font-family: var(--display); font-weight: 600; font-size: 4.4vh; color: var(--text); line-height: 1.15; }
+.tv .team.active { transform: translateY(-6px); box-shadow: 0 0 0 2px var(--c); }
+.tv .team.lead::before { content: '👑'; position: absolute; top: -2.6vh; left: 50%; transform: translateX(-50%); font-size: 2.6vh; }
+.tv .team.bump { animation: flashUp .8s; }
+@keyframes flashUp { 30% { transform: translateY(-10px); box-shadow: 0 0 0 2px var(--green); } }
+.eyebrow-tv { font: 700 1.7vh/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+/* Liels apļveida taimeris */
+.ring { position: relative; width: 44vh; height: 44vh; }
+.ring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 7; }
+.ring .bg { stroke: rgba(255,255,255,.08); }
+.ring .fg { stroke: var(--c, var(--gold)); stroke-linecap: round; transition: stroke .3s; }
+.ring.low .fg { stroke: var(--red); }
+.ring .t { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.ring .t b { font-family: var(--display); font-weight: 600; font-size: 14vh; line-height: 1; }
+.ring .t span { font: 700 1.6vh/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin-top: 1vh; }
+.ring.low .t b { color: var(--red); animation: pulse .6s infinite; }
+
+/* Podijs */
+.podium { display: flex; align-items: flex-end; gap: 1.6vw; }
+.step { display: flex; flex-direction: column; align-items: center; gap: 1vh; width: 18vw; }
+.step .nm { font-size: 3.4vh; font-weight: 800; color: var(--c); }
+.step .scv { font-family: var(--display); color: var(--text); font-size: 3.6vh; }
+.step .blk { width: 100%; border-radius: 18px 18px 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--c), white 12%), var(--c));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35); display: flex; justify-content: center; padding-top: 1.4vh;
+  font-family: var(--display); font-size: 8vh; color: var(--ink); animation: rise 1s ease-out both; transform-origin: bottom; }
+@keyframes rise { from { transform: scaleY(0); } }
+.step.p1 .blk { height: 34vh; animation-delay: 1.4s; } .step.p2 .blk { height: 24vh; animation-delay: .8s; } .step.p3 .blk { height: 16vh; animation-delay: .3s; }
+.step.p1 .nm, .step.p1 .scv { animation: grow .4s 2.2s both; } .step.p2 .nm, .step.p2 .scv { animation: grow .4s 1.6s both; } .step.p3 .nm, .step.p3 .scv { animation: grow .4s 1.1s both; }
+@keyframes grow { from { transform: scale(.6); opacity: 0; } }
+
+/* Vadītāja komandu bloks */
+.teamsgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.teamsgrid .team { background: rgba(0,0,0,.18); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.teamsgrid .team input.nm { color: var(--c); font-weight: 800; padding: .45em .6em; }
+.teamsgrid .team .sc { font-family: var(--display); font-size: 1.5rem; min-width: 50px; }
+.wordlist { display: flex; flex-wrap: wrap; gap: 6px; }
+.wordlist button { font-weight: 600; }
+.wordlist .ok { background: rgba(52,211,153,.15); border-color: rgba(52,211,153,.45); color: #a7f3d0; }
+.wordlist .no { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.4); color: #fca5a5; text-decoration: line-through; }
+.wordlist .nil { color: var(--muted); }

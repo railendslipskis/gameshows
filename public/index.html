@@ -41,6 +41,19 @@
   .rungs { position: absolute; left: 26px; bottom: 22px; display: flex; gap: 6px; }
   .rungs span { padding: 6px 10px; border-radius: 999px; font: 600 12px var(--display); color: var(--gold); border: 1px solid var(--line-2); background: rgba(0,0,0,.3); }
   .rungs span:first-child { border-color: var(--gold); }
+
+  /* Ilustrācija: Alias laukums ar figūriņām */
+  .path { position: absolute; inset: 24px 26px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .path i { border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); position: relative; }
+  .path i.sp { background: color-mix(in srgb, var(--gold), transparent 85%); border-color: color-mix(in srgb, var(--gold), transparent 55%); }
+  .path b { position: absolute; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+  .die { position: absolute; right: 30px; bottom: 22px; width: 44px; height: 44px; border-radius: 10px; background: #5fe08a; color: var(--ink); display: flex; align-items: center; justify-content: center;
+    font: 600 22px var(--display); box-shadow: inset 0 -4px 0 rgba(0,0,0,.15), 0 8px 18px rgba(0,0,0,.35); transform: rotate(-12deg); }
+  /* Ilustrācija: vārda kartīte */
+  .wcard { position: absolute; left: 50%; top: 50%; width: 200px; padding: 16px 18px; border-radius: 14px; background: var(--text); color: var(--ink); box-shadow: var(--shadow); }
+  .wcard small { display: block; font: 700 10px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #6b6290; margin-bottom: 8px; }
+  .wcard b { font-size: 22px; letter-spacing: -.02em; }
+  .wcard.c1 { transform: translate(-80%, -55%) rotate(-8deg); opacity: .55; } .wcard.c2 { transform: translate(-30%, -45%) rotate(5deg); }
   footer { color: var(--muted); margin-top: 36px; font-size: .88rem; }
 </style>
 </head>
@@ -49,7 +62,7 @@
     <header>
       <div class="eyebrow">Ballītes spēles</div>
       <h1>Spēļu <span>vakars</span></h1>
-      <p>Spēlētāji pievienojas ar telefonu, spēle rādās uz TV. Izvēlies, ko spēlēsim.</p>
+      <p>Četras spēles vienā vietā. Spēlētāji pievienojas ar telefonu, spēle rādās uz TV.</p>
     </header>
 
     <div class="grid">
@@ -71,6 +84,24 @@
         <p>Dziesma skan arvien garākos fragmentos. Jo ātrāk uzmini nosaukumu un izpildītāju, jo vairāk punktu.</p>
         <div class="actions"><a class="main" href="/dziesmas/">Pievienoties</a><a href="/dziesmas/screen.html">TV ekrāns</a><a href="/dziesmas/host.html">Vadītājs</a></div>
       </div>
+      <div class="game" style="animation-delay:.26s">
+        <div class="art"><div class="path" id="path"></div><div class="die">+3</div></div>
+        <div>
+          <div class="eyebrow">Vārdi · komandas · laukums</div>
+          <h2>Alias</h2>
+        </div>
+        <p>Skaidro vārdus savai komandai, nesakot pašu vārdu. Ar īpašajiem lauciņiem un 18+ paketēm pieaugušo kompānijai.</p>
+        <div class="actions"><a class="main" href="/alias/">Pievienoties</a><a href="/alias/screen.html">TV ekrāns</a><a href="/alias/host.html">Vadītājs</a></div>
+      </div>
+      <div class="game" style="animation-delay:.34s">
+        <div class="art"><div class="wcard c1"><small>Darbības</small><b>Cept pankūkas</b></div><div class="wcard c2"><small>Filmas</small><b>Titāniks</b></div></div>
+        <div>
+          <div class="eyebrow">Žesti · trīs režīmi</div>
+          <h2>Mēmais šovs</h2>
+        </div>
+        <p>Rādi vārdu bez vārdiem. Klasiskais režīms, trīs raundi ar vienu vārdu kaudzi un duelis starp komandām.</p>
+        <div class="actions"><a class="main" href="/memais/">Pievienoties</a><a href="/memais/screen.html">TV ekrāns</a><a href="/memais/host.html">Vadītājs</a></div>
+      </div>
     </div>
     <footer>Vadītājam: atver TV ekrānu uz televizora un vadītāja paneli savā telefonā vai datorā.</footer>
   </div>
@@ -79,6 +110,9 @@
   const used = new Set([2, 6, 13, 19]);
   document.getElementById('mini').innerHTML = Array.from({ length: 20 }, (_, i) =>
     `<i class="${used.has(i) ? 'u' : ''}" style="animation-delay:${(i % 5) * 50 + Math.floor(i / 5) * 60}ms">${(Math.floor(i / 5) + 1) * 100}</i>`).join('');
+  // Alias laukuma ilustrācija
+  const pieces = { 3: '#ff5e7e', 9: '#4da3ff', 12: '#5fe08a' };
+  document.getElementById('path').innerHTML = Array.from({ length: 16 }, (_, i) => `<i class="${[5, 10].includes(i) ? 'sp' : ''}">${pieces[i] ? `<b style="background:${pieces[i]}"></b>` : ''}</i>`).join('');
 </script>
 </body>
 </html>

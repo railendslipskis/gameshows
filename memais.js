@@ -1,0 +1,177 @@
+// 🎭 Mēmais šovs — aktieris telefonā redz vārdu un rāda to bez vārdiem.
+// Režīmi: classic (klasiskais), three (trīs raundi ar vienu vārdu kaudzi), duel (divi aktieri vienlaikus).
+const { createRoom, shuffle } = require('./party');
+const { MEM } = require('./words');
+
+const MODES = {
+  classic: { name: 'Klasiskais', desc: 'Aktieris rāda, viņa komanda min. Grūtāki vārdi — vairāk punktu.' },
+  three: { name: 'Trīs raundi', desc: 'Viena vārdu kaudze trīs reizes: 1) skaidro ar vārdiem, 2) tikai viens vārds, 3) tikai rāda.' },
+  duel: { name: 'Duelis', desc: 'Divu komandu aktieri rāda vienu vārdu vienlaikus. Punktu saņem ātrākā komanda.' },
+};
+const STAGES = [
+  { name: '1. raunds — skaidro', rule: 'Skaidro ar vārdiem, bet nesaki pašu vārdu.' },
+  { name: '2. raunds — viens vārds', rule: 'Drīkst pateikt tikai VIENU vārdu.' },
+  { name: '3. raunds — tikai rāda', rule: 'Bez vārdiem — tikai žesti un mīmika.' },
+];
+
+module.exports = function setupMemais({ ioServer, HOST_PIN }) {
+  const room = createRoom(ioServer, '/memais', { HOST_PIN });
+  const settings = { mode: 'classic', roundSeconds: 60, roundsPerTeam: 3, threeWords: 30, packs: MEM.map((p) => p.id) };
+  const G = { phase: 'lobby', turn: 0, rot: {}, pool: [], deck: [], pile: [], stage: 0, round: null, winner: null };
+  // phase: lobby | ready | round | review | stage (trīs raundu starpbrīdis) | end
+
+  const teamAt = (i) => room.teams[((i % room.teams.length) + room.teams.length) % room.teams.length];
+  function pickActor(team) {
+    const all = room.members(team.id).filter((id) => room.players[id].connected);
+    const m = all.length ? all : room.members(team.id);
+    if (!m.length) return null;
+    const i = (G.rot[team.id] || 0) % m.length;
+    G.rot[team.id] = i + 1;
+    return m[i];
+  }
+  function buildPool() {
+    G.pool = shuffle(MEM.filter((p) => settings.packs.includes(p.id)).flatMap((p) => p.words.map((w) => ({ w, level: p.level, cat: p.name }))));
+  }
+  function draw() {
+    if (settings.mode === 'three') return G.pile.pop() || null;
+    if (!G.pool.length) buildPool();
+    return G.pool.pop() || null;
+  }
+  const totalTurns = () => settings.roundsPerTeam * room.teams.length;
+
+  function prepareTurn() {
+    const team = teamAt(G.turn);
+    const R = { teamId: team.id, actor: pickActor(team), word: null, words: [], seconds: settings.mode === 'three' ? Math.min(settings.roundSeconds, 45) : settings.roundSeconds };
+    if (settings.mode === 'duel') {
+      const vs = teamAt(G.turn + 1);
+      Object.assign(R, { vsTeamId: vs.id, vsActor: pickActor(vs) });
+    }
+    G.round = R;
+    G.phase = 'ready';
+  }
+  function startRound() {
+    if (G.phase !== 'ready') return;
+    G.round.word = draw();
+    if (!G.round.word) return;
+    G.phase = 'round';
+    room.startTimer(G.round.seconds, timeUp);
+    room.fx('start');
+  }
+  function timeUp() {
+    room.fx('timeup');
+    // trīs raundos neizmantotais vārds atgriežas kaudzē
+    if (settings.mode === 'three' && G.round.word) G.pile.unshift(G.round.word);
+    G.round.word = null;
+    G.phase = 'review';
+  }
+  function pts(e) { return e.ok ? (settings.mode === 'three' ? 1 : e.level) : 0; }
+  function confirmReview() {
+    for (const e of G.round.words) if (e.ok) { const t = room.team(e.team); if (t) t.score += pts(e); }
+    G.round.applied = true;
+    G.turn++;
+    if (settings.mode === 'three') {
+      if (!G.pile.length) { G.phase = G.stage >= 2 ? 'end' : 'stage'; if (G.phase === 'end') finish(); return; }
+      return prepareTurn();
+    }
+    if (G.turn >= totalTurns()) return finish();
+    prepareTurn();
+  }
+  function finish() {
+    room.clearTimer();
+    G.phase = 'end'; room.locked = false;
+    G.winner = [...room.teams].sort((a, b) => b.score - a.score)[0]?.id;
+    room.fx('fanfare');
+  }
+
+  room.snapshot = (forHost) => {
+    const R = G.round;
+    return {
+      phase: G.phase,
+      settings,
+      modes: MODES,
+      stages: STAGES,
+      stage: G.stage,
+      packs: MEM.map((p) => ({ id: p.id, name: p.name, level: p.level, count: p.words.length })),
+      teams: room.publicTeams(),
+      unassigned: room.unassigned(),
+      turn: G.turn, totalTurns: totalTurns(),
+      pileLeft: G.pile.length, deckSize: G.deck.length,
+      round: R && {
+        teamId: R.teamId, actor: R.actor, actorName: room.players[R.actor]?.name || null,
+        vsTeamId: R.vsTeamId, vsActor: R.vsActor, vsActorName: room.players[R.vsActor]?.name || null,
+        seconds: R.seconds,
+        // kategoriju un grūtību TV drīkst rādīt (palīdz minētājiem), pašu vārdu — tikai vadītājs
+        cat: R.word?.cat || null, level: R.word?.level || null,
+        word: forHost ? R.word?.w : null,
+        count: R.words.filter((e) => e.ok).length,
+        words: forHost || G.phase === 'review' ? R.words : null,
+      },
+      winner: G.winner,
+      timer: room.timer(),
+    };
+  };
+  room.private = (pid) => {
+    const R = G.round;
+    if (!R) return { role: null };
+    const isActor = R.actor === pid || R.vsActor === pid;
+    if (isActor && ['ready', 'round'].includes(G.phase)) {
+      return { role: 'actor', side: R.actor === pid ? R.teamId : R.vsTeamId, word: G.phase === 'round' ? R.word : null };
+    }
+    const p = room.players[pid];
+    return { role: p && (p.teamId === R.teamId || p.teamId === R.vsTeamId) ? 'guesser' : 'watcher' };
+  };
+
+  room.onConnection = (socket, { hostOn }) => {
+    const actorSide = () => { const R = G.round; const id = socket.data.playerId; return R && id ? (R.actor === id ? R.teamId : R.vsActor === id ? R.vsTeamId : null) : null; };
+    const act = (ev, fn) => socket.on(ev, (...a) => { const side = socket.data.isHost ? 'host' : actorSide(); if (!side) return; fn(side, ...a); room.broadcast(); });
+
+    act('mem:start', () => startRound());
+    // Uzminēts: klasiskajā/trīs raundos — aktiera komanda; duelī — tā komanda, kuras aktieris (vai vadītājs) nospieda
+    act('mem:ok', (side, teamId) => {
+      if (G.phase !== 'round' || !G.round.word) return;
+      const team = settings.mode === 'duel' ? (side === 'host' ? (room.team(teamId) ? teamId : null) : side) : G.round.teamId;
+      if (!team) return;
+      G.round.words.push({ ...G.round.word, ok: true, team });
+      room.fx('ok', { teamId: team });
+      G.round.word = draw();
+      if (!G.round.word) { // trīs raundos kaudze iztukšota
+        room.clearTimer(); G.phase = 'review';
+      }
+    });
+    act('mem:skip', () => {
+      if (G.phase !== 'round' || !G.round.word) return;
+      G.round.words.push({ ...G.round.word, ok: false });
+      if (settings.mode === 'three') G.pile.unshift(G.round.word);
+      G.round.word = draw();
+      room.fx('skip');
+    });
+
+    hostOn('host:settings', (s = {}) => {
+      if (G.phase !== 'lobby' && G.phase !== 'end') return;
+      if (MODES[s.mode]) settings.mode = s.mode;
+      if (Number(s.roundSeconds) >= 10) settings.roundSeconds = Math.min(300, Number(s.roundSeconds));
+      if (Number(s.roundsPerTeam) >= 1) settings.roundsPerTeam = Math.min(20, Number(s.roundsPerTeam));
+      if (Number(s.threeWords) >= 6) settings.threeWords = Math.min(120, Number(s.threeWords));
+      if (Array.isArray(s.packs)) settings.packs = s.packs.filter((id) => MEM.some((p) => p.id === id));
+    });
+    hostOn('host:start', () => {
+      if (!settings.packs.length) settings.packs = MEM.map((p) => p.id);
+      buildPool();
+      for (const t of room.teams) t.score = 0;
+      Object.assign(G, { turn: 0, rot: {}, stage: 0, winner: null });
+      if (settings.mode === 'three') { G.deck = G.pool.splice(0, settings.threeWords); G.pile = shuffle([...G.deck]); }
+      room.locked = true;
+      prepareTurn();
+    });
+    hostOn('host:startRound', startRound);
+    hostOn('host:nextActor', () => { if (G.phase === 'ready') G.round.actor = pickActor(room.team(G.round.teamId)); });
+    hostOn('host:endRound', () => { if (G.phase === 'round') { room.clearTimer(); timeUp(); } });
+    hostOn('host:toggleWord', (i) => { const e = G.round?.words[i]; if (e && G.phase === 'review') { e.ok = !e.ok; if (e.ok && !e.team) e.team = G.round.teamId; } });
+    hostOn('host:confirmReview', () => { if (G.phase === 'review') confirmReview(); });
+    hostOn('host:nextStage', () => { if (G.phase === 'stage') { G.stage++; G.pile = shuffle([...G.deck]); prepareTurn(); } });
+    hostOn('host:end', finish);
+    hostOn('host:reset', () => { room.clearTimer(); Object.assign(G, { phase: 'lobby', round: null, winner: null, pile: [], deck: [], stage: 0 }); room.locked = false; for (const t of room.teams) t.score = 0; });
+  };
+
+  return room;
+};

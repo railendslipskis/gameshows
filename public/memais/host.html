@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mēmais šovs — vadītājs</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+<link rel="stylesheet" href="/party.css">
+<style>
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .mode { text-align: left; padding: 14px 16px; border-radius: 14px; background: rgba(0,0,0,.15); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .mode b { font-size: 1rem; } .mode span { color: var(--muted); font-size: .85rem; font-weight: 500; line-height: 1.45; }
+  .mode.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); background: color-mix(in srgb, var(--gold), transparent 92%); }
+  .packs { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+  .pack { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0,0,0,.15); cursor: pointer; flex-direction: row; color: var(--text); font-size: .92rem; }
+  .pack small { color: var(--muted); margin-left: auto; font-weight: 500; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 14px; }
+  .cur-word { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; margin: 6px 0; }
+  #timerTxt { font-family: var(--display); color: var(--gold); font-size: 1.4rem; }
+</style>
+</head>
+<body>
+  <form id="login">
+    <h2>Mēmais šovs — vadītājs</h2>
+    <input id="pin" type="password" placeholder="PIN" autofocus>
+    <button class="gold">Ieiet</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+
+  <div id="app" class="hidden">
+    <section>
+      <div class="topbar">
+        <div><div class="eyebrow">Vadītāja panelis</div><h1>Mēmais šovs</h1></div>
+        <div class="row">
+          <button id="startBtn" class="gold">Sākt spēli</button>
+          <button id="endBtn">Beigt spēli</button>
+          <button id="resetBtn" class="red">Jauna spēle</button>
+        </div>
+      </div>
+      <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="links"><a href="/">← Sākums</a><a href="/memais/screen.html" target="_blank">TV ekrāns ↗</a><span>Spēlētāji: <a href="/memais/" target="_blank" id="pUrl"></a></span></div>
+      </div>
+    </section>
+
+    <section id="turnSec" class="sticky hidden">
+      <div class="row" style="justify-content:space-between"><div class="eyebrow" id="turnTitle"></div><div id="timerTxt"></div></div>
+      <div id="turnBody"></div>
+    </section>
+
+    <section id="setSec">
+      <h2>Režīms</h2>
+      <div class="modes" id="modes"></div>
+      <h2 style="margin-top:18px">Kategorijas</h2>
+      <div class="packs" id="packs"></div>
+      <div class="grid" id="settings">
+        <label>Kārtas laiks (sek.)<input data-s="roundSeconds" type="number" min="10" max="300"></label>
+        <label>Kārtas katrai komandai<input data-s="roundsPerTeam" type="number" min="1" max="20"></label>
+        <label>Vārdi kaudzē (trīs raundi)<input data-s="threeWords" type="number" min="6" max="120"></label>
+      </div>
+    </section>
+
+    <section>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Komandas</h2>
+        <div class="row"><button id="teamAdd">+ Komanda</button><button id="autoTeams">Sadalīt nejauši</button></div></div>
+      <p class="hint" style="margin:6px 0 12px">Spēlētāji paši izvēlas komandu telefonā. Aktieri mainās pēc kārtas.</p>
+      <div class="teamsgrid" id="teams"></div>
+      <div id="unassigned" class="muted" style="margin-top:8px"></div>
+    </section>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/party.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+$('pUrl').textContent = location.host + '/memais';
+const H = Party.host({ ns: '/memais', onState: render });
+const emit = H.emit;
+$('startBtn').onclick = () => emit('host:start');
+$('endBtn').onclick = () => confirm('Beigt spēli un rādīt uzvarētājus?') && emit('host:end');
+$('resetBtn').onclick = () => confirm('Sākt jaunu spēli? Punkti tiks nonullēti.') && emit('host:reset');
+$('modes').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b && !b.disabled) emit('host:settings', { mode: b.dataset.mode }); };
+$('packs').addEventListener('change', () => emit('host:settings', { packs: [...document.querySelectorAll('#packs input:checked')].map((i) => i.value) }));
+$('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: Number(el.value) }); });
+$('turnBody').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b || !b.dataset.act) return;
+  emit(b.dataset.act, b.dataset.arg !== undefined ? (isNaN(b.dataset.arg) ? b.dataset.arg : Number(b.dataset.arg)) : undefined);
+});
+
+function render(s) {
+  const ph = s.phase, R = s.round, can = ['lobby', 'end'].includes(ph);
+  const team = (id) => s.teams.find((t) => t.id === id);
+  show('startBtn', can); show('endBtn', !can);
+  const modes = Object.entries(s.modes).map(([id, m]) => `<button class="mode ${s.settings.mode === id ? 'sel' : ''}" data-mode="${id}" ${can ? '' : 'disabled'}><b>${esc(m.name)}</b><span>${esc(m.desc)}</span></button>`).join('');
+  if ($('modes').dataset.h !== modes) { $('modes').innerHTML = modes; $('modes').dataset.h = modes; }
+  const packs = s.packs.map((p) => `<label class="pack"><input type="checkbox" value="${p.id}" ${s.settings.packs.includes(p.id) ? 'checked' : ''} ${can ? '' : 'disabled'}> ${esc(p.name)}<small>${p.count} · ${'●'.repeat(p.level)}</small></label>`).join('');
+  if ($('packs').dataset.h !== packs) { $('packs').innerHTML = packs; $('packs').dataset.h = packs; }
+  document.querySelectorAll('[data-s]').forEach((el) => { if (el !== document.activeElement) el.value = s.settings[el.dataset.s]; el.disabled = !can; });
+
+  show('turnSec', !!R && !can);
+  if (!R || can) return;
+  const T = team(R.teamId);
+  $('turnTitle').innerHTML = s.settings.mode === 'duel'
+    ? `<span style="color:${T.color}">${esc(T.name)}</span> (${esc(R.actorName || '—')}) pret <span style="color:${team(R.vsTeamId).color}">${esc(team(R.vsTeamId).name)}</span> (${esc(R.vsActorName || '—')})`
+    : `<span style="color:${T.color}">${esc(T.name)}</span> · rāda ${esc(R.actorName || '—')}${s.settings.mode === 'three' ? ' · ' + esc(s.stages[s.stage].name) + ` · kaudzē ${s.pileLeft}` : ''}`;
+  let h = '';
+  if (ph === 'ready') h = `<p class="hint">Aktieris spiež „Sākt” savā telefonā. Vari sākt arī no šejienes.</p>
+    <div class="row big"><button class="gold" data-act="host:startRound">Sākt kārtu</button>${s.settings.mode !== 'duel' ? '<button data-act="host:nextActor">Cits aktieris</button>' : ''}</div>`;
+  if (ph === 'round') h = `<div class="cur-word">${esc(R.word || '')}</div><p class="hint">${esc(R.cat || '')} · uzminēti: ${R.count}</p>
+    <div class="row big">${s.settings.mode === 'duel'
+      ? `<button class="green" data-act="mem:ok" data-arg="${R.teamId}">Uzminēja ${esc(T.name)}</button><button class="green" data-act="mem:ok" data-arg="${R.vsTeamId}">Uzminēja ${esc(team(R.vsTeamId).name)}</button>`
+      : '<button class="green" data-act="mem:ok">✓ Uzminēja</button>'}<button data-act="mem:skip">Izlaist</button><button data-act="host:endRound">Beigt kārtu agrāk</button></div>`;
+  if (ph === 'review') h = `<p class="hint">Klikšķini uz vārda, lai mainītu uzminēts ↔ neuzminēts.</p>
+    <div class="wordlist">${R.words.map((e, i) => `<button class="${e.ok ? 'ok' : 'no'}" data-act="host:toggleWord" data-arg="${i}">${esc(e.w)}${e.ok && s.settings.mode === 'duel' ? ' → ' + esc(team(e.team)?.name || '') : ''}</button>`).join('') || '<span class="muted">Nav vārdu</span>'}</div>
+    <div class="row big" style="margin-top:12px"><button class="gold" data-act="host:confirmReview">Apstiprināt punktus →</button></div>`;
+  if (ph === 'stage') h = `<p class="hint">${esc(s.stages[s.stage].name)} pabeigts. Nākamais: ${esc(s.stages[s.stage + 1].name)} — ${esc(s.stages[s.stage + 1].rule)}</p>
+    <div class="row big"><button class="gold" data-act="host:nextStage">Sākt nākamo raundu</button></div>`;
+  if ($('turnBody').dataset.h !== h) { $('turnBody').innerHTML = h; $('turnBody').dataset.h = h; }
+}
+(function tick() { const t = VK.timer(); $('timerTxt').textContent = t ? Math.ceil(t.left / 1000) + ' s' : ''; requestAnimationFrame(tick); })();
+</script>
+</body>
+</html>

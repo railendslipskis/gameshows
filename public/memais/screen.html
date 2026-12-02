@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mēmais šovs — ekrāns</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/party.css">
+<style>
+  .center-view { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6vh; text-align: center; padding: 0 8vw; }
+  .center-view h2 { margin: 0; font-size: 8vh; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+  .center-view p { margin: 0; font-size: 3vh; color: var(--muted); max-width: 70vw; line-height: 1.45; }
+  .vs { display: flex; align-items: center; gap: 3vw; }
+  .vs .side { text-align: center; }
+  .vs .side h2 { color: var(--c); font-size: 6.4vh; }
+  .vs .side .who { font-size: 2.8vh; color: var(--muted); margin-top: 1vh; }
+  .vs .x { font-size: 4vh; font-weight: 800; color: var(--muted); }
+  .chip-lg { display: inline-flex; gap: 1vw; align-items: center; font-size: 2.6vh; font-weight: 700; padding: .6em 1.2em; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); }
+  .stagebar { display: flex; gap: 1vw; }
+  .stagebar span { padding: 1vh 1.6vw; border-radius: 14px; border: 1px solid var(--line-2); font-weight: 700; font-size: 2.2vh; color: var(--muted); }
+  .stagebar .on { border-color: var(--gold); color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+  .stagebar .done { opacity: .4; text-decoration: line-through; }
+
+  #roundView { display: grid; grid-template-columns: auto 1fr; gap: 6vw; align-items: center; justify-content: center; padding: 0 6vw; }
+  .rinfo h2 { margin: 1.4vh 0; font-size: 7vh; font-weight: 800; letter-spacing: -.04em; line-height: 1; color: var(--c); }
+  .rinfo .who { font-size: 3vh; color: var(--muted); }
+  .hintcard { margin-top: 3.6vh; display: inline-flex; flex-direction: column; gap: 1vh; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 2.4vh 2.4vw; animation: pop .3s both; }
+  .hintcard b { font-size: 4.4vh; font-weight: 800; letter-spacing: -.02em; }
+  .dots { display: flex; gap: .8vh; } .dots i { width: 1.6vh; height: 1.6vh; border-radius: 50%; background: var(--line-2); } .dots i.on { background: var(--gold); }
+  .countbig { margin-top: 3vh; font-size: 2.6vh; color: var(--muted); } .countbig b { font-family: var(--display); font-weight: 600; font-size: 7vh; color: var(--green); margin-right: .6vw; }
+
+  .rv-words { display: flex; flex-wrap: wrap; gap: 1.2vh; justify-content: center; max-width: 80vw; }
+  .rv-words span { font-size: 2.8vh; font-weight: 700; padding: .5em 1em; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); animation: pop .3s both; }
+  .rv-words .ok { background: rgba(52,211,153,.15); border-color: rgba(52,211,153,.45); color: #a7f3d0; }
+  .rv-words .no { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.4); color: #fca5a5; text-decoration: line-through; }
+  #sound { position: fixed; right: 12px; top: 12px; display: flex; gap: 6px; z-index: 30; }
+  #sound button { font-size: 12px; padding: .5em .8em; opacity: .35; } #sound button:hover { opacity: 1; }
+  #sound .need { opacity: 1; background: var(--gold); color: var(--ink); }
+</style>
+</head>
+<body class="tv">
+  <header><h1>Mēmais šovs</h1><span class="tag" id="tag"></span></header>
+  <main>
+    <div id="lobbyView" class="view lobby">
+      <div class="qr"><img src="/qr.svg?path=/memais/" alt="QR kods"><div class="eyebrow-tv" style="margin-top:2vh">Noskenē vai atver</div><div class="u" id="url"></div></div>
+      <div class="teams-lobby" id="teamsLobby"></div>
+    </div>
+    <div id="readyView" class="view center-view hidden"></div>
+    <div id="roundView" class="view hidden">
+      <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="45"/><circle class="fg" id="ringFg" cx="50" cy="50" r="45" stroke-dasharray="282.7" stroke-dashoffset="0"/></svg>
+        <div class="t"><b id="ringT">60</b><span>sekundes</span></div></div>
+      <div class="rinfo" id="rinfo"></div>
+    </div>
+    <div id="reviewView" class="view center-view hidden"></div>
+    <div id="endView" class="view center-view hidden">
+      <div class="eyebrow-tv">Spēle beigusies</div>
+      <h2 id="endTitle"></h2>
+      <div class="podium" id="podium"></div>
+    </div>
+  </main>
+  <footer id="teams"></footer>
+  <div id="sound"><button id="soundBtn" class="need">Ieslēgt skaņu</button><button id="fs">Pilnekrāns</button></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/music.js"></script>
+<script src="/party.js"></script>
+<script>
+const socket = io('/memais');
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+$('url').textContent = location.host + '/memais';
+function unlock() { VK.unlockAudio(); Music.resume(); $('soundBtn').classList.remove('need'); $('soundBtn').textContent = 'Skaņa'; }
+document.addEventListener('click', unlock, { once: true });
+$('soundBtn').onclick = unlock; $('fs').onclick = () => { unlock(); document.documentElement.requestFullscreen?.(); };
+
+let S = null, prevPhase = null;
+socket.on('connect', () => socket.emit('screen:join'));
+socket.on('fx', (f) => {
+  const snd = { ok: 'correct', skip: 'wrong', timeup: 'timeup', fanfare: 'fanfare', start: 'open' }[f.type];
+  if (snd) VK.play(snd);
+  if (f.type === 'ok') { VK.flash('ok'); const el = document.querySelector(`.team[data-id="${f.teamId}"]`); if (el) VK.restart(el, 'bump'); }
+});
+
+const stagebar = (s) => s.settings.mode === 'three' ? `<div class="stagebar">${s.stages.map((x, i) => `<span class="${i === s.stage ? 'on' : i < s.stage ? 'done' : ''}">${esc(x.name)}</span>`).join('')}</div>` : '';
+socket.on('state', (s) => {
+  S = s; VK.setTimer(s.timer);
+  const ph = s.phase, R = s.round;
+  const team = (id) => s.teams.find((t) => t.id === id);
+  show('lobbyView', ph === 'lobby'); show('readyView', ph === 'ready' || ph === 'stage'); show('roundView', ph === 'round');
+  show('reviewView', ph === 'review'); show('endView', ph === 'end');
+  Music.settings({ on: true, volume: 0.4 });
+  Music.setMood(ph === 'lobby' ? 'lobby' : ph === 'end' ? 'end' : ph === 'round' ? null : 'board');
+  const mode = s.modes[s.settings.mode];
+  $('tag').textContent = ph === 'lobby' ? mode.name : ph === 'end' ? '' : s.settings.mode === 'three' ? `${mode.name} · kaudzē ${s.pileLeft + (R?.word || R?.cat ? 1 : 0)}` : `${mode.name} · kārta ${Math.min(s.turn + 1, s.totalTurns)}/${s.totalTurns}`;
+
+  if (ph === 'lobby') $('teamsLobby').innerHTML = Party.lobbyTeams(s) + `<div class="unassigned" style="margin-top:1vh">${esc(mode.desc)}</div>`;
+  if (ph === 'ready') {
+    const T = team(R.teamId);
+    const rule = s.settings.mode === 'three' ? s.stages[s.stage].rule : s.settings.mode === 'duel' ? 'Abi aktieri rāda vienu un to pašu vārdu. Punktu saņem komanda, kas uzmin pirmā!' : 'Rādi bez vārdiem un skaņām. Grūtāki vārdi — vairāk punktu.';
+    $('readyView').innerHTML = `${stagebar(s)}<div class="eyebrow-tv">Nākamie</div>
+      ${s.settings.mode === 'duel'
+        ? `<div class="vs"><div class="side" style="--c:${T.color}"><h2>${esc(T.name)}</h2><div class="who">${esc(R.actorName || '—')}</div></div><div class="x">pret</div><div class="side" style="--c:${team(R.vsTeamId).color}"><h2>${esc(team(R.vsTeamId).name)}</h2><div class="who">${esc(R.vsActorName || '—')}</div></div></div>`
+        : `<h2 style="color:${T.color}">${esc(T.name)}</h2><p>Rāda <b style="color:var(--text)">${esc(R.actorName || '—')}</b></p>`}
+      <p>${esc(rule)}</p><div class="chip-lg">Aktieris spiež „Sākt” savā telefonā</div>`;
+  }
+  if (ph === 'stage') {
+    const next = s.stages[s.stage + 1];
+    $('readyView').innerHTML = `${stagebar(s)}<div class="eyebrow-tv">Raunds pabeigts</div><h2>Tie paši vārdi — jauni noteikumi!</h2>
+      <p><b style="color:var(--gold)">${esc(next.name)}:</b> ${esc(next.rule)}</p><div class="chip-lg">Vadītājs sāks nākamo raundu</div>`;
+  }
+  if (ph === 'round') {
+    const T = team(R.teamId);
+    document.body.style.setProperty('--c', T.color);
+    const lvl = R.level || 0;
+    $('rinfo').innerHTML = (s.settings.mode === 'duel'
+      ? `<div class="eyebrow-tv">Duelis</div><h2><span style="color:${T.color}">${esc(T.name)}</span> <span style="color:var(--muted);font-size:.5em">pret</span> <span style="color:${team(R.vsTeamId).color}">${esc(team(R.vsTeamId).name)}</span></h2><div class="who">Rāda ${esc(R.actorName || '')} un ${esc(R.vsActorName || '')}</div>`
+      : `<div class="eyebrow-tv">${s.settings.mode === 'three' ? esc(s.stages[s.stage].name) : 'Rāda ' + esc(R.actorName || '')}</div><h2>${esc(T.name)}</h2><div class="who">${s.settings.mode === 'three' ? esc(s.stages[s.stage].rule) : 'Miniet!'}</div>`)
+      + (R.cat ? `<div class="hintcard"><span class="eyebrow-tv">Kategorija</span><b>${esc(R.cat)}</b>${s.settings.mode !== 'three' ? `<div class="dots">${[1, 2, 3].map((i) => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>` : '')
+      + `<div class="countbig"><b>${R.count}</b>uzminēti</div>`;
+  }
+  if (ph === 'review') {
+    const T = team(R.teamId);
+    $('reviewView').innerHTML = `<div class="eyebrow-tv">Kārtas rezultāts${s.settings.mode === 'duel' ? '' : ' · ' + esc(T.name)}</div>
+      <div class="rv-words">${R.words.map((e, i) => `<span class="${e.ok ? 'ok' : 'no'}" style="animation-delay:${i * 40}ms${e.ok && e.team ? ';border-color:' + team(e.team)?.color : ''}">${esc(e.w)}</span>`).join('') || '<span>Neviens vārds</span>'}</div>
+      <p>Vadītājs pārbauda un apstiprina punktus</p>`;
+  }
+  if (ph === 'end' && prevPhase !== 'end') {
+    const top = [...s.teams].sort((a, b) => b.score - a.score).slice(0, 3);
+    $('endTitle').innerHTML = `Uzvar <span style="color:${team(s.winner)?.color}">${esc(team(s.winner)?.name || '')}</span>`;
+    $('podium').innerHTML = [[top[1], 2], [top[0], 1], [top[2], 3]].filter(([t]) => t).map(([t, n]) => `<div class="step p${n}" style="--c:${t.color}"><div class="nm">${esc(t.name)}</div><div class="scv">${t.score}</div><div class="blk">${n}</div></div>`).join('');
+    setTimeout(() => VK.confetti(160), 2200);
+  }
+  $('teams').innerHTML = ph === 'lobby' ? '' : Party.scoreboard(s, { activeId: R && !['end'].includes(ph) ? R.teamId : null });
+  prevPhase = ph;
+});
+
+(function tick() {
+  const t = VK.timer();
+  if (t && t.total && S && S.phase === 'round') {
+    const f = t.left / t.total;
+    $('ringFg').style.strokeDashoffset = 282.7 * (1 - f);
+    $('ringT').textContent = Math.ceil(t.left / 1000);
+    $('ring').classList.toggle('low', t.left < 10000);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+// Kopīgs "kodols" komandu spēlēm (Alias, Mēmais šovs):
+// spēlētāju pievienošanās, komandas, vadītāja pieeja, taimeris un stāvokļa izsūtīšana.
+const crypto = require('crypto');
+
+const COLORS = ['#ff5e7e', '#4da3ff', '#ffd04d', '#5fe08a', '#c77dff', '#ff9f43', '#3ee0d0', '#ff7ad9'];
+const str = (v) => (v == null ? '' : String(v).trim());
+const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
+  const io = ioServer.of(ns);
+  const room = {
+    io,
+    teams: teams.map((name, i) => ({ id: 't' + i, name, color: COLORS[i], score: 0 })),
+    players: {},          // id -> { id, token, name, teamId, connected }
+    order: [],
+    teamSeq: teams.length,
+    locked: false,        // spēles laikā komandas nevar dzēst
+    snapshot: () => ({}), // spēle aizvieto
+    private: () => null,  // personīga informācija konkrētam spēlētājam (piem., vārds skaidrotājam)
+    onConnection: () => {},
+    onTeamsChanged: () => {},
+  };
+
+  room.members = (teamId) => room.order.filter((id) => room.players[id].teamId === teamId);
+  room.team = (id) => room.teams.find((t) => t.id === id);
+  room.publicTeams = () => room.teams.map((t) => ({ ...t, members: room.members(t.id).map((id) => ({ id, name: room.players[id].name, connected: room.players[id].connected })) }));
+  room.unassigned = () => room.order.filter((id) => !room.players[id].teamId).map((id) => ({ id, name: room.players[id].name }));
+
+  // ---------- Taimeris ----------
+  let timer = null;
+  room.clearTimer = () => { if (timer) clearTimeout(timer.h); timer = null; };
+  room.startTimer = (sec, onEnd) => {
+    room.clearTimer();
+    timer = { end: Date.now() + sec * 1000, total: sec * 1000, h: setTimeout(() => { timer = null; onEnd(); room.broadcast(); }, sec * 1000) };
+  };
+  room.timer = () => timer && { remaining: Math.max(0, timer.end - Date.now()), total: timer.total };
+
+  room.fx = (type, extra = {}) => io.to('public').to('host').emit('fx', { type, ...extra });
+  room.broadcast = () => {
+    io.to('public').emit('state', room.snapshot(false));
+    io.to('host').emit('state', room.snapshot(true));
+    for (const s of io.sockets.values()) if (s.data.playerId) s.emit('private', room.private(s.data.playerId));
+  };
+
+  io.on('connection', (socket) => {
+    socket.on('screen:join', () => { socket.join('public'); socket.data.isScreen = true; socket.emit('state', room.snapshot(false)); });
+
+    // ----- Spēlētājs -----
+    socket.on('player:join', ({ name, token } = {}, cb = () => {}) => {
+      name = str(name).slice(0, 20);
+      let p = token && Object.values(room.players).find((x) => x.token === token);
+      if (!p) {
+        if (!name) return cb({ error: 'Ievadi vārdu' });
+        if (Object.values(room.players).some((x) => x.name.toLowerCase() === name.toLowerCase())) return cb({ error: 'Šāds vārds jau ir aizņemts' });
+        p = { id: crypto.randomBytes(4).toString('hex'), token: crypto.randomBytes(16).toString('hex'), name, teamId: null, connected: true };
+        room.players[p.id] = p; room.order.push(p.id);
+      }
+      p.connected = true;
+      socket.data.playerId = p.id;
+      socket.join('public');
+      cb({ id: p.id, token: p.token, name: p.name });
+      room.onTeamsChanged();
+      room.broadcast();
+    });
+    socket.on('player:team', (teamId) => {
+      const p = room.players[socket.data.playerId];
+      if (!p || !room.team(teamId)) return;
+      p.teamId = teamId;
+      room.onTeamsChanged();
+      room.broadcast();
+    });
+    socket.on('disconnect', () => {
+      const id = socket.data.playerId;
+      if (id && room.players[id] && ![...io.sockets.values()].some((s) => s !== socket && s.data.playerId === id)) {
+        room.players[id].connected = false; room.broadcast();
+      }
+    });
+
+    // ----- Vadītājs -----
+    socket.on('host:auth', (pin, cb = () => {}) => {
+      if (String(pin) !== HOST_PIN) return cb({ error: 'Nepareizs PIN' });
+      socket.data.isHost = true; socket.join('host');
+      cb({ ok: true });
+      socket.emit('state', room.snapshot(true));
+    });
+    const hostOn = (ev, fn) => socket.on(ev, (...a) => { if (!socket.data.isHost) return; fn(...a); room.broadcast(); });
+
+    hostOn('host:teamAdd', () => {
+      if (room.teams.length >= COLORS.length) return;
+      const used = new Set(room.teams.map((t) => t.color));
+      room.teams.push({ id: 't' + room.teamSeq++, name: `Komanda ${room.teams.length + 1}`, color: COLORS.find((c) => !used.has(c)), score: 0 });
+      room.onTeamsChanged();
+    });
+    hostOn('host:teamRename', ({ id, name }) => { const t = room.team(id); if (t && str(name)) t.name = str(name).slice(0, 24); });
+    hostOn('host:teamRemove', (id) => {
+      if (room.teams.length <= 2 || room.locked) return;
+      room.teams = room.teams.filter((t) => t.id !== id);
+      for (const p of Object.values(room.players)) if (p.teamId === id) p.teamId = null;
+      room.onTeamsChanged();
+    });
+    hostOn('host:teamScore', ({ id, delta }) => { const t = room.team(id); if (t) t.score += Number(delta) || 0; });
+    hostOn('host:movePlayer', ({ id, teamId }) => { const p = room.players[id]; if (p) { p.teamId = room.team(teamId) ? teamId : null; room.onTeamsChanged(); } });
+    hostOn('host:autoTeams', () => {
+      shuffle([...room.order]).forEach((id, i) => { room.players[id].teamId = room.teams[i % room.teams.length].id; });
+      room.onTeamsChanged();
+    });
+    hostOn('host:kick', (id) => {
+      for (const s of io.sockets.values()) if (s.data.playerId === id) { s.emit('kicked'); s.data.playerId = null; }
+      delete room.players[id]; room.order = room.order.filter((x) => x !== id);
+      room.onTeamsChanged();
+    });
+
+    room.onConnection(socket, { hostOn, me: () => room.players[socket.data.playerId] });
+  });
+
+  return room;
+}
+
+module.exports = { createRoom, shuffle, str, COLORS };

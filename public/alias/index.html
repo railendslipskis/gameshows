@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Alias</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/party.css">
+</head>
+<body class="phone">
+  <form id="join" class="center-box">
+    <div class="eyebrow">Pievienoties spēlei</div>
+    <h1>Alias</h1>
+    <p class="muted">Ievadi savu vārdu — tas parādīsies uz TV ekrāna.</p>
+    <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off" autofocus>
+    <button class="gold">Tālāk</button>
+    <div id="err"></div>
+  </form>
+  <div id="pick" class="center-box hidden">
+    <div class="eyebrow">Gandrīz gatavs</div>
+    <h1>Izvēlies komandu</h1>
+    <div class="teams" id="teamList"></div>
+  </div>
+  <div id="game" class="hidden">
+    <div class="card"><div><div class="tn" id="tName"></div><div class="who" id="who"></div></div><div class="pts" id="tScore">0</div></div>
+    <div id="status"></div>
+    <div class="stage" id="stage"></div>
+    <div id="lb"></div>
+    <button class="link" id="changeTeam">Mainīt komandu</button>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/party.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = VK.esc;
+let lastKey = null, lastWord = null;
+const ph = Party.phone({ ns: '/alias', tokenKey: 'al_token', render });
+const emit = (e, d) => { ph.socket.emit(e, d); navigator.vibrate?.(30); };
+const SP = (S, id) => id && S.specials[id];
+
+function render(S, P, team) {
+  const R = S.round, ph_ = S.phase;
+  const tName = (id) => S.teams.find((t) => t.id === id)?.name || '';
+  const sp = R && SP(S, R.special);
+  let key = ph_, html = '', st = '';
+
+  if (ph_ === 'lobby') st = 'Gaidām, kad vadītājs sāks spēli…';
+  else if (ph_ === 'end') { st = 'Spēle beigusies!'; html = `<div class="biglabel">${S.winner === team.id ? 'Jūs uzvarējāt!' : 'Uzvarēja ' + esc(tName(S.winner))}</div>`; key += S.winner; }
+  else if (ph_ === 'ready') {
+    if (P.role === 'explainer') {
+      key = 'ready-me' + R.special;
+      html = `<div class="biglabel">Tu skaidro!</div>
+        ${sp ? `<div class="wordcard" style="padding:16px"><div class="cat">Īpašais lauciņš</div><div class="w" style="font-size:24px">${sp.icon} ${esc(sp.name)}</div><div class="lvl">${esc(sp.desc)}</div></div>` : ''}
+        <p class="rolehint">Kad visi gatavi, spied „Sākt”. Telefonā redzēsi vārdus — skaidro tos savai komandai, nesakot pašu vārdu.</p>
+        <button class="gold startbtn" id="go">Sākt kārtu</button>`;
+    } else {
+      st = R.teamId === team.id ? `Skaidros ${R.explainerName || '…'} — gatavojieties minēt!` : `Nākamie: ${tName(R.teamId)} (${R.explainerName || '…'})`;
+      key = 'ready' + R.explainer;
+    }
+  } else if (ph_ === 'round') {
+    if (P.role === 'explainer') {
+      key = 'round-me';
+      st = '';
+      html = `<div class="ptimer" id="ptimer"></div>
+        <div class="wordcard"><div class="cat">${sp ? esc(sp.icon + ' ' + sp.name) : 'Skaidro'}</div><div class="w" id="word"></div></div>
+        ${R.special === 'all'
+          ? `<div class="teambtns">${S.teams.map((t) => `<button data-team="${t.id}" style="--tc:${t.color}">${esc(t.name)}</button>`).join('')}</div><button class="red" id="skip" style="width:100%;padding:18px">Izlaist (−${S.settings.skipPenalty})</button>`
+          : `<div class="bigbtns"><button class="no" id="skip">✕ Izlaist</button><button class="yes" id="ok">✓ Uzminēja</button></div>`}`;
+    } else {
+      st = R.special === 'all' ? 'Visi pret visiem — miniet visi!' : R.teamId === team.id ? 'Miniet!' : `${tName(R.teamId)} min…`;
+      key = 'round' + st; html = `<div class="ptimer" id="ptimer"></div>`;
+    }
+  } else if (ph_ === 'last') {
+    if (P.role === 'explainer') {
+      key = 'last-me';
+      html = `<div class="wordcard"><div class="cat">Pēdējais vārds — min visi</div><div class="w">${esc(P.word || '')}</div></div>
+        <p class="rolehint">Kura komanda uzminēja?</p>
+        <div class="teambtns">${S.teams.map((t) => `<button data-last="${t.id}" style="--tc:${t.color}">${esc(t.name)}</button>`).join('')}</div>
+        <button id="noone" style="width:100%">Neviens neuzminēja</button>`;
+    } else { st = 'Laiks beidzies! Pēdējo vārdu var minēt visi!'; key = 'last'; }
+  } else if (ph_ === 'review') { st = 'Pārbaudām vārdus — skaties TV'; key = 'review'; }
+  else if (ph_ === 'move') { st = 'Figūriņas virzās…'; key = 'move'; }
+
+  if ($('status').textContent !== st) $('status').textContent = st;
+  if (key !== lastKey) {
+    lastKey = key; lastWord = null;
+    $('stage').innerHTML = html;
+    if ($('go')) $('go').onclick = () => emit('alias:start');
+    if ($('ok')) $('ok').onclick = () => emit('alias:ok');
+    if ($('skip')) $('skip').onclick = () => emit('alias:skip');
+    if ($('noone')) $('noone').onclick = () => emit('alias:last', null);
+    $('stage').querySelectorAll('[data-team]').forEach((b) => (b.onclick = () => emit('alias:ok', b.dataset.team)));
+    $('stage').querySelectorAll('[data-last]').forEach((b) => (b.onclick = () => emit('alias:last', b.dataset.last)));
+  }
+  // vārda maiņa ar mazu animāciju
+  if ($('word') && P.word !== lastWord) { lastWord = P.word; $('word').textContent = P.word || ''; VK.restart($('word').parentElement, 'pop'); }
+}
+
+(function tick() {
+  const t = VK.timer(), el = document.getElementById('ptimer');
+  if (el) el.textContent = t ? Math.ceil(t.left / 1000) : '';
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

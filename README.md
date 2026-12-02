@@ -1,6 +1,6 @@
 # 🎉 Spēļu vakars
 
-Sākuma lapa (`/`) ir spēļu izvēle: **🧠 Viktorīna** (Jeopardy stilā) un **🎵 Uzmini dziesmu** (komandu spēle ar dziesmu fragmentiem).
+Sākuma lapa (`/`) ir spēļu izvēle: **🧠 Viktorīna** (Jeopardy stilā), **🎵 Uzmini dziesmu**, **🗣️ Alias** un **🎭 Mēmais šovs**. Visām spēlēm ir viens vadītāja PIN.
 
 ## 🧠 Viktorīna
 
@@ -68,6 +68,38 @@ Kad izmaiņas saglabātas, tās uzreiz redzamas spēlē.
 5. TV ekrānā spied **Pieslēgties Spotify**. Vajag Premium kontu.
 
 Ja TV pārlūks neatbalsta Spotify atskaņošanu, ekrāna iestatījumos var izvēlēties citu Spotify ierīci, piemēram, datoru vai skaļruni. Dziesmām var izmantot arī savus mp3 failus.
+
+## 🗣️ Alias
+
+Adreses: spēlētāji `/alias/`, TV `/alias/screen.html`, vadītājs `/alias/host.html`.
+
+**Kārta:**
+- Skaidrotājs telefonā redz vārdus un spiež **✓ Uzminēja** (+1) vai **✕ Izlaist** (−1).
+- TV rāda taimeri un rezultātu.
+- Kad laiks beidzies, pēdējo vārdu var minēt visas komandas.
+
+**Pēc kārtas:**
+- Vadītājs pārbauda vārdus, un var labot kļūdas.
+- Uz TV ripo kauliņi komandu krāsās, un figūriņas virzās pa laukumu.
+- Uzvar komanda, kas pirmā sasniedz finišu.
+
+**Īpašie lauciņi:** ⚡ ātrā kārta (30 s), 🤐 tikai žesti, ✏️ zīmēšana, 🔄 visi pret visiem, ✖2 dubulti punkti.
+
+**Vārdu paketes:** viegli, vidēji, grūti, Latvija, filmas, ballīte, **pikanti (18+)** un **pikanti ar rupjībām (18+)**. Paketes vadītājs izvēlas pirms spēles.
+
+## 🎭 Mēmais šovs
+
+Adreses: spēlētāji `/memais/`, TV `/memais/screen.html`, vadītājs `/memais/host.html`.
+
+Aktieris telefonā redz vārdu un rāda to bez vārdiem. TV rāda kategoriju, grūtību un taimeri. Režīmi:
+- **Klasiskais:** min aktiera komanda, un punkti ir atkarīgi no grūtības (1–3).
+- **Trīs raundi:** viena vārdu kaudze tiek izspēlēta trīs reizes:
+  1. skaidro ar vārdiem;
+  2. drīkst teikt tikai vienu vārdu;
+  3. tikai rāda.
+- **Duelis:** divu komandu aktieri vienlaikus rāda vienu vārdu, un punktu saņem ātrākā komanda.
+
+Kategorijas: dzīvnieki, darbības, sports, profesijas, filmas, slaveni cilvēki, izteicieni.
 
 ## Palaist lokāli
 ```bash

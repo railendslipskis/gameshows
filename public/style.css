@@ -48,16 +48,13 @@ button {
   background: var(--surface-2);
   transition: background .15s, border-color .15s, transform .1s, opacity .15s;
 }
-button:hover:not(:disabled) { background: rgba(255, 255, 255, .13); border-color: var(--line-2); }
+@media (hover: hover) { button:hover:not(:disabled) { filter: brightness(1.15); border-color: var(--line-2); } }
 button:active:not(:disabled) { transform: scale(.97); }
 button:disabled { opacity: .35; cursor: default; }
 button:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 button.gold { background: var(--gold); color: var(--ink); border-color: transparent; }
-button.gold:hover:not(:disabled) { background: color-mix(in srgb, var(--gold), white 15%); }
 button.green { background: rgba(52, 211, 153, .15); color: #7ef0c4; border-color: rgba(52, 211, 153, .4); }
-button.green:hover:not(:disabled) { background: rgba(52, 211, 153, .25); }
 button.red { background: rgba(248, 113, 113, .12); color: #fca5a5; border-color: rgba(248, 113, 113, .35); }
-button.red:hover:not(:disabled) { background: rgba(248, 113, 113, .22); }
 
 /* ---- Ievade ---- */
 input, textarea, select {
