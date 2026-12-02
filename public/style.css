@@ -1,14 +1,14 @@
 :root {
-  --bg: #2a0866;
-  --bg-2: #4a0ea8;
-  --panel: #3d0f8f;
+  --bg: #0a3320;
+  --bg-2: #14583a;
+  --panel: #0f4a2c;
   --panel-2: #5a1cc4;
   --tile: #8a2cf5;
   --tile-hi: #9d45ff;
   --tile-used: #3a1180;
   --gold: #ffd0a0;
   --text: #ffffff;
-  --muted: #c3a8f0;
+  --muted: #b3d6c2;
   --display: "Oswald", "Bebas Neue", Impact, "Arial Narrow", sans-serif;
   --green: #2ecc71;
   --red: #e74c3c;
@@ -32,7 +32,7 @@ button.green { background: var(--green); color: #04220f; font-weight: 700; }
 button.red { background: var(--red); font-weight: 700; }
 button.gold { background: var(--gold); color: #2a0866; font-weight: 700; }
 input, textarea {
-  font: inherit; color: var(--text); background: #22064f; border: 2px solid var(--panel-2);
+  font: inherit; color: var(--text); background: #062619; border: 2px solid var(--panel-2);
   border-radius: var(--radius); padding: .6em .8em; width: 100%;
 }
 input:focus, textarea:focus { outline: none; border-color: var(--gold); }
@@ -56,7 +56,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--gold); }
   background: linear-gradient(180deg, var(--tile-hi), var(--tile));
   color: var(--gold); font-family: var(--display); font-weight: 700;
   display: flex; align-items: center; justify-content: center; border-radius: 999px;
-  box-shadow: inset 0 -4px 10px rgba(40, 0, 100, .35), 0 4px 14px rgba(20, 0, 60, .4);
+  box-shadow: inset 0 -4px 10px rgba(40, 0, 100, .35), 0 4px 14px rgba(0, 22, 12, .4);
   transition: opacity .4s, transform .4s;
 }
 .cell.used { background: var(--tile-used); color: transparent; box-shadow: none; opacity: .45; }
@@ -96,9 +96,9 @@ input:focus, textarea:focus { outline: none; border-color: var(--gold); }
 body::before {
   content: ""; position: fixed; inset: -30%; z-index: -1; pointer-events: none;
   background:
-    radial-gradient(circle at 20% 30%, rgba(157, 69, 255, .35), transparent 25%),
-    radial-gradient(circle at 80% 70%, rgba(255, 94, 168, .18), transparent 25%),
-    radial-gradient(circle at 60% 20%, rgba(94, 226, 255, .12), transparent 20%);
+    radial-gradient(circle at 20% 30%, rgba(46, 204, 113, .22), transparent 25%),
+    radial-gradient(circle at 80% 70%, rgba(255, 208, 160, .10), transparent 25%),
+    radial-gradient(circle at 60% 20%, rgba(94, 226, 200, .12), transparent 20%);
   animation: drift 24s ease-in-out infinite alternate;
 }
 @keyframes drift { to { transform: translate(6%, -4%) rotate(8deg) scale(1.1); } }

@@ -11,7 +11,7 @@
   body { display: flex; flex-direction: column; height: 100vh; padding: 1.2vh 1.2vw; gap: 1.2vh; overflow: hidden; }
   header { text-align: center; font-family: var(--display); font-weight: 700; color: var(--gold);
     font-size: 6.5vh; letter-spacing: .06em; text-transform: uppercase; line-height: 1.1;
-    text-shadow: 0 3px 12px rgba(20,0,60,.5); }
+    text-shadow: 0 3px 12px rgba(0, 22, 12,.5); }
   main { flex: 1; min-height: 0; position: relative; padding: 0 1vw; }
   footer .score { font-size: 2.2vh; min-width: 10vw; transition: transform .3s; }
   footer .score.flash-up { animation: flashUp 1s; }
@@ -29,15 +29,15 @@
   #lobby .names span { background: rgba(138, 44, 245, .45); padding: .3em .9em; border-radius: 999px; animation: grow .3s; }
 
   .card { background: linear-gradient(180deg, var(--tile-hi), var(--tile) 60%, var(--panel-2)); border-radius: 40px;
-    box-shadow: 0 10px 40px rgba(20,0,60,.6); padding: 3vh 5vw; text-align: center; gap: 2.5vh; }
+    box-shadow: 0 10px 40px rgba(0, 22, 12,.6); padding: 3vh 5vw; text-align: center; gap: 2.5vh; }
   .card.anim { animation: grow .35s ease-out; }
   @keyframes grow { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
   .meta { font-size: 3.5vh; color: var(--gold); font-family: var(--display); text-transform: uppercase; letter-spacing: 2px; }
-  .qtext { font-size: 6vh; font-weight: 800; line-height: 1.25; text-shadow: 0 3px 10px rgba(20,0,60,.6); }
+  .qtext { font-size: 6vh; font-weight: 800; line-height: 1.25; text-shadow: 0 3px 10px rgba(0, 22, 12,.6); }
   .qtext.small { font-size: 4.5vh; }
   .media img, .media video { height: 38vh; width: auto; max-width: 80vw; object-fit: contain; border-radius: 16px; box-shadow: 0 6px 24px rgba(0,0,0,.4); }
   .answer { font-size: 7vh; color: var(--gold); font-family: var(--display); font-weight: 700; text-transform: uppercase;
-    text-shadow: 0 3px 10px rgba(20,0,60,.6); animation: grow .3s; }
+    text-shadow: 0 3px 10px rgba(0, 22, 12,.6); animation: grow .3s; }
   .pill { font-size: 5vh; background: var(--gold); color: #2a0866; padding: .2em 1.2em; border-radius: 999px;
     font-family: var(--display); font-weight: 700; animation: grow .25s ease-out; }
   .open { font-size: 3.5vh; color: #7dffb0; font-weight: 800; animation: pulse 1s infinite; }
@@ -45,16 +45,16 @@
   .card .timerbar { width: 60%; height: 1.4vh; }
 
   .big { font-family: var(--display); font-weight: 700; text-transform: uppercase; color: var(--gold);
-    font-size: 13vh; line-height: 1; text-shadow: 0 6px 20px rgba(20,0,60,.6); }
+    font-size: 13vh; line-height: 1; text-shadow: 0 6px 20px rgba(0, 22, 12,.6); }
   .big.spin { animation: ddspin 1.2s ease-out; }
   @keyframes ddspin { from { transform: scale(0) rotate(-540deg); } to { transform: scale(1) rotate(0); } }
   .sub { font-size: 4vh; }
   .chips { display: flex; flex-wrap: wrap; gap: 1.2vh; justify-content: center; font-size: 3vh; }
-  .chips span { background: rgba(20,0,60,.35); padding: .3em .9em; border-radius: 999px; }
+  .chips span { background: rgba(0, 22, 12,.35); padding: .3em .9em; border-radius: 999px; }
   .chips span.done { background: #2ecc71; color: #04220f; }
 
   .results { display: flex; flex-wrap: wrap; gap: 2vh; justify-content: center; }
-  .res { background: rgba(20,0,60,.4); border-radius: 24px; padding: 1.6vh 2.4vw; min-width: 18vw; border: 4px solid transparent; animation: grow .3s; }
+  .res { background: rgba(0, 22, 12,.4); border-radius: 24px; padding: 1.6vh 2.4vw; min-width: 18vw; border: 4px solid transparent; animation: grow .3s; }
   .res.shown { border-color: var(--gold); }
   .res .nm { font-size: 3vh; font-weight: 700; }
   .res .an { font-size: 4vh; font-family: var(--display); color: var(--gold); margin: .5vh 0; }
