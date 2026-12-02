@@ -136,7 +136,13 @@ function auth(pin, silent) {
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     if (L) return;
     const restored = await VK.syncBoard(socket, r.updatedAt, 'songs', 'host:saveLibrary');
-    socket.emit('host:getLibrary', (lib) => { load(lib); if (restored) toast('Serveris bija restartējies — saraksts atjaunots no šīs ierīces ✔'); });
+    socket.emit('host:getLibrary', async (lib) => {
+      load(lib);
+      if (restored) toast('Serveris bija restartējies — saraksts atjaunots no šīs ierīces ✔');
+      // Ja jaunajā sarakstā nav Spotify Client ID, bet vecajā kopijā šajā pārlūkā ir — paņem to automātiski
+      const old = await VK.backupLoad('songs');
+      if (!L.spotifyClientId && old?.spotifyClientId) { L.spotifyClientId = old.spotifyClientId; renderAll(); save(); toast('Spotify Client ID paņemts no iepriekšējās kopijas ✔'); }
+    });
   });
 }
 $('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
