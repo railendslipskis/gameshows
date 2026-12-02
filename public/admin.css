@@ -1,0 +1,55 @@
+/* Kopīgais stils vadītāja un redaktora paneļiem */
+body { padding: 20px 20px 60px; font-size: 15px; }
+#login { max-width: 340px; margin: 16vh auto; display: flex; flex-direction: column; gap: 12px; text-align: center; animation: fadeUp .4s both; }
+#login h2 { font-size: 1.5rem; }
+#app { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+section { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 18px 20px; animation: fadeUp .35s both; }
+h1, h2 { margin: 0; font-family: var(--ui); font-weight: 750; letter-spacing: -.02em; color: var(--text); }
+h1 { font-size: 1.25rem; }
+h2 { font-size: 1.1rem; margin-bottom: 12px; }
+h2 .muted, h2 span.muted { font-weight: 500; letter-spacing: 0; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.muted { font-size: .92em; }
+.hint { color: var(--muted); font-size: .86rem; line-height: 1.55; }
+.ok { color: var(--green); } .err, .bad { color: var(--red); }
+.msg { min-height: 1.2em; }
+details summary { cursor: pointer; color: var(--muted); font-size: .9rem; }
+details summary:hover { color: var(--text); }
+label { display: flex; flex-direction: column; gap: 6px; font-size: .82rem; font-weight: 600; color: var(--muted); }
+label.inline { flex-direction: row; align-items: center; gap: 8px; }
+
+/* Augšējā josla */
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.topbar .links { display: flex; gap: 14px; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
+.topbar .links a { color: var(--text); text-decoration: none; opacity: .8; }
+.topbar .links a:hover { opacity: 1; text-decoration: underline; }
+.bar { position: sticky; top: 0; z-index: 10; margin: -20px -20px 16px; padding: 12px 20px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap;
+  background: color-mix(in srgb, var(--bg), transparent 12%); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.bar .sp { flex: 1; }
+.bar a { color: var(--muted); text-decoration: none; font-size: .9rem; } .bar a:hover { color: var(--text); }
+
+/* Pašreizējā kārta — pielīp augšā */
+.sticky { position: sticky; top: 10px; z-index: 5; background: color-mix(in srgb, var(--panel), transparent 4%); border-color: var(--line-2);
+  box-shadow: var(--shadow); backdrop-filter: blur(12px); }
+
+/* Tabulas */
+table { width: 100%; border-collapse: collapse; }
+th { text-align: left; color: var(--muted); font-weight: 600; font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; padding: 6px 6px; }
+td { padding: 8px 6px; border-top: 1px solid var(--line); vertical-align: middle; }
+tr { animation: fadeUp .25s both; }
+
+/* Sīkie elementi */
+.badge { display: inline-block; background: color-mix(in srgb, var(--gold), transparent 80%); color: var(--gold); border-radius: 999px; padding: 3px 9px;
+  font-size: .72rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.chip { display: inline-flex; align-items: center; gap: 6px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px;
+  padding: 3px 4px 3px 12px; margin: 3px; font-size: .9rem; }
+.chip.off { opacity: .45; }
+.chip select { width: auto; font-size: .8rem; padding: 3px 6px; border-radius: 999px; }
+.chip button { padding: 2px 7px; font-size: .75rem; border-radius: 999px; }
+.icon { padding: .45em .6em; font-size: .9rem; }
+.big button { font-size: 1rem; padding: .8em 1.2em; }
+#toast { position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--ink); font-weight: 600; font-size: .92rem;
+  padding: 11px 18px; border-radius: 12px; box-shadow: var(--shadow); z-index: 20; animation: toastIn .3s both; }
+@keyframes toastIn { from { transform: translate(-50%, 16px); opacity: 0; } }
+.progress { height: 6px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; margin-top: 10px; }
+.progress div { height: 100%; background: var(--green); width: 0; transition: width .2s; }

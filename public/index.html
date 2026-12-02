@@ -4,69 +4,81 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Spēļu vakars</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 <style>
-  body { min-height: 100dvh; padding: 0 16px 40px; }
-  header { text-align: center; padding: 6vh 0 3vh; }
-  h1 { font-family: var(--display); color: var(--gold); text-transform: uppercase; letter-spacing: .05em;
-    font-size: clamp(40px, 8vw, 84px); margin: 0; line-height: 1; text-shadow: 0 4px 18px rgba(20,0,60,.6); animation: pop .7s cubic-bezier(.2,.9,.3,1.3) both; }
-  header p { color: var(--muted); font-size: 1.15em; margin: 22px 0 0; animation: fadeUp .6s .3s both; }
+  body { min-height: 100dvh; padding: 0 20px 48px; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header { padding: 9vh 0 5vh; animation: fadeUp .5s both; }
+  h1 { margin: 10px 0 12px; font-size: clamp(40px, 7vw, 76px); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
+  h1 span { color: var(--gold); }
+  header p { color: var(--muted); font-size: 1.1rem; margin: 0; max-width: 520px; line-height: 1.5; }
 
-  .grid { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; }
-  .game { position: relative; border-radius: 24px; padding: 22px; display: flex; flex-direction: column; gap: 10px;
-    background: rgba(20, 0, 60, .45); border: 2px solid rgba(157, 69, 255, .35); animation: fadeUp .5s both; overflow: hidden; }
-  .game.live { background: linear-gradient(160deg, var(--tile-hi), var(--tile) 55%, var(--panel-2)); border-color: transparent;
-    box-shadow: 0 12px 40px rgba(20,0,60,.6); }
-  .game .ic { font-size: 44px; line-height: 1; }
-  .game h2 { font-family: var(--display); font-weight: 700; color: var(--gold); text-transform: uppercase; margin: 0; font-size: 1.6em; letter-spacing: .03em; }
-  .game.live h2 { font-size: 2.4em; }
-  .game p { margin: 0; color: #e8defa; line-height: 1.4; }
-  .game.soon { opacity: .8; }
-  .game.soon p { color: var(--muted); }
-  .badge { position: absolute; top: 16px; right: 16px; font-size: .8em; font-weight: 700; padding: 4px 10px; border-radius: 999px; }
-  .badge.soon { background: rgba(255,255,255,.1); color: var(--muted); }
-  .badge.live { background: #7dffb0; color: #04220f; animation: pulse 1.6s infinite; }
-  @keyframes pulse { 50% { opacity: .6; } }
-  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 8px; }
-  .actions a { text-decoration: none; border-radius: 999px; padding: .75em 1.4em; font-weight: 700; background: rgba(20, 0, 60, .4); color: #fff;
-    transition: transform .12s, filter .15s; }
-  .actions a:hover { filter: brightness(1.2); transform: translateY(-2px); }
-  .actions a.main { background: var(--gold); color: #2a0866; font-size: 1.15em; }
-  footer { text-align: center; color: var(--muted); margin-top: 30px; font-size: .9em; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 18px; }
+  .game { position: relative; border-radius: 24px; padding: 26px; display: flex; flex-direction: column; gap: 14px; overflow: hidden;
+    background: var(--surface); border: 1px solid var(--line); animation: fadeUp .5s both; transition: border-color .2s, transform .2s; }
+  .game:hover { border-color: var(--line-2); transform: translateY(-2px); }
+  .art { height: 150px; border-radius: 16px; background: rgba(0,0,0,.22); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .game h2 { margin: 6px 0 0; font-size: 1.7rem; font-weight: 800; letter-spacing: -.03em; }
+  .game p { margin: 0; color: var(--muted); line-height: 1.55; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .actions a { text-decoration: none; border-radius: 10px; padding: .75em 1.1em; font-weight: 600; font-size: .95rem; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--line); transition: background .15s; }
+  .actions a:hover { background: rgba(255,255,255,.13); }
+  .actions a.main { background: var(--gold); color: var(--ink); border-color: transparent; }
+
+  /* Ilustrācija: mini laukums */
+  .mini-board { position: absolute; inset: 22px 26px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; }
+  .mini-board i { border-radius: 999px; background: linear-gradient(180deg, var(--tile-hi), var(--tile)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+    display: flex; align-items: center; justify-content: center; font: 600 13px var(--display); color: var(--gold); font-style: normal; animation: pop .4s both; }
+  .mini-board i.u { background: var(--tile-used); box-shadow: inset 0 0 0 1px var(--line); color: transparent; }
+  /* Ilustrācija: plate */
+  .disc { position: absolute; width: 190px; height: 190px; right: 30px; top: -20px; border-radius: 50%;
+    background: radial-gradient(circle, var(--gold) 0 14%, #140c2c 14.5% 16%, #0d0a14 16.5% 100%),
+      repeating-radial-gradient(circle, rgba(255,255,255,.05) 0 1px, transparent 1px 4px);
+    box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: spin 6s linear infinite; }
+  .disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 40deg, rgba(255,255,255,.1) 55deg, transparent 75deg 220deg, rgba(255,255,255,.06) 235deg, transparent 255deg); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .rungs { position: absolute; left: 26px; bottom: 22px; display: flex; gap: 6px; }
+  .rungs span { padding: 6px 10px; border-radius: 999px; font: 600 12px var(--display); color: var(--gold); border: 1px solid var(--line-2); background: rgba(0,0,0,.3); }
+  .rungs span:first-child { border-color: var(--gold); }
+  footer { color: var(--muted); margin-top: 36px; font-size: .88rem; }
 </style>
 </head>
 <body>
-  <header>
-    <h1>🎉 Spēļu vakars</h1>
-    <p>Izvēlies spēli — spēlētāji pievienojas ar telefonu, spēle rādās uz TV</p>
-  </header>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Ballītes spēles</div>
+      <h1>Spēļu <span>vakars</span></h1>
+      <p>Spēlētāji pievienojas ar telefonu, spēle rādās uz TV. Izvēlies, ko spēlēsim.</p>
+    </header>
 
-  <div class="grid" id="grid"></div>
-  <footer>Vadītājam: atver TV ekrānu uz televizora un vadītāja paneli savā telefonā</footer>
-
+    <div class="grid">
+      <div class="game" style="animation-delay:.1s">
+        <div class="art"><div class="mini-board" id="mini"></div></div>
+        <div>
+          <div class="eyebrow">Jautājumi · kategorijas</div>
+          <h2>Viktorīna</h2>
+        </div>
+        <p>Izvēlies kategoriju un vērtību, spied pogu pirmais un atbildi. Ar divkāršām likmēm, finālu un apbalvošanu.</p>
+        <div class="actions"><a class="main" href="/jeopardy/">Pievienoties</a><a href="/jeopardy/screen.html">TV ekrāns</a><a href="/jeopardy/host.html">Vadītājs</a></div>
+      </div>
+      <div class="game" style="animation-delay:.18s">
+        <div class="art"><div class="disc"></div><div class="rungs"><span>2s</span><span>5s</span><span>10s</span><span>20s</span></div></div>
+        <div>
+          <div class="eyebrow">Mūzika · komandas vai individuāli</div>
+          <h2>Uzmini dziesmu</h2>
+        </div>
+        <p>Dziesma skan arvien garākos fragmentos. Jo ātrāk uzmini nosaukumu un izpildītāju, jo vairāk punktu.</p>
+        <div class="actions"><a class="main" href="/dziesmas/">Pievienoties</a><a href="/dziesmas/screen.html">TV ekrāns</a><a href="/dziesmas/host.html">Vadītājs</a></div>
+      </div>
+    </div>
+    <footer>Vadītājam: atver TV ekrānu uz televizora un vadītāja paneli savā telefonā vai datorā.</footer>
+  </div>
 <script>
-const GAMES = [
-  {
-    live: true, ic: '🧠', name: 'Viktorīna',
-    desc: 'Jeopardy stila spēle: izvēlies kategoriju un vērtību, spied pogu pirmais un atbildi. Divkāršās likmes, fināls un apbalvošana.',
-    links: [['📱 Pievienoties spēlei', '/jeopardy/', 'main'], ['📺 TV ekrāns', '/jeopardy/screen.html'], ['🎤 Vadītājs', '/jeopardy/host.html']],
-  },
-  {
-    live: true, ic: '🎵', name: 'Uzmini dziesmu',
-    desc: 'Komandu spēle: dziesma skan arvien garākos fragmentos — 2, 5, 10, 20 sekundes. Jo ātrāk komanda uzmin nosaukumu un izpildītāju, jo vairāk punktu.',
-    links: [['📱 Pievienoties spēlei', '/dziesmas/', 'main'], ['📺 TV ekrāns', '/dziesmas/screen.html'], ['🎤 Vadītājs', '/dziesmas/host.html']],
-  },
-];
-
-document.getElementById('grid').innerHTML = GAMES.map((g, i) => `
-  <div class="game ${g.live ? 'live' : 'soon'}" style="animation-delay:${0.15 + i * 0.07}s">
-    <span class="badge ${g.live ? 'live' : 'soon'}">${g.live ? '● Spēlējama' : 'Drīzumā'}</span>
-    <div class="ic">${g.ic}</div>
-    <h2>${g.name}</h2>
-    <p>${g.desc}</p>
-    ${g.links ? `<div class="actions">${g.links.map(([t, h, c]) => `<a href="${h}" class="${c || ''}">${t}</a>`).join('')}</div>` : ''}
-  </div>`).join('');
+  // mini laukums ilustrācijai
+  const used = new Set([2, 6, 13, 19]);
+  document.getElementById('mini').innerHTML = Array.from({ length: 20 }, (_, i) =>
+    `<i class="${used.has(i) ? 'u' : ''}" style="animation-delay:${(i % 5) * 50 + Math.floor(i / 5) * 60}ms">${(Math.floor(i / 5) + 1) * 100}</i>`).join('');
 </script>
 </body>
 </html>

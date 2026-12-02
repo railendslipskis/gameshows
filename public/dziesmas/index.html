@@ -4,55 +4,66 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Uzmini dziesmu</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 <style>
-  body { display: flex; flex-direction: column; min-height: 100dvh; padding: 12px 16px; user-select: none; --c: var(--gold); }
-  h1 { color: var(--gold); margin: 0 0 8px; font-family: var(--display); text-transform: uppercase; }
-  .center-box { margin: auto; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; text-align: center; animation: fadeUp .5s both; }
-  #err { color: #ff7b7b; min-height: 1.2em; }
-  .teams { display: flex; flex-direction: column; gap: 10px; }
-  .teams button { border: 4px solid var(--tc); background: rgba(20,0,60,.4); padding: 1em; border-radius: 18px; text-align: left; display: flex; justify-content: space-between; align-items: center; animation: fadeUp .4s both; }
-  .teams button b { color: var(--tc); font-family: var(--display); font-size: 1.5em; text-transform: uppercase; }
-  .teams button.sel { background: var(--tc); } .teams button.sel b, .teams button.sel span { color: #1a0b3a; }
+  body { display: flex; flex-direction: column; min-height: 100dvh; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); user-select: none; --c: var(--gold); }
+  h1 { margin: 4px 0 2px; font-size: 2rem; font-weight: 800; letter-spacing: -.03em; }
+  .center-box { margin: auto; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px; animation: fadeUp .4s both; }
+  .center-box p { margin: 0 0 8px; }
+  #err { color: var(--red); min-height: 1.2em; font-size: .9rem; }
+  .teams { display: flex; flex-direction: column; gap: 10px; margin-top: 8px; }
+  .teams button { display: flex; justify-content: space-between; align-items: center; text-align: left; padding: 16px 18px; border-radius: 14px;
+    background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--tc); animation: fadeUp .35s both; }
+  .teams button b { color: var(--tc); font-size: 1.2rem; font-weight: 800; }
+  .teams button span { color: var(--muted); font-size: .9rem; }
+  .teams button.sel { background: color-mix(in srgb, var(--tc), transparent 82%); border-color: var(--tc); }
 
-  #game { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-  .card { width: 100%; border-radius: 18px; padding: 10px 16px; display: flex; justify-content: space-between; align-items: center; background: rgba(20,0,60,.45); border: 3px solid var(--c); animation: fadeUp .5s both; }
-  .card .tn { font-family: var(--display); color: var(--c); font-size: 1.5em; text-transform: uppercase; line-height: 1; }
-  .card .who { color: var(--muted); font-size: .9em; }
-  .card .pts { font-family: var(--display); color: var(--gold); font-size: 2.4em; line-height: 1; }
-  #status { min-height: 2.6em; text-align: center; font-size: 1.15em; font-weight: 700; display: flex; align-items: center; }
-  #status.chg { animation: fadeUp .35s both; }
+  #game { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 12px; animation: fadeUp .4s both; }
+  .card { width: 100%; border-radius: 16px; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center;
+    background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--c); }
+  .card .tn { color: var(--c); font-size: 1.15rem; font-weight: 800; letter-spacing: -.01em; }
+  .card .who { color: var(--muted); font-size: .82rem; margin-top: 2px; }
+  .card .pts { font-family: var(--display); font-weight: 600; color: var(--text); font-size: 2.3rem; line-height: 1; }
+  #status { min-height: 2.8em; text-align: center; font-size: 1.02rem; font-weight: 600; line-height: 1.4; display: flex; align-items: center; justify-content: center; }
+  #status.chg { animation: fadeUp .3s both; }
   .stage { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
-  #buzzBtn { width: min(70vw, 40dvh); aspect-ratio: 1; border-radius: 50%; font-family: var(--display); font-size: clamp(28px, 9vw, 52px); letter-spacing: 2px;
-    background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c), white 35%), var(--c)); color: #1a0b3a;
-    box-shadow: 0 10px 0 color-mix(in srgb, var(--c), black 45%), 0 14px 30px rgba(0,0,0,.5); transition: transform .05s; }
-  #buzzBtn:active:not(:disabled) { transform: translateY(8px); box-shadow: 0 2px 0 color-mix(in srgb, var(--c), black 45%); }
-  #buzzBtn:disabled { background: radial-gradient(circle at 35% 30%, #6a5a8f, #3a2d5c); box-shadow: 0 10px 0 #1e1538; opacity: 1; color: #9b8fc0; }
-  #buzzBtn.ready { animation: readyPulse 1s ease-in-out infinite; }
-  @keyframes readyPulse { 50% { transform: scale(1.05); } }
-  form.ans { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; animation: pop .45s both; }
-  form.ans h2 { margin: 0; text-align: center; font-family: var(--display); color: var(--c); text-transform: uppercase; }
-  form.ans input { font-size: 1.2em; }
+
+  #buzzBtn { position: relative; width: min(68vw, 38dvh); aspect-ratio: 1; border-radius: 50%; border: 0;
+    font: 800 clamp(26px, 8vw, 44px)/1 var(--ui); letter-spacing: .08em; color: var(--ink);
+    background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--c), white 25%), var(--c) 60%, color-mix(in srgb, var(--c), black 15%));
+    box-shadow: 0 0 0 10px color-mix(in srgb, var(--c), transparent 85%), 0 0 0 22px color-mix(in srgb, var(--c), transparent 93%),
+      inset 0 -8px 18px rgba(0,0,0,.15), 0 18px 40px rgba(0,0,0,.35); transition: transform .08s; }
+  #buzzBtn:active:not(:disabled) { transform: scale(.95); }
+  #buzzBtn:disabled { background: radial-gradient(circle at 50% 35%, #574f78, #3d3660 60%, #2f2a4c); color: rgba(255,255,255,.4); opacity: 1;
+    box-shadow: 0 0 0 10px rgba(255,255,255,.03), inset 0 -8px 18px rgba(0,0,0,.2), 0 18px 40px rgba(0,0,0,.3); }
+  #buzzBtn.ready { animation: readyPulse 1.1s ease-in-out infinite; }
+  @keyframes readyPulse { 50% { box-shadow: 0 0 0 16px color-mix(in srgb, var(--c), transparent 75%), 0 0 0 34px color-mix(in srgb, var(--c), transparent 90%), inset 0 -8px 18px rgba(0,0,0,.15), 0 18px 40px rgba(0,0,0,.35); } }
+
+  form.ans { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; animation: pop .35s both; }
+  form.ans h2 { margin: 0 0 4px; text-align: center; font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; color: var(--c); }
+  form.ans input { font-size: 1.1rem; }
   .timerbar { width: 100%; }
-  .result { text-align: center; font-size: 1.2em; animation: pop .4s both; }
-  .result .big { font-family: var(--display); font-size: 2.4em; color: var(--gold); }
-  #lb { width: 100%; background: rgba(20,0,60,.4); border-radius: 14px; padding: 6px 12px; }
-  #lb .r { display: flex; justify-content: space-between; padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,.07); }
-  #lb .r b { font-family: var(--display); }
-  .link { background: none; color: var(--muted); text-decoration: underline; padding: 0; font-size: .9em; }
+  .result { text-align: center; font-size: 1.05rem; line-height: 1.5; animation: pop .35s both; }
+  .result .big { font-size: 2rem; font-weight: 800; letter-spacing: -.02em; color: var(--gold); margin-top: 8px; }
+  #lb { width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 4px 14px; }
+  #lb .r { display: flex; justify-content: space-between; padding: 8px 2px; font-size: .95rem; font-weight: 600; }
+  #lb .r + .r { border-top: 1px solid var(--line); }
+  #lb .r b { font-family: var(--display); font-weight: 600; color: var(--text); }
+  .link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 4px; font-size: .85rem; font-weight: 500; }
 </style>
 </head>
 <body>
   <form id="join" class="center-box">
-    <h1>🎵 Uzmini dziesmu</h1>
-    <p class="muted">Ievadi savu vārdu</p>
+    <div class="eyebrow">Pievienoties spēlei</div>
+    <h1>Uzmini dziesmu</h1>
+    <p class="muted">Ievadi savu vārdu — tas parādīsies uz TV ekrāna.</p>
     <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off" autofocus>
     <button class="gold">Tālāk</button>
     <div id="err"></div>
   </form>
 
   <div id="pick" class="center-box hidden">
+    <div class="eyebrow">Gandrīz gatavs</div>
     <h1>Izvēlies komandu</h1>
     <div class="teams" id="teamList"></div>
   </div>
@@ -111,7 +122,7 @@ function render() {
   const inPick = picking || !team;
   show('pick', inPick); show('game', !inPick);
   if (inPick) {
-    $('teamList').innerHTML = S.teams.map((t) => `<button data-id="${t.id}" class="${team?.id === t.id ? 'sel' : ''}" style="--tc:${t.color}"><b>${esc(t.name)}</b><span>${t.members.length} 👤</span></button>`).join('');
+    $('teamList').innerHTML = S.teams.map((t) => `<button data-id="${t.id}" class="${team?.id === t.id ? 'sel' : ''}" style="--tc:${t.color}"><b>${esc(t.name)}</b><span>${t.members.length} ${t.members.length === 1 ? 'spēlētājs' : 'spēlētāji'}</span></button>`).join('');
     return;
   }
   document.body.style.setProperty('--c', team.color);
@@ -132,18 +143,18 @@ function render() {
   if (ph === 'round' && myBuzz && !R.answer) {
     key = 'form' + S.roundNo + R.log.length;
     const k = R.known || {};
-    html = `<form class="ans" id="ansForm"><h2>🎤 ${solo ? 'Tava' : 'Jūsu'} atbilde!</h2>
-      ${R.need.title ? '<input id="aTitle" placeholder="Dziesmas nosaukums" autocomplete="off" maxlength="80">' : `<div class="result">✔ Dziesma jau uzminēta: <b>${esc(k.title)}</b></div><input id="aTitle" type="hidden">`}
-      ${R.need.artist ? '<input id="aArtist" placeholder="Izpildītājs" autocomplete="off" maxlength="80">' : `<div class="result">✔ Izpildītājs jau uzminēts: <b>${esc(k.artist)}</b></div><input id="aArtist" type="hidden">`}
+    html = `<form class="ans" id="ansForm"><h2>${solo ? 'Tava' : 'Jūsu'} atbilde</h2>
+      ${R.need.title ? '<input id="aTitle" placeholder="Dziesmas nosaukums" autocomplete="off" maxlength="80">' : `<div class="result">✓ Dziesma jau uzminēta: <b>${esc(k.title)}</b></div><input id="aTitle" type="hidden">`}
+      ${R.need.artist ? '<input id="aArtist" placeholder="Izpildītājs" autocomplete="off" maxlength="80">' : `<div class="result">✓ Izpildītājs jau uzminēts: <b>${esc(k.artist)}</b></div><input id="aArtist" type="hidden">`}
       <div class="timerbar" id="tb"><div></div></div>
       <button class="gold">Iesniegt atbildi</button></form>`;
   } else if (ph === 'reveal' || ph === 'end') {
     key = 'rev' + S.roundNo + ph;
     html = ph === 'end' ? `<div class="result"><div class="big">${rankText(team)}</div></div>`
-      : `<div class="result">🎵 <b>${esc(R?.song?.title || '')}</b><br>${esc(R?.song?.artist || '')}${R?.titleBy === team.id ? '<div class="big">+ punkti! 🎉</div>' : ''}</div>`;
+      : `<div class="result"><b>${esc(R?.song?.title || '')}</b><br>${esc(R?.song?.artist || '')}${R?.titleBy === team.id ? '<div class="big">+ punkti!</div>' : ''}</div>`;
   } else {
     key = 'buzz';
-    html = `<button id="buzzBtn" disabled>SPIED!</button>`;
+    html = `<button id="buzzBtn" disabled>SPIED</button>`;
   }
   if (key !== lastStageKey) {
     lastStageKey = key;
@@ -161,16 +172,16 @@ function render() {
   let st = '';
   if (ph === 'lobby') st = 'Gaidām, kad vadītājs sāks spēli…';
   else if (ph === 'round') {
-    if (myBuzz && R.answer) st = '⏳ Atbilde nosūtīta — gaidām vadītāju…';
+    if (myBuzz && R.answer) st = 'Atbilde nosūtīta — gaidām vadītāju…';
     else if (myBuzz) st = '';
-    else if (buzzedTeam) st = `🔔 ${buzzedTeam.name} atbild…`;
-    else if (R.exhausted) st = R.lastStage ? '⏳ Mēģinājumi beigušies — atklājam dziesmu…' : '⏭ Mēģinājumi beigušies — tūlīt skanēs garāks fragments!';
-    else if (locked) st = lastLog && lastLog.stage === R.stage ? `${lastLog.title || lastLog.artist ? '½ Daļēji pareizi' : '✘ Nepareizi'} — šajā fragmentā vairs minēt nevar, gaidiet nākamo.` : 'Šajā fragmentā vairs minēt nevar 🙈';
-    else if (R.stage < 0) st = '🎧 Gatavojieties klausīties…';
+    else if (buzzedTeam) st = `${buzzedTeam.name} atbild…`;
+    else if (R.exhausted) st = R.lastStage ? 'Mēģinājumi beigušies — atklājam dziesmu…' : 'Mēģinājumi beigušies — tūlīt skanēs garāks fragments';
+    else if (locked) st = lastLog && lastLog.stage === R.stage ? `${lastLog.title || lastLog.artist ? 'Daļēji pareizi' : 'Nepareizi'} — šajā fragmentā vairs minēt nevar, gaidiet nākamo.` : 'Šajā fragmentā vairs minēt nevar';
+    else if (R.stage < 0) st = 'Gatavojieties klausīties…';
     else {
       const left = [R.need.title && 'nosaukums', R.need.artist && 'izpildītājs'].filter(Boolean).join(' un ');
-      const known = [R.known?.title && `🎵 ${R.known.title}`, R.known?.artist && `🎤 ${R.known.artist}`].filter(Boolean).join(' · ');
-      st = (R.playing ? '🎵 Skan…' : 'Zināt? Spiediet!') + ` Jāmin: ${left}` + (known ? ` (jau zināms: ${known})` : '');
+      const known = [R.known?.title && `„${R.known.title}”`, R.known?.artist && `${R.known.artist}`].filter(Boolean).join(' · ');
+      st = (R.playing ? 'Skan…' : 'Zināt? Spiediet!') + ` Jāmin: ${left}` + (known ? ` (jau zināms: ${known})` : '');
     }
   } else if (ph === 'reveal') st = R.titleBy ? `Uzminēja: ${S.teams.find((t) => t.id === R.titleBy)?.name}` : 'Neviens neuzminēja';
   else if (ph === 'end') st = 'Spēle beigusies!';
@@ -181,7 +192,7 @@ function render() {
 }
 function rankText(team) {
   const r = 1 + S.teams.filter((t) => t.score > team.score).length;
-  if (r === 1) { VK.confetti(80); return '🏆 Jūs uzvarējāt!'; }
+  if (r === 1) { VK.confetti(80); return 'Jūs uzvarējāt!'; }
   return `${r}. vieta`;
 }
 

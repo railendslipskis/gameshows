@@ -4,121 +4,126 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Uzmini dziesmu — ekrāns</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
 <link rel="stylesheet" href="/style.css">
 <style>
-  body { display: flex; flex-direction: column; height: 100vh; padding: 1.5vh 2vw; gap: 1.5vh; overflow: hidden; }
-  header { display: flex; justify-content: center; align-items: baseline; gap: 2vw; font-family: var(--display); color: var(--gold); text-transform: uppercase; }
-  header h1 { margin: 0; font-size: 6vh; letter-spacing: .06em; text-shadow: 0 3px 12px rgba(20,0,60,.5); animation: fadeUp .6s both; }
-  header .rn { font-size: 3vh; color: var(--muted); }
+  body { display: flex; flex-direction: column; height: 100vh; padding: 2.2vh 2.4vw 2vh; gap: 2vh; overflow: hidden; }
+  header { display: flex; justify-content: center; align-items: center; gap: 1.4vw; animation: fadeUp .5s both; }
+  header h1 { margin: 0; font-size: 4.2vh; font-weight: 800; letter-spacing: -.01em; }
+  header .rn { font: 700 1.6vh/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted);
+    border: 1px solid var(--line-2); border-radius: 999px; padding: .7em 1.1em; }
+  header .rn:empty { display: none; }
   main { flex: 1; min-height: 0; position: relative; }
   .view { position: absolute; inset: 0; }
 
   /* Gaidīšana */
-  #lobby { display: grid; grid-template-columns: auto 1fr; gap: 4vw; align-items: center; padding: 0 2vw; }
+  #lobby { display: grid; grid-template-columns: auto 1fr; gap: 5vw; align-items: center; padding: 0 3vw; }
   #lobby .qr { text-align: center; }
-  #lobby .qr img { height: 38vh; background: #fff; border-radius: 16px; padding: 10px; animation: pop .8s both; }
-  #lobby .qr div { font-size: 3vh; margin-top: 1.5vh; }
-  .teams-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(22vw, 1fr)); gap: 2vh 2vw; align-content: center; }
-  .tl { border-radius: 24px; padding: 2vh 1.5vw; background: rgba(20,0,60,.4); border: 4px solid var(--c); animation: fadeUp .5s both; }
-  .tl h3 { margin: 0 0 1vh; font-family: var(--display); font-size: 4vh; color: var(--c); text-transform: uppercase; }
+  #lobby .qr img { height: 36vh; background: #fff; border-radius: 24px; padding: 2vh; box-shadow: var(--shadow); animation: pop .6s both; }
+  #lobby .qr div { font-size: 3vh; font-weight: 700; margin-top: 2vh; }
+  #lobby .qr div b { color: var(--gold); }
+  .teams-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(22vw, 1fr)); gap: 2vh 1.6vw; align-content: center; }
+  .tl { border-radius: 22px; padding: 2.4vh 1.8vw; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); animation: fadeUp .45s both; }
+  .tl h3 { margin: 0 0 1.4vh; font-size: 3.2vh; font-weight: 800; letter-spacing: -.01em; color: var(--c); }
   .tl .m { display: flex; flex-wrap: wrap; gap: .8vh; }
-  .tl .m span { background: rgba(255,255,255,.1); border-radius: 999px; padding: .3em .9em; font-size: 2.4vh; animation: bounceIn .5s both; }
-  .tl .m .empty { opacity: .5; background: none; }
-  .solo-list { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1.4vh; justify-content: center; }
-  .solo-list span { font-size: 3vh; font-weight: 700; padding: .4em 1.1em; border-radius: 999px; border: 4px solid var(--c); color: var(--c); background: rgba(20,0,60,.4); animation: bounceIn .5s both; }
-  .known { display: flex; flex-direction: column; gap: .8vh; font-size: 3vh; }
-  .known div { background: rgba(125,255,176,.15); border: 2px solid #7dffb0; border-radius: 14px; padding: .4em .9em; animation: pop .4s both; }
-  .known b { color: var(--gold); }
-  .attempts { font-size: 2.6vh; color: var(--muted); }
-  .countdown { font-family: var(--display); font-size: 5vh; color: var(--gold); animation: pulse 1s infinite; }
-  #unassigned { grid-column: 1 / -1; color: var(--muted); font-size: 2.4vh; text-align: center; }
+  .tl .m span { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: .35em .9em; font-size: 2.2vh; font-weight: 600; animation: bounceIn .4s both; }
+  .tl .m .empty { color: var(--muted); background: none; border-color: transparent; padding-left: 0; }
+  .solo-list { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1.2vh; }
+  .solo-list span { font-size: 2.8vh; font-weight: 700; padding: .45em 1.1em; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c), transparent 50%);
+    color: var(--c); background: color-mix(in srgb, var(--c), transparent 88%); animation: bounceIn .4s both; }
+  #unassigned { grid-column: 1 / -1; color: var(--muted); font-size: 2.2vh; }
 
   /* Kārta */
-  #round { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: 2vh; }
-  .stage-area { display: flex; align-items: center; justify-content: center; gap: 5vw; width: 100%; min-height: 0; }
-  .disc-wrap { position: relative; height: 40vh; aspect-ratio: 1; }
+  #round { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: 2.4vh; }
+  .stage-area { display: flex; align-items: center; justify-content: center; gap: 6vw; width: 100%; min-height: 0; }
+  .disc-wrap { position: relative; height: 42vh; aspect-ratio: 1; }
+  .disc-wrap::before { content: ''; position: absolute; inset: -6%; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--tile), transparent 70%), transparent 65%); }
   .disc { position: absolute; inset: 0; border-radius: 50%;
-    background: radial-gradient(circle, var(--gold) 0 13%, #1a1030 13.5% 15%, #111 15.5% 100%),
-      repeating-radial-gradient(circle, rgba(255,255,255,.06) 0 1px, transparent 1px 4px);
-    background-blend-mode: normal; box-shadow: 0 10px 40px rgba(0,0,0,.6), inset 0 0 0 6px #222; }
-  .disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 40deg, rgba(255,255,255,.12) 50deg, transparent 70deg 220deg, rgba(255,255,255,.08) 230deg, transparent 250deg); }
-  .disc .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 7vh; color: #2a0866; }
+    background: radial-gradient(circle, var(--gold) 0 13%, #140c2c 13.5% 15.5%, #0c0912 16% 100%),
+      repeating-radial-gradient(circle, rgba(255,255,255,.045) 0 1px, transparent 1px 4px);
+    box-shadow: 0 20px 50px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.06); }
+  .disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 40deg, rgba(255,255,255,.1) 55deg, transparent 75deg 220deg, rgba(255,255,255,.06) 235deg, transparent 255deg); }
+  .disc .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 800 6vh/1 var(--ui); color: var(--ink); }
   .disc.spin { animation: spin 1.8s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .cover { position: absolute; inset: 0; border-radius: 20px; background-size: cover; background-position: center; box-shadow: 0 10px 40px rgba(0,0,0,.6); animation: flipIn .8s cubic-bezier(.2,.9,.3,1.2) both; }
-  .eq { display: flex; gap: .8vh; align-items: flex-end; height: 12vh; }
-  .eq i { width: 1.6vh; background: var(--gold); border-radius: 4px; height: 20%; transition: height .1s; }
+  .cover { position: absolute; inset: 0; border-radius: 18px; background-size: cover; background-position: center; box-shadow: 0 20px 50px rgba(0,0,0,.55); animation: flipIn .7s cubic-bezier(.2,.8,.3,1.1) both; }
+  .eq { display: flex; gap: .7vh; align-items: flex-end; height: 9vh; margin-top: 1vh; }
+  .eq i { width: 1.1vh; background: color-mix(in srgb, var(--gold), transparent 15%); border-radius: 999px; height: 12%; transition: height .2s; }
   .eq.on i { animation: eq .5s ease-in-out infinite alternate; }
   .eq.on i:nth-child(2n) { animation-duration: .35s; } .eq.on i:nth-child(3n) { animation-duration: .6s; } .eq.on i:nth-child(5n) { animation-duration: .42s; }
-  @keyframes eq { from { height: 15%; } to { height: 100%; } }
+  @keyframes eq { from { height: 12%; } to { height: 100%; } }
 
   .info { min-width: 34vw; max-width: 46vw; display: flex; flex-direction: column; gap: 2vh; align-items: flex-start; }
-  .big { font-family: var(--display); font-size: 7vh; color: var(--gold); text-transform: uppercase; line-height: 1.05; }
-  .sub { font-size: 3.2vh; }
-  .pill { font-family: var(--display); font-size: 5vh; padding: .2em 1em; border-radius: 999px; background: var(--c, var(--gold)); color: #1a0b3a; position: relative; animation: bounceIn .5s both; }
-  .pill::before, .pill::after { content: ''; position: absolute; inset: 0; border-radius: 999px; border: 4px solid var(--c, var(--gold)); animation: ring 1.2s ease-out infinite; }
-  .pill::after { animation-delay: .6s; }
-  .ans { background: rgba(20,0,60,.45); border-radius: 20px; padding: 1.5vh 2vw; font-size: 3.4vh; animation: pop .4s both; }
-  .ans b { color: var(--gold); }
-  .ans .mk { margin-left: .5em; }
-  .gain { font-family: var(--display); font-size: 6vh; color: #7dffb0; animation: bounceIn .5s both; }
-  .reveal-title { font-family: var(--display); font-size: 7.5vh; color: var(--gold); text-transform: uppercase; line-height: 1.05; animation: fadeUp .6s .3s both; }
-  .reveal-artist { font-size: 4.5vh; font-weight: 700; animation: fadeUp .6s .5s both; }
-  .reveal-year { font-size: 3vh; color: var(--muted); animation: fadeUp .6s .7s both; }
-  .winner { font-size: 3.4vh; animation: bounceIn .6s .9s both; }
+  .big { font-size: 7vh; font-weight: 800; letter-spacing: -.035em; line-height: 1; }
+  .sub { font-size: 2.8vh; color: var(--muted); }
+  .pill { font-size: 4.4vh; font-weight: 800; padding: .3em 1.1em; border-radius: 999px; background: var(--c, var(--gold)); color: var(--ink); position: relative; animation: bounceIn .45s both; }
+  .pill::before, .pill::after { content: ''; position: absolute; inset: 0; border-radius: 999px; border: 2px solid var(--c, var(--gold)); animation: ring 1.4s ease-out infinite; }
+  .pill::after { animation-delay: .7s; }
+  .ans { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 1.8vh 2vw; font-size: 3vh; line-height: 1.45; animation: pop .35s both; }
+  .ans b { color: var(--text); }
+  .gain { font-family: var(--display); font-size: 6vh; color: var(--green); animation: bounceIn .45s both; }
+  .known { display: flex; flex-direction: column; gap: .8vh; font-size: 2.6vh; }
+  .known div { background: rgba(52,211,153,.12); border: 1px solid rgba(52,211,153,.45); border-radius: 12px; padding: .5em .9em; animation: pop .35s both; }
+  .known b { color: var(--text); }
+  .attempts { font: 700 1.6vh/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .countdown { font-size: 4.4vh; font-weight: 800; letter-spacing: -.02em; color: var(--gold); animation: pulse 1.2s infinite; }
+  .reveal-title { font-size: 7.5vh; font-weight: 800; letter-spacing: -.035em; line-height: 1; color: var(--gold); animation: fadeUp .5s .25s both; }
+  .reveal-artist { font-size: 4vh; font-weight: 700; animation: fadeUp .5s .4s both; }
+  .reveal-year { font: 600 2.4vh/1 var(--ui); color: var(--muted); letter-spacing: .1em; animation: fadeUp .5s .55s both; }
+  .winner { font-size: 3vh; margin-top: 1vh; padding: .5em 1em; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); animation: bounceIn .5s .75s both; }
 
-  .ladder { display: flex; gap: 1.2vw; }
-  .rung { position: relative; overflow: hidden; border-radius: 999px; padding: 1.2vh 2vw; background: rgba(20,0,60,.45); border: 3px solid rgba(255,208,160,.25);
-    text-align: center; font-family: var(--display); min-width: 11vw; transition: transform .3s, opacity .3s; }
-  .rung .s { font-size: 2.6vh; color: var(--muted); position: relative; }
-  .rung .p { font-size: 4vh; color: var(--gold); position: relative; }
-  .rung .fill { position: absolute; inset: 0; width: 0; background: rgba(255,208,160,.25); }
-  .rung.cur { border-color: var(--gold); transform: scale(1.12); box-shadow: 0 0 30px rgba(255,208,160,.4); }
-  .rung.past { opacity: .4; }
-  .timerbar { width: 40vw; height: 1.4vh; }
+  .ladder { display: flex; gap: 1vw; }
+  .rung { position: relative; overflow: hidden; border-radius: 16px; padding: 1.3vh 2vw; background: var(--surface); border: 1px solid var(--line-2);
+    text-align: center; min-width: 10vw; transition: transform .3s, opacity .3s, border-color .3s; }
+  .rung .s { font: 700 1.5vh/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); position: relative; }
+  .rung .p { font-family: var(--display); font-weight: 600; font-size: 4vh; line-height: 1.15; color: var(--text); position: relative; }
+  .rung .fill { position: absolute; inset: 0; width: 0; background: color-mix(in srgb, var(--gold), transparent 82%); }
+  .rung.cur { border-color: var(--gold); transform: translateY(-4px); box-shadow: 0 10px 24px rgba(0,0,0,.3), 0 0 0 1px var(--gold); }
+  .rung.cur .p { color: var(--gold); }
+  .rung.past { opacity: .35; }
+  .timerbar { width: 40vw; }
 
-  footer { display: flex; gap: 1.2vw; justify-content: center; flex-wrap: wrap; }
-  .team { border-radius: 20px; padding: 1vh 2vw; min-width: 14vw; text-align: center; background: rgba(20,0,60,.45); border: 4px solid var(--c); transition: transform .3s, opacity .3s; position: relative; }
-  .team .n { font-weight: 800; font-size: 2.4vh; color: var(--c); text-transform: uppercase; }
-  .team .sc { font-family: var(--display); font-size: 5vh; color: var(--gold); line-height: 1.1; }
-  .team.buzzed { transform: scale(1.1); background: var(--c); }
-  .team.buzzed .n, .team.buzzed .sc { color: #1a0b3a; }
+  footer { display: flex; gap: 1vw; justify-content: center; flex-wrap: wrap; }
+  .team { border-radius: 16px; padding: 1.2vh 1.8vw; min-width: 13vw; text-align: center; background: var(--surface); border: 1px solid var(--line);
+    border-top: 3px solid var(--c); transition: transform .3s, opacity .3s, background .3s; position: relative; }
+  .team .n { font: 700 1.7vh/1.2 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .team .sc { font-family: var(--display); font-weight: 600; font-size: 4.6vh; color: var(--text); line-height: 1.15; }
+  .team.buzzed { transform: translateY(-6px); background: var(--c); border-color: var(--c); }
+  .team.buzzed .n, .team.buzzed .sc { color: var(--ink); }
   .team.locked { opacity: .35; }
-  .team.lead::before { content: '👑'; position: absolute; top: -3vh; left: 50%; transform: translateX(-50%); font-size: 3.4vh; }
-  .team.flash-up { animation: flashUp 1s; } .team.flash-down { animation: shake .5s; }
-  @keyframes flashUp { 30% { transform: scale(1.2); box-shadow: 0 0 40px #7dffb0; } }
+  .team.lead::before { content: '👑'; position: absolute; top: -2.6vh; left: 50%; transform: translateX(-50%); font-size: 2.6vh; }
+  .team.flash-up { animation: flashUp .9s; } .team.flash-down { animation: shake .45s; }
+  @keyframes flashUp { 30% { transform: translateY(-8px); box-shadow: 0 0 0 2px var(--green); } }
 
   /* Beigas */
   #end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
-  .podium { display: flex; align-items: flex-end; gap: 2vw; }
-  .step { display: flex; flex-direction: column; align-items: center; gap: 1vh; width: 20vw; }
-  .step .nm { font-size: 4vh; font-weight: 800; color: var(--c); text-transform: uppercase; }
-  .step .scv { font-family: var(--display); color: var(--gold); font-size: 4vh; }
-  .step .blk { width: 100%; border-radius: 20px 20px 0 0; background: var(--c); display: flex; justify-content: center; padding-top: 1vh;
-    font-family: var(--display); font-size: 9vh; color: #1a0b3a; animation: rise 1s ease-out both; transform-origin: bottom; }
+  .podium { display: flex; align-items: flex-end; gap: 1.6vw; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 1vh; width: 18vw; }
+  .step .nm { font-size: 3.4vh; font-weight: 800; color: var(--c); }
+  .step .scv { font-family: var(--display); color: var(--text); font-size: 3.6vh; }
+  .step .blk { width: 100%; border-radius: 18px 18px 0 0; background: linear-gradient(180deg, color-mix(in srgb, var(--c), white 12%), var(--c));
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.35); display: flex; justify-content: center; padding-top: 1.4vh;
+    font-family: var(--display); font-size: 8vh; color: var(--ink); animation: rise 1s ease-out both; transform-origin: bottom; }
   @keyframes rise { from { transform: scaleY(0); } }
   .step.p1 .blk { height: 34vh; animation-delay: 1.4s; } .step.p2 .blk { height: 24vh; animation-delay: .8s; } .step.p3 .blk { height: 16vh; animation-delay: .3s; }
   .step.p1 .nm, .step.p1 .scv { animation: grow .4s 2.2s both; } .step.p2 .nm, .step.p2 .scv { animation: grow .4s 1.6s both; } .step.p3 .nm, .step.p3 .scv { animation: grow .4s 1.1s both; }
-  @keyframes grow { from { transform: scale(.2); opacity: 0; } }
+  @keyframes grow { from { transform: scale(.6); opacity: 0; } }
 
   /* Spotify iestatīšana */
-  #setup { position: fixed; right: 12px; top: 12px; z-index: 30; background: rgba(20,0,60,.9); border-radius: 16px; padding: 12px 14px; max-width: 380px;
-    font-size: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
-  #setup.mini { padding: 6px 10px; opacity: .35; } #setup.mini:hover { opacity: 1; }
+  #setup { position: fixed; right: 14px; top: 14px; z-index: 30; background: color-mix(in srgb, var(--panel), transparent 5%); backdrop-filter: blur(12px);
+    border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; max-width: 380px; font-size: 13px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
+  #setup.mini { padding: 7px 10px; opacity: .3; } #setup.mini:hover { opacity: 1; }
   #setup.mini .full { display: none; }
-  #setup select { font: inherit; padding: .4em; border-radius: 8px; background: #22064f; color: #fff; border: 1px solid var(--panel-2); }
-  #setup .err { color: #ff9b9b; }
-  #setup .ok { color: #7dffb0; }
+  #setup select { width: auto; font-size: 13px; padding: .4em .6em; }
+  #setup .err { color: var(--red); } #setup .ok { color: var(--green); }
   #setup .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
-  #setup button { padding: .45em .8em; }
+  #setup button { padding: .45em .8em; font-size: 12px; }
 </style>
 </head>
 <body>
   <header><h1 id="head">Uzmini dziesmu</h1><span class="rn" id="rn"></span></header>
   <main>
     <div id="lobby" class="view">
-      <div class="qr"><img src="/qr.svg?path=/dziesmas/" alt="QR kods"><div>Pievienojies: <b class="gold-text" id="url"></b></div></div>
+      <div class="qr"><img src="/qr.svg?path=/dziesmas/" alt="QR kods"><div><span class="eyebrow" style="display:block;margin-bottom:1vh">Noskenē vai atver</span><b id="url"></b></div></div>
       <div class="teams-lobby" id="teamsLobby"></div>
     </div>
     <div id="round" class="view hidden">
@@ -130,14 +135,14 @@
       <div class="timerbar hidden" id="timerbar"><div></div></div>
     </div>
     <div id="end" class="view hidden">
-      <div class="big" style="font-size:9vh">🏆 Uzvarētāji!</div>
+      <div class="eyebrow" style="font-size:2vh">Spēle beigusies</div><div class="big" style="font-size:9vh">Uzvarētāji</div>
       <div class="podium" id="podium"></div>
     </div>
   </main>
   <footer id="teams"></footer>
 
   <div id="setup">
-    <div class="row"><b>🎧 Spotify</b><span id="spState"></span><span style="flex:1"></span><button id="setupToggle">⚙</button></div>
+    <div class="row"><b>Spotify</b><span id="spState"></span><span style="flex:1"></span><button id="setupToggle">⚙</button></div>
     <div class="full" id="setupBody"></div>
   </div>
   <audio id="fileAudio" preload="auto"></audio>
@@ -330,7 +335,7 @@ socket.on('draft', () => { const t = document.getElementById('typing'); if (t) V
 function renderLobby() {
   if (S.mode === 'solo') {
     $('teamsLobby').innerHTML = `<div class="solo-list">${S.teams.map((t) => `<span style="--c:${t.color}">${esc(t.name)}</span>`).join('') || '<span style="--c:var(--muted)">Vēl neviena…</span>'}</div>
-      <div id="unassigned">👤 Katrs spēlē par sevi</div>`;
+      <div id="unassigned">Katrs spēlē par sevi</div>`;
     return;
   }
   $('teamsLobby').innerHTML = S.teams.map((t) => `
@@ -362,18 +367,18 @@ function renderRound() {
     h = `<div class="reveal-title">${esc(R.song?.title || '')}</div>
       <div class="reveal-artist">${esc(R.song?.artist || '')}</div>
       ${R.song?.year ? `<div class="reveal-year">${R.song.year}</div>` : ''}
-      <div class="winner">${by ? `🎉 Uzminēja <b style="color:${by.color}">${esc(by.name)}</b>` : '😮 Neviens neuzminēja'}</div>`;
+      <div class="winner">${by ? `Uzminēja <b style="color:${by.color}">${esc(by.name)}</b>` : 'Neviens neuzminēja'}</div>`;
   } else {
     const bz = R.buzzed && team(R.buzzed);
     if (bz) {
-      h += `<div class="pill" style="--c:${bz.color}">🔔 ${esc(bz.name)}</div>`;
+      h += `<div class="pill" style="--c:${bz.color}">${esc(bz.name)}</div>`;
       if (R.answer) {
         const j = R.judged;
-        h += `<div class="ans">🎵 Dziesma: <b>${esc(R.answer.title || '—')}</b><br>🎤 Izpildītājs: <b>${esc(R.answer.artist || '—')}</b></div>`;
-      } else h += `<div class="sub" id="typing">✍️ Raksta atbildi…</div>`;
+        h += `<div class="ans">Dziesma: <b>${esc(R.answer.title || '—')}</b><br>Izpildītājs: <b>${esc(R.answer.artist || '—')}</b></div>`;
+      } else h += `<div class="sub" id="typing">Raksta atbildi…</div>`;
     } else if (R.log.length && R.log.at(-1)) {
       const l = R.log.at(-1), t = team(l.teamId);
-      const parts = [l.need?.title !== false && `🎵 ${esc(l.answer?.title || '—')} ${l.title ? '✔' : '✘'}`, l.need?.artist !== false && `🎤 ${esc(l.answer?.artist || '—')} ${l.artist ? '✔' : '✘'}`].filter(Boolean).join('<br>');
+      const parts = [l.need?.title !== false && `Dziesma: ${esc(l.answer?.title || '—')} ${l.title ? '✓' : '✕'}`, l.need?.artist !== false && `Izpildītājs: ${esc(l.answer?.artist || '—')} ${l.artist ? '✓' : '✕'}`].filter(Boolean).join('<br>');
       h += `<div class="ans" style="border:3px solid ${t?.color}"><b style="color:${t?.color}">${esc(t?.name || '')}</b><br>${parts}</div>`;
       if (l.gained) h += `<div class="gain">+${l.gained}</div>`;
       if (R.exhausted) h += `<div class="countdown" id="cd">${R.lastStage ? 'Atklājam…' : 'Garāks fragments pēc 3…'}</div>`;
@@ -381,7 +386,7 @@ function renderRound() {
     } else if (R.stage < 0) h += `<div class="big">Gatavojieties!</div><div class="sub">Klausieties uzmanīgi…</div>`;
     else if (R.buzzOpen) h += `<div class="big">Kas tā par dziesmu?</div><div class="sub">Spiediet pogu, kad zināt!</div>`;
     const k = R.known || {};
-    if (k.title || k.artist) h += `<div class="known">${k.title ? `<div>🎵 Dziesma: <b>${esc(k.title)}</b> ✔</div>` : ''}${k.artist ? `<div>🎤 Izpildītājs: <b>${esc(k.artist)}</b> ✔</div>` : ''}</div>`;
+    if (k.title || k.artist) h += `<div class="known">${k.title ? `<div>Dziesma: <b>${esc(k.title)}</b> ✓</div>` : ''}${k.artist ? `<div>Izpildītājs: <b>${esc(k.artist)}</b> ✓</div>` : ''}</div>`;
     if (R.stage >= 0 && !R.exhausted) h += `<div class="attempts">Mēģinājums ${Math.min(R.attempts + (R.buzzed ? 1 : 0) || 1, S.attemptsPerFragment)} / ${S.attemptsPerFragment}</div>`;
     h += `<div class="eq ${R.playing ? 'on' : ''}">${'<i></i>'.repeat(14)}</div>`;
   }

@@ -4,45 +4,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Viktorīna — vadītājs</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
 <style>
-  body { padding: 16px; }
-  #login { max-width: 320px; margin: 15vh auto; display: flex; flex-direction: column; gap: 12px; text-align: center; }
-  #app { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-  section { background: rgba(20, 0, 60, .35); border-radius: 16px; padding: 14px; }
-  h2 { margin: 0 0 10px; font-family: var(--display); color: var(--gold); font-weight: 500; letter-spacing: .03em; }
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .board { height: 46vh; min-height: 300px; column-gap: 8px; row-gap: 8px; }
-  .board .cat { font-size: 14px; }
-  .board .cell { font-size: 26px; cursor: pointer; position: relative; }
-  .board .cell:hover { filter: brightness(1.25); }
-  .board .cell.used { color: rgba(255,208,160,.5); opacity: .6; }
-  .board .cell .star { position: absolute; right: 12%; top: 8%; font-size: 14px; }
-  .sticky { position: sticky; top: 8px; z-index: 5; box-shadow: 0 8px 30px rgba(10,0,40,.6); background: #3a0d85; }
-  .qtext { font-size: 1.35em; font-weight: 700; margin: 6px 0; }
-  .ans { font-size: 1.25em; color: var(--gold); }
-  .info { font-size: 1.2em; font-weight: 700; padding: 8px 0; }
-  .big button { font-size: 1.1em; padding: .8em 1.2em; }
-  #timerTxt { font-family: var(--display); color: var(--gold); font-size: 1.4em; }
-  table { width: 100%; border-collapse: collapse; }
-  td { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
-  td.sc { font-family: var(--display); color: var(--gold); font-size: 1.3em; width: 90px; }
-  td input { width: 90px; padding: .3em .5em; }
-  td button { padding: .35em .7em; }
-  .badge { background: var(--gold); color: #2a0866; border-radius: 999px; padding: 2px 8px; font-size: .8em; font-weight: 700; }
-  textarea { height: 420px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
-  #links a { color: var(--gold); }
-  .msg { min-height: 1.2em; }
-  .err { color: #ff7b7b; }
-  details summary { cursor: pointer; color: var(--gold); }
-  code { background: rgba(0,0,0,.3); padding: 1px 5px; border-radius: 4px; }
-  .ok { color: #7dffb0; } .bad { color: #ff7b7b; }
-  section:not(.hidden) { animation: fadeUp .4s both; }
-  #buzzInfo.chg { animation: bounceIn .4s both; }
-  .board .cell { transition: transform .15s, filter .15s; }
-  .board .cell:hover { transform: scale(1.05); }
-  #players tr, #finTable tr { animation: fadeUp .3s both; }
+  .board { height: 46vh; min-height: 300px; column-gap: 10px; row-gap: 10px; }
+  .board .cat { font-size: 12px; }
+  .board .cell { font-size: 24px; cursor: pointer; position: relative; transition: transform .15s, filter .15s; }
+  .board .cell:hover { transform: translateY(-2px); filter: brightness(1.12); }
+  .board .cell.used { color: color-mix(in srgb, var(--gold), transparent 60%); }
+  .board .cell .star { position: absolute; right: 14%; top: 50%; transform: translateY(-50%); width: 7px; height: 7px; border-radius: 50%; background: var(--gold); font-size: 0; }
+  .qtext { font-size: 1.3rem; font-weight: 700; margin: 8px 0 4px; letter-spacing: -.01em; }
+  .ans { font-size: 1.05rem; color: var(--gold); }
+  .info { font-size: 1rem; font-weight: 600; padding: 12px 0 10px; }
+  #buzzInfo.chg { animation: fadeUp .3s both; }
+  #timerTxt, #finTimer { font-family: var(--display); color: var(--gold); font-size: 1.4rem; }
+  td.sc { font-family: var(--display); color: var(--gold); font-size: 1.3rem; width: 90px; }
+  td input { width: 90px; padding: .4em .6em; }
+  td button { padding: .45em .75em; font-size: .85rem; }
+  .vol { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 260px; color: var(--muted); font-size: .85rem; }
 </style>
 </head>
 <body>
@@ -55,23 +34,30 @@
 
   <div id="app" class="hidden">
     <section>
-      <div class="row" style="justify-content: space-between">
-        <div id="links" class="muted">TV ekrāns: <a href="/">🏠</a> · TV ekrāns: <a href="/jeopardy/screen.html" target="_blank">/jeopardy/screen.html</a> · Spēlētāji: <a href="/jeopardy/" target="_blank" id="playerUrl"></a> · <a href="/jeopardy/editor.html" target="_blank">✏️ Jautājumu redaktors</a></div>
-        <div id="syncMsg" class="ok hidden" style="width:100%">✔ Serveris bija restartējies — jautājumi atjaunoti no šīs ierīces.</div>
+      <div class="topbar">
+        <div><div class="eyebrow">Vadītāja panelis</div><h1>Viktorīna</h1></div>
         <div class="row">
-          <button id="startBtn" class="gold">▶ Sākt spēli</button>
-          <button id="finalBtn" class="gold">🏁 Sākt finālu</button>
-          <button id="endBtn">🏆 Apbalvošana</button>
-          <button id="backBtn" class="hidden">⤺ Atpakaļ uz laukumu</button>
-          <button id="resetBtn" class="red">↺ Jauna spēle</button>
-        </div>
-        <div class="row" style="width:100%">
-          <button id="musicBtn">🎵 Mūzika: ieslēgta</button>
-          <button id="musicNext">⏭ Nākamā dziesma</button>
-          <label class="row" style="gap:6px;flex:1;max-width:320px">🔉 <input id="musicVol" type="range" min="0" max="1" step="0.05" style="padding:0"> 🔊</label>
-          <span class="muted" style="font-size:.85em">Mūzika skan TV ekrānā (tur vienreiz jāuzklikšķina, lai atļautu skaņu)</span>
+          <button id="startBtn" class="gold">Sākt spēli</button>
+          <button id="finalBtn" class="gold">Sākt finālu</button>
+          <button id="endBtn">Apbalvošana</button>
+          <button id="backBtn" class="hidden">Atpakaļ uz laukumu</button>
+          <button id="resetBtn" class="red">Jauna spēle</button>
         </div>
       </div>
+      <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <div id="links" class="links">
+          <a href="/">← Sākums</a>
+          <a href="/jeopardy/screen.html" target="_blank">TV ekrāns ↗</a>
+          <span>Spēlētāji: <a href="/jeopardy/" target="_blank" id="playerUrl"></a></span>
+          <a href="/jeopardy/editor.html" target="_blank">Jautājumu redaktors ↗</a>
+        </div>
+        <div class="row">
+          <button id="musicBtn">Mūzika: ieslēgta</button>
+          <button id="musicNext">Nākamā dziesma</button>
+          <label class="vol" title="Mūzikas skaļums TV ekrānā">Skaļums <input id="musicVol" type="range" min="0" max="1" step="0.05"></label>
+        </div>
+      </div>
+      <div id="syncMsg" class="ok hidden" style="margin-top:10px">Serveris bija restartējies — jautājumi atjaunoti no šīs ierīces.</div>
     </section>
 
     <!-- Pašreizējais jautājums -->
@@ -85,21 +71,21 @@
       <div class="row hidden" id="mediaRow" style="margin-top:8px">
         <span class="muted">Medijs ekrānā:</span>
         <button data-media="play">▶ Atskaņot</button>
-        <button data-media="pause">⏸ Pauze</button>
-        <button data-media="restart">⏮ No sākuma</button>
+        <button data-media="pause">Pauze</button>
+        <button data-media="restart">No sākuma</button>
       </div>
       <div class="row hidden" id="ddRow" style="margin-top:8px">
-        <span>⭐ Likme (ja spēlētājs nevar ievadīt pats):</span>
+        <span class="muted">Likme (ja spēlētājs nevar ievadīt pats):</span>
         <input id="ddWager" type="number" style="width:120px">
         <button id="ddSet" class="gold">Apstiprināt</button>
       </div>
       <div class="info" id="buzzInfo"></div>
       <div class="row big">
-        <button id="openBtn" class="gold">🔓 Atvērt pogas</button>
-        <button id="correctBtn" class="green">✔ Pareizi</button>
-        <button id="wrongBtn" class="red">✘ Nepareizi</button>
-        <button id="revealBtn">👁 Rādīt atbildi</button>
-        <button id="boardBtn">⤺ Uz laukumu</button>
+        <button id="openBtn" class="gold">Atvērt pogas</button>
+        <button id="correctBtn" class="green">✓ Pareizi</button>
+        <button id="wrongBtn" class="red">✕ Nepareizi</button>
+        <button id="revealBtn">Rādīt atbildi</button>
+        <button id="boardBtn">Uz laukumu</button>
       </div>
     </section>
 
@@ -107,21 +93,21 @@
     <section id="fin" class="sticky hidden">
       <div class="row" style="justify-content: space-between">
         <h2 style="margin:0">Fināls · <span id="finCat"></span></h2>
-        <div id="finTimer" style="font-family:var(--display);color:var(--gold);font-size:1.4em"></div>
+        <div id="finTimer"></div>
       </div>
       <div class="qtext" id="finQ"></div>
       <div class="ans">Atbilde: <span id="finA"></span></div>
       <div class="info" id="finInfo"></div>
       <div class="row big">
-        <button id="finQBtn" class="gold">❓ Rādīt jautājumu (sākt laiku)</button>
-        <button id="finStopBtn">⏹ Beigt laiku</button>
-        <button id="finAnsBtn">👁 Rādīt pareizo atbildi</button>
+        <button id="finQBtn" class="gold">Rādīt jautājumu un sākt laiku</button>
+        <button id="finStopBtn">Beigt laiku</button>
+        <button id="finAnsBtn">Rādīt pareizo atbildi</button>
       </div>
       <table id="finTable" style="margin-top:10px"></table>
     </section>
 
     <section id="boardSec">
-      <h2>Laukums <span class="muted" style="font-size:.6em">— klikšķis: atvērt jautājumu · labais klikšķis: atzīmēt kā izmantotu · ⭐ = divkāršā likme</span></h2>
+      <h2>Laukums <span class="muted" style="font-size:.8rem">· klikšķis — atvērt · labais klikšķis — atzīmēt kā izmantotu · punkts — divkāršā likme</span></h2>
       <div id="board" class="board"></div>
     </section>
 
@@ -232,7 +218,7 @@ socket.on('state', (s) => {
   const ph = S.phase;
   const inFinal = ph.startsWith('final_');
   show('startBtn', ph === 'lobby');
-  $('musicBtn').textContent = S.musicOn ? '🎵 Mūzika: ieslēgta' : '🔇 Mūzika: izslēgta';
+  $('musicBtn').textContent = S.musicOn ? 'Mūzika: ieslēgta' : 'Mūzika: izslēgta';
   if (document.activeElement !== $('musicVol')) $('musicVol').value = S.musicVolume;
   show('finalBtn', S.hasFinal && ['board', 'reveal'].includes(ph));
   show('endBtn', ph !== 'lobby' && ph !== 'end');
@@ -247,7 +233,7 @@ socket.on('state', (s) => {
     `<div class="cat">${esc(c.name)}</div>` +
     Array.from({ length: rows }, (_, qi) => {
       const q = c.questions[qi];
-      return q ? `<div class="cell ${q.used ? 'used' : ''}" data-c="${ci}" data-q="${qi}">${q.value}${q.dd ? '<span class="star">⭐</span>' : ''}</div>` : '<div></div>';
+      return q ? `<div class="cell ${q.used ? 'used' : ''}" data-c="${ci}" data-q="${qi}">${q.value}${q.dd ? '<span class="star"></span>' : ''}</div>` : '<div></div>';
     }).join('')
   ).join('');
 
@@ -263,7 +249,7 @@ function renderCurrent() {
   if (!inQ) return;
   const c = S.current;
   const buzzed = S.players.find((p) => p.id === S.buzzed);
-  $('curMeta').innerHTML = `${esc(c.category)} · ${c.value}${c.dd ? ` <span class="dd-badge">⭐ Divkāršā likme (bāze ${c.baseValue})</span>` : ''}`;
+  $('curMeta').innerHTML = `${esc(c.category)} · ${c.value}${c.dd ? ` <span class="dd-badge">Divkāršā likme · bāze ${c.baseValue}</span>` : ''}`;
   $('curText').textContent = c.text;
   $('curAns').textContent = c.answer;
   show('mediaRow', !!(c.audio || c.video));
@@ -274,13 +260,13 @@ function renderCurrent() {
   }
 
   let info;
-  if (ph === 'dd_wager') info = `⭐ ${pname(S.dd.playerId)} ievada likmi telefonā… (jautājums ekrānā vēl nav redzams)`;
+  if (ph === 'dd_wager') info = `${pname(S.dd.playerId)} ievada likmi telefonā… (jautājums ekrānā vēl nav redzams)`;
   else if (ph === 'reveal') info = 'Atbilde parādīta. Spied "Uz laukumu".';
-  else if (S.dd) info = `⭐ ${pname(S.dd.playerId)} atbild, likme ${S.dd.wager}. Nolasi jautājumu!`;
-  else if (buzzed) info = `🔔 ${buzzed.name} spieda pirmais!`;
-  else if (S.buzzOpen) info = '🟢 Pogas atvērtas — gaidām…';
-  else if (S.autoOpenAt != null) info = '⏳ Pogas atvērsies automātiski…';
-  else info = '🔒 Pogas aizvērtas. Nolasi jautājumu un atver pogas.';
+  else if (S.dd) info = `${pname(S.dd.playerId)} atbild, likme ${S.dd.wager}. Nolasi jautājumu!`;
+  else if (buzzed) info = `${buzzed.name} spieda pirmais`;
+  else if (S.buzzOpen) info = 'Pogas atvērtas — gaidām…';
+  else if (S.autoOpenAt != null) info = 'Pogas atvērsies automātiski…';
+  else info = 'Pogas aizvērtas. Nolasi jautājumu un atver pogas.';
   if (S.lockedOut.length && ph === 'question') info += ' · Jau mēģināja: ' + S.lockedOut.map(pname).join(', ');
   if ($('buzzInfo').textContent !== info) { $('buzzInfo').textContent = info; VK.restart($('buzzInfo'), 'chg'); }
 
@@ -324,7 +310,7 @@ function renderPlayers() {
   if (ae && ae.tagName === 'INPUT' && ae.closest('#players')) return;
   const html = S.players.map((p) => `
     <tr data-id="${p.id}">
-      <td>${p.connected ? '🟢' : '⚪'} <b>${esc(p.name)}</b> ${p.id === S.controller ? '<span class="badge">izvēlas</span>' : ''}</td>
+      <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${p.connected ? 'var(--green)' : 'var(--line-2)'}"></span><b>${esc(p.name)}</b> ${p.id === S.controller ? '<span class="badge">izvēlas</span>' : ''}</td>
       <td class="sc">${p.score}</td>
       <td><div class="row">
         <input type="number" value="100" step="100">

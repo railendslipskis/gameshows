@@ -4,64 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Viktorīna — jautājumu redaktors</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
 <link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
 <style>
-  body { padding: 0 16px 60px; }
-  #login { max-width: 320px; margin: 15vh auto; display: flex; flex-direction: column; gap: 12px; text-align: center; }
-  h1, h2 { font-family: var(--display); color: var(--gold); font-weight: 500; letter-spacing: .03em; margin: 0; }
-  h1 { font-size: 1.5em; }
-  .bar { position: sticky; top: 0; z-index: 10; background: #2c0a6e; margin: 0 -16px 16px; padding: 10px 16px;
-    display: flex; gap: 8px; align-items: center; flex-wrap: wrap; box-shadow: 0 6px 20px rgba(10,0,40,.5); }
-  .bar .sp { flex: 1; }
-  #status { font-weight: 700; }
-  #status.dirty { color: var(--gold); }
-  #status.saved { color: #7dffb0; }
-  #status.err { color: #ff7b7b; }
-  a { color: var(--gold); }
-  section { background: rgba(20, 0, 60, .35); border-radius: 16px; padding: 14px; margin-bottom: 16px; }
-  .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
-  label { display: flex; flex-direction: column; gap: 4px; font-size: .9em; color: var(--muted); }
-  label.inline { flex-direction: row; align-items: center; gap: 8px; }
-  input[type=color] { height: 42px; padding: 2px; cursor: pointer; }
+  #status { font-weight: 600; font-size: .88rem; transition: color .3s; }
+  #status.dirty { color: var(--gold); } #status.saved { color: var(--green); } #status.err { color: var(--red); }
+  section { margin-bottom: 16px; }
+  .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
   textarea { resize: vertical; min-height: 60px; }
-
   .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; align-items: start; }
-  .cat-card { background: rgba(138, 44, 245, .18); border: 2px solid rgba(157, 69, 255, .4); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .cat-card { background: rgba(0,0,0,.18); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s; }
   .cat-head { display: flex; gap: 6px; align-items: center; }
-  .cat-head input { font-family: var(--display); font-size: 1.2em; color: var(--gold); text-transform: uppercase; }
-  .q { background: rgba(20, 0, 60, .45); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
-  .q.dd { border: 2px solid #ffb347; }
+  .cat-head input { font-weight: 800; letter-spacing: .04em; color: var(--gold); text-transform: uppercase; }
+  .q { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px; transition: border-color .2s; }
+  .q.dd { border-color: color-mix(in srgb, var(--gold), transparent 40%); }
   .q-head { display: flex; gap: 6px; align-items: center; }
-  .q-head .val { width: 90px; font-family: var(--display); color: var(--gold); font-size: 1.2em; padding: .3em .5em; }
+  .q-head .val { width: 90px; font-family: var(--display); color: var(--gold); font-size: 1.15rem; padding: .3em .5em; }
   .q-head .sp { flex: 1; }
-  .icon { padding: .35em .55em; background: rgba(255,255,255,.08); }
-  .icon.on { background: linear-gradient(90deg, #ff5ea8, #ffb347); color: #2a0866; font-weight: 700; }
-  .empty { border-color: rgba(255, 123, 123, .6) !important; }
+  .icon.on { background: color-mix(in srgb, var(--gold), transparent 80%); border-color: color-mix(in srgb, var(--gold), transparent 50%); color: var(--gold); animation: bounceIn .3s both; }
+  .empty { border-color: rgba(248,113,113,.55) !important; }
   .media { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-  .media .item { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.25); border-radius: 8px; padding: 4px 6px; }
-  .media img { height: 56px; border-radius: 6px; }
-  .media video { height: 56px; border-radius: 6px; }
+  .media .item { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.25); border-radius: 8px; padding: 4px 6px; animation: pop .3s both; }
+  .media img, .media video { height: 56px; border-radius: 6px; }
   .media audio { height: 32px; width: 200px; }
-  .media .add { font-size: .9em; padding: .4em .8em; }
-  .link-in { display: none; }
-  .link-in.show { display: flex; gap: 6px; }
-  .add-q { background: transparent; border: 2px dashed rgba(255,255,255,.25); }
-  .add-cat { min-height: 120px; border: 3px dashed rgba(255,255,255,.25); background: transparent; font-size: 1.2em; border-radius: 16px; }
-  .hint { color: var(--muted); font-size: .85em; }
-  .mrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: rgba(20, 0, 60, .45); border-radius: 12px; padding: 8px 12px; animation: fadeUp .3s both; }
-  .mrow .nm { width: 190px; font-weight: 700; }
+  .media .add { font-size: .82rem; padding: .45em .8em; }
+  .add-q { background: transparent; border: 1px dashed var(--line-2); color: var(--muted); }
+  .add-cat { min-height: 120px; border: 1px dashed var(--line-2); background: transparent; color: var(--muted); font-size: 1rem; border-radius: 16px; }
+  .mrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: rgba(0,0,0,.18); border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; animation: fadeUp .25s both; }
+  .mrow .nm { width: 190px; font-weight: 600; }
   .mrow audio { height: 32px; }
-  .mrow .playing { background: var(--gold); color: #2a0866; }
-  .cat-card, .q { transition: border-color .2s; }
-  .new-item { animation: pop .45s cubic-bezier(.2,.9,.3,1.3) both; }
-  .media .item { animation: pop .4s both; }
-  #toast:not(.hidden) { animation: toastIn .4s cubic-bezier(.2,.9,.3,1.3) both; }
-  @keyframes toastIn { from { transform: translate(-50%, 40px); opacity: 0; } }
-  .icon.on { animation: bounceIn .4s both; }
-  #status { transition: color .3s; }
-  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #2a0866;
-    font-weight: 700; padding: 10px 18px; border-radius: 999px; box-shadow: 0 6px 20px rgba(0,0,0,.4); z-index: 20; }
+  .mrow .playing { background: var(--gold); color: var(--ink); }
+  .new-item { animation: pop .4s both; }
 </style>
 </head>
 <body>
@@ -70,18 +43,18 @@
     <p class="muted">Ievadi vadītāja PIN</p>
     <input id="pin" type="password" placeholder="PIN" autofocus>
     <button class="gold">Ieiet</button>
-    <div id="loginErr" style="color:#ff7b7b"></div>
+    <div id="loginErr" class="err"></div>
   </form>
 
   <div id="app" class="hidden">
     <div class="bar">
-      <h1>✏️ Jautājumu redaktors</h1>
+      <h1>Jautājumu redaktors</h1>
       <span id="status"></span>
       <span class="sp"></span>
       <a href="/jeopardy/host.html">← Vadītāja panelis</a>
-      <button id="importBtn" title="Ielādēt questions.json failu">⬆ Importēt</button>
-      <button id="exportBtn" title="Lejupielādēt visu kā questions.json">⬇ Eksportēt</button>
-      <button id="saveBtn" class="gold">💾 Saglabāt</button>
+      <button id="importBtn" title="Ielādēt questions.json failu">Importēt</button>
+      <button id="exportBtn" title="Lejupielādēt visu kā questions.json">Eksportēt</button>
+      <button id="saveBtn" class="gold">Saglabāt</button>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden">
     </div>
 
@@ -112,7 +85,7 @@
 
     <section>
       <h2 style="margin-bottom:4px">Kategorijas un jautājumi</h2>
-      <p class="hint">⭐ = divkāršā likme (spēlētājs pats liek likmi, atbild tikai viņš). 📎 — pievieno bildi, dziesmu vai video, ko rādīt TV ekrānā. Sarkans rāmis = tukšs lauks.</p>
+      <p class="hint">★ — divkāršā likme (spēlētājs pats liek likmi, atbild tikai viņš). „Pielikums” — bilde, dziesma vai video, ko rādīt TV ekrānā. Sarkans rāmis — tukšs lauks.</p>
       <div class="cats" id="cats"></div>
     </section>
 
@@ -230,7 +203,7 @@ function renderAll() {
   markEmpty();
 }
 
-const MUSIC_LABELS = { lobby: '🎈 Pievienošanās', board: '🎲 Laukums', question: '🤔 Jautājums (domāšana)', final: '🏁 Fināls', end: '🏆 Apbalvošana' };
+const MUSIC_LABELS = { lobby: 'Pievienošanās', board: 'Laukums', question: 'Jautājums (domāšana)', final: 'Fināls', end: 'Apbalvošana' };
 let previewing = null;
 function musicList(k) {
   B.music = B.music || {};
@@ -246,10 +219,10 @@ function renderMusic() {
       <span class="nm">${label}</span>
       ${list.length
         ? list.map((u, i) => `<span class="item" style="display:flex;gap:4px;align-items:center"><audio src="${esc(u)}" controls preload="none"></audio><button class="icon" data-act="rmMusic" data-k="${k}" data-i="${i}" title="Noņemt">✕</button></span>`).join('')
-        : `<span class="muted">Datora sacerēta mūzika</span><button data-act="previewMusic" data-k="${k}" class="${previewing === k ? 'playing' : ''}">${previewing === k ? '⏹ Apturēt' : '▶ Klausīties'}</button>
-           ${previewing === k ? '<button data-act="previewNext">⏭ Cita dziesma</button>' : ''}`}
-      <button class="add" data-act="addMusic" data-k="${k}">📎 ${list.length ? 'Vēl mp3' : 'Savs mp3'}</button>
-      <button class="add" data-act="linkMusic" data-k="${k}">🔗 Saite</button>
+        : `<span class="muted">Datora sacerēta mūzika</span><button data-act="previewMusic" data-k="${k}" class="${previewing === k ? 'playing' : ''}">${previewing === k ? '■ Apturēt' : '▶ Klausīties'}</button>
+           ${previewing === k ? '<button data-act="previewNext">Cita dziesma</button>' : ''}`}
+      <button class="add" data-act="addMusic" data-k="${k}">+ ${list.length ? 'Vēl mp3' : 'Savs mp3'}</button>
+      <button class="add" data-act="linkMusic" data-k="${k}">Saite</button>
     </div>`;
   }).join('');
 }
@@ -259,8 +232,8 @@ function mediaHtml(obj, path, imgOnly) {
   if (obj.img) h += `<div class="item"><img src="${esc(obj.img)}" alt=""><button class="icon" data-act="rmMedia" data-kind="img" data-path="${path}" title="Noņemt">✕</button></div>`;
   if (!imgOnly && obj.audio) h += `<div class="item"><audio src="${esc(obj.audio)}" controls preload="none"></audio><button class="icon" data-act="rmMedia" data-kind="audio" data-path="${path}" title="Noņemt">✕</button></div>`;
   if (!imgOnly && obj.video) h += `<div class="item"><video src="${esc(obj.video)}" controls preload="metadata"></video><button class="icon" data-act="rmMedia" data-kind="video" data-path="${path}" title="Noņemt">✕</button></div>`;
-  h += `<button class="add" data-act="addMedia" data-path="${path}" data-imgonly="${imgOnly ? 1 : ''}">📎 ${imgOnly ? 'Bilde' : 'Bilde / audio / video'}</button>`;
-  h += `<button class="add" data-act="linkMedia" data-path="${path}">🔗 Saite</button>`;
+  h += `<button class="add" data-act="addMedia" data-path="${path}" data-imgonly="${imgOnly ? 1 : ''}">+ ${imgOnly ? 'Bilde' : 'Pielikums'}</button>`;
+  h += `<button class="add" data-act="linkMedia" data-path="${path}">Saite</button>`;
   return h;
 }
 
@@ -271,17 +244,17 @@ function renderCats() {
         <input data-cat="${ci}" value="${esc(c.name)}" placeholder="Kategorijas nosaukums">
         <button class="icon" data-act="catLeft" data-c="${ci}" title="Pārvietot pa kreisi" ${ci === 0 ? 'disabled' : ''}>◀</button>
         <button class="icon" data-act="catRight" data-c="${ci}" title="Pārvietot pa labi" ${ci === B.categories.length - 1 ? 'disabled' : ''}>▶</button>
-        <button class="icon" data-act="catDel" data-c="${ci}" title="Dzēst kategoriju">🗑</button>
+        <button class="icon" data-act="catDel" data-c="${ci}" title="Dzēst kategoriju">✕</button>
       </div>
       ${c.questions.map((q, qi) => `
         <div class="q ${q.dd ? 'dd' : ''}">
           <div class="q-head">
             <input class="val" type="number" step="100" data-c="${ci}" data-q="${qi}" data-k="value" value="${q.value}">
-            <button class="icon ${q.dd ? 'on' : ''}" data-act="dd" data-c="${ci}" data-q="${qi}" title="Divkāršā likme">⭐${q.dd ? ' Divkāršā' : ''}</button>
+            <button class="icon ${q.dd ? 'on' : ''}" data-act="dd" data-c="${ci}" data-q="${qi}" title="Divkāršā likme">★${q.dd ? ' Divkāršā' : ''}</button>
             <span class="sp"></span>
             <button class="icon" data-act="qUp" data-c="${ci}" data-q="${qi}" title="Uz augšu" ${qi === 0 ? 'disabled' : ''}>↑</button>
             <button class="icon" data-act="qDown" data-c="${ci}" data-q="${qi}" title="Uz leju" ${qi === c.questions.length - 1 ? 'disabled' : ''}>↓</button>
-            <button class="icon" data-act="qDel" data-c="${ci}" data-q="${qi}" title="Dzēst jautājumu">🗑</button>
+            <button class="icon" data-act="qDel" data-c="${ci}" data-q="${qi}" title="Dzēst jautājumu">✕</button>
           </div>
           <textarea rows="2" placeholder="Jautājums" data-c="${ci}" data-q="${qi}" data-k="q">${esc(q.q)}</textarea>
           <input placeholder="Pareizā atbilde (redz tikai vadītājs)" data-c="${ci}" data-q="${qi}" data-k="a" value="${esc(q.a)}">
