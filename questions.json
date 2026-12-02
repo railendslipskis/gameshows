@@ -4,52 +4,163 @@
     {
       "name": "Latvija",
       "questions": [
-        { "value": 100, "q": "Kā sauc Latvijas galvaspilsētu?", "a": "Rīga" },
-        { "value": 200, "q": "Kurā datumā svin Latvijas Republikas proklamēšanas dienu?", "a": "18. novembrī" },
-        { "value": 300, "q": "Kura ir garākā upe, kas tek tikai pa Latvijas teritoriju?", "a": "Gauja" },
-        { "value": 400, "q": "Kā sauc Latvijas augstāko virsotni?", "a": "Gaiziņkalns" },
-        { "value": 500, "q": "Kurā gadā Latvija iestājās Eiropas Savienībā?", "a": "2004. gadā" }
+        {
+          "value": 100,
+          "q": "Kā sauc Latvijas galvaspilsētu?",
+          "a": "Rīga"
+        },
+        {
+          "value": 200,
+          "q": "Kurā datumā svin Latvijas Republikas proklamēšanas dienu?",
+          "a": "18. novembrī"
+        },
+        {
+          "value": 300,
+          "q": "Kura ir garākā upe, kas tek tikai pa Latvijas teritoriju?",
+          "a": "Gauja"
+        },
+        {
+          "value": 400,
+          "q": "Kā sauc Latvijas augstāko virsotni?",
+          "a": "Gaiziņkalns",
+          "dd": true
+        },
+        {
+          "value": 500,
+          "q": "Kurā gadā Latvija iestājās Eiropas Savienībā?",
+          "a": "2004. gadā"
+        }
       ]
     },
     {
       "name": "Ēdiens",
       "questions": [
-        { "value": 100, "q": "Kāds auglis ir gvakamoles galvenā sastāvdaļa?", "a": "Avokado" },
-        { "value": 200, "q": "No kuras valsts nāk suši?", "a": "Japāna" },
-        { "value": 300, "q": "Kāda garšviela tradicionāli ir Jāņu sierā?", "a": "Ķimenes" },
-        { "value": 400, "q": "Kura valsts ir lielākā kafijas ražotāja pasaulē?", "a": "Brazīlija" },
-        { "value": 500, "q": "Kura garšviela ir dārgākā pasaulē pēc svara?", "a": "Safrāns" }
+        {
+          "value": 100,
+          "q": "Kas redzams attēlā?",
+          "a": "Dzimšanas dienas torte",
+          "img": "/media/torte.svg"
+        },
+        {
+          "value": 200,
+          "q": "No kuras valsts nāk suši?",
+          "a": "Japāna"
+        },
+        {
+          "value": 300,
+          "q": "Kāda garšviela tradicionāli ir Jāņu sierā?",
+          "a": "Ķimenes"
+        },
+        {
+          "value": 400,
+          "q": "Kura valsts ir lielākā kafijas ražotāja pasaulē?",
+          "a": "Brazīlija"
+        },
+        {
+          "value": 500,
+          "q": "Kura garšviela ir dārgākā pasaulē pēc svara?",
+          "a": "Safrāns"
+        }
       ]
     },
     {
       "name": "Mūzika",
       "questions": [
-        { "value": 100, "q": "Cik stīgu ir parastai ģitārai?", "a": "6" },
-        { "value": 200, "q": "Kura grupa izpildīja dziesmu \"Bohemian Rhapsody\"?", "a": "Queen" },
-        { "value": 300, "q": "Kurš komponists sarakstījis dziesmu \"Dāvāja Māriņa\"?", "a": "Raimonds Pauls" },
-        { "value": 400, "q": "Kurā gadā Latvija uzvarēja Eirovīzijā?", "a": "2002. gadā (Marie N – \"I Wanna\")" },
-        { "value": 500, "q": "Cik taustiņu ir standarta klavierēm?", "a": "88" }
+        {
+          "value": 100,
+          "q": "Cik stīgu ir parastai ģitārai?",
+          "a": "6"
+        },
+        {
+          "value": 200,
+          "q": "Kura grupa izpildīja dziesmu \"Bohemian Rhapsody\"?",
+          "a": "Queen"
+        },
+        {
+          "value": 300,
+          "q": "Kurš komponists sarakstījis dziesmu \"Dāvāja Māriņa\"?",
+          "a": "Raimonds Pauls"
+        },
+        {
+          "value": 400,
+          "q": "Kurā gadā Latvija uzvarēja Eirovīzijā?",
+          "a": "2002. gadā (Marie N – \"I Wanna\")"
+        },
+        {
+          "value": 500,
+          "q": "Cik taustiņu ir standarta klavierēm?",
+          "a": "88"
+        }
       ]
     },
     {
       "name": "Filmas",
       "questions": [
-        { "value": 100, "q": "Kā sauc zaļo ogri no DreamWorks animācijas filmām?", "a": "Šreks" },
-        { "value": 200, "q": "Kurš režisors uzņēma filmu \"Titāniks\" (1997)?", "a": "Džeimss Kamerons" },
-        { "value": 300, "q": "Kā sauc Latvijas animācijas filmu, kas 2025. gadā ieguva Oskaru?", "a": "\"Straume\" (Flow)" },
-        { "value": 400, "q": "Kurā filmā Arnolds Švarcenegers saka \"I'll be back\"?", "a": "\"Terminators\"" },
-        { "value": 500, "q": "Kā sauc izdomāto Āfrikas valsti filmā \"Melnā pantera\"?", "a": "Vakanda" }
+        {
+          "value": 100,
+          "q": "Kā sauc zaļo ogri no DreamWorks animācijas filmām?",
+          "a": "Šreks"
+        },
+        {
+          "value": 200,
+          "q": "Kurš režisors uzņēma filmu \"Titāniks\" (1997)?",
+          "a": "Džeimss Kamerons"
+        },
+        {
+          "value": 300,
+          "q": "Kā sauc Latvijas animācijas filmu, kas 2025. gadā ieguva Oskaru?",
+          "a": "\"Straume\" (Flow)",
+          "dd": true
+        },
+        {
+          "value": 400,
+          "q": "Kurā filmā Arnolds Švarcenegers saka \"I'll be back\"?",
+          "a": "\"Terminators\""
+        },
+        {
+          "value": 500,
+          "q": "Kā sauc izdomāto Āfrikas valsti filmā \"Melnā pantera\"?",
+          "a": "Vakanda"
+        }
       ]
     },
     {
       "name": "Par gaviļnieku",
       "questions": [
-        { "value": 100, "q": "Ieraksti savu jautājumu par sevi (100)", "a": "Atbilde" },
-        { "value": 200, "q": "Ieraksti savu jautājumu par sevi (200)", "a": "Atbilde" },
-        { "value": 300, "q": "Ieraksti savu jautājumu par sevi (300)", "a": "Atbilde" },
-        { "value": 400, "q": "Ieraksti savu jautājumu par sevi (400)", "a": "Atbilde" },
-        { "value": 500, "q": "Ieraksti savu jautājumu par sevi (500)", "a": "Atbilde" }
+        {
+          "value": 100,
+          "q": "Ieraksti savu jautājumu par sevi (100)",
+          "a": "Atbilde"
+        },
+        {
+          "value": 200,
+          "q": "Ieraksti savu jautājumu par sevi (200)",
+          "a": "Atbilde"
+        },
+        {
+          "value": 300,
+          "q": "Ieraksti savu jautājumu par sevi (300)",
+          "a": "Atbilde"
+        },
+        {
+          "value": 400,
+          "q": "Ieraksti savu jautājumu par sevi (400)",
+          "a": "Atbilde"
+        },
+        {
+          "value": 500,
+          "q": "Ieraksti savu jautājumu par sevi (500)",
+          "a": "Atbilde"
+        }
       ]
     }
-  ]
+  ],
+  "updatedAt": 0,
+  "answerSeconds": 10,
+  "finalSeconds": 30,
+  "final": {
+    "category": "Dzimšanas dienas",
+    "q": "Kurā valstī radās dziesma \"Happy Birthday to You\" melodija?",
+    "a": "ASV"
+  }
 }

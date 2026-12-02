@@ -1,26 +1,37 @@
 # 🎉 Dzimšanas dienas viktorīna (Jeopardy stilā)
 
-Trīs lapas vienā serverī:
-
 | Kas | Adrese | Kur atvērt |
 |---|---|---|
 | **Spēlētāji** | `/` | Viesu telefonos (TV ekrānā ir QR kods) |
-| **TV ekrāns** | `/screen.html` | Televizorā / projektorā (spied "Pilnekrāns") |
+| **TV ekrāns** | `/screen.html` | Televizorā vai projektorā. Uzklikšķini vienreiz, lai ieslēgtu skaņu, un spied "Pilnekrāns" |
 | **Vadītājs** | `/host.html` | Tavā telefonā vai datorā (PIN, pēc noklusējuma `1234`) |
+| **Jautājumu redaktors** | `/editor.html` | Datorā, pirms ballītes (tas pats PIN) |
 
 ## Kā notiek spēle
-1. Viesi pievienojas ar vārdu. Pirmais pievienotais izvēlas pirmo jautājumu.
-2. Vadītājs nospiež "Sākt spēli" — ekrānā parādās laukums.
-3. Spēlētājs, kurš izvēlas, nosauc kategoriju un vērtību — vadītājs uzklikšķina uz tā lauciņa.
-4. Vadītājs nolasa jautājumu un spiež **Atvērt pogas**. Pirmais, kurš nospiež, atbild — visiem pārējiem poga bloķējas.
-5. **Pareizi** → +punkti, un šis spēlētājs izvēlas nākamo. **Nepareizi** → −punkti, pogas atveras pārējiem.
-6. **Uz laukumu** → atpakaļ pie laukuma.
+1. Viesi noskenē QR kodu un ievada vārdu. Pirmais pievienotais izvēlas pirmo jautājumu.
+2. Vadītājs spiež **▶ Sākt spēli**, un ekrānā viļņveidīgi parādās laukums.
+3. Spēlētājs nosauc kategoriju un vērtību, un vadītājs uzklikšķina uz lauciņa. Jautājums "izlido" no lauciņa pa visu ekrānu.
+4. Vadītājs nolasa jautājumu un spiež **🔓 Atvērt pogas**. Pirmais, kurš nospiež, atbild, un pārējiem poga bloķējas. Sāk skaitīt taimeris.
+5. **✔ Pareizi**: spēlētājs saņem punktus un izvēlas nākamo jautājumu. **✘ Nepareizi**: punkti tiek atņemti, un pogas atveras pārējiem.
+6. **⭐ Divkāršā likme**: spēlētājs, kurš izvēlas, telefonā ievada likmi, un atbild tikai viņš.
+7. **🏁 Fināls**: spēlētāji ar vairāk par 0 punktiem telefonā liek likmi un ieraksta atbildi. Vadītājs pēc tam katru atbildi parāda ekrānā un novērtē.
+8. **🏆 Apbalvošana**: goda pjedestāls ar konfeti.
 
-Īsinājumtaustiņi vadītājam (datorā): `O` atvērt pogas, `P` pareizi, `N` nepareizi, `A` rādīt atbildi, `Esc` uz laukumu.
+Telefonā katrs redz savus punktus, vietu tabulā un visu spēlētāju rezultātus.
 
-## Jautājumi
-Rediģē `questions.json` vai tieši vadītāja lapā (sadaļa "Jautājumi (JSON)").
-⚠️ Bezmaksas hostingā izmaiņas no vadītāja lapas pazūd pēc servera restarta — galīgos jautājumus ieraksti `questions.json` un augšupielādē GitHub.
+Īsinājumtaustiņi vadītājam: `O` atvērt pogas, `P` pareizi, `N` nepareizi, `A` rādīt atbildi, `Esc` atpakaļ uz laukumu.
+
+## Jautājumu rediģēšana
+Atver `/editor.html`. Tur var:
+- pievienot, dzēst un pārkārtot kategorijas un jautājumus;
+- mainīt vērtības, tekstus un atbildes;
+- atzīmēt ⭐ divkāršo likmi;
+- pievienot bildi, dziesmu vai video (📎 failu vai 🔗 saiti);
+- iestatīt fināla jautājumu, krāsas, nosaukumu un taimerus.
+
+Kad izmaiņas saglabātas, tās uzreiz redzamas spēlē.
+
+**Par saglabāšanu bezmaksas hostingā:** Render serveris pēc restarta aizmirst izmaiņas. Tāpēc redaktors katru saglabāto versiju glabā arī tavā pārlūkā. Kad pēc restarta atver vadītāja paneli vai redaktoru **tajā pašā pārlūkā**, jautājumi automātiski atjaunojas. Drošībai vari arī spiest **⬇ Eksportēt** un saglabāt `questions.json` failu.
 
 ## Palaist lokāli
 ```bash
@@ -29,11 +40,11 @@ npm start
 ```
 Atver http://localhost:3000
 
-## Bezmaksas hostings — Render.com
+## Bezmaksas hostings: Render.com
 1. Ieliec šo mapi GitHub repozitorijā.
-2. https://render.com → **New → Web Service** → izvēlies repozitoriju.
+2. https://render.com: **New → Web Service** un izvēlies repozitoriju.
 3. Iestatījumi: Runtime **Node**, Build command `npm install`, Start command `npm start`, Plan **Free**.
-4. Sadaļā **Environment** pievieno `HOST_PIN` = tavs slepenais PIN.
-5. Gatavs — saņemsi adresi, piem. `https://tava-viktorina.onrender.com`.
+4. Sadaļā **Environment** pievieno `HOST_PIN` ar savu slepeno PIN.
+5. Gatavs. Saņemsi adresi, piemēram, `https://tava-viktorina.onrender.com`.
 
-ℹ️ Render bezmaksas serveris "aizmieg" pēc ~15 min bez lietošanas, un pamošanās aizņem ~1 minūti. Pirms ballītes vienkārši atver lapu, lai to pamodinātu.
+ℹ️ Render bezmaksas serveris "aizmieg" pēc ~15 min bez lietošanas, un pamošanās aizņem ~1 minūti. Pirms ballītes atver lapu, lai to pamodinātu, un tad atver vadītāja paneli, lai atjaunotu jautājumus.

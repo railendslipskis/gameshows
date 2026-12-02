@@ -13,73 +13,190 @@ const QUESTIONS_FILE = path.join(__dirname, 'questions.json');
 const app = express();
 app.set('trust proxy', true);
 const server = http.createServer(app);
-const io = new Server(server);
+const io = new Server(server, { maxHttpBufferSize: 100e6 }); // lieli faili (bildes/audio) no redaktora
 
 app.use(express.static(path.join(__dirname, 'public')));
 
 // QR kods uz spēlētāja lapu (rāda TV ekrānā)
 app.get('/qr.svg', async (req, res) => {
   const url = `${req.protocol}://${req.get('host')}/`;
-  const svg = await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#0a1a5c', light: '#ffffff' } });
+  const svg = await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#2a0866', light: '#ffffff' } });
   res.type('image/svg+xml').send(svg);
 });
 
-// ---------- Spēles stāvoklis ----------
+// ---------- Mediji ----------
+// Redaktorā augšupielādētie faili tiek glabāti jautājumos kā data: URL.
+// Lai tos nesūtītu katram telefonam ar katru stāvokļa atjauninājumu, serveris tos pasniedz pa /m/<hash>.
+const media = new Map();
+function mediaUrl(v) {
+  if (!v || !v.startsWith('data:')) return v;
+  const m = /^data:([^;,]+)(;base64)?,(.*)$/s.exec(v);
+  if (!m) return '';
+  const hash = crypto.createHash('sha1').update(v).digest('hex').slice(0, 16);
+  if (!media.has(hash)) media.set(hash, { type: m[1], buf: Buffer.from(m[3], m[2] ? 'base64' : 'utf8') });
+  return '/m/' + hash;
+}
+app.get('/m/:hash', (req, res) => {
+  const f = media.get(req.params.hash);
+  if (!f) return res.sendStatus(404);
+  res.set('Cache-Control', 'public, max-age=86400');
+  // Range atbalsts, lai audio/video var pārtīt
+  const range = req.headers.range;
+  if (range) {
+    const [a, b] = range.replace('bytes=', '').split('-');
+    const start = Number(a) || 0, end = b ? Number(b) : f.buf.length - 1;
+    res.status(206).set({ 'Content-Range': `bytes ${start}-${end}/${f.buf.length}`, 'Accept-Ranges': 'bytes', 'Content-Type': f.type });
+    return res.end(f.buf.subarray(start, end + 1));
+  }
+  res.type(f.type).set('Accept-Ranges', 'bytes').send(f.buf);
+});
+
+// ---------- Jautājumu ielāde ----------
+const str = (v) => (v == null ? '' : String(v).trim());
+const HEX = /^#[0-9a-f]{3,8}$/i;
+
+function validateBoard(b) {
+  if (!b || !Array.isArray(b.categories)) throw new Error('Trūkst "categories" saraksta');
+  const theme = {};
+  for (const k of ['accent', 'tile', 'bg']) if (b.theme && HEX.test(str(b.theme[k]))) theme[k] = str(b.theme[k]);
+  const num = (v, d) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Math.max(0, Number(v)) : d);
+  return {
+    title: str(b.title) || 'Viktorīna',
+    updatedAt: Number(b.updatedAt) || 0,
+    theme,
+    answerSeconds: num(b.answerSeconds, 10),
+    finalSeconds: num(b.finalSeconds, 30),
+    categories: b.categories.map((c, ci) => {
+      if (!Array.isArray(c.questions)) throw new Error(`Kategorijai #${ci + 1} trūkst "questions"`);
+      return {
+        name: str(c.name) || `Kategorija ${ci + 1}`,
+        questions: c.questions.map((q) => ({
+          value: Number(q.value) || 0,
+          q: str(q.q),
+          a: str(q.a),
+          dd: !!q.dd,
+          img: str(q.img),
+          audio: str(q.audio),
+          video: str(q.video),
+          imgUrl: mediaUrl(str(q.img)),
+          audioUrl: mediaUrl(str(q.audio)),
+          videoUrl: mediaUrl(str(q.video)),
+          used: false,
+        })),
+      };
+    }),
+    final: b.final && str(b.final.q)
+      ? { category: str(b.final.category) || 'Fināls', q: str(b.final.q), a: str(b.final.a), img: str(b.final.img), imgUrl: mediaUrl(str(b.final.img)) }
+      : null,
+  };
+}
+
+// Tīrs JSON rediģēšanai (bez spēles stāvokļa, bez tukšiem laukiem)
+function cleanBoard(b) {
+  const out = { title: b.title, updatedAt: b.updatedAt };
+  if (Object.keys(b.theme).length) out.theme = b.theme;
+  out.answerSeconds = b.answerSeconds;
+  out.finalSeconds = b.finalSeconds;
+  out.categories = b.categories.map((c) => ({
+    name: c.name,
+    questions: c.questions.map((q) => {
+      const o = { value: q.value, q: q.q, a: q.a };
+      if (q.dd) o.dd = true;
+      for (const k of ['img', 'audio', 'video']) if (q[k]) o[k] = q[k];
+      return o;
+    }),
+  }));
+  if (b.final) {
+    out.final = { category: b.final.category, q: b.final.q, a: b.final.a };
+    if (b.final.img) out.final.img = b.final.img;
+  }
+  return out;
+}
+
 function loadBoard() {
   try {
     return validateBoard(JSON.parse(fs.readFileSync(QUESTIONS_FILE, 'utf8')));
   } catch (e) {
     console.error('Neizdevās ielādēt questions.json:', e.message);
-    return { title: 'Viktorīna', categories: [] };
+    return validateBoard({ categories: [] });
   }
 }
 
-function validateBoard(b) {
-  if (!b || !Array.isArray(b.categories)) throw new Error('Trūkst "categories" saraksta');
-  return {
-    title: String(b.title || 'Viktorīna'),
-    categories: b.categories.map((c, ci) => {
-      if (!Array.isArray(c.questions)) throw new Error(`Kategorijai #${ci + 1} trūkst "questions"`);
-      return {
-        name: String(c.name || `Kategorija ${ci + 1}`),
-        questions: c.questions.map((q) => ({
-          value: Number(q.value) || 0,
-          q: String(q.q || ''),
-          a: String(q.a || ''),
-          used: false,
-        })),
-      };
-    }),
-  };
-}
-
+// ---------- Spēles stāvoklis ----------
 const state = {
   board: loadBoard(),
-  phase: 'lobby',      // lobby | board | question | reveal
-  players: {},         // id -> { id, token, name, score, connected }
-  order: [],           // spēlētāju secība
-  controller: null,    // spēlētāja id, kurš izvēlas nākamo jautājumu
-  current: null,       // { c, q }
+  phase: 'lobby', // lobby | board | dd_wager | question | reveal | final_wager | final_q | final_judge | end
+  players: {},    // id -> { id, token, name, score, connected }
+  order: [],
+  controller: null,
+  current: null,  // { c, q }
   buzzOpen: false,
-  buzzed: null,        // spēlētāja id, kurš nospieda pirmais
-  lockedOut: [],       // spēlētāji, kas šajā jautājumā jau atbildēja nepareizi
+  buzzed: null,
+  lockedOut: [],
   buzzSeq: 0,
+  dd: null,       // { playerId, wager }
+  timer: null,    // { end, total }
+  final: null,    // { eligible, wagers, answers, judged, revealed, shown, answerShown }
 };
 
-function currentQuestion() {
-  if (!state.current) return null;
-  return state.board.categories[state.current.c]?.questions[state.current.q] || null;
+let timerHandle = null;
+function clearTimer() {
+  if (timerHandle) clearTimeout(timerHandle);
+  timerHandle = null;
+  state.timer = null;
+}
+function startTimer(seconds, onEnd) {
+  clearTimer();
+  if (!seconds) return;
+  state.timer = { end: Date.now() + seconds * 1000, total: seconds * 1000 };
+  timerHandle = setTimeout(() => {
+    timerHandle = null;
+    state.timer = null;
+    fx('timeup');
+    if (onEnd) onEnd();
+    broadcast();
+  }, seconds * 1000);
+}
+
+function fx(type, extra = {}) {
+  io.to('public').to('host').emit('fx', { type, ...extra });
+}
+
+const currentQuestion = () =>
+  state.current ? state.board.categories[state.current.c]?.questions[state.current.q] || null : null;
+
+function currentValue() {
+  const cq = currentQuestion();
+  if (!cq) return 0;
+  return state.dd && state.dd.wager != null ? state.dd.wager : cq.value;
+}
+
+const maxBoardValue = () => Math.max(0, ...state.board.categories.flatMap((c) => c.questions.map((q) => q.value)));
+
+function markUsed() {
+  const cq = currentQuestion();
+  if (cq) cq.used = true;
+}
+
+function resetRound() {
+  clearTimer();
+  Object.assign(state, { current: null, buzzOpen: false, buzzed: null, lockedOut: [], dd: null });
 }
 
 function snapshot(forHost) {
   const cq = currentQuestion();
-  const showAnswer = forHost || state.phase === 'reveal';
+  const B = state.board;
+  const F = state.final;
+  const finalVisible = ['final_q', 'final_judge', 'end'].includes(state.phase);
   return {
-    title: state.board.title,
+    title: B.title,
+    theme: B.theme,
     phase: state.phase,
-    categories: state.board.categories.map((c) => ({
+    hasFinal: !!B.final,
+    maxBoardValue: maxBoardValue(),
+    categories: B.categories.map((c) => ({
       name: c.name,
-      questions: c.questions.map((q) => ({ value: q.value, used: q.used })),
+      questions: c.questions.map((q) => ({ value: q.value, used: q.used, dd: forHost ? q.dd : undefined })),
     })),
     players: state.order.map((id) => {
       const p = state.players[id];
@@ -89,26 +206,44 @@ function snapshot(forHost) {
     current: cq && {
       c: state.current.c,
       q: state.current.q,
-      category: state.board.categories[state.current.c].name,
-      value: cq.value,
-      text: cq.q,
-      answer: showAnswer ? cq.a : null,
+      category: B.categories[state.current.c].name,
+      value: currentValue(),
+      baseValue: cq.value,
+      dd: cq.dd,
+      // Daily Double jautājums nav redzams, kamēr nav veikta likme
+      text: state.phase === 'dd_wager' && !forHost ? null : cq.q,
+      img: cq.imgUrl, audio: cq.audioUrl, video: cq.videoUrl,
+      answer: forHost || state.phase === 'reveal' ? cq.a : null,
     },
+    dd: state.dd,
     buzzOpen: state.buzzOpen,
     buzzed: state.buzzed,
     lockedOut: state.lockedOut,
     buzzSeq: state.buzzSeq,
+    timer: state.timer && { remaining: Math.max(0, state.timer.end - Date.now()), total: state.timer.total },
+    final: F && {
+      category: B.final.category,
+      text: forHost || finalVisible ? B.final.q : null,
+      img: forHost || finalVisible ? B.final.imgUrl : null,
+      answer: forHost || F.answerShown ? B.final.a : null,
+      answerShown: F.answerShown,
+      eligible: F.eligible,
+      wagered: Object.keys(F.wagers),
+      submitted: Object.keys(F.answers),
+      shown: F.shown,
+      results: (forHost ? F.eligible : F.revealed).map((id) => ({
+        id,
+        wager: F.wagers[id] ?? 0,
+        answer: F.answers[id] ?? '',
+        judged: F.judged[id] ?? null,
+      })),
+    },
   };
 }
 
 function broadcast() {
   io.to('public').emit('state', snapshot(false));
   io.to('host').emit('state', snapshot(true));
-}
-
-function markUsed() {
-  const cq = currentQuestion();
-  if (cq) cq.used = true;
 }
 
 // ---------- Socket.IO ----------
@@ -118,9 +253,11 @@ io.on('connection', (socket) => {
     socket.emit('state', snapshot(false));
   });
 
-  // --- Spēlētājs ---
+  // ===== Spēlētājs =====
+  const myPlayer = () => state.players[socket.data.playerId];
+
   socket.on('player:join', ({ name, token } = {}, cb = () => {}) => {
-    name = String(name || '').trim().slice(0, 20);
+    name = str(name).slice(0, 20);
     let player = token && Object.values(state.players).find((p) => p.token === token);
     if (!player) {
       if (!name) return cb({ error: 'Ievadi vārdu' });
@@ -135,25 +272,58 @@ io.on('connection', (socket) => {
     player.connected = true;
     socket.data.playerId = player.id;
     socket.join('public');
-    cb({ id: player.id, token: player.token, name: player.name });
+    const F = state.final;
+    cb({
+      id: player.id, token: player.token, name: player.name,
+      finalWager: F ? F.wagers[player.id] ?? null : null,
+      finalAnswer: F ? F.answers[player.id] ?? null : null,
+    });
     broadcast();
   });
 
   socket.on('player:buzz', () => {
-    const id = socket.data.playerId;
-    if (!id || !state.players[id]) return;
-    if (state.phase !== 'question' || !state.buzzOpen || state.buzzed) return;
-    if (state.lockedOut.includes(id)) return;
-    state.buzzed = id;
+    const p = myPlayer();
+    if (!p || state.phase !== 'question' || !state.buzzOpen || state.buzzed) return;
+    if (state.lockedOut.includes(p.id)) return;
+    state.buzzed = p.id;
     state.buzzOpen = false;
     state.buzzSeq++;
+    startTimer(state.board.answerSeconds);
+    fx('buzz', { id: p.id });
+    broadcast();
+  });
+
+  socket.on('player:ddWager', (n, cb = () => {}) => {
+    const p = myPlayer();
+    if (!p || state.phase !== 'dd_wager' || state.dd?.playerId !== p.id) return cb({ error: 'Nevar' });
+    applyDDWager(n);
+    cb({ ok: true });
+    broadcast();
+  });
+
+  socket.on('player:finalWager', (n, cb = () => {}) => {
+    const p = myPlayer();
+    const F = state.final;
+    if (!p || state.phase !== 'final_wager' || !F.eligible.includes(p.id)) return cb({ error: 'Likmi vairs nevar mainīt' });
+    const w = Math.round(Math.min(Math.max(0, Number(n) || 0), Math.max(0, p.score)));
+    F.wagers[p.id] = w;
+    cb({ ok: true, wager: w });
+    broadcast();
+  });
+
+  socket.on('player:finalAnswer', (text, cb = () => {}) => {
+    const p = myPlayer();
+    const F = state.final;
+    if (!p || state.phase !== 'final_q' || !F.eligible.includes(p.id)) return cb({ error: 'Laiks beidzies' });
+    F.answers[p.id] = str(text).slice(0, 120);
+    cb({ ok: true });
     broadcast();
   });
 
   socket.on('disconnect', () => {
     const id = socket.data.playerId;
     if (id && state.players[id]) {
-      const stillOnline = [...io.sockets.sockets.values()].some((s) => s.data.playerId === id);
+      const stillOnline = [...io.sockets.sockets.values()].some((s) => s !== socket && s.data.playerId === id);
       if (!stillOnline) {
         state.players[id].connected = false;
         broadcast();
@@ -161,12 +331,12 @@ io.on('connection', (socket) => {
     }
   });
 
-  // --- Vadītājs ---
+  // ===== Vadītājs =====
   socket.on('host:auth', (pin, cb = () => {}) => {
     if (String(pin) !== HOST_PIN) return cb({ error: 'Nepareizs PIN' });
     socket.data.isHost = true;
     socket.join('host');
-    cb({ ok: true, board: state.board });
+    cb({ ok: true, updatedAt: state.board.updatedAt });
     socket.emit('state', snapshot(true));
   });
 
@@ -178,21 +348,30 @@ io.on('connection', (socket) => {
     });
 
   hostOn('host:start', () => {
-    state.phase = 'board';
+    if (state.phase === 'lobby') state.phase = 'board';
   });
 
   hostOn('host:select', ({ c, q }) => {
     const cq = state.board.categories[c]?.questions[q];
     if (!cq) return;
+    resetRound();
     state.current = { c, q };
-    state.phase = 'question';
-    state.buzzOpen = false;
-    state.buzzed = null;
-    state.lockedOut = [];
+    if (cq.dd && state.players[state.controller]) {
+      state.phase = 'dd_wager';
+      state.dd = { playerId: state.controller, wager: null };
+      fx('dd');
+    } else {
+      state.phase = 'question';
+    }
+  });
+
+  hostOn('host:ddWager', (n) => {
+    if (state.phase === 'dd_wager') applyDDWager(n);
   });
 
   hostOn('host:openBuzz', () => {
-    if (state.phase !== 'question') return;
+    if (state.phase !== 'question' || state.dd) return;
+    clearTimer();
     state.buzzed = null;
     state.buzzOpen = true;
   });
@@ -202,42 +381,48 @@ io.on('connection', (socket) => {
   });
 
   hostOn('host:correct', () => {
-    const cq = currentQuestion();
     const p = state.players[state.buzzed];
-    if (!cq || !p) return;
-    p.score += cq.value;
+    if (state.phase !== 'question' || !p) return;
+    p.score += currentValue();
     state.controller = p.id;
     state.buzzOpen = false;
     state.phase = 'reveal';
+    clearTimer();
     markUsed();
+    fx('correct', { id: p.id, delta: currentValue() });
   });
 
   hostOn('host:wrong', () => {
-    const cq = currentQuestion();
     const p = state.players[state.buzzed];
-    if (!cq || !p) return;
-    p.score -= cq.value;
+    if (state.phase !== 'question' || !p) return;
+    const v = currentValue();
+    p.score -= v;
+    clearTimer();
+    fx('wrong', { id: p.id, delta: -v });
+    if (state.dd) {
+      // Daily Double: atbild tikai viens — uzreiz rāda atbildi
+      state.phase = 'reveal';
+      markUsed();
+      return;
+    }
     state.lockedOut.push(p.id);
     state.buzzed = null;
-    // automātiski atver pogas pārējiem, ja vēl kāds var minēt
     const remaining = state.order.filter((id) => state.players[id].connected && !state.lockedOut.includes(id));
     state.buzzOpen = remaining.length > 0;
   });
 
   hostOn('host:reveal', () => {
     if (!currentQuestion()) return;
+    clearTimer();
     state.buzzOpen = false;
     state.phase = 'reveal';
     markUsed();
   });
 
   hostOn('host:toBoard', () => {
-    if (state.phase === 'question') markUsed();
+    if (['question', 'dd_wager'].includes(state.phase)) markUsed();
+    resetRound();
     state.phase = 'board';
-    state.current = null;
-    state.buzzOpen = false;
-    state.buzzed = null;
-    state.lockedOut = [];
   });
 
   hostOn('host:toggleUsed', ({ c, q }) => {
@@ -248,11 +433,6 @@ io.on('connection', (socket) => {
   hostOn('host:adjust', ({ id, delta }) => {
     const p = state.players[id];
     if (p) p.score += Number(delta) || 0;
-  });
-
-  hostOn('host:setScore', ({ id, score }) => {
-    const p = state.players[id];
-    if (p && Number.isFinite(Number(score))) p.score = Number(score);
   });
 
   hostOn('host:setController', (id) => {
@@ -273,10 +453,79 @@ io.on('connection', (socket) => {
     if (state.buzzed === id) state.buzzed = null;
   });
 
+  socket.on('host:getBoard', (cb = () => {}) => {
+    if (socket.data.isHost) cb(cleanBoard(state.board));
+  });
+
+  socket.on('host:media', (action) => {
+    if (socket.data.isHost && ['play', 'pause', 'restart'].includes(action)) io.to('public').emit('media', action);
+  });
+
+  // --- Fināls ---
+  hostOn('host:finalStart', () => {
+    if (!state.board.final) return;
+    resetRound();
+    let eligible = state.order.filter((id) => state.players[id].score > 0);
+    if (!eligible.length) eligible = [...state.order];
+    state.final = { eligible, wagers: {}, answers: {}, judged: {}, revealed: [], shown: null, answerShown: false };
+    state.phase = 'final_wager';
+    fx('dd');
+  });
+
+  hostOn('host:finalQuestion', () => {
+    if (state.phase !== 'final_wager') return;
+    state.phase = 'final_q';
+    startTimer(state.board.finalSeconds, () => {
+      if (state.phase === 'final_q') state.phase = 'final_judge';
+    });
+  });
+
+  hostOn('host:finalStopTime', () => {
+    if (state.phase !== 'final_q') return;
+    clearTimer();
+    state.phase = 'final_judge';
+  });
+
+  hostOn('host:finalReveal', (id) => {
+    const F = state.final;
+    if (!F || !F.eligible.includes(id)) return;
+    if (!F.revealed.includes(id)) F.revealed.push(id);
+    F.shown = id;
+  });
+
+  hostOn('host:finalMark', ({ id, correct }) => {
+    const F = state.final;
+    const p = state.players[id];
+    if (!F || !p || !F.eligible.includes(id) || F.judged[id] != null) return;
+    const w = F.wagers[id] ?? 0;
+    p.score += correct ? w : -w;
+    F.judged[id] = !!correct;
+    if (!F.revealed.includes(id)) F.revealed.push(id);
+    F.shown = id;
+    fx(correct ? 'correct' : 'wrong', { id, delta: correct ? w : -w });
+  });
+
+  hostOn('host:finalShowAnswer', () => {
+    if (state.final) state.final.answerShown = true;
+  });
+
+  hostOn('host:end', () => {
+    resetRound();
+    state.phase = 'end';
+    fx('fanfare');
+  });
+
+  hostOn('host:backToBoard', () => {
+    resetRound();
+    state.phase = 'board';
+  });
+
   hostOn('host:resetGame', () => {
     for (const p of Object.values(state.players)) p.score = 0;
     for (const c of state.board.categories) for (const q of c.questions) q.used = false;
-    Object.assign(state, { phase: 'lobby', current: null, buzzOpen: false, buzzed: null, lockedOut: [] });
+    resetRound();
+    state.final = null;
+    state.phase = 'lobby';
     state.controller = state.order[0] || null;
   });
 
@@ -284,20 +533,36 @@ io.on('connection', (socket) => {
     if (!socket.data.isHost) return;
     try {
       const board = validateBoard(typeof json === 'string' ? JSON.parse(json) : json);
+      // saglabā "izmantots" atzīmes tiem jautājumiem, kas nav mainījušies
+      const old = state.board;
+      board.categories.forEach((c, ci) => c.questions.forEach((q, qi) => {
+        const o = old.categories[ci]?.questions[qi];
+        if (o && o.used && o.q === q.q) q.used = true;
+      }));
       state.board = board;
-      Object.assign(state, { current: null, buzzOpen: false, buzzed: null, lockedOut: [] });
-      if (state.phase !== 'lobby') state.phase = 'board';
+      if (['dd_wager', 'question', 'reveal'].includes(state.phase)) { resetRound(); state.phase = 'board'; }
+      if (state.phase.startsWith('final_') && !board.final) { resetRound(); state.final = null; state.phase = 'board'; }
       try {
-        const clean = { title: board.title, categories: board.categories.map((c) => ({ name: c.name, questions: c.questions.map(({ value, q, a }) => ({ value, q, a })) })) };
-        fs.writeFileSync(QUESTIONS_FILE, JSON.stringify(clean, null, 2));
+        fs.writeFileSync(QUESTIONS_FILE, JSON.stringify(cleanBoard(board), null, 2));
       } catch (_) { /* hostingā disks var būt tikai lasāms — tad paliek atmiņā */ }
-      cb({ ok: true });
+      cb({ ok: true, updatedAt: board.updatedAt });
       broadcast();
     } catch (e) {
       cb({ error: e.message });
     }
   });
 });
+
+function applyDDWager(n) {
+  const p = state.players[state.dd.playerId];
+  if (!p) return;
+  const max = Math.max(p.score, maxBoardValue());
+  state.dd.wager = Math.round(Math.min(Math.max(0, Number(n) || 0), max));
+  state.phase = 'question';
+  state.buzzOpen = false;
+  state.buzzed = p.id;
+  startTimer(state.board.answerSeconds ? state.board.answerSeconds + 5 : 0);
+}
 
 server.listen(PORT, () => {
   console.log(`Viktorīna darbojas: http://localhost:${PORT}`);

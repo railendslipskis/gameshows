@@ -1,0 +1,144 @@
+// Kopīgas palīgfunkcijas visām lapām
+window.VK = (() => {
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // --- Krāsas no questions.json "theme" ---
+  function applyTheme(t = {}) {
+    const r = document.documentElement.style;
+    if (t.accent) r.setProperty('--gold', t.accent);
+    if (t.tile) {
+      r.setProperty('--tile', t.tile);
+      r.setProperty('--tile-hi', `color-mix(in srgb, ${t.tile}, white 15%)`);
+    }
+    if (t.bg) {
+      r.setProperty('--bg', t.bg);
+      r.setProperty('--bg-2', `color-mix(in srgb, ${t.bg}, white 14%)`);
+    }
+  }
+
+  // --- Taimeris (serveris sūta atlikušās ms, lai nav atkarības no pulksteņiem) ---
+  let tEnd = 0, tTotal = 0;
+  function setTimer(t) {
+    if (t) { tEnd = Date.now() + t.remaining; tTotal = t.total; } else { tEnd = 0; tTotal = 0; }
+  }
+  const timer = () => (tEnd ? { left: Math.max(0, tEnd - Date.now()), total: tTotal } : null);
+
+  // --- Rangs ---
+  const sorted = (players) => [...players].sort((a, b) => b.score - a.score);
+  const rankOf = (players, id) => {
+    const me = players.find((p) => p.id === id);
+    return me ? 1 + players.filter((p) => p.score > me.score).length : null;
+  };
+
+  // --- Skaņas (WebAudio, bez failiem) ---
+  let ctx;
+  function unlockAudio() {
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+    } catch (_) {}
+  }
+  function tone(freq, start, dur, type = 'square', vol = 0.15) {
+    if (!ctx) return;
+    const t0 = ctx.currentTime + start;
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = type; o.frequency.value = freq;
+    g.gain.setValueAtTime(vol, t0);
+    g.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+    o.connect(g).connect(ctx.destination);
+    o.start(t0); o.stop(t0 + dur);
+  }
+  const sounds = {
+    buzz() { tone(880, 0, 0.35); },
+    correct() { tone(660, 0, 0.15, 'sine', .25); tone(880, 0.13, 0.15, 'sine', .25); tone(1320, 0.26, 0.4, 'sine', .25); },
+    wrong() { tone(160, 0, 0.6, 'sawtooth', .2); },
+    dd() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.25, 'triangle', .25)); },
+    timeup() { tone(300, 0, 0.25); tone(200, 0.28, 0.5); },
+    fanfare() { [[523, 0], [523, .15], [523, .3], [659, .45], [784, .75], [659, .95], [784, 1.1], [1047, 1.3]].forEach(([f, s]) => tone(f, s, .35, 'triangle', .25)); },
+  };
+  const play = (name) => { try { sounds[name] && sounds[name](); } catch (_) {} };
+
+  // --- Konfeti ---
+  function confetti(n = 120) {
+    if (document.hidden) return;
+    const colors = ['#ffd0a0', '#9d45ff', '#ff5ea8', '#5ee2ff', '#7dffb0', '#fff36b'];
+    for (let i = 0; i < n; i++) {
+      const d = document.createElement('div');
+      d.className = 'confetti';
+      d.style.left = Math.random() * 100 + 'vw';
+      d.style.background = colors[i % colors.length];
+      d.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
+      d.style.animationDelay = Math.random() * 1.5 + 's';
+      d.style.transform = `rotate(${Math.random() * 360}deg)`;
+      document.body.appendChild(d);
+      setTimeout(() => d.remove(), 6500);
+    }
+  }
+
+  // --- Jautājumu rezerves kopija vadītāja pārlūkā (IndexedDB — der arī lieliem failiem) ---
+  function idb() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('viktorina', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('kv');
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+  }
+  async function backupSave(board) {
+    try {
+      const db = await idb();
+      await new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(board, 'board'); t.oncomplete = res; t.onerror = () => rej(t.error); });
+    } catch (_) {}
+  }
+  async function backupLoad() {
+    try {
+      const db = await idb();
+      return await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').get('board'); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
+    } catch (_) { return null; }
+  }
+  // Ja serveris ir restartējies (bezmaksas hostingā izmaiņas pazūd), augšupielādē jaunāko versiju no šīs ierīces.
+  async function syncBoard(socket, serverUpdatedAt) {
+    const b = await backupLoad();
+    if (!b || !(b.updatedAt > (serverUpdatedAt || 0))) return false;
+    return new Promise((res) => socket.emit('host:saveBoard', b, (r) => res(!!r.ok)));
+  }
+
+  // --- Animāciju palīgi ---
+  // Skaitļa "skrējiens" no vecās uz jauno vērtību
+  function countUp(el, from, to, ms = 900) {
+    if (el._target === to && el._running) return; // jau skrien uz šo vērtību
+    el._target = to;
+    if (from === to) { el.textContent = to; return; }
+    const t0 = performance.now();
+    el._running = true;
+    const step = (t) => {
+      if (el._target !== to) return;
+      const k = Math.min(1, (t - t0) / ms);
+      if (k >= 1) el._running = false;
+      const e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e);
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+  function flash(kind) {
+    const d = document.createElement('div');
+    d.className = 'screen-flash ' + kind;
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 1000);
+  }
+  function restart(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  function balloon() {
+    const d = document.createElement('div');
+    d.className = 'balloon';
+    d.textContent = ['🎈', '🎈', '🎉', '🎁', '🎂', '✨'][Math.floor(Math.random() * 6)];
+    d.style.left = Math.random() * 95 + 'vw';
+    d.style.setProperty('--dx', (Math.random() * 20 - 10) + 'vw');
+    d.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
+    d.style.animationDuration = 8 + Math.random() * 6 + 's';
+    document.body.appendChild(d);
+    setTimeout(() => d.remove(), 15000);
+  }
+
+  return { countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
+})();

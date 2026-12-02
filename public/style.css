@@ -77,3 +77,63 @@ input:focus, textarea:focus { outline: none; border-color: var(--gold); }
 .score.buzzed .s { color: #2a0866; }
 .score.off { opacity: .45; }
 .score.locked { opacity: .5; text-decoration: line-through; }
+
+/* Konfeti */
+.confetti { position: fixed; top: -20px; width: 10px; height: 16px; border-radius: 2px; z-index: 50; pointer-events: none;
+  animation: fall linear forwards; }
+@keyframes fall { to { top: 105vh; transform: translateX(10vw) rotate(720deg); } }
+
+/* Taimera josla */
+.timerbar { height: 10px; background: rgba(255,255,255,.15); border-radius: 999px; overflow: hidden; width: 100%; }
+.timerbar > div { height: 100%; background: var(--gold); border-radius: 999px; transition: background .3s; }
+.timerbar.low > div { background: #ff6b6b; }
+
+.dd-badge { display: inline-block; background: linear-gradient(90deg, #ff5ea8, #ffb347); color: #2a0866; font-weight: 800;
+  border-radius: 999px; padding: 2px 10px; font-size: .85em; }
+
+/* ===== Animācijas ===== */
+/* Lēni peldoši gaismas plankumi fonā */
+body::before {
+  content: ""; position: fixed; inset: -30%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(circle at 20% 30%, rgba(157, 69, 255, .35), transparent 25%),
+    radial-gradient(circle at 80% 70%, rgba(255, 94, 168, .18), transparent 25%),
+    radial-gradient(circle at 60% 20%, rgba(94, 226, 255, .12), transparent 20%);
+  animation: drift 24s ease-in-out infinite alternate;
+}
+@keyframes drift { to { transform: translate(6%, -4%) rotate(8deg) scale(1.1); } }
+
+button { transition: transform .12s ease, filter .15s ease, background .2s; }
+button:active:not(:disabled) { transform: scale(.95); }
+
+@keyframes pop { 0% { transform: scale(.3); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
+@keyframes fadeUp { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes shake { 10%, 90% { transform: translateX(-2px); } 20%, 80% { transform: translateX(4px); } 30%, 50%, 70% { transform: translateX(-8px); } 40%, 60% { transform: translateX(8px); } }
+@keyframes bounceIn { 0% { transform: scale(0) rotate(-12deg); } 60% { transform: scale(1.2) rotate(4deg); } 80% { transform: scale(.95); } 100% { transform: scale(1); } }
+@keyframes flipIn { from { transform: perspective(800px) rotateX(90deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes glow { 50% { box-shadow: 0 0 0 12px rgba(255, 208, 160, .0), 0 0 40px rgba(255, 208, 160, .6); } }
+@keyframes ring { from { transform: scale(.8); opacity: .9; } to { transform: scale(2.2); opacity: 0; } }
+.pop { animation: pop .45s cubic-bezier(.2, .9, .3, 1.3) both; }
+.fade-up { animation: fadeUp .4s ease-out both; }
+.shake { animation: shake .5s; }
+
+/* Laukuma ieslīdēšana — lauciņi parādās viļņveidīgi */
+.board.enter .cat { animation: fadeUp .5s ease-out both; animation-delay: calc(var(--c) * 70ms); }
+.board.enter .cell { animation: pop .5s cubic-bezier(.2, .9, .3, 1.3) both; animation-delay: calc(var(--c) * 70ms + var(--r) * 90ms + 200ms); }
+.cell.just-used { animation: flipOut .7s ease-in both; }
+@keyframes flipOut { 0% { transform: perspective(600px) rotateX(0); background: var(--gold); opacity: 1; } 100% { transform: perspective(600px) rotateX(180deg); opacity: .45; } }
+
+/* Ekrāna zibsnis visā logā */
+.screen-flash { position: fixed; inset: 0; pointer-events: none; z-index: 45; animation: sflash .9s ease-out forwards; }
+.screen-flash.gold { background: radial-gradient(circle, rgba(255, 208, 160, .7), transparent 70%); }
+.screen-flash.ok { background: radial-gradient(circle, rgba(46, 204, 113, .6), transparent 70%); }
+.screen-flash.bad { background: radial-gradient(circle, rgba(231, 76, 60, .6), transparent 70%); }
+@keyframes sflash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+
+/* Peldoši baloni (gaidīšanas ekrānā) */
+.balloon { position: fixed; bottom: -12vh; font-size: 6vh; pointer-events: none; z-index: 0; animation: rise linear forwards; }
+@keyframes rise { to { transform: translateY(-125vh) translateX(var(--dx, 0)) rotate(var(--rot, 0deg)); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; }
+}
