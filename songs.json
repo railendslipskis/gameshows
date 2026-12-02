@@ -1,0 +1,591 @@
+{
+ "title": "Uzmini dziesmu",
+ "updatedAt": 0,
+ "spotifyClientId": "",
+ "fragments": [
+  2,
+  5,
+  10,
+  20
+ ],
+ "points": [
+  500,
+  300,
+  200,
+  100
+ ],
+ "songsPerGame": 15,
+ "answerSeconds": 30,
+ "songs": [
+  {
+   "id": "s001",
+   "title": "Jailhouse Rock",
+   "artist": "Elvis Presley",
+   "year": 1957
+  },
+  {
+   "id": "s002",
+   "title": "Johnny B. Goode",
+   "artist": "Chuck Berry",
+   "year": 1958
+  },
+  {
+   "id": "s003",
+   "title": "You Really Got Me",
+   "artist": "The Kinks",
+   "year": 1964
+  },
+  {
+   "id": "s004",
+   "title": "The House of the Rising Sun",
+   "artist": "The Animals",
+   "year": 1964
+  },
+  {
+   "id": "s005",
+   "title": "(I Can't Get No) Satisfaction",
+   "artist": "The Rolling Stones",
+   "year": 1965
+  },
+  {
+   "id": "s006",
+   "title": "These Boots Are Made for Walkin'",
+   "artist": "Nancy Sinatra",
+   "year": 1966
+  },
+  {
+   "id": "s007",
+   "title": "Good Vibrations",
+   "artist": "The Beach Boys",
+   "year": 1966
+  },
+  {
+   "id": "s008",
+   "title": "Respect",
+   "artist": "Aretha Franklin",
+   "year": 1967
+  },
+  {
+   "id": "s009",
+   "title": "Hey Jude",
+   "artist": "The Beatles",
+   "year": 1968
+  },
+  {
+   "id": "s010",
+   "title": "Mrs. Robinson",
+   "artist": "Simon & Garfunkel",
+   "year": 1968
+  },
+  {
+   "id": "s011",
+   "title": "Suspicious Minds",
+   "artist": "Elvis Presley",
+   "year": 1969
+  },
+  {
+   "id": "s012",
+   "title": "Let It Be",
+   "artist": "The Beatles",
+   "year": 1970
+  },
+  {
+   "id": "s013",
+   "title": "Rocket Man",
+   "artist": "Elton John",
+   "year": 1972
+  },
+  {
+   "id": "s014",
+   "title": "Waterloo",
+   "artist": "ABBA",
+   "year": 1974
+  },
+  {
+   "id": "s015",
+   "title": "Bohemian Rhapsody",
+   "artist": "Queen",
+   "year": 1975
+  },
+  {
+   "id": "s016",
+   "title": "Dancing Queen",
+   "artist": "ABBA",
+   "year": 1976
+  },
+  {
+   "id": "s017",
+   "title": "Go Your Own Way",
+   "artist": "Fleetwood Mac",
+   "year": 1976
+  },
+  {
+   "id": "s018",
+   "title": "We Will Rock You",
+   "artist": "Queen",
+   "year": 1977
+  },
+  {
+   "id": "s019",
+   "title": "Stayin' Alive",
+   "artist": "Bee Gees",
+   "year": 1977
+  },
+  {
+   "id": "s020",
+   "title": "I Feel Love",
+   "artist": "Donna Summer",
+   "year": 1977
+  },
+  {
+   "id": "s021",
+   "title": "Heroes",
+   "artist": "David Bowie",
+   "year": 1977
+  },
+  {
+   "id": "s022",
+   "title": "I Will Survive",
+   "artist": "Gloria Gaynor",
+   "year": 1978
+  },
+  {
+   "id": "s023",
+   "title": "Rasputin",
+   "artist": "Boney M.",
+   "year": 1978
+  },
+  {
+   "id": "s024",
+   "title": "Y.M.C.A.",
+   "artist": "Village People",
+   "year": 1978
+  },
+  {
+   "id": "s025",
+   "title": "September",
+   "artist": "Earth, Wind & Fire",
+   "year": 1978
+  },
+  {
+   "id": "s026",
+   "title": "Another Brick in the Wall, Pt. 2",
+   "artist": "Pink Floyd",
+   "year": 1979
+  },
+  {
+   "id": "s027",
+   "title": "Another One Bites the Dust",
+   "artist": "Queen",
+   "year": 1980
+  },
+  {
+   "id": "s028",
+   "title": "Eye of the Tiger",
+   "artist": "Survivor",
+   "year": 1982
+  },
+  {
+   "id": "s029",
+   "title": "Africa",
+   "artist": "Toto",
+   "year": 1982
+  },
+  {
+   "id": "s030",
+   "title": "Girls Just Want to Have Fun",
+   "artist": "Cyndi Lauper",
+   "year": 1983
+  },
+  {
+   "id": "s031",
+   "title": "Sweet Dreams (Are Made of This)",
+   "artist": "Eurythmics",
+   "year": 1983
+  },
+  {
+   "id": "s032",
+   "title": "You're My Heart, You're My Soul",
+   "artist": "Modern Talking",
+   "year": 1984
+  },
+  {
+   "id": "s033",
+   "title": "Last Christmas",
+   "artist": "Wham!",
+   "year": 1984
+  },
+  {
+   "id": "s034",
+   "title": "Take On Me",
+   "artist": "a-ha",
+   "year": 1985
+  },
+  {
+   "id": "s035",
+   "title": "Everybody Wants to Rule the World",
+   "artist": "Tears for Fears",
+   "year": 1985
+  },
+  {
+   "id": "s036",
+   "title": "Money for Nothing",
+   "artist": "Dire Straits",
+   "year": 1985
+  },
+  {
+   "id": "s037",
+   "title": "Running Up That Hill",
+   "artist": "Kate Bush",
+   "year": 1985
+  },
+  {
+   "id": "s038",
+   "title": "The Final Countdown",
+   "artist": "Europe",
+   "year": 1986
+  },
+  {
+   "id": "s039",
+   "title": "Livin' on a Prayer",
+   "artist": "Bon Jovi",
+   "year": 1986
+  },
+  {
+   "id": "s040",
+   "title": "I Wanna Dance with Somebody (Who Loves Me)",
+   "artist": "Whitney Houston",
+   "year": 1987
+  },
+  {
+   "id": "s041",
+   "title": "Never Gonna Give You Up",
+   "artist": "Rick Astley",
+   "year": 1987
+  },
+  {
+   "id": "s042",
+   "title": "Bad",
+   "artist": "Michael Jackson",
+   "year": 1987
+  },
+  {
+   "id": "s043",
+   "title": "Like a Prayer",
+   "artist": "Madonna",
+   "year": 1989
+  },
+  {
+   "id": "s044",
+   "title": "Losing My Religion",
+   "artist": "R.E.M.",
+   "year": 1991
+  },
+  {
+   "id": "s045",
+   "title": "Smells Like Teen Spirit",
+   "artist": "Nirvana",
+   "year": 1991
+  },
+  {
+   "id": "s046",
+   "title": "It's My Life",
+   "artist": "Dr. Alban",
+   "year": 1992
+  },
+  {
+   "id": "s047",
+   "title": "All That She Wants",
+   "artist": "Ace of Base",
+   "year": 1992
+  },
+  {
+   "id": "s048",
+   "title": "I Will Always Love You",
+   "artist": "Whitney Houston",
+   "year": 1992
+  },
+  {
+   "id": "s049",
+   "title": "Under the Bridge",
+   "artist": "Red Hot Chili Peppers",
+   "year": 1992
+  },
+  {
+   "id": "s050",
+   "title": "What Is Love",
+   "artist": "Haddaway",
+   "year": 1993
+  },
+  {
+   "id": "s051",
+   "title": "Wonderwall",
+   "artist": "Oasis",
+   "year": 1995
+  },
+  {
+   "id": "s052",
+   "title": "Gangsta's Paradise",
+   "artist": "Coolio",
+   "year": 1995
+  },
+  {
+   "id": "s053",
+   "title": "Wannabe",
+   "artist": "Spice Girls",
+   "year": 1996
+  },
+  {
+   "id": "s054",
+   "title": "Barbie Girl",
+   "artist": "Aqua",
+   "year": 1997
+  },
+  {
+   "id": "s055",
+   "title": "My Heart Will Go On",
+   "artist": "Celine Dion",
+   "year": 1997
+  },
+  {
+   "id": "s056",
+   "title": "...Baby One More Time",
+   "artist": "Britney Spears",
+   "year": 1998
+  },
+  {
+   "id": "s057",
+   "title": "I Want It That Way",
+   "artist": "Backstreet Boys",
+   "year": 1999
+  },
+  {
+   "id": "s058",
+   "title": "Mambo No. 5 (A Little Bit of...)",
+   "artist": "Lou Bega",
+   "year": 1999
+  },
+  {
+   "id": "s059",
+   "title": "One More Time",
+   "artist": "Daft Punk",
+   "year": 2000
+  },
+  {
+   "id": "s060",
+   "title": "My Star",
+   "artist": "Brainstorm",
+   "year": 2000
+  },
+  {
+   "id": "s061",
+   "title": "Can't Get You Out of My Head",
+   "artist": "Kylie Minogue",
+   "year": 2001
+  },
+  {
+   "id": "s062",
+   "title": "Lose Yourself",
+   "artist": "Eminem",
+   "year": 2002
+  },
+  {
+   "id": "s063",
+   "title": "The Ketchup Song (Aserejé)",
+   "artist": "Las Ketchup",
+   "year": 2002
+  },
+  {
+   "id": "s064",
+   "title": "Crazy in Love",
+   "artist": "Beyoncé",
+   "year": 2003
+  },
+  {
+   "id": "s065",
+   "title": "Hey Ya!",
+   "artist": "OutKast",
+   "year": 2003
+  },
+  {
+   "id": "s066",
+   "title": "Numb",
+   "artist": "Linkin Park",
+   "year": 2003
+  },
+  {
+   "id": "s067",
+   "title": "Hips Don't Lie",
+   "artist": "Shakira",
+   "year": 2006
+  },
+  {
+   "id": "s068",
+   "title": "Crazy",
+   "artist": "Gnarls Barkley",
+   "year": 2006
+  },
+  {
+   "id": "s069",
+   "title": "Rehab",
+   "artist": "Amy Winehouse",
+   "year": 2006
+  },
+  {
+   "id": "s070",
+   "title": "Umbrella",
+   "artist": "Rihanna",
+   "year": 2007
+  },
+  {
+   "id": "s071",
+   "title": "Poker Face",
+   "artist": "Lady Gaga",
+   "year": 2008
+  },
+  {
+   "id": "s072",
+   "title": "Viva La Vida",
+   "artist": "Coldplay",
+   "year": 2008
+  },
+  {
+   "id": "s073",
+   "title": "I Gotta Feeling",
+   "artist": "The Black Eyed Peas",
+   "year": 2009
+  },
+  {
+   "id": "s074",
+   "title": "Firework",
+   "artist": "Katy Perry",
+   "year": 2010
+  },
+  {
+   "id": "s075",
+   "title": "Rolling in the Deep",
+   "artist": "Adele",
+   "year": 2010
+  },
+  {
+   "id": "s076",
+   "title": "Somebody That I Used to Know",
+   "artist": "Gotye",
+   "year": 2011
+  },
+  {
+   "id": "s077",
+   "title": "Gangnam Style",
+   "artist": "PSY",
+   "year": 2012
+  },
+  {
+   "id": "s078",
+   "title": "Radioactive",
+   "artist": "Imagine Dragons",
+   "year": 2012
+  },
+  {
+   "id": "s079",
+   "title": "Happy",
+   "artist": "Pharrell Williams",
+   "year": 2013
+  },
+  {
+   "id": "s080",
+   "title": "Wake Me Up",
+   "artist": "Avicii",
+   "year": 2013
+  },
+  {
+   "id": "s081",
+   "title": "Get Lucky",
+   "artist": "Daft Punk",
+   "year": 2013
+  },
+  {
+   "id": "s082",
+   "title": "Uptown Funk",
+   "artist": "Mark Ronson",
+   "year": 2014
+  },
+  {
+   "id": "s083",
+   "title": "Shape of You",
+   "artist": "Ed Sheeran",
+   "year": 2017
+  },
+  {
+   "id": "s084",
+   "title": "Despacito",
+   "artist": "Luis Fonsi",
+   "year": 2017
+  },
+  {
+   "id": "s085",
+   "title": "Shallow",
+   "artist": "Lady Gaga",
+   "year": 2018
+  },
+  {
+   "id": "s086",
+   "title": "bad guy",
+   "artist": "Billie Eilish",
+   "year": 2019
+  },
+  {
+   "id": "s087",
+   "title": "Blinding Lights",
+   "artist": "The Weeknd",
+   "year": 2019
+  },
+  {
+   "id": "s088",
+   "title": "Levitating",
+   "artist": "Dua Lipa",
+   "year": 2020
+  },
+  {
+   "id": "s089",
+   "title": "Heat Waves",
+   "artist": "Glass Animals",
+   "year": 2020
+  },
+  {
+   "id": "s090",
+   "title": "drivers license",
+   "artist": "Olivia Rodrigo",
+   "year": 2021
+  },
+  {
+   "id": "s091",
+   "title": "ZITTI E BUONI",
+   "artist": "Måneskin",
+   "year": 2021
+  },
+  {
+   "id": "s092",
+   "title": "As It Was",
+   "artist": "Harry Styles",
+   "year": 2022
+  },
+  {
+   "id": "s093",
+   "title": "Flowers",
+   "artist": "Miley Cyrus",
+   "year": 2023
+  },
+  {
+   "id": "s094",
+   "title": "Tattoo",
+   "artist": "Loreen",
+   "year": 2023
+  },
+  {
+   "id": "s095",
+   "title": "Espresso",
+   "artist": "Sabrina Carpenter",
+   "year": 2024
+  }
+ ]
+}

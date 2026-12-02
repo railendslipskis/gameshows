@@ -1,6 +1,6 @@
 # 🎉 Spēļu vakars
 
-Sākuma lapa (`/`) ir spēļu izvēle. Pagaidām spēlējama ir **Viktorīna** (Jeopardy stilā).
+Sākuma lapa (`/`) ir spēļu izvēle: **🧠 Viktorīna** (Jeopardy stilā) un **🎵 Uzmini dziesmu** (komandu spēle ar dziesmu fragmentiem).
 
 ## 🧠 Viktorīna
 
@@ -38,6 +38,33 @@ Atver `/jeopardy/editor.html`. Tur var:
 Kad izmaiņas saglabātas, tās uzreiz redzamas spēlē.
 
 **Par saglabāšanu bezmaksas hostingā:** Render serveris pēc restarta aizmirst izmaiņas. Tāpēc redaktors katru saglabāto versiju glabā arī tavā pārlūkā. Kad pēc restarta atver vadītāja paneli vai redaktoru **tajā pašā pārlūkā**, jautājumi automātiski atjaunojas. Drošībai vari arī spiest **⬇ Eksportēt** un saglabāt `questions.json` failu.
+
+## 🎵 Uzmini dziesmu
+
+| Kas | Adrese |
+|---|---|
+| **Spēlētāji** | `/dziesmas/` (QR kods TV ekrānā) |
+| **TV ekrāns** (arī atskaņotājs) | `/dziesmas/screen.html` |
+| **Vadītājs** | `/dziesmas/host.html` |
+| **Dziesmu saraksts** | `/dziesmas/editor.html` |
+
+**Kā spēlē:**
+1. Spēlētāji telefonā izvēlas komandu.
+2. Vadītājs spiež fragmentu: dziesma skan 2 s, tad 5 s, 10 s un 20 s.
+3. Jebkurš komandas biedrs var spiest pogu. Tad mūzika apstājas, un komanda telefonā ieraksta dziesmas nosaukumu un izpildītāju.
+4. Serveris pats salīdzina atbildi ar pareizo, un vadītājs to apstiprina.
+   - Par pareizu nosaukumu komanda saņem fragmenta punktus (500/300/200/100), par izpildītāju vēl pusi klāt.
+   - Ja nosaukums nepareizs, šī komanda uz šo dziesmu tiek bloķēta, un turpina pārējās.
+5. Pēc atklāšanas TV parāda albuma vāciņu, un dziesma skan tālāk.
+
+**Spotify iestatīšana (vienreiz):**
+1. https://developer.spotify.com/dashboard → **Create app**.
+2. Redirect URI: `https://TAVA-ADRESE.onrender.com/dziesmas/callback.html`.
+3. Atzīmē **Web API** un **Web Playback SDK**.
+4. Nokopē **Client ID** un ielīmē to `/dziesmas/editor.html` → Spotify. Saglabā.
+5. TV ekrānā spied **Pieslēgties Spotify**. Vajag Premium kontu.
+
+Ja TV pārlūks neatbalsta Spotify atskaņošanu, ekrāna iestatījumos var izvēlēties citu Spotify ierīci, piemēram, datoru vai skaļruni. Dziesmām var izmantot arī savus mp3 failus.
 
 ## Palaist lokāli
 ```bash

@@ -89,23 +89,23 @@ window.VK = (() => {
       r.onerror = () => rej(r.error);
     });
   }
-  async function backupSave(board) {
+  async function backupSave(board, key = 'board') {
     try {
       const db = await idb();
-      await new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(board, 'board'); t.oncomplete = res; t.onerror = () => rej(t.error); });
+      await new Promise((res, rej) => { const t = db.transaction('kv', 'readwrite'); t.objectStore('kv').put(board, key); t.oncomplete = res; t.onerror = () => rej(t.error); });
     } catch (_) {}
   }
-  async function backupLoad() {
+  async function backupLoad(key = 'board') {
     try {
       const db = await idb();
-      return await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').get('board'); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
+      return await new Promise((res) => { const r = db.transaction('kv').objectStore('kv').get(key); r.onsuccess = () => res(r.result || null); r.onerror = () => res(null); });
     } catch (_) { return null; }
   }
   // Ja serveris ir restartējies (bezmaksas hostingā izmaiņas pazūd), augšupielādē jaunāko versiju no šīs ierīces.
-  async function syncBoard(socket, serverUpdatedAt) {
-    const b = await backupLoad();
+  async function syncBoard(socket, serverUpdatedAt, key = 'board', event = 'host:saveBoard') {
+    const b = await backupLoad(key);
     if (!b || !(b.updatedAt > (serverUpdatedAt || 0))) return false;
-    return new Promise((res) => socket.emit('host:saveBoard', b, (r) => res(!!r.ok)));
+    return new Promise((res) => socket.emit(event, b, (r) => res(!!r.ok)));
   }
 
   // --- Animāciju palīgi ---

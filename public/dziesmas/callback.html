@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotify pieslēgšanās</title>
+<link rel="stylesheet" href="/style.css">
+<style>body { display: flex; align-items: center; justify-content: center; min-height: 100vh; text-align: center; padding: 16px; } a { color: var(--gold); }</style>
+</head>
+<body>
+  <div><h2 id="msg">Pieslēdzas Spotify…</h2><p id="sub" class="muted"></p></div>
+<script src="/dziesmas/spotify.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search);
+  if (q.get('error')) {
+    document.getElementById('msg').textContent = 'Spotify pieslēgšanās atcelta';
+    document.getElementById('sub').innerHTML = 'Kļūda: ' + q.get('error').replace(/[<>&]/g, '') + '. <a href="/dziesmas/screen.html">Atpakaļ</a>';
+    return;
+  }
+  try {
+    const back = await SP.finishLogin(q.get('code'));
+    location.replace(back || '/dziesmas/screen.html');
+  } catch (e) {
+    document.getElementById('msg').textContent = 'Neizdevās pieslēgties';
+    document.getElementById('sub').innerHTML = e.message.replace(/[<>&]/g, '') + '. <a href="/dziesmas/screen.html">Atpakaļ</a>';
+  }
+})();
+</script>
+</body>
+</html>

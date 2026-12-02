@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uzmini dziesmu — ekrāns</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; padding: 1.5vh 2vw; gap: 1.5vh; overflow: hidden; }
+  header { display: flex; justify-content: center; align-items: baseline; gap: 2vw; font-family: var(--display); color: var(--gold); text-transform: uppercase; }
+  header h1 { margin: 0; font-size: 6vh; letter-spacing: .06em; text-shadow: 0 3px 12px rgba(20,0,60,.5); animation: fadeUp .6s both; }
+  header .rn { font-size: 3vh; color: var(--muted); }
+  main { flex: 1; min-height: 0; position: relative; }
+  .view { position: absolute; inset: 0; }
+
+  /* Gaidīšana */
+  #lobby { display: grid; grid-template-columns: auto 1fr; gap: 4vw; align-items: center; padding: 0 2vw; }
+  #lobby .qr { text-align: center; }
+  #lobby .qr img { height: 38vh; background: #fff; border-radius: 16px; padding: 10px; animation: pop .8s both; }
+  #lobby .qr div { font-size: 3vh; margin-top: 1.5vh; }
+  .teams-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(22vw, 1fr)); gap: 2vh 2vw; align-content: center; }
+  .tl { border-radius: 24px; padding: 2vh 1.5vw; background: rgba(20,0,60,.4); border: 4px solid var(--c); animation: fadeUp .5s both; }
+  .tl h3 { margin: 0 0 1vh; font-family: var(--display); font-size: 4vh; color: var(--c); text-transform: uppercase; }
+  .tl .m { display: flex; flex-wrap: wrap; gap: .8vh; }
+  .tl .m span { background: rgba(255,255,255,.1); border-radius: 999px; padding: .3em .9em; font-size: 2.4vh; animation: bounceIn .5s both; }
+  .tl .m .empty { opacity: .5; background: none; }
+  #unassigned { grid-column: 1 / -1; color: var(--muted); font-size: 2.4vh; text-align: center; }
+
+  /* Kārta */
+  #round { display: grid; grid-template-rows: 1fr auto auto; justify-items: center; gap: 2vh; }
+  .stage-area { display: flex; align-items: center; justify-content: center; gap: 5vw; width: 100%; min-height: 0; }
+  .disc-wrap { position: relative; height: 40vh; aspect-ratio: 1; }
+  .disc { position: absolute; inset: 0; border-radius: 50%;
+    background: radial-gradient(circle, var(--gold) 0 13%, #1a1030 13.5% 15%, #111 15.5% 100%),
+      repeating-radial-gradient(circle, rgba(255,255,255,.06) 0 1px, transparent 1px 4px);
+    background-blend-mode: normal; box-shadow: 0 10px 40px rgba(0,0,0,.6), inset 0 0 0 6px #222; }
+  .disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 40deg, rgba(255,255,255,.12) 50deg, transparent 70deg 220deg, rgba(255,255,255,.08) 230deg, transparent 250deg); }
+  .disc .lbl { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-size: 7vh; color: #2a0866; }
+  .disc.spin { animation: spin 1.8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .cover { position: absolute; inset: 0; border-radius: 20px; background-size: cover; background-position: center; box-shadow: 0 10px 40px rgba(0,0,0,.6); animation: flipIn .8s cubic-bezier(.2,.9,.3,1.2) both; }
+  .eq { display: flex; gap: .8vh; align-items: flex-end; height: 12vh; }
+  .eq i { width: 1.6vh; background: var(--gold); border-radius: 4px; height: 20%; transition: height .1s; }
+  .eq.on i { animation: eq .5s ease-in-out infinite alternate; }
+  .eq.on i:nth-child(2n) { animation-duration: .35s; } .eq.on i:nth-child(3n) { animation-duration: .6s; } .eq.on i:nth-child(5n) { animation-duration: .42s; }
+  @keyframes eq { from { height: 15%; } to { height: 100%; } }
+
+  .info { min-width: 34vw; max-width: 46vw; display: flex; flex-direction: column; gap: 2vh; align-items: flex-start; }
+  .big { font-family: var(--display); font-size: 7vh; color: var(--gold); text-transform: uppercase; line-height: 1.05; }
+  .sub { font-size: 3.2vh; }
+  .pill { font-family: var(--display); font-size: 5vh; padding: .2em 1em; border-radius: 999px; background: var(--c, var(--gold)); color: #1a0b3a; position: relative; animation: bounceIn .5s both; }
+  .pill::before, .pill::after { content: ''; position: absolute; inset: 0; border-radius: 999px; border: 4px solid var(--c, var(--gold)); animation: ring 1.2s ease-out infinite; }
+  .pill::after { animation-delay: .6s; }
+  .ans { background: rgba(20,0,60,.45); border-radius: 20px; padding: 1.5vh 2vw; font-size: 3.4vh; animation: pop .4s both; }
+  .ans b { color: var(--gold); }
+  .ans .mk { margin-left: .5em; }
+  .gain { font-family: var(--display); font-size: 6vh; color: #7dffb0; animation: bounceIn .5s both; }
+  .reveal-title { font-family: var(--display); font-size: 7.5vh; color: var(--gold); text-transform: uppercase; line-height: 1.05; animation: fadeUp .6s .3s both; }
+  .reveal-artist { font-size: 4.5vh; font-weight: 700; animation: fadeUp .6s .5s both; }
+  .reveal-year { font-size: 3vh; color: var(--muted); animation: fadeUp .6s .7s both; }
+  .winner { font-size: 3.4vh; animation: bounceIn .6s .9s both; }
+
+  .ladder { display: flex; gap: 1.2vw; }
+  .rung { position: relative; overflow: hidden; border-radius: 999px; padding: 1.2vh 2vw; background: rgba(20,0,60,.45); border: 3px solid rgba(255,208,160,.25);
+    text-align: center; font-family: var(--display); min-width: 11vw; transition: transform .3s, opacity .3s; }
+  .rung .s { font-size: 2.6vh; color: var(--muted); position: relative; }
+  .rung .p { font-size: 4vh; color: var(--gold); position: relative; }
+  .rung .fill { position: absolute; inset: 0; width: 0; background: rgba(255,208,160,.25); }
+  .rung.cur { border-color: var(--gold); transform: scale(1.12); box-shadow: 0 0 30px rgba(255,208,160,.4); }
+  .rung.past { opacity: .4; }
+  .timerbar { width: 40vw; height: 1.4vh; }
+
+  footer { display: flex; gap: 1.2vw; justify-content: center; flex-wrap: wrap; }
+  .team { border-radius: 20px; padding: 1vh 2vw; min-width: 14vw; text-align: center; background: rgba(20,0,60,.45); border: 4px solid var(--c); transition: transform .3s, opacity .3s; position: relative; }
+  .team .n { font-weight: 800; font-size: 2.4vh; color: var(--c); text-transform: uppercase; }
+  .team .sc { font-family: var(--display); font-size: 5vh; color: var(--gold); line-height: 1.1; }
+  .team.buzzed { transform: scale(1.1); background: var(--c); }
+  .team.buzzed .n, .team.buzzed .sc { color: #1a0b3a; }
+  .team.locked { opacity: .35; }
+  .team.lead::before { content: '👑'; position: absolute; top: -3vh; left: 50%; transform: translateX(-50%); font-size: 3.4vh; }
+  .team.flash-up { animation: flashUp 1s; } .team.flash-down { animation: shake .5s; }
+  @keyframes flashUp { 30% { transform: scale(1.2); box-shadow: 0 0 40px #7dffb0; } }
+
+  /* Beigas */
+  #end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
+  .podium { display: flex; align-items: flex-end; gap: 2vw; }
+  .step { display: flex; flex-direction: column; align-items: center; gap: 1vh; width: 20vw; }
+  .step .nm { font-size: 4vh; font-weight: 800; color: var(--c); text-transform: uppercase; }
+  .step .scv { font-family: var(--display); color: var(--gold); font-size: 4vh; }
+  .step .blk { width: 100%; border-radius: 20px 20px 0 0; background: var(--c); display: flex; justify-content: center; padding-top: 1vh;
+    font-family: var(--display); font-size: 9vh; color: #1a0b3a; animation: rise 1s ease-out both; transform-origin: bottom; }
+  @keyframes rise { from { transform: scaleY(0); } }
+  .step.p1 .blk { height: 34vh; animation-delay: 1.4s; } .step.p2 .blk { height: 24vh; animation-delay: .8s; } .step.p3 .blk { height: 16vh; animation-delay: .3s; }
+  .step.p1 .nm, .step.p1 .scv { animation: grow .4s 2.2s both; } .step.p2 .nm, .step.p2 .scv { animation: grow .4s 1.6s both; } .step.p3 .nm, .step.p3 .scv { animation: grow .4s 1.1s both; }
+  @keyframes grow { from { transform: scale(.2); opacity: 0; } }
+
+  /* Spotify iestatīšana */
+  #setup { position: fixed; right: 12px; top: 12px; z-index: 30; background: rgba(20,0,60,.9); border-radius: 16px; padding: 12px 14px; max-width: 380px;
+    font-size: 14px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 8px 30px rgba(0,0,0,.5); }
+  #setup.mini { padding: 6px 10px; opacity: .35; } #setup.mini:hover { opacity: 1; }
+  #setup.mini .full { display: none; }
+  #setup select { font: inherit; padding: .4em; border-radius: 8px; background: #22064f; color: #fff; border: 1px solid var(--panel-2); }
+  #setup .err { color: #ff9b9b; }
+  #setup .ok { color: #7dffb0; }
+  #setup .row { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  #setup button { padding: .45em .8em; }
+</style>
+</head>
+<body>
+  <header><h1 id="head">Uzmini dziesmu</h1><span class="rn" id="rn"></span></header>
+  <main>
+    <div id="lobby" class="view">
+      <div class="qr"><img src="/qr.svg?path=/dziesmas/" alt="QR kods"><div>Pievienojies: <b class="gold-text" id="url"></b></div></div>
+      <div class="teams-lobby" id="teamsLobby"></div>
+    </div>
+    <div id="round" class="view hidden">
+      <div class="stage-area">
+        <div class="disc-wrap" id="discWrap"><div class="disc" id="disc"><div class="lbl">?</div></div></div>
+        <div class="info" id="info"></div>
+      </div>
+      <div class="ladder" id="ladder"></div>
+      <div class="timerbar hidden" id="timerbar"><div></div></div>
+    </div>
+    <div id="end" class="view hidden">
+      <div class="big" style="font-size:9vh">🏆 Uzvarētāji!</div>
+      <div class="podium" id="podium"></div>
+    </div>
+  </main>
+  <footer id="teams"></footer>
+
+  <div id="setup">
+    <div class="row"><b>🎧 Spotify</b><span id="spState"></span><span style="flex:1"></span><button id="setupToggle">⚙</button></div>
+    <div class="full" id="setupBody"></div>
+  </div>
+  <audio id="fileAudio" preload="auto"></audio>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/music.js"></script>
+<script src="/dziesmas/spotify.js"></script>
+<script>
+const socket = io('/dziesmas');
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+$('url').textContent = location.host + '/dziesmas';
+let S = null, prevPhase = null, lastLoadedId = null;
+
+// ---------- Skaņa un pilnekrāns ----------
+let unlocked = false;
+function unlock() { if (unlocked) return; unlocked = true; VK.unlockAudio(); Music.resume(); SP.activate(); }
+document.addEventListener('click', unlock);
+
+// ---------- Spotify iestatīšana ----------
+let spStatus = 'nav', spError = '', spDevices = [];
+function report() { socket.emit('screen:status', { spotify: spStatus, device: (spDevices.find((d) => d.id === SP.device())?.name) || (SP.usingSdk() ? 'Šis TV ekrāns' : ''), error: spError }); }
+function setSp(status, error = '') { spStatus = status; spError = error; renderSetup(); report(); }
+
+async function connectSpotify() {
+  if (!SP.clientId()) return setSp('nav', 'Nav Spotify Client ID — ievadi to redaktorā');
+  if (!SP.loggedIn()) return setSp('login');
+  setSp('savienojas');
+  try {
+    await SP.initPlayer('Uzmini dziesmu (TV)');
+    await refreshDevices();
+    setSp('gatavs');
+  } catch (e) {
+    await refreshDevices().catch(() => {});
+    setSp(spDevices.length ? 'ierīce' : 'kļūda', e.message);
+  }
+}
+async function refreshDevices() { spDevices = await SP.devices(); renderSetup(); }
+
+function renderSetup() {
+  const st = $('spState');
+  const ready = spStatus === 'gatavs';
+  st.innerHTML = ready ? '<span class="ok">● gatavs</span>' : spStatus === 'login' ? '<span class="err">● nav pieslēgts</span>' : spStatus === 'savienojas' ? '… savienojas' : `<span class="err">● ${spStatus === 'nav' ? 'nav iestatīts' : 'vajag uzmanību'}</span>`;
+  let h = '';
+  if (spError) h += `<div class="err">${esc(spError)}</div>`;
+  if (!SP.clientId()) h += `<div>Vadītājam: atver <b>/dziesmas/editor.html</b> → Iestatījumi un ievadi Spotify Client ID.</div>`;
+  else if (!SP.loggedIn()) h += `<button class="gold" id="spLogin">Pieslēgties Spotify</button><div class="muted">Vajag Spotify Premium. Pieslēdzas tikai šajā ierīcē.</div>`;
+  else {
+    h += `<div class="row">Atskaņot uz: <select id="spDev">${SP.sdkDevice() ? `<option value="${SP.sdkDevice()}">📺 Šis TV ekrāns</option>` : ''}${spDevices.filter((d) => d.id !== SP.sdkDevice()).map((d) => `<option value="${esc(d.id)}">${esc(d.name)} (${esc(d.type)})</option>`).join('')}</select><button id="spRefresh" title="Atjaunot ierīces">↻</button></div>
+      <div class="muted">Ja izvēlies citu ierīci (telefonu, skaļruni), pārliecinies, ka tās ekrānā nav redzams dziesmas nosaukums!</div>
+      <div class="row"><button id="spTest">▶ Testa skaņa</button><button id="spLogout">Atslēgties</button></div>`;
+  }
+  $('setupBody').innerHTML = h;
+  if ($('spDev')) { $('spDev').value = SP.device() || ''; $('spDev').onchange = (e) => { SP.setDevice(e.target.value); setSp('gatavs'); }; }
+  if ($('spLogin')) $('spLogin').onclick = () => SP.login('/dziesmas/screen.html').catch((e) => setSp('kļūda', e.message));
+  if ($('spRefresh')) $('spRefresh').onclick = () => refreshDevices().catch((e) => setSp('kļūda', e.message));
+  if ($('spLogout')) $('spLogout').onclick = () => { SP.logout(); setSp('login'); };
+  if ($('spTest')) $('spTest').onclick = async () => {
+    unlock();
+    try { const t = await SP.resolve('Bohemian Rhapsody', 'Queen'); await SP.play(t.uri, 50000); setTimeout(() => SP.pause(), 4000); setSp('gatavs'); } catch (e) { setSp('kļūda', e.message); }
+  };
+  $('setup').classList.toggle('mini', ready && !setupOpen);
+}
+let setupOpen = false;
+$('setupToggle').onclick = () => { setupOpen = !setupOpen; renderSetup(); };
+
+// ---------- Atskaņošana ----------
+const audio = $('fileAudio');
+let fragTimer = null, current = null, progress = null; // progress: { start, ms }
+function stopFragTimer() { clearTimeout(fragTimer); fragTimer = null; progress = null; }
+
+async function ensureUri(song) {
+  if (song.audio || song.uri) return song;
+  if (!SP.loggedIn()) throw new Error('Dziesmai nav mp3 un Spotify nav pieslēgts');
+  const t = await SP.resolve(song.title, song.artist);
+  if (!t) throw new Error(`Spotify neatrada: ${song.artist} — ${song.title}`);
+  song.uri = t.uri; song.cover = t.coverBig || t.cover;
+  socket.emit('screen:resolved', { id: song.id, uri: t.uri, cover: song.cover });
+  return song;
+}
+async function startPlayback(song) {
+  if (song.audio) {
+    if (!audio.src.endsWith(song.audio)) audio.src = song.audio;
+    audio.currentTime = song.start || 0;
+    await audio.play();
+    return;
+  }
+  await ensureUri(song);
+  await SP.play(song.uri, (song.start || 0) * 1000);
+  await SP.waitPlaying(song.uri);
+}
+const pausePlayback = () => { if (current?.audio) audio.pause(); else SP.pause().catch(() => {}); };
+const resumePlayback = () => { if (current?.audio) audio.play().catch(() => {}); else SP.resume().catch(() => {}); };
+
+socket.on('play', async (cmd) => {
+  try {
+    if (cmd.song) current = cmd.song;
+    if (cmd.action === 'load') {
+      stopFragTimer(); pausePlayback();
+      if (!current.audio && !current.uri && SP.loggedIn()) ensureUri(current).catch((e) => setSp(spStatus, e.message)); // iepriekš sameklē
+    }
+    if (cmd.action === 'fragment') {
+      stopFragTimer();
+      await startPlayback(current);
+      progress = { start: performance.now(), ms: cmd.seconds * 1000 };
+      fragTimer = setTimeout(() => { pausePlayback(); progress = null; socket.emit('screen:fragmentEnded', cmd.seq); }, cmd.seconds * 1000);
+      if (spError) setSp(spStatus === 'kļūda' ? 'gatavs' : spStatus);
+    }
+    if (cmd.action === 'pause' || cmd.action === 'stop') { stopFragTimer(); pausePlayback(); }
+    if (cmd.action === 'resume') resumePlayback();
+    if (cmd.action === 'reveal') { stopFragTimer(); await startPlayback(current); }
+  } catch (e) {
+    setSp(spStatus === 'gatavs' ? 'gatavs' : 'kļūda', 'Atskaņošana: ' + e.message);
+  }
+});
+
+// ---------- Efekti ----------
+socket.on('fx', (f) => {
+  const sound = { buzz: 'buzz', correct: 'correct', wrong: 'wrong', partial: 'open', fanfare: 'fanfare', reveal: null }[f.type];
+  if (sound) VK.play(sound);
+  if (f.type === 'buzz') { VK.flash('gold'); VK.restart(document.querySelector('main'), 'shake'); }
+  if (f.type === 'correct') { VK.flash('ok'); VK.confetti(80); }
+  if (f.type === 'wrong') VK.flash('bad');
+  if (f.teamId && (f.type === 'correct' || f.type === 'wrong' || f.type === 'partial')) {
+    const el = document.querySelector(`.team[data-id="${f.teamId}"]`);
+    if (el) VK.restart(el, f.delta > 0 ? 'flash-up' : 'flash-down');
+  }
+});
+
+// ---------- Zīmēšana ----------
+socket.on('connect', () => { socket.emit('screen:join'); report(); });
+socket.on('state', (s) => {
+  S = s;
+  VK.setTimer(s.timer);
+  const firstClient = !SP.clientId() && s.spotifyClientId;
+  SP.setClientId(s.spotifyClientId);
+  if (firstClient || (spStatus === 'nav' && s.spotifyClientId)) connectSpotify();
+  const ph = s.phase;
+  $('head').textContent = s.title;
+  $('rn').textContent = s.round && ph !== 'end' ? `Dziesma ${s.roundNo} / ${s.totalRounds}` : '';
+  show('lobby', ph === 'lobby'); show('round', ph === 'round' || ph === 'reveal'); show('end', ph === 'end');
+  Music.settings({ on: true, volume: 0.45 });
+  Music.setMood(ph === 'lobby' ? 'lobby' : ph === 'end' ? 'end' : null);
+  if (ph === 'lobby') renderLobby();
+  if (ph === 'round' || ph === 'reveal') renderRound();
+  if (ph === 'end' && prevPhase !== 'end') renderEnd();
+  renderTeams();
+  prevPhase = ph;
+});
+socket.on('draft', () => { const t = document.getElementById('typing'); if (t) VK.restart(t, 'pop'); });
+
+function renderLobby() {
+  $('teamsLobby').innerHTML = S.teams.map((t) => `
+    <div class="tl" style="--c:${t.color}"><h3>${esc(t.name)}</h3>
+      <div class="m">${t.members.map((m) => `<span>${esc(m.name)}</span>`).join('') || '<span class="empty">Vēl neviena…</span>'}</div></div>`).join('')
+    + (S.unassigned.length ? `<div id="unassigned">Izvēlas komandu: ${S.unassigned.map((u) => esc(u.name)).join(', ')}</div>` : '');
+}
+
+let revealShown = null;
+function renderRound() {
+  const R = S.round;
+  if (!R) return;
+  const team = (id) => S.teams.find((t) => t.id === id);
+  // plate vai albuma vāciņš
+  const key = S.roundNo + S.phase;
+  if (S.phase === 'reveal' && revealShown !== key) {
+    revealShown = key;
+    $('discWrap').innerHTML = R.song?.cover ? `<div class="cover" style="background-image:url('${esc(R.song.cover)}')"></div>` : '<div class="disc spin"><div class="lbl">♪</div></div>';
+  } else if (S.phase === 'round' && revealShown !== null) {
+    revealShown = null;
+    $('discWrap').innerHTML = '<div class="disc" id="disc"><div class="lbl">?</div></div>';
+  }
+  const disc = document.querySelector('#discWrap .disc');
+  if (disc && S.phase === 'round') disc.classList.toggle('spin', !!R.playing);
+
+  let h = '';
+  if (S.phase === 'reveal') {
+    const by = R.titleBy && team(R.titleBy);
+    h = `<div class="reveal-title">${esc(R.song?.title || '')}</div>
+      <div class="reveal-artist">${esc(R.song?.artist || '')}</div>
+      ${R.song?.year ? `<div class="reveal-year">${R.song.year}</div>` : ''}
+      <div class="winner">${by ? `🎉 Uzminēja <b style="color:${by.color}">${esc(by.name)}</b>` : '😮 Neviens neuzminēja'}</div>`;
+  } else {
+    const bz = R.buzzed && team(R.buzzed);
+    if (bz) {
+      h += `<div class="pill" style="--c:${bz.color}">🔔 ${esc(bz.name)}</div>`;
+      if (R.answer) {
+        const j = R.judged;
+        h += `<div class="ans">🎵 Dziesma: <b>${esc(R.answer.title || '—')}</b><br>🎤 Izpildītājs: <b>${esc(R.answer.artist || '—')}</b></div>`;
+      } else h += `<div class="sub" id="typing">✍️ Raksta atbildi…</div>`;
+    } else if (R.log.length && R.log.at(-1)) {
+      const l = R.log.at(-1), t = team(l.teamId);
+      h += `<div class="ans" style="border:3px solid ${t?.color}"><b style="color:${t?.color}">${esc(t?.name || '')}</b>: ${esc(l.answer?.title || '—')} / ${esc(l.answer?.artist || '—')}
+        <span class="mk">${l.title ? '✔' : '✘'} dziesma ${l.artist ? '✔' : '✘'} izpildītājs</span></div>`;
+      if (l.gained) h += `<div class="gain">+${l.gained}</div>`;
+      if (R.buzzOpen) h += `<div class="sub">Pārējās komandas — spiediet pogu!</div>`;
+    } else if (R.stage < 0) h += `<div class="big">Gatavojieties!</div><div class="sub">Klausieties uzmanīgi…</div>`;
+    else if (R.buzzOpen) h += `<div class="big">Kas tā par dziesmu?</div><div class="sub">Spiediet pogu, kad zināt!</div>`;
+    h += `<div class="eq ${R.playing ? 'on' : ''}">${'<i></i>'.repeat(14)}</div>`;
+  }
+  if ($('info').dataset.h !== h) { $('info').innerHTML = h; $('info').dataset.h = h; }
+
+  $('ladder').innerHTML = S.fragments.map((sec, i) => `
+    <div class="rung ${i === R.stage ? 'cur' : ''} ${i < R.stage ? 'past' : ''}" data-i="${i}"><div class="fill"></div><div class="s">${sec} sek.</div><div class="p">${S.points[i]}</div></div>`).join('');
+  show('ladder', S.phase === 'round');
+  show('timerbar', !!S.timer && S.phase === 'round');
+}
+
+function renderTeams() {
+  const max = Math.max(...S.teams.map((t) => t.score));
+  const R = S.round;
+  $('teams').innerHTML = S.teams.map((t) => `
+    <div class="team ${R?.buzzed === t.id ? 'buzzed' : ''} ${R?.locked.includes(t.id) && S.phase === 'round' ? 'locked' : ''} ${t.score > 0 && t.score === max ? 'lead' : ''}" data-id="${t.id}" style="--c:${t.color}">
+      <div class="n">${esc(t.name)}</div><div class="sc" data-score="${t.id}">${t.score}</div></div>`).join('');
+  for (const t of S.teams) {
+    const el = document.querySelector(`[data-score="${t.id}"]`);
+    VK.countUp(el, shown[t.id] ?? t.score, t.score);
+    shown[t.id] = t.score;
+  }
+  show('teams', S.phase !== 'lobby');
+}
+const shown = {};
+
+function renderEnd() {
+  const top = [...S.teams].sort((a, b) => b.score - a.score).slice(0, 3);
+  const order = [[top[1], 2], [top[0], 1], [top[2], 3]].filter(([t]) => t);
+  $('podium').innerHTML = order.map(([t, n]) => `<div class="step p${n}" style="--c:${t.color}"><div class="nm">${esc(t.name)}</div><div class="scv">${t.score}</div><div class="blk">${n}</div></div>`).join('');
+  setTimeout(() => VK.confetti(200), 2200);
+}
+
+// Fragmenta progresa josla un atbildes taimeris
+(function tick() {
+  const cur = document.querySelector('.rung.cur .fill');
+  if (cur) cur.style.width = progress ? Math.min(100, (performance.now() - progress.start) / progress.ms * 100) + '%' : (S?.round?.playing ? '0%' : '100%');
+  const t = VK.timer();
+  const bar = $('timerbar').firstElementChild;
+  if (t && t.total) { bar.style.width = t.left / t.total * 100 + '%'; $('timerbar').classList.toggle('low', t.left / t.total < 0.3); }
+  requestAnimationFrame(tick);
+})();
+
+renderSetup();
+</script>
+</body>
+</html>

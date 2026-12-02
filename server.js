@@ -619,7 +619,10 @@ function applyDDWager(n) {
   startTimer(state.board.answerSeconds ? state.board.answerSeconds + 5 : 0);
 }
 
+// 🎵 Uzmini dziesmu
+require('./dziesmas')({ ioServer, HOST_PIN, mediaUrl });
+
 server.listen(PORT, () => {
   console.log(`Viktorīna darbojas: http://localhost:${PORT}`);
-  console.log(`  Spēlētāji: /   Ekrāns: /screen.html   Vadītājs: /host.html (PIN: ${HOST_PIN === '1234' ? '1234 — nomaini ar HOST_PIN' : 'iestatīts'})`);
+  console.log(`  Spēles: /jeopardy/ un /dziesmas/ (vadītāja PIN: ${HOST_PIN === '1234' ? '1234 — nomaini ar HOST_PIN' : 'iestatīts'})`);
 });

@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uzmini dziesmu — dziesmu saraksts</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { padding: 0 16px 60px; }
+  #login { max-width: 320px; margin: 15vh auto; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  h1, h2 { font-family: var(--display); color: var(--gold); font-weight: 500; letter-spacing: .03em; margin: 0; }
+  h1 { font-size: 1.5em; }
+  a { color: var(--gold); }
+  .bar { position: sticky; top: 0; z-index: 10; background: #2c0a6e; margin: 0 -16px 16px; padding: 10px 16px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; box-shadow: 0 6px 20px rgba(10,0,40,.5); }
+  .bar .sp { flex: 1; }
+  #status { font-weight: 700; } #status.dirty { color: var(--gold); } #status.saved { color: #7dffb0; } #status.err { color: #ff7b7b; }
+  section { background: rgba(20, 0, 60, .35); border-radius: 16px; padding: 14px; margin-bottom: 16px; animation: fadeUp .4s both; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: .9em; color: var(--muted); }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .hint { color: var(--muted); font-size: .88em; line-height: 1.5; }
+  .hint code, code { background: rgba(0,0,0,.3); padding: 1px 6px; border-radius: 4px; user-select: all; }
+  .ok { color: #7dffb0; } .err { color: #ff9b9b; }
+  ol.steps { margin: 6px 0 0; padding-left: 20px; line-height: 1.7; }
+  .results { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-height: 420px; overflow: auto; }
+  .res { display: flex; gap: 10px; align-items: center; background: rgba(0,0,0,.2); border-radius: 10px; padding: 6px 8px; animation: fadeUp .25s both; }
+  .res img, .song img { width: 44px; height: 44px; border-radius: 6px; object-fit: cover; background: #111; }
+  .res .t { flex: 1; min-width: 0; }
+  .res .t b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; color: var(--muted); font-weight: 500; font-size: .85em; padding: 4px; }
+  td { padding: 3px 4px; border-bottom: 1px solid rgba(255,255,255,.06); vertical-align: middle; }
+  td input { padding: .35em .5em; }
+  td.y input { width: 74px; } td.st input { width: 64px; }
+  .badge { font-size: .78em; border-radius: 999px; padding: 2px 8px; white-space: nowrap; }
+  .b-sp { background: #1db954; color: #04220f; } .b-mp3 { background: var(--gold); color: #2a0866; } .b-auto { background: rgba(255,255,255,.1); color: var(--muted); }
+  tr.new { animation: pop .4s both; }
+  .icon { padding: .35em .55em; background: rgba(255,255,255,.08); }
+  #toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--gold); color: #2a0866; font-weight: 700; padding: 10px 18px; border-radius: 999px; z-index: 20; box-shadow: 0 6px 20px rgba(0,0,0,.4); animation: pop .3s both; }
+  .progress { height: 8px; background: rgba(255,255,255,.1); border-radius: 999px; overflow: hidden; margin-top: 8px; } .progress div { height: 100%; background: #1db954; width: 0; transition: width .2s; }
+</style>
+</head>
+<body>
+  <form id="login">
+    <h2>🎵 Dziesmu saraksts</h2>
+    <p class="muted">Ievadi vadītāja PIN</p>
+    <input id="pin" type="password" placeholder="PIN" autofocus>
+    <button class="gold">Ieiet</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+
+  <div id="app" class="hidden">
+    <div class="bar">
+      <h1>🎵 Dziesmu saraksts</h1><span id="status"></span><span class="sp"></span>
+      <a href="/dziesmas/host.html">← Vadītāja panelis</a>
+      <button id="importBtn">⬆ Importēt</button><button id="exportBtn">⬇ Eksportēt</button>
+      <button id="saveBtn" class="gold">💾 Saglabāt</button>
+      <input type="file" id="importFile" accept=".json" class="hidden">
+    </div>
+
+    <section>
+      <h2 style="margin-bottom:10px">Iestatījumi</h2>
+      <div class="grid">
+        <label>Spēles nosaukums<input data-f="title"></label>
+        <label>Dziesmas vienā spēlē<input data-f="songsPerGame" type="number" min="1"></label>
+        <label>Laiks atbildes ierakstīšanai (sek., 0 = bez)<input data-f="answerSeconds" type="number" min="0"></label>
+        <label>Fragmentu garumi (sek.)<input id="frags" placeholder="2, 5, 10, 20"></label>
+        <label>Punkti par katru fragmentu<input id="pts" placeholder="500, 300, 200, 100"></label>
+      </div>
+      <p class="hint">Par pareizu dziesmas nosaukumu komanda saņem fragmenta punktus, par izpildītāju — pusi no tiem klāt.</p>
+    </section>
+
+    <section>
+      <h2 style="margin-bottom:6px">🎧 Spotify</h2>
+      <label style="max-width:460px">Spotify Client ID<input data-f="spotifyClientId" placeholder="piem. 1a2b3c4d5e6f…" autocomplete="off"></label>
+      <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Kā iegūt Client ID? (vienreiz, ~2 min)</summary>
+        <ol class="steps hint">
+          <li>Atver <a href="https://developer.spotify.com/dashboard" target="_blank">developer.spotify.com/dashboard</a> un piesakies ar savu Spotify kontu.</li>
+          <li>Spied <b>Create app</b>. Nosaukums: piem. „Uzmini dziesmu”, apraksts: jebkāds.</li>
+          <li>Pie <b>Redirect URIs</b> ieliec tieši šo: <code id="redir"></code></li>
+          <li>Pie <b>Which API/SDKs</b> atzīmē <b>Web API</b> un <b>Web Playback SDK</b>, piekrīti noteikumiem, <b>Save</b>.</li>
+          <li>Atver lietotnes <b>Settings</b>, nokopē <b>Client ID</b> un ielīmē šeit augstāk. Spied <b>Saglabāt</b>.</li>
+          <li>TV ekrānā (<b>/dziesmas/screen.html</b>) spied <b>Pieslēgties Spotify</b>. Vajag Premium kontu.</li>
+        </ol>
+      </details>
+      <div class="row" style="margin-top:10px"><span id="spStatus"></span><button id="spLogin">Pieslēgties Spotify šajā datorā</button></div>
+      <p class="hint">Pieslēgšanās šeit vajadzīga tikai, lai meklētu dziesmas un importētu plašsarakstus.</p>
+    </section>
+
+    <section>
+      <h2 style="margin-bottom:10px">+ Pievienot dziesmas</h2>
+      <div class="row"><input id="q" placeholder="Meklēt Spotify: dziesma vai izpildītājs…" style="flex:1;min-width:220px"><button id="searchBtn" class="gold">🔍 Meklēt</button></div>
+      <div class="results" id="results"></div>
+      <div class="row" style="margin-top:14px"><input id="pl" placeholder="Spotify plašsaraksta saite (open.spotify.com/playlist/…)" style="flex:1;min-width:220px"><button id="plBtn">⬇ Importēt plašsarakstu</button></div>
+      <div class="progress hidden" id="plProg"><div></div></div>
+      <p class="hint">Der tavi un citu lietotāju publiskie plašsaraksti. Spotify paša veidotos („This Is…”, „Top 50”) Spotify vairs neļauj nolasīt.</p>
+      <details style="margin-top:10px"><summary class="hint" style="cursor:pointer">Pievienot savu mp3 failu</summary>
+        <div class="row" style="margin-top:8px">
+          <input id="mTitle" placeholder="Nosaukums" style="flex:2;min-width:150px"><input id="mArtist" placeholder="Izpildītājs" style="flex:2;min-width:150px"><input id="mYear" type="number" placeholder="Gads" style="width:90px">
+          <button id="mBtn">📎 Izvēlēties mp3 un pievienot</button><input type="file" id="mFile" accept="audio/*" class="hidden">
+        </div>
+      </details>
+    </section>
+
+    <section>
+      <div class="row" style="justify-content:space-between;margin-bottom:8px">
+        <h2 id="count">Dziesmas</h2>
+        <div class="row"><input id="filter" placeholder="Filtrēt…" style="width:200px">
+          <button id="resolveAll" title="Sameklē Spotify visām dziesmām, kurām tā vēl nav">🔍 Atrast visas Spotify</button>
+          <button id="clearAll" class="red">🗑 Dzēst visas</button></div>
+      </div>
+      <div class="progress hidden" id="resProg"><div></div></div>
+      <p class="hint">„Sāk no” — no kuras sekundes atskaņot (ja dziesmai ir garš ievads). Dziesmām ar <span class="badge b-auto">meklēs</span> Spotify ierakstu TV ekrāns atradīs automātiski spēles laikā.</p>
+      <table><thead><tr><th></th><th>Nosaukums</th><th>Izpildītājs</th><th>Gads</th><th>Sāk no (s)</th><th>Avots</th><th></th></tr></thead><tbody id="songs"></tbody></table>
+    </section>
+  </div>
+  <div id="toast" class="hidden"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/dziesmas/spotify.js"></script>
+<script>
+const socket = io('/dziesmas');
+const $ = (id) => document.getElementById(id);
+const esc = VK.esc;
+let L = null, dirty = false, newIds = new Set();
+$('redir').textContent = SP.redirectUri();
+
+// ---------- Pieslēgšanās ----------
+function auth(pin, silent) {
+  socket.emit('host:auth', pin, async (r) => {
+    if (r.error) { sessionStorage.removeItem('dz_pin'); if (!silent) $('loginErr').textContent = r.error; return; }
+    sessionStorage.setItem('dz_pin', pin);
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    if (L) return;
+    const restored = await VK.syncBoard(socket, r.updatedAt, 'songs', 'host:saveLibrary');
+    socket.emit('host:getLibrary', (lib) => { load(lib); if (restored) toast('Serveris bija restartējies — saraksts atjaunots no šīs ierīces ✔'); });
+  });
+}
+$('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
+socket.on('connect', () => { const p = sessionStorage.getItem('dz_pin') || sessionStorage.getItem('vk_pin'); if (p) auth(p, true); });
+
+function load(lib) { L = lib; setDirty(false); renderAll(); }
+function setDirty(d, msg) { dirty = d; $('status').className = d ? 'dirty' : 'saved'; $('status').textContent = msg || (d ? '● Nesaglabātas izmaiņas' : '✔ Viss saglabāts'); }
+const changed = () => setDirty(true);
+window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+let toastT; function toast(t) { $('toast').textContent = t; $('toast').classList.remove('hidden'); VK.restart($('toast'), 'pop'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.add('hidden'), 3500); }
+
+function save() {
+  L.updatedAt = Date.now();
+  $('saveBtn').disabled = true; setDirty(true, '⏳ Saglabā…');
+  socket.emit('host:saveLibrary', L, async (r) => {
+    $('saveBtn').disabled = false;
+    if (r.error) { $('status').className = 'err'; $('status').textContent = 'Kļūda: ' + r.error; return; }
+    await VK.backupSave(L, 'songs'); setDirty(false); toast('Saglabāts ✔'); SP.setClientId(L.spotifyClientId); renderSp();
+  });
+}
+$('saveBtn').onclick = save;
+document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); } });
+$('exportBtn').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(L, null, 1)], { type: 'application/json' })); a.download = 'songs.json'; a.click(); };
+$('importBtn').onclick = () => $('importFile').click();
+$('importFile').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try { const d = JSON.parse(await f.text()); if (!Array.isArray(d.songs)) throw new Error('Failā nav "songs"'); if (confirm('Aizstāt visu sarakstu ar faila saturu?')) { load(d); changed(); } } catch (err) { alert('Nevarēja nolasīt: ' + err.message); }
+};
+
+// ---------- Zīmēšana ----------
+function renderAll() {
+  document.querySelectorAll('[data-f]').forEach((el) => { el.value = L[el.dataset.f] ?? ''; });
+  $('frags').value = (L.fragments || []).join(', ');
+  $('pts').value = (L.points || []).join(', ');
+  SP.setClientId(L.spotifyClientId);
+  renderSp(); renderSongs();
+}
+function renderSp() {
+  const has = !!L?.spotifyClientId;
+  $('spStatus').innerHTML = !has ? '<span class="err">Nav Client ID</span>' : SP.loggedIn() ? '<span class="ok">● Pieslēgts</span>' : '<span class="err">● Nav pieslēgts</span>';
+  $('spLogin').textContent = SP.loggedIn() ? 'Atslēgties' : 'Pieslēgties Spotify šajā datorā';
+  $('spLogin').disabled = !has;
+}
+$('spLogin').onclick = () => {
+  if (SP.loggedIn()) { SP.logout(); renderSp(); return; }
+  if (dirty && !confirm('Ir nesaglabātas izmaiņas — tās pazudīs. Turpināt?')) return;
+  SP.login('/dziesmas/editor.html').catch((e) => alert(e.message));
+};
+
+const source = (s) => s.audio ? '<span class="badge b-mp3">mp3</span>' : s.uri ? `<a class="badge b-sp" href="https://open.spotify.com/track/${s.uri.split(':')[2]}" target="_blank">Spotify ↗</a>` : '<span class="badge b-auto">meklēs</span>';
+function renderSongs() {
+  const f = $('filter').value.trim().toLowerCase();
+  const list = L.songs.map((s, i) => [s, i]).filter(([s]) => !f || (s.title + ' ' + s.artist + ' ' + (s.year || '')).toLowerCase().includes(f));
+  $('count').textContent = `Dziesmas (${L.songs.length})`;
+  $('songs').innerHTML = list.map(([s, i]) => `
+    <tr data-i="${i}" class="${newIds.has(s.id) ? 'new' : ''}">
+      <td>${s.cover ? `<img src="${esc(s.cover)}" alt="" loading="lazy">` : ''}</td>
+      <td><input data-k="title" value="${esc(s.title)}"></td>
+      <td><input data-k="artist" value="${esc(s.artist)}"></td>
+      <td class="y"><input data-k="year" type="number" value="${s.year || ''}"></td>
+      <td class="st"><input data-k="start" type="number" min="0" value="${s.start || 0}"></td>
+      <td>${source(s)}</td>
+      <td><button class="icon" data-act="del" title="Dzēst">🗑</button></td>
+    </tr>`).join('');
+  newIds.clear();
+}
+$('filter').oninput = renderSongs;
+
+document.addEventListener('input', (e) => {
+  const el = e.target; if (!L || !$('app').contains(el)) return;
+  if (el.dataset.f) L[el.dataset.f] = el.type === 'number' ? Number(el.value) : el.value;
+  else if (el.id === 'frags') L.fragments = el.value.split(/[ ,;]+/).map(Number).filter((x) => x > 0);
+  else if (el.id === 'pts') L.points = el.value.split(/[ ,;]+/).map(Number).filter((x) => Number.isFinite(x));
+  else if (el.dataset.k) {
+    const s = L.songs[+el.closest('tr').dataset.i];
+    s[el.dataset.k] = ['year', 'start'].includes(el.dataset.k) ? (Number(el.value) || 0) : el.value;
+    if (el.dataset.k === 'title' || el.dataset.k === 'artist') { if (!s.audio) { s.uri = ''; s.cover = ''; } }
+  } else return;
+  changed();
+});
+$('songs').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act="del"]'); if (!b) return;
+  const tr = b.closest('tr');
+  tr.animate([{ opacity: 1 }, { opacity: 0, transform: 'translateX(30px)' }], { duration: 200 }).finished.then(() => { L.songs.splice(+tr.dataset.i, 1); renderSongs(); changed(); });
+});
+$('clearAll').onclick = () => { if (confirm(`Dzēst visas ${L.songs.length} dziesmas?`)) { L.songs = []; renderSongs(); changed(); } };
+
+// ---------- Pievienošana ----------
+const uid = () => 'u' + Math.random().toString(36).slice(2, 10);
+function addSong(t) {
+  if (t.uri && L.songs.some((s) => s.uri === t.uri)) return false;
+  const s = { id: uid(), title: t.title, artist: t.artist, year: t.year || null, uri: t.uri || '', cover: t.cover || '', audio: t.audio || '', start: 0 };
+  L.songs.unshift(s); newIds.add(s.id); return true;
+}
+let lastResults = [];
+async function doSearch() {
+  const q = $('q').value.trim(); if (!q) return;
+  if (!SP.loggedIn()) return alert('Vispirms pieslēdzies Spotify (augstāk)');
+  $('results').innerHTML = '<div class="muted">Meklē…</div>';
+  try {
+    lastResults = await SP.search(q, 15);
+    $('results').innerHTML = lastResults.map((t, i) => `
+      <div class="res" style="animation-delay:${i * 30}ms"><img src="${esc(t.cover)}" alt=""><div class="t"><b>${esc(t.title)}</b><span class="muted">${esc(t.artist)} · ${t.year || '?'}</span></div>
+      ${L.songs.some((s) => s.uri === t.uri) ? '<span class="ok">✔ sarakstā</span>' : `<button data-r="${i}" class="gold">+ Pievienot</button>`}</div>`).join('') || '<div class="muted">Nekas netika atrasts</div>';
+  } catch (e) { $('results').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+$('searchBtn').onclick = doSearch;
+$('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
+$('results').onclick = (e) => {
+  const b = e.target.closest('[data-r]'); if (!b) return;
+  if (addSong(lastResults[+b.dataset.r])) { b.outerHTML = '<span class="ok">✔ pievienots</span>'; renderSongs(); changed(); }
+};
+$('plBtn').onclick = async () => {
+  if (!SP.loggedIn()) return alert('Vispirms pieslēdzies Spotify (augstāk)');
+  const prog = $('plProg'); prog.classList.remove('hidden');
+  try {
+    const tracks = await SP.playlist($('pl').value.trim(), (n, total) => { prog.firstElementChild.style.width = (n / (total || n)) * 100 + '%'; });
+    let added = 0; for (const t of tracks.reverse()) if (addSong(t)) added++;
+    renderSongs(); changed(); toast(`Pievienotas ${added} dziesmas (${tracks.length - added} jau bija sarakstā)`);
+    $('pl').value = '';
+  } catch (e) { alert(e.message); }
+  setTimeout(() => prog.classList.add('hidden'), 800);
+};
+$('mBtn').onclick = () => { if (!$('mTitle').value.trim()) return alert('Ievadi nosaukumu'); $('mFile').click(); };
+$('mFile').onchange = async (e) => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 20e6) return alert('Fails ir par lielu (maks. 20 MB)');
+  const data = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+  addSong({ title: $('mTitle').value.trim(), artist: $('mArtist').value.trim(), year: Number($('mYear').value) || null, audio: data });
+  $('mTitle').value = $('mArtist').value = $('mYear').value = '';
+  renderSongs(); changed(); toast('Pievienots — nespied aizmirst „Saglabāt”');
+};
+$('resolveAll').onclick = async () => {
+  if (!SP.loggedIn()) return alert('Vispirms pieslēdzies Spotify (augstāk)');
+  const todo = L.songs.filter((s) => !s.uri && !s.audio);
+  if (!todo.length) return toast('Visām dziesmām jau ir avots ✔');
+  const prog = $('resProg'); prog.classList.remove('hidden');
+  let found = 0, missing = [];
+  for (let i = 0; i < todo.length; i++) {
+    try { const t = await SP.resolve(todo[i].title, todo[i].artist); if (t) { todo[i].uri = t.uri; todo[i].cover = t.coverBig || t.cover; found++; } else missing.push(todo[i].title); } catch (e) { alert(e.message); break; }
+    prog.firstElementChild.style.width = ((i + 1) / todo.length) * 100 + '%';
+  }
+  renderSongs(); changed();
+  toast(`Atrastas ${found} no ${todo.length}${missing.length ? '. Neatrada: ' + missing.slice(0, 3).join(', ') + (missing.length > 3 ? '…' : '') : ''}`);
+  setTimeout(() => prog.classList.add('hidden'), 800);
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Uzmini dziesmu — vadītājs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { padding: 16px; }
+  #login { max-width: 320px; margin: 15vh auto; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  #app { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+  section { background: rgba(20, 0, 60, .35); border-radius: 16px; padding: 14px; animation: fadeUp .4s both; }
+  h2 { margin: 0 0 10px; font-family: var(--display); color: var(--gold); font-weight: 500; letter-spacing: .03em; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  a { color: var(--gold); }
+  .muted { font-size: .92em; }
+  .ok { color: #7dffb0; } .err { color: #ff9b9b; }
+  .sticky { position: sticky; top: 8px; z-index: 5; background: #3a0d85; box-shadow: 0 8px 30px rgba(10,0,40,.6); }
+  .song { font-size: 1.4em; font-weight: 800; }
+  .song small { font-weight: 400; color: var(--muted); }
+  .frags { display: flex; gap: 8px; flex-wrap: wrap; margin: 10px 0; }
+  .frags button { font-family: var(--display); font-size: 1.15em; padding: .6em 1.1em; border: 3px solid transparent; }
+  .frags button.cur { border-color: var(--gold); }
+  .frags button.past { opacity: .55; }
+  .big button { font-size: 1.05em; padding: .75em 1.1em; }
+  .answer { background: rgba(0,0,0,.25); border-radius: 12px; padding: 12px; margin: 8px 0; border-left: 6px solid var(--c); animation: pop .3s both; }
+  .answer .t { font-size: 1.25em; }
+  .answer label { display: inline-flex; align-items: center; gap: 6px; margin-right: 14px; font-size: 1.1em; cursor: pointer; }
+  .answer input[type=checkbox] { width: 22px; height: 22px; }
+  #info { font-size: 1.15em; font-weight: 700; }
+  .teams { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .team { border: 3px solid var(--c); border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 6px; }
+  .team input.nm { font-family: var(--display); color: var(--c); font-size: 1.2em; padding: .3em .5em; }
+  .team .sc { font-family: var(--display); color: var(--gold); font-size: 1.6em; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,.08); border-radius: 999px; padding: 2px 4px 2px 10px; margin: 2px; font-size: .95em; }
+  .chip select { font: inherit; font-size: .85em; background: #22064f; color: #fff; border: 0; border-radius: 999px; padding: 2px 4px; }
+  .chip.off { opacity: .5; }
+  #timerTxt { font-family: var(--display); color: var(--gold); font-size: 1.3em; }
+</style>
+</head>
+<body>
+  <form id="login">
+    <h2>🎵 Vadītāja pieeja</h2>
+    <input id="pin" type="password" placeholder="PIN" autofocus>
+    <button class="gold">Ieiet</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+
+  <div id="app" class="hidden">
+    <section>
+      <div class="row" style="justify-content:space-between">
+        <div class="muted"><a href="/">🏠</a> · TV ekrāns: <a href="/dziesmas/screen.html" target="_blank">/dziesmas/screen.html</a> · Spēlētāji: <a href="/dziesmas/" target="_blank" id="pUrl"></a> · <a href="/dziesmas/editor.html" target="_blank">✏️ Dziesmu saraksts</a></div>
+        <div class="row">
+          <button id="startBtn" class="gold">▶ Sākt spēli</button>
+          <button id="endBtn">🏆 Beigt spēli</button>
+          <button id="resetBtn" class="red">↺ Jauna spēle</button>
+        </div>
+      </div>
+      <div id="spInfo" style="margin-top:8px"></div>
+    </section>
+
+    <section id="roundSec" class="sticky hidden">
+      <div class="row" style="justify-content:space-between">
+        <div class="muted" id="rn"></div><div id="timerTxt"></div>
+      </div>
+      <div class="song" id="songTxt"></div>
+      <div class="frags" id="frags"></div>
+      <div class="row">
+        <button id="replayBtn">🔁 Atkārtot fragmentu</button>
+        <button id="pauseBtn">⏸ Pauze</button>
+        <button id="resumeBtn">▶ Turpināt</button>
+      </div>
+      <div id="info" style="margin-top:10px"></div>
+      <div id="answerBox"></div>
+      <div class="row big" style="margin-top:8px">
+        <button id="revealBtn">👁 Atklāt dziesmu</button>
+        <button id="nextBtn" class="gold">⏭ Nākamā dziesma</button>
+      </div>
+    </section>
+
+    <section>
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0">Komandas</h2>
+        <div class="row"><button id="teamAdd">+ Komanda</button><button id="autoTeams">🔀 Sadalīt automātiski</button></div></div>
+      <p class="muted" style="margin:6px 0 10px">Spēlētāji paši izvēlas komandu telefonā. Šeit vari pārdēvēt komandas, pārvietot spēlētājus un labot punktus.</p>
+      <div class="teams" id="teams"></div>
+      <div id="unassigned" class="muted" style="margin-top:8px"></div>
+    </section>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script>
+const socket = io('/dziesmas');
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+const emit = (e, d) => socket.emit(e, d);
+$('pUrl').textContent = location.host + '/dziesmas';
+let S = null;
+
+function auth(pin, silent) {
+  socket.emit('host:auth', pin, (r) => {
+    if (r.error) { sessionStorage.removeItem('dz_pin'); if (!silent) $('loginErr').textContent = r.error; return; }
+    sessionStorage.setItem('dz_pin', pin);
+    show('login', false); show('app', true);
+    VK.syncBoard(socket, r.updatedAt, 'songs', 'host:saveLibrary');
+  });
+}
+$('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
+socket.on('connect', () => { const p = sessionStorage.getItem('dz_pin'); if (p) auth(p, true); });
+
+$('startBtn').onclick = () => emit('host:start');
+$('endBtn').onclick = () => confirm('Beigt spēli un rādīt uzvarētājus?') && emit('host:end');
+$('resetBtn').onclick = () => confirm('Nonullēt punktus un sākt no jauna?') && emit('host:reset');
+$('replayBtn').onclick = () => emit('host:play', S.round.stage);
+$('pauseBtn').onclick = () => emit('host:pause');
+$('resumeBtn').onclick = () => emit('host:resume');
+$('revealBtn').onclick = () => emit('host:reveal');
+$('nextBtn').onclick = () => emit('host:next');
+$('teamAdd').onclick = () => emit('host:teamAdd');
+$('autoTeams').onclick = () => confirm('Sadalīt visus spēlētājus pa komandām nejauši?') && emit('host:autoTeams');
+$('frags').onclick = (e) => { const b = e.target.closest('button'); if (b) emit('host:play', +b.dataset.i); };
+$('answerBox').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act === 'judge') emit('host:judge', { title: $('jT').checked, artist: $('jA').checked });
+  if (b.dataset.act === 'all') emit('host:judge', { title: true, artist: true });
+  if (b.dataset.act === 'none') emit('host:judge', { title: false, artist: false });
+};
+$('teams').addEventListener('change', (e) => {
+  const t = e.target;
+  if (t.matches('input.nm')) emit('host:teamRename', { id: t.dataset.id, name: t.value });
+  if (t.matches('select')) emit('host:movePlayer', { id: t.dataset.pid, teamId: t.value });
+});
+$('teams').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.act === 'rm' && confirm('Dzēst komandu?')) emit('host:teamRemove', b.dataset.id);
+  if (b.dataset.act === 'score') emit('host:teamScore', { id: b.dataset.id, delta: +b.dataset.d });
+  if (b.dataset.act === 'kick' && confirm('Izmest spēlētāju?')) emit('host:kick', b.dataset.pid);
+});
+
+// Īsinājumtaustiņi: atstarpe — nākamais fragments, R — atkārtot, A — atklāt, N — nākamā dziesma
+document.addEventListener('keydown', (e) => {
+  if (!S || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  if (S.phase === 'round' && e.code === 'Space') { e.preventDefault(); emit('host:play', S.round.stage + 1); }
+  if (S.phase === 'round' && e.key === 'r') emit('host:play', S.round.stage);
+  if (S.phase === 'round' && e.key === 'a') emit('host:reveal');
+  if ((S.phase === 'reveal') && e.key === 'n') emit('host:next');
+});
+
+socket.on('fx', (f) => { if (f.type === 'buzz') { VK.flash('gold'); navigator.vibrate?.(80); VK.play('buzz'); } });
+document.addEventListener('click', () => VK.unlockAudio(), { once: true });
+
+const team = (id) => S.teams.find((t) => t.id === id);
+socket.on('state', (s) => {
+  S = s; VK.setTimer(s.timer);
+  const ph = s.phase;
+  show('startBtn', ph === 'lobby' || ph === 'end');
+  $('startBtn').textContent = ph === 'end' ? '▶ Spēlēt vēlreiz' : `▶ Sākt spēli (${s.librarySize} dziesmas sarakstā)`;
+  show('endBtn', ph === 'round' || ph === 'reveal');
+  const sp = s.screen;
+  $('spInfo').innerHTML = sp.spotify === 'gatavs'
+    ? `<span class="ok">🎧 TV ekrāns gatavs — atskaņo uz: ${esc(sp.device || '?')}</span>${sp.error ? ` <span class="err">(${esc(sp.error)})</span>` : ''}`
+    : `<span class="err">🎧 TV ekrāns: ${esc(sp.error || { login: 'Spotify nav pieslēgts — TV ekrānā spied "Pieslēgties Spotify"', nav: 'TV ekrāns nav atvērts vai Spotify nav iestatīts', savienojas: 'savienojas…' }[sp.spotify] || sp.spotify)}</span>`;
+  renderRound();
+  renderTeams();
+});
+
+function renderRound() {
+  const R = S.round, ph = S.phase;
+  show('roundSec', !!R && (ph === 'round' || ph === 'reveal'));
+  if (!R) return;
+  $('rn').textContent = `Dziesma ${S.roundNo} / ${S.totalRounds}`;
+  $('songTxt').innerHTML = R.song ? `${esc(R.song.title)} <small>— ${esc(R.song.artist)}${R.song.year ? ' (' + R.song.year + ')' : ''}</small>` : '';
+  $('frags').innerHTML = S.fragments.map((sec, i) => `<button data-i="${i}" class="${i === R.stage ? 'cur gold' : i < R.stage ? 'past' : ''}" ${ph !== 'round' ? 'disabled' : ''}>▶ ${sec} s · ${S.points[i]}</button>`).join('');
+  $('replayBtn').disabled = ph !== 'round' || R.stage < 0;
+  $('pauseBtn').disabled = !R.playing;
+  $('resumeBtn').disabled = R.playing || R.stage < 0;
+
+  const bz = R.buzzed && team(R.buzzed);
+  let info;
+  if (ph === 'reveal') info = R.titleBy ? `🎉 Uzminēja ${team(R.titleBy)?.name}` : '😮 Neviens neuzminēja — spied "Nākamā dziesma"';
+  else if (bz) info = R.answer ? `🔔 ${bz.name} atbildēja — novērtē:` : `🔔 ${bz.name} (${R.draft?.by || ''}) raksta… ${R.draft && (R.draft.title || R.draft.artist) ? `„${esc(R.draft.title)}” / „${esc(R.draft.artist)}”` : ''}`;
+  else if (R.stage < 0) info = '▶ Spied pirmo fragmentu (vai atstarpi)';
+  else if (R.playing) info = '🎵 Skan fragments…';
+  else info = `🟢 Gaidām pogu… Ja neviens nezina — spied nākamo fragmentu.${R.locked.length ? ' Bloķētas: ' + R.locked.map((id) => team(id)?.name).join(', ') : ''}`;
+  $('info').innerHTML = info;
+
+  let a = '';
+  if (bz && R.answer) {
+    a = `<div class="answer" style="--c:${bz.color}">
+      <div class="t">🎵 <b>${esc(R.answer.title || '—')}</b> &nbsp; 🎤 <b>${esc(R.answer.artist || '—')}</b> <span class="muted">(${esc(R.answer.by || '')})</span></div>
+      <div style="margin:8px 0">
+        <label><input type="checkbox" id="jT" ${R.suggest?.title ? 'checked' : ''}> Dziesma pareiza (+${R.points})</label>
+        <label><input type="checkbox" id="jA" ${R.suggest?.artist ? 'checked' : ''}> Izpildītājs pareizs (+${Math.round(R.points / 2)})</label>
+        <span class="muted">${R.suggest?.title || R.suggest?.artist ? '✨ automātiski atzīmēts' : ''}</span>
+      </div>
+      <div class="row"><button class="gold" data-act="judge">✔ Apstiprināt</button><button class="green" data-act="all">Viss pareizi</button><button class="red" data-act="none">✘ Nepareizi</button></div>
+    </div>`;
+  }
+  const key = a ? R.answer.title + R.answer.artist + R.buzzed : '';
+  if ($('answerBox').dataset.k !== key) { $('answerBox').innerHTML = a; $('answerBox').dataset.k = key; }
+  $('nextBtn').classList.toggle('gold', ph === 'reveal');
+}
+
+function renderTeams() {
+  const ae = document.activeElement;
+  if (ae && ae.closest && ae.closest('#teams') && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT')) return;
+  const opts = (sel) => S.teams.map((t) => `<option value="${t.id}" ${t.id === sel ? 'selected' : ''}>${esc(t.name)}</option>`).join('') + `<option value="" ${!sel ? 'selected' : ''}>— bez komandas</option>`;
+  const html = S.teams.map((t) => `
+    <div class="team" style="--c:${t.color}">
+      <div class="row"><input class="nm" data-id="${t.id}" value="${esc(t.name)}" style="flex:1"><button data-act="rm" data-id="${t.id}" title="Dzēst">🗑</button></div>
+      <div class="row"><span class="sc">${t.score}</span><button data-act="score" data-id="${t.id}" data-d="100">+100</button><button data-act="score" data-id="${t.id}" data-d="-100">−100</button></div>
+      <div>${t.members.map((m) => `<span class="chip ${m.connected ? '' : 'off'}">${esc(m.name)}<select data-pid="${m.id}">${opts(t.id)}</select><button data-act="kick" data-pid="${m.id}" style="padding:0 6px">✕</button></span>`).join('') || '<span class="muted">Nav spēlētāju</span>'}</div>
+    </div>`).join('');
+  if ($('teams').dataset.h !== html) { $('teams').innerHTML = html; $('teams').dataset.h = html; }
+  $('unassigned').innerHTML = S.unassigned.length ? 'Bez komandas: ' + S.unassigned.map((u) => `<span class="chip">${esc(u.name)}<select data-pid="${u.id}">${opts(null)}</select></span>`).join('') : '';
+}
+$('unassigned').addEventListener('change', (e) => { if (e.target.matches('select')) emit('host:movePlayer', { id: e.target.dataset.pid, teamId: e.target.value }); });
+
+(function tick() {
+  const t = VK.timer();
+  $('timerTxt').textContent = t ? `⏱ ${Math.ceil(t.left / 1000)}s` : '';
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
