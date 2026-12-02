@@ -16,16 +16,11 @@
   .view { position: absolute; inset: 0; }
 
   /* Gaidīšana */
-  #lobby { display: grid; grid-template-columns: auto 1fr; gap: 5vw; align-items: center; padding: 0 3vw; }
-  #lobby .qr { text-align: center; }
-  #lobby .qr img { height: 36vh; background: #fff; border-radius: 24px; padding: 2vh; box-shadow: var(--shadow); animation: pop .6s both; }
-  #lobby .qr div { font-size: 3vh; font-weight: 700; margin-top: 2vh; }
-  #lobby .qr div b { color: var(--gold); }
-  .teams-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(22vw, 1fr)); gap: 2vh 1.6vw; align-content: center; }
+  .teams-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(20vw, 1fr)); gap: 2vh 1.6vw; }
   .tl { border-radius: 22px; padding: 2.4vh 1.8vw; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); animation: fadeUp .45s both; }
-  .tl h3 { margin: 0 0 1.4vh; font-size: 3.2vh; font-weight: 800; letter-spacing: -.01em; color: var(--c); }
+  .tl h3 { margin: 0 0 1.4vh; font-size: 3.6vh; font-weight: 800; letter-spacing: -.01em; color: var(--c); }
   .tl .m { display: flex; flex-wrap: wrap; gap: .8vh; }
-  .tl .m span { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: .35em .9em; font-size: 2.2vh; font-weight: 600; animation: bounceIn .4s both; }
+  .tl .m span { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: .4em 1em; font-size: 2.6vh; font-weight: 600; animation: bounceIn .4s both; }
   .tl .m .empty { color: var(--muted); background: none; border-color: transparent; padding-left: 0; }
   .solo-list { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 1.2vh; }
   .solo-list span { font-size: 2.8vh; font-weight: 700; padding: .45em 1.1em; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--c), transparent 50%);
@@ -83,10 +78,10 @@
   .timerbar { width: 40vw; }
 
   footer { display: flex; gap: 1vw; justify-content: center; flex-wrap: wrap; }
-  .team { border-radius: 16px; padding: 1.2vh 1.8vw; min-width: 13vw; text-align: center; background: var(--surface); border: 1px solid var(--line);
+  .team { border-radius: 18px; padding: 1.4vh 2vw; min-width: 14vw; text-align: center; background: var(--surface); border: 1px solid var(--line);
     border-top: 3px solid var(--c); transition: transform .3s, opacity .3s, background .3s; position: relative; }
-  .team .n { font: 700 1.7vh/1.2 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
-  .team .sc { font-family: var(--display); font-weight: 600; font-size: 4.6vh; color: var(--text); line-height: 1.15; }
+  .team .n { font: 700 2vh/1.2 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+  .team .sc { font-family: var(--display); font-weight: 600; font-size: 5.4vh; color: var(--text); line-height: 1.15; }
   .team.buzzed { transform: translateY(-6px); background: var(--c); border-color: var(--c); }
   .team.buzzed .n, .team.buzzed .sc { color: var(--ink); }
   .team.locked { opacity: .35; }
@@ -111,7 +106,7 @@
   /* Spotify iestatīšana */
   #setup { position: fixed; right: 14px; top: 14px; z-index: 30; background: color-mix(in srgb, var(--panel), transparent 5%); backdrop-filter: blur(12px);
     border: 1px solid var(--line-2); border-radius: 14px; padding: 12px 14px; max-width: 380px; font-size: 13px; display: flex; flex-direction: column; gap: 8px; box-shadow: var(--shadow); }
-  #setup.mini { padding: 7px 10px; opacity: .3; } #setup.mini:hover { opacity: 1; }
+  #setup.mini { padding: 7px 10px; opacity: 0; transition: opacity .2s; } #setup.mini:hover { opacity: 1; }
   #setup.mini .full { display: none; }
   #setup select { width: auto; font-size: 13px; padding: .4em .6em; }
   #setup .err { color: var(--red); } #setup .ok { color: var(--green); }
@@ -122,9 +117,14 @@
 <body>
   <header><h1 id="head">Uzmini dziesmu</h1><span class="rn" id="rn"></span></header>
   <main>
-    <div id="lobby" class="view">
-      <div class="qr"><img src="/qr.svg?path=/dziesmas/" alt="QR kods"><div><span class="eyebrow" style="display:block;margin-bottom:1vh">Noskenē vai atver</span><b id="url"></b></div></div>
-      <div class="teams-lobby" id="teamsLobby"></div>
+    <div id="lobby" class="view lobby2">
+      <div class="l-main">
+        <div class="l-eyebrow">Pievienojies spēlei</div>
+        <h2 class="l-title" id="lobbyTitle">Uzmini dziesmu</h2>
+        <div class="l-join">Atver telefonā <b id="url"></b> vai noskenē QR kodu</div>
+        <div class="l-players"><div class="teams-lobby" id="teamsLobby"></div></div>
+      </div>
+      <div class="l-qr"><img src="/qr.svg?path=/dziesmas/" alt="QR kods"></div>
     </div>
     <div id="round" class="view hidden">
       <div class="stage-area">
@@ -320,6 +320,7 @@ socket.on('state', (s) => {
   if (firstClient || (spStatus === 'nav' && s.spotifyClientId)) connectSpotify();
   const ph = s.phase;
   $('head').textContent = s.title;
+  $('lobbyTitle').textContent = s.title;
   $('rn').textContent = s.round && ph !== 'end' ? `Dziesma ${s.roundNo} / ${s.totalRounds}` : '';
   show('lobby', ph === 'lobby'); show('round', ph === 'round' || ph === 'reveal'); show('end', ph === 'end');
   Music.settings({ on: true, volume: 0.45 });

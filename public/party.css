@@ -28,7 +28,7 @@ body.phone { display: flex; flex-direction: column; min-height: 100dvh; padding:
 
 /* Vārda kartīte skaidrotājam / aktierim */
 .wordcard { width: 100%; border-radius: 22px; padding: 28px 18px; background: var(--text); color: var(--ink); box-shadow: var(--shadow); animation: pop .3s both; }
-.wordcard .cat { font: 700 .72rem/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #6b6290; margin-bottom: 12px; }
+.wordcard .cat { display: block; border: 0; padding: 0; text-align: center; font: 700 .72rem/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #6b6290; margin-bottom: 12px; }
 .wordcard .w { font-size: clamp(30px, 9vw, 46px); font-weight: 800; letter-spacing: -.03em; line-height: 1.08; word-break: break-word; }
 .wordcard .lvl { margin-top: 12px; font-size: .85rem; font-weight: 600; color: #6b6290; }
 .bigbtns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
@@ -54,18 +54,18 @@ body.tv { display: flex; flex-direction: column; height: 100vh; padding: 2.2vh 2
 .tv .qr { text-align: center; }
 .tv .qr img { height: 36vh; background: #fff; border-radius: 24px; padding: 2vh; box-shadow: var(--shadow); animation: pop .6s both; }
 .tv .qr .u { font-size: 3vh; font-weight: 700; margin-top: 1vh; color: var(--gold); }
-.tv .teams-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(22vw, 1fr)); gap: 2vh 1.6vw; align-content: center; }
+.tv .teams-lobby { display: grid; grid-template-columns: repeat(auto-fit, minmax(20vw, 1fr)); gap: 2vh 1.6vw; align-content: start; }
 .tv .tl { border-radius: 22px; padding: 2.4vh 1.8vw; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); animation: fadeUp .45s both; }
-.tv .tl h3 { margin: 0 0 1.4vh; font-size: 3.2vh; font-weight: 800; color: var(--c); }
+.tv .tl h3 { margin: 0 0 1.4vh; font-size: 3.6vh; font-weight: 800; color: var(--c); }
 .tv .tl .m { display: flex; flex-wrap: wrap; gap: .8vh; }
-.tv .tl .m span { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: .35em .9em; font-size: 2.2vh; font-weight: 600; animation: bounceIn .4s both; }
+.tv .tl .m span { background: var(--surface-2); border: 1px solid var(--line); border-radius: 999px; padding: .4em 1em; font-size: 2.6vh; font-weight: 600; animation: bounceIn .4s both; }
 .tv .tl .m .empty { color: var(--muted); background: none; border-color: transparent; padding-left: 0; }
 .tv .unassigned { grid-column: 1 / -1; color: var(--muted); font-size: 2.2vh; }
 .tv footer { display: flex; gap: 1vw; justify-content: center; flex-wrap: wrap; }
-.tv .team { border-radius: 16px; padding: 1.2vh 1.8vw; min-width: 13vw; text-align: center; background: var(--surface); border: 1px solid var(--line);
+.tv .team { border-radius: 18px; padding: 1.4vh 2vw; min-width: 14vw; text-align: center; background: var(--surface); border: 1px solid var(--line);
   border-top: 3px solid var(--c); transition: transform .3s, background .3s; position: relative; }
-.tv .team .n { font: 700 1.7vh/1.2 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
-.tv .team .sc { font-family: var(--display); font-weight: 600; font-size: 4.4vh; color: var(--text); line-height: 1.15; }
+.tv .team .n { font: 700 2vh/1.2 var(--ui); letter-spacing: .08em; text-transform: uppercase; color: var(--c); }
+.tv .team .sc { font-family: var(--display); font-weight: 600; font-size: 5.4vh; color: var(--text); line-height: 1.15; }
 .tv .team.active { transform: translateY(-6px); box-shadow: 0 0 0 2px var(--c); }
 .tv .team.lead::before { content: '👑'; position: absolute; top: -2.6vh; left: 50%; transform: translateX(-50%); font-size: 2.6vh; }
 .tv .team.bump { animation: flashUp .8s; }

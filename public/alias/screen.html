@@ -25,8 +25,8 @@
 
   .side { display: flex; flex-direction: column; gap: 2vh; justify-content: center; }
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 3vh 2vw; }
-  .panel h2 { margin: 1vh 0; font-size: 4.4vh; font-weight: 800; letter-spacing: -.03em; color: var(--c, var(--text)); line-height: 1.05; }
-  .panel p { margin: 0; font-size: 2.4vh; color: var(--muted); line-height: 1.45; }
+  .panel h2 { margin: 1vh 0; font-size: 5.2vh; font-weight: 800; letter-spacing: -.03em; color: var(--c, var(--text)); line-height: 1.05; }
+  .panel p { margin: 0; font-size: 2.7vh; color: var(--muted); line-height: 1.45; }
   .special { border-color: color-mix(in srgb, var(--gold), transparent 50%); background: color-mix(in srgb, var(--gold), transparent 90%); }
   .special .big-ic { font-size: 5vh; }
 
@@ -52,11 +52,11 @@
   /* Pārskats */
   #reviewView { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 0 6vw; }
   .rv-words { display: flex; flex-wrap: wrap; gap: 1.2vh; justify-content: center; max-width: 80vw; }
-  .rv-words span { font-size: 2.8vh; font-weight: 700; padding: .5em 1em; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); animation: pop .3s both; }
+  .rv-words span { font-size: 3.4vh; font-weight: 700; padding: .5em 1em; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); animation: pop .3s both; }
   .rv-words .ok { background: rgba(52,211,153,.15); border-color: rgba(52,211,153,.45); color: #a7f3d0; }
   .rv-words .no { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.4); color: #fca5a5; text-decoration: line-through; }
   .rv-words .nil { color: var(--muted); }
-  .rv-total { font-size: 6vh; font-weight: 800; letter-spacing: -.03em; }
+  .rv-total { font-family: var(--display); font-size: 12vh; font-weight: 600; line-height: 1; }
 
   #endView { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
   .bigtitle { font-size: 9vh; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
@@ -68,9 +68,14 @@
 <body class="tv">
   <header><h1>Alias</h1><span class="tag" id="tag"></span></header>
   <main>
-    <div id="lobbyView" class="view lobby">
-      <div class="qr"><img src="/qr.svg?path=/alias/" alt="QR kods"><div class="eyebrow-tv" style="margin-top:2vh">Noskenē vai atver</div><div class="u" id="url"></div></div>
-      <div class="teams-lobby" id="teamsLobby"></div>
+    <div id="lobbyView" class="view lobby2">
+      <div class="l-main">
+        <div class="l-eyebrow">Pievienojies spēlei</div>
+        <h2 class="l-title">Alias</h2>
+        <div class="l-join">Atver telefonā <b id="url"></b> vai noskenē QR kodu</div>
+        <div class="l-players"><div class="teams-lobby" id="teamsLobby"></div></div>
+      </div>
+      <div class="l-qr"><img src="/qr.svg?path=/alias/" alt="QR kods"></div>
     </div>
     <div id="boardView" class="view hidden">
       <div class="board-wrap" id="board"></div>

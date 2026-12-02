@@ -19,17 +19,6 @@
   .board .cat { font-size: 2.5vh; padding-bottom: 1.2vh; }
   .board .cell { font-size: 6.6vh; }
 
-  /* Gaidīšana */
-  #lobby { display: grid; grid-template-columns: auto 1fr; gap: 5vw; align-items: center; padding: 0 4vw; }
-  .qr-card { background: #fff; border-radius: 24px; padding: 2vh; box-shadow: var(--shadow); animation: pop .6s both; }
-  .qr-card img { display: block; height: 36vh; }
-  .join { margin-top: 2.4vh; text-align: center; }
-  .join .url { font-size: 3.2vh; font-weight: 700; margin-top: .8vh; color: var(--gold); }
-  .lobby-right h2 { margin: .8vh 0 3vh; font-size: 6vh; font-weight: 800; letter-spacing: -.03em; line-height: 1.05; }
-  #lobby .names { display: flex; flex-wrap: wrap; gap: 1.2vh; font-size: 2.8vh; }
-  #lobby .names span { background: var(--surface-2); border: 1px solid var(--line); padding: .45em 1em; border-radius: 999px; font-weight: 600; }
-  .eyebrow { font-size: 1.6vh; }
-
   /* Kartīte (jautājums, likme, fināls) */
   .card { background: radial-gradient(130% 120% at 50% 0%, color-mix(in srgb, var(--tile), transparent 45%), color-mix(in srgb, var(--panel), transparent 5%) 70%);
     border: 1px solid var(--line-2); border-radius: 32px; box-shadow: var(--shadow); padding: 4vh 6vw; text-align: center; gap: 3vh; }
@@ -82,7 +71,7 @@
   .step.p1 .nm, .step.p1 .sc { animation: grow .4s 2.2s both; } .step.p2 .nm, .step.p2 .sc { animation: grow .4s 1.6s both; } .step.p3 .nm, .step.p3 .sc { animation: grow .4s 1.1s both; }
 
   /* Rezultāti apakšā */
-  footer .score { font-size: 2.1vh; min-width: 10vw; position: relative; transition: transform .35s, border-color .3s, background .3s; }
+  footer .score { font-size: 2.7vh; min-width: 12vw; position: relative; transition: transform .35s, border-color .3s, background .3s; }
   footer .score.new { animation: pop .45s both; }
   footer .score.flash-up { animation: flashUp .9s; }
   footer .score.flash-down { animation: flashDown .9s; }
@@ -103,16 +92,14 @@
 <body>
   <header id="head">Viktorīna</header>
   <main>
-    <div id="lobby" class="view">
-      <div>
-        <div class="qr-card"><img src="/qr.svg?path=/jeopardy/" alt="QR kods"></div>
-        <div class="join"><div class="eyebrow">Noskenē vai atver</div><div class="url" id="url"></div></div>
+    <div id="lobby" class="view lobby2">
+      <div class="l-main">
+        <div class="l-eyebrow">Pievienojies spēlei</div>
+        <h2 class="l-title" id="lobbyTitle">Viktorīna</h2>
+        <div class="l-join">Atver telefonā <b id="url"></b> vai noskenē QR kodu</div>
+        <div class="l-players"><div class="names" id="names"></div></div>
       </div>
-      <div class="lobby-right">
-        <div class="eyebrow">Gaidām spēlētājus</div>
-        <h2>Pievienojies ar telefonu</h2>
-        <div class="names" id="names"></div>
-      </div>
+      <div class="l-qr"><img src="/qr.svg?path=/jeopardy/" alt="QR kods"></div>
     </div>
     <div id="boardWrap" class="view board hidden"></div>
     <div id="q" class="view card center hidden">
@@ -199,6 +186,7 @@ socket.on('state', (s) => {
     if (cell) fromRect = cell.getBoundingClientRect();
   }
   $('head').textContent = s.title;
+  $('lobbyTitle').textContent = s.title;
   document.title = s.title;
 
   show('lobby', ph === 'lobby');
