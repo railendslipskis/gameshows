@@ -1,10 +1,10 @@
 :root {
-  --bg: #0a3320;
-  --bg-2: #14583a;
-  --panel: #0f4a2c;
-  --panel-2: #5a1cc4;
-  --tile: #8a2cf5;
-  --tile-hi: #9d45ff;
+  --bg: #095e26;
+  --bg-2: #14803a;
+  --panel: #0b4a20;
+  --panel-2: #7434de;
+  --tile: #a050ff;
+  --tile-hi: #b672ff;
   --tile-used: #3a1180;
   --gold: #ffd0a0;
   --text: #ffffff;
@@ -32,7 +32,7 @@ button.green { background: var(--green); color: #04220f; font-weight: 700; }
 button.red { background: var(--red); font-weight: 700; }
 button.gold { background: var(--gold); color: #2a0866; font-weight: 700; }
 input, textarea {
-  font: inherit; color: var(--text); background: #062619; border: 2px solid var(--panel-2);
+  font: inherit; color: var(--text); background: #063d19; border: 2px solid var(--panel-2);
   border-radius: var(--radius); padding: .6em .8em; width: 100%;
 }
 input:focus, textarea:focus { outline: none; border-color: var(--gold); }
@@ -66,7 +66,7 @@ input:focus, textarea:focus { outline: none; border-color: var(--gold); }
 /* Rezultāti */
 .scores { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
 .score {
-  background: rgba(138, 44, 245, .35); border-radius: 999px; padding: .3em 1.4em; text-align: center;
+  background: rgba(0, 30, 12, .5); border-radius: 999px; padding: .3em 1.4em; text-align: center;
   border: 3px solid transparent; min-width: 120px;
 }
 .score .n { font-weight: 700; }
