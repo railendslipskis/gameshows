@@ -136,6 +136,7 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/common.js"></script>
+<script src="/music.js"></script>
 <script>
 const socket = io();
 const $ = (id) => document.getElementById(id);
@@ -144,7 +145,7 @@ const esc = VK.esc;
 $('url').textContent = location.host;
 
 // Pārlūki atļauj skaņu tikai pēc klikšķa uz lapas
-function unlock() { VK.unlockAudio(); $('soundBtn').classList.remove('need'); $('soundBtn').textContent = '🔊'; }
+function unlock() { VK.unlockAudio(); Music.resume(); $('soundBtn').classList.remove('need'); $('soundBtn').textContent = '🔊'; }
 $('soundBtn').onclick = unlock;
 $('fs').onclick = () => { unlock(); document.documentElement.requestFullscreen?.(); };
 document.addEventListener('click', unlock, { once: true });
@@ -159,6 +160,7 @@ socket.on('fx', (f) => {
   if (f.type === 'correct') setTimeout(() => VK.confetti(70), 150);
   if (f.type === 'wrong') VK.restart(document.querySelector('#q:not(.hidden), #final:not(.hidden)'), 'shake');
   if (f.type === 'timeup') VK.restart($('q'), 'shake');
+  if (f.type === 'open') VK.restart($('qExtra'), 'pop');
   if (f.type === 'correct' || f.type === 'wrong') {
     const fl = $('flash'); fl.className = ''; void fl.offsetWidth; fl.className = f.type === 'correct' ? 'ok' : 'bad';
     const el = document.querySelector(`.score[data-id="${f.id}"]`);
@@ -180,6 +182,11 @@ socket.on('state', (s) => {
   VK.setTimer(s.timer);
   VK.applyTheme(s.theme);
   const ph = s.phase;
+  // Fona mūzika atkarībā no spēles brīža
+  const mood = ph === 'lobby' ? 'lobby' : ph === 'end' ? 'end' : ph.startsWith('final_') ? 'final'
+    : (ph === 'question' || ph === 'dd_wager') ? 'question' : 'board';
+  Music.settings({ on: s.musicOn, volume: s.musicVolume, duck: (ph === 'question' && s.buzzed) || ph === 'final_judge' ? 0.35 : 1 });
+  Music.setMood(mood, s.music[mood]);
   // Lauciņš, no kura "izlidos" jautājums
   let fromRect = null;
   if (prevPhase === 'board' && (ph === 'question' || ph === 'dd_wager') && s.current) {
@@ -275,6 +282,7 @@ function renderQuestion() {
   if (S.phase === 'reveal') extra = `<div class="answer">${esc(cur.answer || '')}</div>`;
   else if (buzzed) extra = `<div class="pill">🔔 ${esc(buzzed.name)}</div>`;
   else if (S.buzzOpen) extra = `<div class="open">Spiediet pogas!</div>`;
+  else if (S.autoOpenAt != null && S.phase === 'question') extra = `<div class="sub" style="opacity:.8">⏳ Gatavojieties…</div>`;
   if ($('qExtra').dataset.html !== extra) { $('qExtra').innerHTML = extra; $('qExtra').dataset.html = extra; }
   show('qTimer', !!S.timer && S.phase === 'question');
 }

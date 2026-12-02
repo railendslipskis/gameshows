@@ -162,5 +162,6 @@
     "category": "Dzimšanas dienas",
     "q": "Kurā valstī radās dziesma \"Happy Birthday to You\" melodija?",
     "a": "ASV"
-  }
+  },
+  "buzzDelay": 1.5
 }

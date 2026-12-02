@@ -52,6 +52,7 @@ app.get('/m/:hash', (req, res) => {
 });
 
 // ---------- Jautājumu ielāde ----------
+const MOODS = ['lobby', 'board', 'question', 'final', 'end']; // fona mūzikas brīži
 const str = (v) => (v == null ? '' : String(v).trim());
 const HEX = /^#[0-9a-f]{3,8}$/i;
 
@@ -65,6 +66,8 @@ function validateBoard(b) {
     updatedAt: Number(b.updatedAt) || 0,
     theme,
     answerSeconds: num(b.answerSeconds, 10),
+    buzzDelay: Number(b.buzzDelay) < 0 ? -1 : num(b.buzzDelay, 1.5), // -1 = pogas atver tikai vadītājs
+    music: Object.fromEntries(MOODS.filter((k) => b.music && str(b.music[k])).map((k) => [k, str(b.music[k])])),
     finalSeconds: num(b.finalSeconds, 30),
     categories: b.categories.map((c, ci) => {
       if (!Array.isArray(c.questions)) throw new Error(`Kategorijai #${ci + 1} trūkst "questions"`);
@@ -96,6 +99,8 @@ function cleanBoard(b) {
   const out = { title: b.title, updatedAt: b.updatedAt };
   if (Object.keys(b.theme).length) out.theme = b.theme;
   out.answerSeconds = b.answerSeconds;
+  out.buzzDelay = b.buzzDelay;
+  if (Object.keys(b.music).length) out.music = b.music;
   out.finalSeconds = b.finalSeconds;
   out.categories = b.categories.map((c) => ({
     name: c.name,
@@ -137,7 +142,16 @@ const state = {
   dd: null,       // { playerId, wager }
   timer: null,    // { end, total }
   final: null,    // { eligible, wagers, answers, judged, revealed, shown, answerShown }
+  musicOn: true,
+  musicVolume: 0.5,
 };
+
+// Pogu automātiska atvēršana pēc jautājuma parādīšanas
+let autoOpenHandle = null;
+function cancelAutoOpen() {
+  if (autoOpenHandle) clearTimeout(autoOpenHandle);
+  autoOpenHandle = null;
+}
 
 let timerHandle = null;
 function clearTimer() {
@@ -180,6 +194,7 @@ function markUsed() {
 
 function resetRound() {
   clearTimer();
+  cancelAutoOpen();
   Object.assign(state, { current: null, buzzOpen: false, buzzed: null, lockedOut: [], dd: null });
 }
 
@@ -191,6 +206,10 @@ function snapshot(forHost) {
   return {
     title: B.title,
     theme: B.theme,
+    music: Object.fromEntries(Object.entries(B.music).map(([k, v]) => [k, mediaUrl(v)])),
+    musicOn: state.musicOn,
+    musicVolume: state.musicVolume,
+    autoOpenAt: autoOpenHandle ? state.autoOpenAt - Date.now() : null,
     phase: state.phase,
     hasFinal: !!B.final,
     maxBoardValue: maxBoardValue(),
@@ -362,7 +381,13 @@ io.on('connection', (socket) => {
       fx('dd');
     } else {
       state.phase = 'question';
+      scheduleAutoOpen();
     }
+  });
+
+  hostOn('host:music', ({ on, volume } = {}) => {
+    if (typeof on === 'boolean') state.musicOn = on;
+    if (Number.isFinite(Number(volume))) state.musicVolume = Math.min(1, Math.max(0, Number(volume)));
   });
 
   hostOn('host:ddWager', (n) => {
@@ -372,11 +397,13 @@ io.on('connection', (socket) => {
   hostOn('host:openBuzz', () => {
     if (state.phase !== 'question' || state.dd) return;
     clearTimer();
+    cancelAutoOpen();
     state.buzzed = null;
     state.buzzOpen = true;
   });
 
   hostOn('host:closeBuzz', () => {
+    cancelAutoOpen();
     state.buzzOpen = false;
   });
 
@@ -552,6 +579,23 @@ io.on('connection', (socket) => {
     }
   });
 });
+
+function scheduleAutoOpen() {
+  cancelAutoOpen();
+  const delay = state.board.buzzDelay;
+  if (!(delay >= 0)) return;
+  const key = state.current && state.current.c + '-' + state.current.q;
+  state.autoOpenAt = Date.now() + delay * 1000;
+  autoOpenHandle = setTimeout(() => {
+    autoOpenHandle = null;
+    const same = state.current && state.current.c + '-' + state.current.q === key;
+    if (same && state.phase === 'question' && !state.dd && !state.buzzOpen && !state.buzzed) {
+      state.buzzOpen = true;
+      fx('open');
+      broadcast();
+    }
+  }, delay * 1000);
+}
 
 function applyDDWager(n) {
   const p = state.players[state.dd.playerId];

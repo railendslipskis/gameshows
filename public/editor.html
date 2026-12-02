@@ -49,6 +49,10 @@
   .add-q { background: transparent; border: 2px dashed rgba(255,255,255,.25); }
   .add-cat { min-height: 120px; border: 3px dashed rgba(255,255,255,.25); background: transparent; font-size: 1.2em; border-radius: 16px; }
   .hint { color: var(--muted); font-size: .85em; }
+  .mrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; background: rgba(20, 0, 60, .45); border-radius: 12px; padding: 8px 12px; animation: fadeUp .3s both; }
+  .mrow .nm { width: 190px; font-weight: 700; }
+  .mrow audio { height: 32px; }
+  .mrow .playing { background: var(--gold); color: #2a0866; }
   .cat-card, .q { transition: border-color .2s; }
   .new-item { animation: pop .45s cubic-bezier(.2,.9,.3,1.3) both; }
   .media .item { animation: pop .4s both; }
@@ -87,6 +91,10 @@
         <label>Spēles nosaukums (ekrāna augšā)<input data-f="title"></label>
         <label>Sekundes atbildei (0 = bez taimera)<input data-f="answerSeconds" type="number" min="0"></label>
         <label>Fināla laiks sekundēs<input data-f="finalSeconds" type="number" min="0"></label>
+        <label>
+          <span class="row" style="gap:6px"><input type="checkbox" id="autoOpen" style="width:auto"> Automātiski atvērt pogas pēc (sek.)</span>
+          <input data-f="buzzDelay" type="number" min="0" step="0.5">
+        </label>
       </div>
       <div class="grid2" style="margin-top:12px">
         <label>Teksta / vērtību krāsa<input data-theme="accent" type="color"></label>
@@ -94,6 +102,12 @@
         <label>Fona krāsa<input data-theme="bg" type="color"></label>
         <label>&nbsp;<button type="button" id="themeReset">Noklusējuma krāsas</button></label>
       </div>
+    </section>
+
+    <section>
+      <h2 style="margin-bottom:4px">Fona mūzika</h2>
+      <p class="hint">Pēc noklusējuma skan iebūvētās melodijas (oriģinālas, ģenerētas pārlūkā). Ja gribi, katram brīdim vari ielikt savu mp3 — tas skanēs atkārtoti fonā TV ekrānā.</p>
+      <div id="musicList" style="display:flex;flex-direction:column;gap:8px"></div>
     </section>
 
     <section>
@@ -117,6 +131,7 @@
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/common.js"></script>
+<script src="/music.js"></script>
 <script>
 const socket = io();
 const $ = (id) => document.getElementById(id);
@@ -202,12 +217,32 @@ $('importFile').onchange = async (e) => {
 function renderAll() {
   document.querySelectorAll('[data-f]').forEach((el) => { el.value = B[el.dataset.f] ?? ''; });
   document.querySelectorAll('[data-theme]').forEach((el) => { el.value = B.theme[el.dataset.theme] || DEFAULT_THEME[el.dataset.theme]; });
+  $('autoOpen').checked = !(B.buzzDelay < 0);
+  document.querySelector('[data-f="buzzDelay"]').disabled = B.buzzDelay < 0;
+  if (B.buzzDelay < 0) document.querySelector('[data-f="buzzDelay"]').value = '';
+  if (B.buzzDelay == null) document.querySelector('[data-f="buzzDelay"]').value = 1.5;
+  renderMusic();
   $('finalOn').checked = !!B.final;
   $('finalBox').style.display = B.final ? '' : 'none';
   if (B.final) document.querySelectorAll('[data-final]').forEach((el) => { el.value = B.final[el.dataset.final] ?? ''; });
   $('finalMedia').innerHTML = B.final ? mediaHtml(B.final, 'final', true) : '';
   renderCats();
   markEmpty();
+}
+
+const MUSIC_LABELS = { lobby: '🎈 Pievienošanās', board: '🎲 Laukums', question: '🤔 Jautājums (domāšana)', final: '🏁 Fināls', end: '🏆 Apbalvošana' };
+let previewing = null;
+function renderMusic() {
+  const M = B.music || {};
+  $('musicList').innerHTML = Object.entries(MUSIC_LABELS).map(([k, label]) => `
+    <div class="mrow">
+      <span class="nm">${label}</span>
+      ${M[k]
+        ? `<audio src="${esc(M[k])}" controls preload="none"></audio><button class="icon" data-act="rmMusic" data-k="${k}" title="Noņemt — atgriezties pie iebūvētās">✕</button>`
+        : `<span class="muted">Iebūvētā melodija</span><button data-act="previewMusic" data-k="${k}" class="${previewing === k ? 'playing' : ''}">${previewing === k ? '⏹ Apturēt' : '▶ Klausīties'}</button>`}
+      <button class="add" data-act="addMusic" data-k="${k}">📎 Savs mp3</button>
+      <button class="add" data-act="linkMusic" data-k="${k}">🔗 Saite</button>
+    </div>`).join('');
 }
 
 function mediaHtml(obj, path, imgOnly) {
@@ -267,6 +302,7 @@ document.addEventListener('input', (e) => {
   changed();
 });
 
+$('autoOpen').onchange = (e) => { B.buzzDelay = e.target.checked ? 1.5 : -1; renderAll(); changed(); };
 $('themeReset').onclick = () => { B.theme = {}; renderAll(); changed(); };
 $('finalOn').onchange = (e) => {
   if (e.target.checked) B.final = B._finalBackup || { category: 'Fināls', q: '', a: '' };
@@ -315,6 +351,28 @@ document.addEventListener('click', (e) => {
     case 'qUp': swap(cats[c].questions, q, q - 1); break;
     case 'qDown': swap(cats[c].questions, q, q + 1); break;
     case 'dd': cats[c].questions[q].dd = !cats[c].questions[q].dd; if (!cats[c].questions[q].dd) delete cats[c].questions[q].dd; break;
+    case 'previewMusic': {
+      VK.unlockAudio();
+      const k = b.dataset.k;
+      previewing = previewing === k ? null : k;
+      Music.settings({ on: true, volume: 0.7 });
+      Music.setMood(previewing);
+      renderMusic();
+      return;
+    }
+    case 'rmMusic': delete B.music[b.dataset.k]; break;
+    case 'addMusic':
+      mediaTarget = 'music.' + b.dataset.k;
+      $('mediaFile').accept = 'audio/*';
+      $('mediaFile').click();
+      return;
+    case 'linkMusic': {
+      const url = prompt('Ielīmē saiti uz mp3 failu (https://…)');
+      if (!url) return;
+      B.music = B.music || {};
+      B.music[b.dataset.k] = url.trim();
+      break;
+    }
     case 'rmMedia': delete getObj(b.dataset.path)[b.dataset.kind]; break;
     case 'addMedia':
       mediaTarget = b.dataset.path;
@@ -343,6 +401,14 @@ $('mediaFile').onchange = async (e) => {
   const kind = f.type.startsWith('image/') ? 'img' : f.type.startsWith('audio/') ? 'audio' : f.type.startsWith('video/') ? 'video' : null;
   if (!kind) return alert('Neatbalstīts faila tips');
   if (kind !== 'img' && f.size > 25e6) return alert('Fails ir par lielu (maks. 25 MB). Saīsini dziesmu/video vai izmanto saiti.');
+  if (mediaTarget.startsWith('music.')) {
+    if (kind !== 'audio') return alert('Fona mūzikai der tikai audio fails (mp3)');
+    toast('Apstrādā failu…');
+    B.music = B.music || {};
+    B.music[mediaTarget.slice(6)] = await readData(f);
+    renderAll(); changed();
+    return toast('Pievienots — nespied aizmirst "Saglabāt"');
+  }
   toast('Apstrādā failu…');
   const data = kind === 'img' && !/gif|svg/.test(f.type) ? await shrinkImage(f) : await readData(f);
   getObj(mediaTarget)[kind] = data;

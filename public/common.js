@@ -32,6 +32,10 @@ window.VK = (() => {
 
   // --- Skaņas (WebAudio, bez failiem) ---
   let ctx;
+  function audioCtx() {
+    try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch (_) {}
+    return ctx;
+  }
   function unlockAudio() {
     try {
       ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
@@ -53,6 +57,7 @@ window.VK = (() => {
     correct() { tone(660, 0, 0.15, 'sine', .25); tone(880, 0.13, 0.15, 'sine', .25); tone(1320, 0.26, 0.4, 'sine', .25); },
     wrong() { tone(160, 0, 0.6, 'sawtooth', .2); },
     dd() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.25, 'triangle', .25)); },
+    open() { tone(1046, 0, 0.12, 'sine', .2); tone(1568, 0.08, 0.25, 'sine', .2); },
     timeup() { tone(300, 0, 0.25); tone(200, 0.28, 0.5); },
     fanfare() { [[523, 0], [523, .15], [523, .3], [659, .45], [784, .75], [659, .95], [784, 1.1], [1047, 1.3]].forEach(([f, s]) => tone(f, s, .35, 'triangle', .25)); },
   };
@@ -140,5 +145,5 @@ window.VK = (() => {
     setTimeout(() => d.remove(), 15000);
   }
 
-  return { countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
+  return { audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
 })();

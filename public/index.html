@@ -156,6 +156,7 @@ function tryJoin(name) {
 $('join').addEventListener('submit', (e) => { e.preventDefault(); $('err').textContent = ''; tryJoin($('name').value); });
 socket.on('connect', () => { let t; try { t = localStorage.getItem('vk_token'); } catch (_) {} if (t) tryJoin(''); });
 socket.on('fx', (f) => {
+  if (f.type === 'open' && navigator.vibrate) navigator.vibrate(40);
   if (!me || f.id !== me.id) return;
   if (f.type === 'correct') { VK.flash('ok'); VK.confetti(40); }
   if (f.type === 'wrong') { VK.flash('bad'); VK.restart(document.querySelector('.card'), 'shake'); }
@@ -290,6 +291,7 @@ function render() {
     else if (buzzedName) status = `${buzzedName} atbild…`;
     else if (locked) status = 'Tu šo jau mēģināji 🙈';
     else if (S.buzzOpen) status = 'SPIED POGU!';
+    else if (S.autoOpenAt != null) status = '⏳ Gatavojies…';
     else status = 'Klausies jautājumu…';
   } else if (ph === 'reveal') status = 'Atbilde: ' + (S.current?.answer || '');
   else if (ph === 'final_wager') status = inFinal ? '' : 'Tu finālā nepiedalies (vajag vairāk par 0 punktiem) — vēro ekrānu!';

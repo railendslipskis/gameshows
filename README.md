@@ -11,11 +11,13 @@
 1. Viesi noskenē QR kodu un ievada vārdu. Pirmais pievienotais izvēlas pirmo jautājumu.
 2. Vadītājs spiež **▶ Sākt spēli**, un ekrānā viļņveidīgi parādās laukums.
 3. Spēlētājs nosauc kategoriju un vērtību, un vadītājs uzklikšķina uz lauciņa. Jautājums "izlido" no lauciņa pa visu ekrānu.
-4. Vadītājs nolasa jautājumu un spiež **🔓 Atvērt pogas**. Pirmais, kurš nospiež, atbild, un pārējiem poga bloķējas. Sāk skaitīt taimeris.
+4. Pogas atveras automātiski 1,5 s pēc jautājuma parādīšanas (laiku var mainīt vai izslēgt redaktorā). Pirmais, kurš nospiež, atbild, un pārējiem poga bloķējas. Sāk skaitīt taimeris.
 5. **✔ Pareizi**: spēlētājs saņem punktus un izvēlas nākamo jautājumu. **✘ Nepareizi**: punkti tiek atņemti, un pogas atveras pārējiem.
 6. **⭐ Divkāršā likme**: spēlētājs, kurš izvēlas, telefonā ievada likmi, un atbild tikai viņš.
 7. **🏁 Fināls**: spēlētāji ar vairāk par 0 punktiem telefonā liek likmi un ieraksta atbildi. Vadītājs pēc tam katru atbildi parāda ekrānā un novērtē.
 8. **🏆 Apbalvošana**: goda pjedestāls ar konfeti.
+
+Fonā TV ekrānā klusām skan mūzika, kas mainās līdz ar spēles brīdi: pievienošanās, laukums, jautājums, fināls un apbalvošana. Melodijas ir oriģinālas un tiek ģenerētas pārlūkā. Vadītāja panelī tās var izslēgt un mainīt skaļumu, bet redaktorā katram brīdim var ielikt savu mp3.
 
 Telefonā katrs redz savus punktus, vietu tabulā un visu spēlētāju rezultātus.
 
