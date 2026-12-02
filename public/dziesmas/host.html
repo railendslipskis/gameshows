@@ -186,7 +186,7 @@ function renderRound() {
   else if (R.exhausted) info = R.lastStage ? 'Mēģinājumi beigušies — tūlīt atklāsies dziesma' : 'Mēģinājumi beigušies — pēc 3 s automātiski skanēs nākamais fragments';
   else if (bz) info = R.answer ? `${bz.name} atbildēja — novērtē:` : `${bz.name} (${R.draft?.by || ''}) raksta… ${R.draft && (R.draft.title || R.draft.artist) ? `„${esc(R.draft.title)}” / „${esc(R.draft.artist)}”` : ''}`;
   else if (R.stage < 0) info = '▶ Spied pirmo fragmentu (vai atstarpi)';
-  else if (R.playing) info = '🎵 Skan fragments…';
+  else if (R.playing) info = 'Skan fragments…';
   else info = `Gaidām pogu… (mēģinājums ${R.attempts + 1}/${S.attemptsPerFragment}) Ja neviens nezina — spied nākamo fragmentu.${R.locked.length ? ' Šajā fragmentā jau minēja: ' + R.locked.map((id) => team(id)?.name).join(', ') : ''}`;
   const known = [R.titleBy && `nosaukumu uzminēja ${team(R.titleBy)?.name}`, R.artistBy && `izpildītāju uzminēja ${team(R.artistBy)?.name}`].filter(Boolean).join(' · ');
   if (known && ph === 'round') info += `<div class="muted" style="font-weight:400;margin-top:4px">✓ ${known}</div>`;
