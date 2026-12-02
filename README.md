@@ -1,11 +1,15 @@
-# 🎉 Dzimšanas dienas viktorīna (Jeopardy stilā)
+# 🎉 Spēļu vakars
+
+Sākuma lapa (`/`) ir spēļu izvēle. Pagaidām spēlējama ir **Viktorīna** (Jeopardy stilā).
+
+## 🧠 Viktorīna
 
 | Kas | Adrese | Kur atvērt |
 |---|---|---|
-| **Spēlētāji** | `/` | Viesu telefonos (TV ekrānā ir QR kods) |
-| **TV ekrāns** | `/screen.html` | Televizorā vai projektorā. Uzklikšķini vienreiz, lai ieslēgtu skaņu, un spied "Pilnekrāns" |
-| **Vadītājs** | `/host.html` | Tavā telefonā vai datorā (PIN, pēc noklusējuma `1234`) |
-| **Jautājumu redaktors** | `/editor.html` | Datorā, pirms ballītes (tas pats PIN) |
+| **Spēlētāji** | `/jeopardy/` | Viesu telefonos (TV ekrānā ir QR kods) |
+| **TV ekrāns** | `/jeopardy/screen.html` | Televizorā vai projektorā. Uzklikšķini vienreiz, lai ieslēgtu skaņu, un spied "Pilnekrāns" |
+| **Vadītājs** | `/jeopardy/host.html` | Tavā telefonā vai datorā (PIN, pēc noklusējuma `1234`) |
+| **Jautājumu redaktors** | `/jeopardy/editor.html` | Datorā, pirms ballītes (tas pats PIN) |
 
 ## Kā notiek spēle
 1. Viesi noskenē QR kodu un ievada vārdu. Pirmais pievienotais izvēlas pirmo jautājumu.
@@ -24,7 +28,7 @@ Telefonā katrs redz savus punktus, vietu tabulā un visu spēlētāju rezultāt
 Īsinājumtaustiņi vadītājam: `O` atvērt pogas, `P` pareizi, `N` nepareizi, `A` rādīt atbildi, `Esc` atpakaļ uz laukumu.
 
 ## Jautājumu rediģēšana
-Atver `/editor.html`. Tur var:
+Atver `/jeopardy/editor.html`. Tur var:
 - pievienot, dzēst un pārkārtot kategorijas un jautājumus;
 - mainīt vērtības, tekstus un atbildes;
 - atzīmēt ⭐ divkāršo likmi;

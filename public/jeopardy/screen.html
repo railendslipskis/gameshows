@@ -107,7 +107,7 @@
   <header id="head">Viktorīna</header>
   <main>
     <div id="lobby" class="view center">
-      <img src="/qr.svg" alt="QR kods">
+      <img src="/qr.svg?path=/jeopardy/" alt="QR kods">
       <div class="url">Noskenē vai atver: <b class="gold-text" id="url"></b></div>
       <div class="names" id="names"></div>
     </div>
@@ -138,11 +138,11 @@
 <script src="/common.js"></script>
 <script src="/music.js"></script>
 <script>
-const socket = io();
+const socket = io('/jeopardy');
 const $ = (id) => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const esc = VK.esc;
-$('url').textContent = location.host;
+$('url').textContent = location.host + '/jeopardy';
 
 // Pārlūki atļauj skaņu tikai pēc klikšķa uz lapas
 function unlock() { VK.unlockAudio(); Music.resume(); $('soundBtn').classList.remove('need'); $('soundBtn').textContent = '🔊'; }

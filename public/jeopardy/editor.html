@@ -78,7 +78,7 @@
       <h1>✏️ Jautājumu redaktors</h1>
       <span id="status"></span>
       <span class="sp"></span>
-      <a href="/host.html">← Vadītāja panelis</a>
+      <a href="/jeopardy/host.html">← Vadītāja panelis</a>
       <button id="importBtn" title="Ielādēt questions.json failu">⬆ Importēt</button>
       <button id="exportBtn" title="Lejupielādēt visu kā questions.json">⬇ Eksportēt</button>
       <button id="saveBtn" class="gold">💾 Saglabāt</button>
@@ -133,7 +133,7 @@
 <script src="/common.js"></script>
 <script src="/music.js"></script>
 <script>
-const socket = io();
+const socket = io('/jeopardy');
 const $ = (id) => document.getElementById(id);
 const esc = VK.esc;
 const DEFAULT_THEME = { accent: '#ffd0a0', tile: '#8a2cf5', bg: '#2a0866' };

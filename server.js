@@ -13,13 +13,19 @@ const QUESTIONS_FILE = path.join(__dirname, 'questions.json');
 const app = express();
 app.set('trust proxy', true);
 const server = http.createServer(app);
-const io = new Server(server, { maxHttpBufferSize: 100e6 }); // lieli faili (bildes/audio) no redaktora
+const ioServer = new Server(server, { maxHttpBufferSize: 100e6 }); // lieli faili (bildes/audio) no redaktora
+// Katrai spēlei savs Socket.IO kanāls, lai vairākas spēles netraucētu viena otrai
+const io = ioServer.of('/jeopardy');
+
+// Vecās adreses (pirms spēļu izvēles lapas) → jaunās
+for (const f of ['screen.html', 'host.html', 'editor.html']) app.get('/' + f, (req, res) => res.redirect('/jeopardy/' + f));
 
 app.use(express.static(path.join(__dirname, 'public')));
 
 // QR kods uz spēlētāja lapu (rāda TV ekrānā)
 app.get('/qr.svg', async (req, res) => {
-  const url = `${req.protocol}://${req.get('host')}/`;
+  const p = typeof req.query.path === 'string' && /^\/[\w\-\/]*$/.test(req.query.path) ? req.query.path : '/';
+  const url = `${req.protocol}://${req.get('host')}${p}`;
   const svg = await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#2a0866', light: '#ffffff' } });
   res.type('image/svg+xml').send(svg);
 });

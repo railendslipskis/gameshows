@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Viktorīna — spēlētājs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { display: flex; flex-direction: column; min-height: 100dvh; padding: 12px 16px; user-select: none; }
+  #join { margin: auto; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  #join h1 { color: var(--gold); margin: 0 0 8px; font-family: var(--display); text-transform: uppercase; }
+  #game { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+
+  .card { width: 100%; background: rgba(20, 0, 60, .4); border-radius: 18px; padding: 10px 16px;
+    display: flex; justify-content: space-between; align-items: center; position: relative; }
+  .card .who { font-weight: 700; font-size: 1.15em; }
+  .card .rank { color: var(--muted); font-size: .95em; }
+  .card .pts { font-family: var(--display); font-weight: 700; color: var(--gold); font-size: 2.6em; line-height: 1; transition: transform .2s; }
+  .card .pts.neg { color: #ff7b7b; }
+  .card .pts.bump { transform: scale(1.25); }
+  .delta { position: absolute; right: 130px; top: 14px; font-family: var(--display); font-weight: 700; font-size: 1.8em;
+    animation: floatUp 1.6s ease-out forwards; pointer-events: none; }
+  .delta.up { color: #7dffb0; } .delta.down { color: #ff7b7b; }
+  @keyframes floatUp { 0% { opacity: 0; transform: translateY(10px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translateY(-40px); } }
+
+  #status { min-height: 2.6em; text-align: center; font-size: 1.2em; font-weight: 700; display: flex; align-items: center; }
+  #qmeta { text-align: center; color: var(--muted); }
+  #timerWrap { width: 100%; }
+  .stage { flex: 1; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+
+  #buzz {
+    width: min(70vw, 40dvh); aspect-ratio: 1; border-radius: 50%;
+    font-family: var(--display); font-size: clamp(28px, 9vw, 52px); font-weight: 700; letter-spacing: 2px;
+    background: radial-gradient(circle at 35% 30%, #ff6b8b, #c4114a);
+    box-shadow: 0 10px 0 #7a0a2e, 0 14px 30px rgba(0,0,0,.5);
+    transition: transform .05s;
+  }
+  #buzz:active:not(:disabled) { transform: translateY(8px); box-shadow: 0 2px 0 #7a0a2e; }
+  #buzz:disabled { background: radial-gradient(circle at 35% 30%, #6a5a8f, #3a2d5c); box-shadow: 0 10px 0 #1e1538; opacity: 1; color: #9b8fc0; }
+  #buzz.won { background: radial-gradient(circle at 35% 30%, #ffe6c7, #f0a860); box-shadow: 0 10px 0 #8a5a20; color: #2a0866; }
+
+  .form { width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+  .form h2 { margin: 0; font-family: var(--display); color: var(--gold); text-transform: uppercase; font-size: 1.8em; }
+  .form input { font-size: 1.6em; text-align: center; }
+  .form .quick { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+  .form .quick button { padding: .4em .8em; }
+  .form .ok { color: #7dffb0; font-weight: 700; }
+  .form .fq { font-size: 1.15em; font-weight: 700; }
+  #endMsg { text-align: center; font-family: var(--display); font-size: 2.2em; color: var(--gold); text-transform: uppercase; }
+
+  details { width: 100%; background: rgba(20, 0, 60, .4); border-radius: 14px; padding: 6px 12px; }
+  summary { cursor: pointer; font-weight: 700; color: var(--gold); padding: 4px 0; }
+  #board { max-height: 26dvh; overflow-y: auto; }
+  #board .r { display: flex; justify-content: space-between; padding: 5px 4px; border-bottom: 1px solid rgba(255,255,255,.07); }
+  #board .r.me { color: var(--gold); font-weight: 700; }
+  #board .r b { font-family: var(--display); }
+  #err { color: #ff7b7b; min-height: 1.2em; }
+  #join, #game { animation: fadeUp .5s both; }
+  #buzz.ready { animation: readyPulse 1s ease-in-out infinite; }
+  @keyframes readyPulse { 50% { transform: scale(1.04); box-shadow: 0 10px 0 #7a0a2e, 0 0 50px rgba(255, 107, 139, .8); } }
+  #buzz.won { animation: bounceIn .6s both; }
+  #status.chg { animation: fadeUp .35s both; }
+  .form:not(.hidden), #endMsg:not(.hidden) { animation: pop .45s cubic-bezier(.2,.9,.3,1.3) both; }
+  #board .r { animation: fadeUp .3s both; }
+  .card { animation: fadeUp .5s both; }
+</style>
+</head>
+<body>
+  <form id="join">
+    <h1>🎉 Viktorīna</h1>
+    <p class="muted">Ievadi savu vārdu, lai pievienotos spēlei</p>
+    <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off" autofocus>
+    <button class="gold" type="submit">Pievienoties</button>
+    <div id="err"></div>
+  </form>
+
+  <div id="game" class="hidden">
+    <div class="card">
+      <div><div class="who" id="me"></div><div class="rank" id="rank"></div></div>
+      <div class="pts" id="score">0</div>
+    </div>
+    <div id="status"></div>
+    <div id="qmeta"></div>
+    <div id="timerWrap" class="hidden"><div class="timerbar" id="timerbar"><div></div></div></div>
+
+    <div class="stage">
+      <button id="buzz" disabled>SPIED!</button>
+
+      <form class="form hidden" id="ddForm">
+        <h2>Divkāršā likme!</h2>
+        <div>Cik punktus liksi? (0 – <span id="ddMax"></span>)</div>
+        <input id="ddWager" type="number" inputmode="numeric" min="0">
+        <div class="quick" id="ddQuick"></div>
+        <button class="gold">Apstiprināt likmi</button>
+      </form>
+
+      <form class="form hidden" id="fwForm">
+        <h2>Fināls</h2>
+        <div>Kategorija: <b class="gold-text" id="fwCat"></b></div>
+        <div>Tava likme (0 – <span id="fwMax"></span>)</div>
+        <input id="fwWager" type="number" inputmode="numeric" min="0">
+        <div class="quick" id="fwQuick"></div>
+        <button class="gold">Iesniegt likmi</button>
+        <div class="ok" id="fwOk"></div>
+      </form>
+
+      <form class="form hidden" id="faForm">
+        <h2>Fināla jautājums</h2>
+        <div class="fq" id="faQ"></div>
+        <input id="faAnswer" maxlength="120" placeholder="Tava atbilde" autocomplete="off">
+        <button class="gold">Iesniegt atbildi</button>
+        <div class="ok" id="faOk"></div>
+      </form>
+
+      <div id="endMsg" class="hidden"></div>
+    </div>
+
+    <details id="lb">
+      <summary>🏆 Rezultāti</summary>
+      <div id="board"></div>
+    </details>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script>
+const socket = io('/jeopardy');
+const $ = (id) => document.getElementById(id);
+const show = (el, on) => $(el).classList.toggle('hidden', !on);
+let me = null, S = null, lastSeq = 0, lastScore = null, myFinal = { wager: null, answer: null }, endShown = false;
+
+$('lb').open = true;
+try { if (localStorage.getItem('vk_lb') === '0') $('lb').open = false; } catch (_) {}
+$('lb').addEventListener('toggle', () => { try { localStorage.setItem('vk_lb', $('lb').open ? '1' : '0'); } catch (_) {} });
+
+function tryJoin(name) {
+  let token = null;
+  try { token = localStorage.getItem('vk_token'); } catch (_) {}
+  socket.emit('player:join', { name, token }, (res) => {
+    if (res.error) {
+      if (name) $('err').textContent = res.error;
+      try { localStorage.removeItem('vk_token'); } catch (_) {}
+      show('join', true); show('game', false);
+      return;
+    }
+    me = res;
+    myFinal = { wager: res.finalWager, answer: res.finalAnswer };
+    try { localStorage.setItem('vk_token', res.token); } catch (_) {}
+    $('me').textContent = res.name;
+    show('join', false); show('game', true);
+    render();
+  });
+}
+
+$('join').addEventListener('submit', (e) => { e.preventDefault(); $('err').textContent = ''; tryJoin($('name').value); });
+socket.on('connect', () => { let t; try { t = localStorage.getItem('vk_token'); } catch (_) {} if (t) tryJoin(''); });
+socket.on('fx', (f) => {
+  if (f.type === 'open' && navigator.vibrate) navigator.vibrate(40);
+  if (!me || f.id !== me.id) return;
+  if (f.type === 'correct') { VK.flash('ok'); VK.confetti(40); }
+  if (f.type === 'wrong') { VK.flash('bad'); VK.restart(document.querySelector('.card'), 'shake'); }
+});
+socket.on('kicked', () => { try { localStorage.removeItem('vk_token'); } catch (_) {} location.reload(); });
+socket.on('state', (s) => { S = s; VK.setTimer(s.timer); VK.applyTheme(s.theme); render(); });
+
+const buzz = () => {
+  if ($('buzz').disabled) return;
+  socket.emit('player:buzz');
+  if (navigator.vibrate) navigator.vibrate(60);
+};
+$('buzz').addEventListener('pointerdown', (e) => { e.preventDefault(); buzz(); });
+document.addEventListener('keydown', (e) => {
+  if (e.code === 'Space' && me && document.activeElement.tagName !== 'INPUT') { e.preventDefault(); buzz(); }
+});
+
+function quickButtons(container, input, max) {
+  const opts = [...new Set([0, Math.round(max / 4 / 100) * 100, Math.round(max / 2 / 100) * 100, max])].filter((v) => v >= 0 && v <= max);
+  $(container).innerHTML = opts.map((v) => `<button type="button" data-v="${v}">${v === max ? 'Visu! ' : ''}${v}</button>`).join('');
+  $(container).onclick = (e) => { const b = e.target.closest('button'); if (b) $(input).value = b.dataset.v; };
+}
+
+$('ddForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  socket.emit('player:ddWager', Number($('ddWager').value) || 0);
+});
+$('fwForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  socket.emit('player:finalWager', Number($('fwWager').value) || 0, (res) => {
+    if (res.ok) { myFinal.wager = res.wager; $('fwOk').textContent = `✔ Likme iesniegta: ${res.wager} (vari vēl mainīt)`; }
+    else $('fwOk').textContent = res.error;
+  });
+});
+$('faForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  socket.emit('player:finalAnswer', $('faAnswer').value, (res) => {
+    if (res.ok) { myFinal.answer = $('faAnswer').value; $('faOk').textContent = '✔ Atbilde nosūtīta (vari vēl labot)'; }
+    else $('faOk').textContent = res.error;
+  });
+});
+
+let prevPhase = null, prevDDKey = null;
+function render() {
+  if (!S || !me) return;
+  const player = S.players.find((p) => p.id === me.id);
+  if (!player) return;
+
+  // --- Punkti un vieta ---
+  const sc = $('score');
+  VK.countUp(sc, lastScore ?? player.score, player.score, 700);
+  sc.classList.toggle('neg', player.score < 0);
+  if (lastScore !== null && player.score !== lastScore) {
+    const d = player.score - lastScore;
+    const el = document.createElement('div');
+    el.className = 'delta ' + (d > 0 ? 'up' : 'down');
+    el.textContent = (d > 0 ? '+' : '−') + Math.abs(d);
+    document.querySelector('.card').appendChild(el);
+    setTimeout(() => el.remove(), 1700);
+    sc.classList.add('bump'); setTimeout(() => sc.classList.remove('bump'), 250);
+    if (navigator.vibrate) navigator.vibrate(d > 0 ? [60, 40, 60] : 300);
+  }
+  lastScore = player.score;
+  const rank = VK.rankOf(S.players, me.id);
+  $('rank').textContent = `${rank}. vieta no ${S.players.length}`;
+
+  const lbHtml = VK.sorted(S.players).map((p) =>
+    `<div class="r ${p.id === me.id ? 'me' : ''}"><span>${VK.rankOf(S.players, p.id)}. ${VK.esc(p.name)}</span><b>${p.score}</b></div>`).join('');
+  if ($('board').dataset.h !== lbHtml) { $('board').innerHTML = lbHtml; $('board').dataset.h = lbHtml; }
+
+  // --- Stāvoklis ---
+  const ph = S.phase;
+  const locked = S.lockedOut.includes(me.id);
+  const iWon = S.buzzed === me.id;
+  const F = S.final;
+  const inFinal = F && F.eligible.includes(me.id);
+  const isDD = S.dd && S.dd.playerId === me.id;
+  const buzzedName = S.players.find((p) => p.id === S.buzzed)?.name;
+
+  const btn = $('buzz');
+  btn.disabled = !(ph === 'question' && S.buzzOpen && !S.buzzed && !locked);
+  btn.classList.toggle('won', iWon);
+  btn.classList.toggle('ready', !btn.disabled);
+  if (S.buzzSeq !== lastSeq) {
+    if (iWon) VK.flash('gold');
+    if (iWon && navigator.vibrate) navigator.vibrate([100, 50, 200]);
+    lastSeq = S.buzzSeq;
+  }
+
+  const showBuzz = ['lobby', 'board', 'question', 'reveal'].includes(ph);
+  show('buzz', showBuzz);
+  show('ddForm', ph === 'dd_wager' && isDD);
+  show('fwForm', ph === 'final_wager' && inFinal);
+  show('faForm', ph === 'final_q' && inFinal);
+  show('endMsg', ph === 'end');
+
+  // DD likmes forma
+  if (ph === 'dd_wager' && isDD) {
+    const key = S.current.c + '-' + S.current.q;
+    const max = Math.max(player.score, S.maxBoardValue);
+    $('ddMax').textContent = max; $('ddWager').max = max;
+    if (prevDDKey !== key) { $('ddWager').value = ''; quickButtons('ddQuick', 'ddWager', max); prevDDKey = key; }
+  }
+  // Fināla formas
+  if (ph === 'final_wager' && inFinal) {
+    const max = Math.max(0, player.score);
+    $('fwCat').textContent = F.category; $('fwMax').textContent = max; $('fwWager').max = max;
+    if (prevPhase !== ph) { quickButtons('fwQuick', 'fwWager', max); $('fwWager').value = myFinal.wager ?? ''; $('fwOk').textContent = myFinal.wager != null ? `✔ Likme iesniegta: ${myFinal.wager}` : ''; }
+  }
+  if (ph === 'final_q' && inFinal) {
+    $('faQ').textContent = F.text || '';
+    if (prevPhase !== ph) { $('faAnswer').value = myFinal.answer ?? ''; $('faOk').textContent = myFinal.answer ? '✔ Atbilde nosūtīta' : ''; }
+  }
+  if (ph === 'end' && !endShown) {
+    endShown = true;
+    $('endMsg').innerHTML = rank === 1 ? '🏆 Tu uzvarēji!' : `Tu ieguvi<br>${rank}. vietu!`;
+    if (rank <= 3) VK.confetti(60);
+  }
+  if (ph !== 'end') endShown = false;
+  if (ph === 'lobby') myFinal = { wager: null, answer: null };
+  prevPhase = ph;
+
+  // Statusa teksts
+  let status = '';
+  const ctrlName = S.players.find((p) => p.id === S.controller)?.name;
+  if (ph === 'lobby') status = 'Gaidām, kad vadītājs sāks spēli…';
+  else if (ph === 'board') status = S.controller === me.id ? '👉 Tu izvēlies nākamo jautājumu!' : `${ctrlName || 'Kāds'} izvēlas jautājumu…`;
+  else if (ph === 'dd_wager') status = isDD ? '' : `⭐ Divkāršā likme! ${S.players.find((p) => p.id === S.dd.playerId)?.name} liek likmi…`;
+  else if (ph === 'question') {
+    if (S.dd) status = isDD ? `🎤 Atbildi! Likme: ${S.dd.wager}` : `⭐ ${buzzedName} atbild (likme ${S.dd.wager})`;
+    else if (iWon) status = '🎤 Tu biji pirmais! Atbildi!';
+    else if (buzzedName) status = `${buzzedName} atbild…`;
+    else if (locked) status = 'Tu šo jau mēģināji 🙈';
+    else if (S.buzzOpen) status = 'SPIED POGU!';
+    else if (S.autoOpenAt != null) status = '⏳ Gatavojies…';
+    else status = 'Klausies jautājumu…';
+  } else if (ph === 'reveal') status = 'Atbilde: ' + (S.current?.answer || '');
+  else if (ph === 'final_wager') status = inFinal ? '' : 'Tu finālā nepiedalies (vajag vairāk par 0 punktiem) — vēro ekrānu!';
+  else if (ph === 'final_q') status = inFinal ? '' : 'Spēlētāji raksta atbildes…';
+  else if (ph === 'final_judge') status = inFinal ? `Tava atbilde: „${myFinal.answer || '—'}”. Seko ekrānam!` : 'Vērtējam atbildes — skaties ekrānā!';
+  if ($('status').textContent !== status) { $('status').textContent = status; VK.restart($('status'), 'chg'); }
+  $('qmeta').textContent = S.current && ['question', 'reveal', 'dd_wager'].includes(ph)
+    ? `${S.current.category} — ${S.current.value}` : '';
+
+  const timerMine = (ph === 'question' && iWon) || (ph === 'final_q' && inFinal);
+  show('timerWrap', !!(timerMine && S.timer));
+}
+
+// Taimera josla
+(function tick() {
+  const t = VK.timer();
+  if (t && t.total) {
+    const f = t.left / t.total;
+    $('timerbar').firstElementChild.style.width = f * 100 + '%';
+    $('timerbar').classList.toggle('low', f < 0.3);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

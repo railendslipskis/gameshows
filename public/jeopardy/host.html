@@ -56,7 +56,7 @@
   <div id="app" class="hidden">
     <section>
       <div class="row" style="justify-content: space-between">
-        <div id="links" class="muted">TV ekrāns: <a href="/screen.html" target="_blank">/screen.html</a> · Spēlētāji: <a href="/" target="_blank" id="playerUrl"></a> · <a href="/editor.html" target="_blank">✏️ Jautājumu redaktors</a></div>
+        <div id="links" class="muted">TV ekrāns: <a href="/">🏠</a> · TV ekrāns: <a href="/jeopardy/screen.html" target="_blank">/jeopardy/screen.html</a> · Spēlētāji: <a href="/jeopardy/" target="_blank" id="playerUrl"></a> · <a href="/jeopardy/editor.html" target="_blank">✏️ Jautājumu redaktors</a></div>
         <div id="syncMsg" class="ok hidden" style="width:100%">✔ Serveris bija restartējies — jautājumi atjaunoti no šīs ierīces.</div>
         <div class="row">
           <button id="startBtn" class="gold">▶ Sākt spēli</button>
@@ -135,13 +135,13 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/common.js"></script>
 <script>
-const socket = io();
+const socket = io('/jeopardy');
 const $ = (id) => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const esc = VK.esc;
 const emit = (ev, data) => socket.emit(ev, data);
 let S = null;
-$('playerUrl').textContent = location.host;
+$('playerUrl').textContent = location.host + '/jeopardy';
 
 
 function auth(pin, silent) {
