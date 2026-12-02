@@ -106,7 +106,7 @@
 
     <section>
       <h2 style="margin-bottom:4px">Fona mūzika</h2>
-      <p class="hint">Pēc noklusējuma skan iebūvētās melodijas (oriģinālas, ģenerētas pārlūkā). Ja gribi, katram brīdim vari ielikt savu mp3 — tas skanēs atkārtoti fonā TV ekrānā.</p>
+      <p class="hint">Pēc noklusējuma mūziku sacer pats dators — katru reizi jaunas, atšķirīgas dziesmas (~1,5 min katra), katram brīdim savā stilā. Ja gribi, katram brīdim vari ielikt vienu vai vairākus savus mp3 — tie skanēs pēc kārtas.</p>
       <div id="musicList" style="display:flex;flex-direction:column;gap:8px"></div>
     </section>
 
@@ -232,17 +232,26 @@ function renderAll() {
 
 const MUSIC_LABELS = { lobby: '🎈 Pievienošanās', board: '🎲 Laukums', question: '🤔 Jautājums (domāšana)', final: '🏁 Fināls', end: '🏆 Apbalvošana' };
 let previewing = null;
+function musicList(k) {
+  B.music = B.music || {};
+  B.music[k] = [].concat(B.music[k] || []);
+  return B.music[k];
+}
 function renderMusic() {
   const M = B.music || {};
-  $('musicList').innerHTML = Object.entries(MUSIC_LABELS).map(([k, label]) => `
+  $('musicList').innerHTML = Object.entries(MUSIC_LABELS).map(([k, label]) => {
+    const list = [].concat(M[k] || []);
+    return `
     <div class="mrow">
       <span class="nm">${label}</span>
-      ${M[k]
-        ? `<audio src="${esc(M[k])}" controls preload="none"></audio><button class="icon" data-act="rmMusic" data-k="${k}" title="Noņemt — atgriezties pie iebūvētās">✕</button>`
-        : `<span class="muted">Iebūvētā melodija</span><button data-act="previewMusic" data-k="${k}" class="${previewing === k ? 'playing' : ''}">${previewing === k ? '⏹ Apturēt' : '▶ Klausīties'}</button>`}
-      <button class="add" data-act="addMusic" data-k="${k}">📎 Savs mp3</button>
+      ${list.length
+        ? list.map((u, i) => `<span class="item" style="display:flex;gap:4px;align-items:center"><audio src="${esc(u)}" controls preload="none"></audio><button class="icon" data-act="rmMusic" data-k="${k}" data-i="${i}" title="Noņemt">✕</button></span>`).join('')
+        : `<span class="muted">Datora sacerēta mūzika</span><button data-act="previewMusic" data-k="${k}" class="${previewing === k ? 'playing' : ''}">${previewing === k ? '⏹ Apturēt' : '▶ Klausīties'}</button>
+           ${previewing === k ? '<button data-act="previewNext">⏭ Cita dziesma</button>' : ''}`}
+      <button class="add" data-act="addMusic" data-k="${k}">📎 ${list.length ? 'Vēl mp3' : 'Savs mp3'}</button>
       <button class="add" data-act="linkMusic" data-k="${k}">🔗 Saite</button>
-    </div>`).join('');
+    </div>`;
+  }).join('');
 }
 
 function mediaHtml(obj, path, imgOnly) {
@@ -360,7 +369,13 @@ document.addEventListener('click', (e) => {
       renderMusic();
       return;
     }
-    case 'rmMusic': delete B.music[b.dataset.k]; break;
+    case 'previewNext': Music.next(); return;
+    case 'rmMusic': {
+      const l = musicList(b.dataset.k);
+      l.splice(+b.dataset.i, 1);
+      if (!l.length) delete B.music[b.dataset.k];
+      break;
+    }
     case 'addMusic':
       mediaTarget = 'music.' + b.dataset.k;
       $('mediaFile').accept = 'audio/*';
@@ -369,8 +384,7 @@ document.addEventListener('click', (e) => {
     case 'linkMusic': {
       const url = prompt('Ielīmē saiti uz mp3 failu (https://…)');
       if (!url) return;
-      B.music = B.music || {};
-      B.music[b.dataset.k] = url.trim();
+      musicList(b.dataset.k).push(url.trim());
       break;
     }
     case 'rmMedia': delete getObj(b.dataset.path)[b.dataset.kind]; break;
@@ -404,8 +418,7 @@ $('mediaFile').onchange = async (e) => {
   if (mediaTarget.startsWith('music.')) {
     if (kind !== 'audio') return alert('Fona mūzikai der tikai audio fails (mp3)');
     toast('Apstrādā failu…');
-    B.music = B.music || {};
-    B.music[mediaTarget.slice(6)] = await readData(f);
+    musicList(mediaTarget.slice(6)).push(await readData(f));
     renderAll(); changed();
     return toast('Pievienots — nespied aizmirst "Saglabāt"');
   }

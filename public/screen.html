@@ -168,6 +168,8 @@ socket.on('fx', (f) => {
   }
 });
 
+socket.on('musicNext', () => Music.next());
+
 // Vadītājs vada audio/video atskaņošanu
 socket.on('media', (action) => {
   const m = $('qMedia').querySelector('audio, video');

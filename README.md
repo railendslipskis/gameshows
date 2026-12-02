@@ -17,7 +17,7 @@
 7. **🏁 Fināls**: spēlētāji ar vairāk par 0 punktiem telefonā liek likmi un ieraksta atbildi. Vadītājs pēc tam katru atbildi parāda ekrānā un novērtē.
 8. **🏆 Apbalvošana**: goda pjedestāls ar konfeti.
 
-Fonā TV ekrānā klusām skan mūzika, kas mainās līdz ar spēles brīdi: pievienošanās, laukums, jautājums, fināls un apbalvošana. Melodijas ir oriģinālas un tiek ģenerētas pārlūkā. Vadītāja panelī tās var izslēgt un mainīt skaļumu, bet redaktorā katram brīdim var ielikt savu mp3.
+Fonā TV ekrānā klusām skan mūzika, kas mainās līdz ar spēles brīdi: pievienošanās, laukums, jautājums, fināls un apbalvošana. Mūziku sacer pats dators, tāpēc tā katru reizi ir jauna: katrai dziesmai ir cita tonalitāte, temps, akordi, melodija, instrumenti un ritms, un tā ir veidota kā īsta dziesma ar ievadu, pantu, piedziedājumu un nobeigumu. Pēc ~1,5 min automātiski sākas nākamā dziesma. Vadītāja panelī ir ⏭ Nākamā dziesma, ieslēgšana/izslēgšana un skaļums. Redaktorā katram brīdim var ielikt vienu vai vairākus savus mp3.
 
 Telefonā katrs redz savus punktus, vietu tabulā un visu spēlētāju rezultātus.
 

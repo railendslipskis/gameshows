@@ -67,7 +67,8 @@ function validateBoard(b) {
     theme,
     answerSeconds: num(b.answerSeconds, 10),
     buzzDelay: Number(b.buzzDelay) < 0 ? -1 : num(b.buzzDelay, 1.5), // -1 = pogas atver tikai vadītājs
-    music: Object.fromEntries(MOODS.filter((k) => b.music && str(b.music[k])).map((k) => [k, str(b.music[k])])),
+    // katram brīdim — saraksts ar saviem mp3 (vecais formāts ar vienu saiti arī der)
+    music: Object.fromEntries(MOODS.map((k) => [k, [].concat(b.music?.[k] || []).map(str).filter(Boolean)]).filter(([, v]) => v.length)),
     finalSeconds: num(b.finalSeconds, 30),
     categories: b.categories.map((c, ci) => {
       if (!Array.isArray(c.questions)) throw new Error(`Kategorijai #${ci + 1} trūkst "questions"`);
@@ -206,7 +207,7 @@ function snapshot(forHost) {
   return {
     title: B.title,
     theme: B.theme,
-    music: Object.fromEntries(Object.entries(B.music).map(([k, v]) => [k, mediaUrl(v)])),
+    music: Object.fromEntries(Object.entries(B.music).map(([k, v]) => [k, v.map(mediaUrl)])),
     musicOn: state.musicOn,
     musicVolume: state.musicVolume,
     autoOpenAt: autoOpenHandle ? state.autoOpenAt - Date.now() : null,
@@ -482,6 +483,10 @@ io.on('connection', (socket) => {
 
   socket.on('host:getBoard', (cb = () => {}) => {
     if (socket.data.isHost) cb(cleanBoard(state.board));
+  });
+
+  socket.on('host:musicNext', () => {
+    if (socket.data.isHost) io.to('public').emit('musicNext');
   });
 
   socket.on('host:media', (action) => {
