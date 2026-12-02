@@ -56,9 +56,17 @@ window.SP = (() => {
   async function api(path, opts = {}) {
     const tk = await token();
     if (!tk) throw new Error('Nav pieslēgts Spotify');
-    const r = await fetch(path.startsWith('http') ? path : API + path, {
-      ...opts, headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json', ...(opts.headers || {}) },
-    });
+    let r;
+    for (let i = 0; ; i++) {
+      r = await fetch(path.startsWith('http') ? path : API + path, {
+        ...opts, headers: { Authorization: 'Bearer ' + tk, 'Content-Type': 'application/json', ...(opts.headers || {}) },
+      });
+      // Spotify: "par daudz pieprasījumu" — pagaidām norādīto laiku un mēģinām vēlreiz
+      if (r.status !== 429 || i >= 3) break;
+      const wait = Math.min(Number(r.headers.get('Retry-After')) || 2, 15);
+      await new Promise((res) => setTimeout(res, wait * 1000 + 200));
+    }
+    if (r.status === 429) { const e = new Error('Spotify īslaicīgi ierobežo pieprasījumus — pagaidi minūti un mēģini vēlreiz'); e.status = 429; throw e; }
     if (r.status === 204) return null;
     const text = await r.text();
     const data = text ? JSON.parse(text) : null;
@@ -88,7 +96,10 @@ window.SP = (() => {
     return new Promise((res, rej) => {
       player = new Spotify.Player({ name, volume: 0.9, getOAuthToken: (cb) => token().then(cb) });
       const fail = (m) => (e) => { sdkError = m + (e?.message ? ': ' + e.message : ''); rej(new Error(sdkError)); };
-      player.addListener('ready', ({ device_id }) => { sdkDeviceId = device_id; if (!deviceId) deviceId = device_id; sdkError = ''; res(device_id); });
+      player.addListener('ready', ({ device_id }) => {
+        const wasSdk = !deviceId || deviceId === sdkDeviceId;
+        sdkDeviceId = device_id; if (wasSdk) deviceId = device_id; sdkError = ''; activated = false; res(device_id);
+      });
       player.addListener('not_ready', () => { sdkDeviceId = null; });
       player.addListener('initialization_error', fail('Šis pārlūks neatbalsta Spotify atskaņošanu — izvēlies citu ierīci'));
       player.addListener('authentication_error', fail('Spotify pieslēgšanās kļūda — pieslēdzies vēlreiz'));
@@ -100,7 +111,7 @@ window.SP = (() => {
   const activate = () => { try { player && player.activateElement(); } catch (_) {} };
 
   async function devices() { return (await api('/me/player/devices'))?.devices || []; }
-  const setDevice = (id) => { deviceId = id; };
+  const setDevice = (id) => { deviceId = id; activated = false; };
   const usingSdk = () => deviceId && deviceId === sdkDeviceId;
 
   async function play(uri, positionMs = 0) {
@@ -116,6 +127,57 @@ window.SP = (() => {
     await api('/me/player/play?device_id=' + encodeURIComponent(deviceId), { method: 'PUT' });
   }
   // Gaida, līdz dziesma tiešām sāk skanēt (lai fragmenta laiks skaitās no īstā sākuma)
+  // Pārslēdz atskaņošanu uz izvēlēto ierīci (Spotify bieži ignorē pirmo "play", ja ierīce nav aktīva)
+  let activated = false;
+  async function transfer() {
+    if (!deviceId) return;
+    try { await api('/me/player', { method: 'PUT', body: JSON.stringify({ device_ids: [deviceId], play: false }) }); activated = true; } catch (_) {}
+    await sleep(400);
+  }
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function sdkState() { try { return usingSdk() && player ? await player.getCurrentState() : null; } catch (_) { return null; } }
+
+  // Droša atskaņošana: pārslēdz ierīci, mēģina līdz 3 reizēm un pārbauda, vai tiešām skan.
+  // Ja tā pati dziesma jau ielādēta šajā pārlūkā — tikai pārtin un turpina (ātrāk un drošāk).
+  async function playReliable(uri, positionMs = 0) {
+    if (!deviceId) throw new Error('Nav izvēlēta Spotify ierīce');
+    if (!activated) await transfer();
+    let lastErr = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        const st = await sdkState();
+        if (st && st.track_window?.current_track?.uri === uri) {
+          await player.seek(Math.round(positionMs));
+          await player.resume();
+        } else {
+          await play(uri, positionMs);
+        }
+        if (await waitPlaying(uri, attempt === 0 ? 4000 : 5000)) return true;
+        lastErr = new Error('Spotify neatskaņoja dziesmu');
+      } catch (e) {
+        lastErr = e;
+        if (e.status && ![404, 429, 500, 502, 503].includes(e.status)) throw e;
+        if (e.status === 429) await sleep(1500);
+      }
+      activated = false;
+      await transfer();
+    }
+    throw lastErr || new Error('Spotify neatskaņoja dziesmu');
+  }
+  // Iepriekš klusi ielādē dziesmu (tikai pārlūka atskaņotājā), lai pirmais fragments sāktos uzreiz
+  async function prewarm(uri, positionMs = 0) {
+    if (!usingSdk() || !player) return;
+    try {
+      await player.setVolume(0);
+      await playReliable(uri, positionMs);
+      await player.pause();
+      await player.seek(Math.round(positionMs));
+    } finally {
+      await sleep(150);
+      await player.setVolume(0.9).catch(() => {});
+    }
+  }
+
   async function waitPlaying(uri, maxMs = 6000) {
     const t0 = Date.now();
     while (Date.now() - t0 < maxMs) {
@@ -124,7 +186,7 @@ window.SP = (() => {
         if (st && !st.paused && st.track_window?.current_track?.uri === uri) return true;
       } else {
         try { const st = await api('/me/player'); if (st?.is_playing && st.item?.uri === uri) return true; } catch (_) {}
-        await new Promise((r) => setTimeout(r, 250));
+        await new Promise((r) => setTimeout(r, 700)); // retāk, lai nepārsniegtu Spotify limitu
       }
       await new Promise((r) => setTimeout(r, 80));
     }
@@ -173,6 +235,6 @@ window.SP = (() => {
     setClientId: (id) => { clientId = id || ''; }, clientId: () => clientId, redirectUri,
     login, finishLogin, logout, loggedIn, token, api,
     initPlayer, activate, devices, setDevice, device: () => deviceId, sdkDevice: () => sdkDeviceId, usingSdk, sdkError: () => sdkError,
-    play, pause, resume, waitPlaying, search, resolve, playlist, playlistId,
+    play, pause, resume, waitPlaying, playReliable, prewarm, transfer, search, resolve, playlist, playlistId,
   };
 })();

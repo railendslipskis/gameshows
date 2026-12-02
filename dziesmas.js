@@ -319,6 +319,12 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       state.round.playing = false;
       broadcast();
     });
+    socket.on('screen:playFailed', ({ seq, error } = {}) => {
+      if (!socket.data.isScreen || seq !== state.playSeq || !state.round) return;
+      state.round.playing = false;
+      io.to('host').emit('notice', `Fragments neatskanēja (${str(error).slice(0, 120)}) — spied „🔁 Atkārtot fragmentu”`);
+      broadcast();
+    });
     socket.on('screen:notFound', (id) => {
       if (!socket.data.isScreen || !state.round || state.round.songId !== id || state.phase !== 'round') return;
       const s = song();

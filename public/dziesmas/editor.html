@@ -282,10 +282,16 @@ $('resolveAll').onclick = async () => {
   if (!SP.loggedIn()) return alert('Vispirms pieslēdzies Spotify (augstāk)');
   const todo = L.songs.filter((s) => !s.uri && !s.audio);
   if (!todo.length) return toast('Visām dziesmām jau ir avots ✔');
+  if (todo.length > 100 && !confirm(`Meklēt ${todo.length} dziesmas? Tas aizņems ~${Math.ceil(todo.length * 0.6 / 60)} min. Nav obligāti — TV ekrāns dziesmas atrod pats spēles laikā.`)) return;
   const prog = $('resProg'); prog.classList.remove('hidden');
   let found = 0, missing = [];
   for (let i = 0; i < todo.length; i++) {
-    try { const t = await SP.resolve(todo[i].title, todo[i].artist); if (t) { todo[i].uri = t.uri; todo[i].cover = t.coverBig || t.cover; found++; } else missing.push(todo[i].title); } catch (e) { alert(e.message); break; }
+    try { const t = await SP.resolve(todo[i].title, todo[i].artist); if (t) { todo[i].uri = t.uri; todo[i].cover = t.coverBig || t.cover; found++; } else missing.push(todo[i].title); }
+    catch (e) {
+      if (e.status === 429) { toast('Spotify lūdz pagaidīt — turpināšu pēc 30 s…'); await new Promise((r) => setTimeout(r, 30000)); i--; continue; }
+      alert(e.message); break;
+    }
+    await new Promise((r) => setTimeout(r, 250)); // lēnām, lai Spotify neierobežo
     prog.firstElementChild.style.width = ((i + 1) / todo.length) * 100 + '%';
   }
   renderSongs(); changed();

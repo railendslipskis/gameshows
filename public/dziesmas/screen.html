@@ -141,6 +141,9 @@
     <div class="full" id="setupBody"></div>
   </div>
   <audio id="fileAudio" preload="auto"></audio>
+  <div id="tapHint" class="hidden" style="position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(20,0,60,.75);cursor:pointer">
+    <div style="text-align:center;animation:pop .5s both"><div style="font-size:12vh">👆</div><div class="big" style="font-size:6vh">Uzklikšķini jebkur</div><div class="sub">lai ieslēgtu skaņu (pārlūka prasība)</div></div>
+  </div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/common.js"></script>
@@ -156,8 +159,15 @@ let S = null, prevPhase = null, lastLoadedId = null;
 
 // ---------- Skaņa un pilnekrāns ----------
 let unlocked = false;
-function unlock() { if (unlocked) return; unlocked = true; VK.unlockAudio(); Music.resume(); SP.activate(); }
+function unlock() {
+  VK.unlockAudio(); SP.activate();           // Spotify atskaņotājam vajag klikšķi pēc katras savienošanās
+  if (SP.sdkDevice()) spActivated = true;
+  show('tapHint', false);
+  if (unlocked) return; unlocked = true; Music.resume();
+}
+let spActivated = false;
 document.addEventListener('click', unlock);
+document.addEventListener('keydown', unlock);
 
 // ---------- Spotify iestatīšana ----------
 let spStatus = 'nav', spError = '', spDevices = [];
@@ -172,6 +182,8 @@ async function connectSpotify() {
     await SP.initPlayer('Uzmini dziesmu (TV)');
     await refreshDevices();
     setSp('gatavs');
+    // Pārlūks neļauj skanēt, kamēr ekrānā nav uzklikšķināts — atgādinām
+    if (!spActivated) show('tapHint', true);
   } catch (e) {
     await refreshDevices().catch(() => {});
     setSp(spDevices.length ? 'ierīce' : 'kļūda', e.message);
@@ -199,7 +211,7 @@ function renderSetup() {
   if ($('spLogout')) $('spLogout').onclick = () => { SP.logout(); setSp('login'); };
   if ($('spTest')) $('spTest').onclick = async () => {
     unlock();
-    try { const t = await SP.resolve('Bohemian Rhapsody', 'Queen'); await SP.play(t.uri, 50000); setTimeout(() => SP.pause(), 4000); setSp('gatavs'); } catch (e) { setSp('kļūda', e.message); }
+    try { const t = await SP.resolve('Bohemian Rhapsody', 'Queen'); await SP.playReliable(t.uri, 50000); setTimeout(() => SP.pause(), 4000); setSp('gatavs'); } catch (e) { setSp('kļūda', e.message); }
   };
   $('setup').classList.toggle('mini', ready && !setupOpen);
 }
@@ -228,31 +240,52 @@ async function startPlayback(song) {
     return;
   }
   await ensureUri(song);
-  await SP.play(song.uri, (song.start || 0) * 1000);
-  await SP.waitPlaying(song.uri);
+  await SP.playReliable(song.uri, (song.start || 0) * 1000);
 }
 const pausePlayback = () => { if (current?.audio) audio.pause(); else SP.pause().catch(() => {}); };
 const resumePlayback = () => { if (current?.audio) audio.play().catch(() => {}); else SP.resume().catch(() => {}); };
 
+// Iepriekšēja dziesmas sagatavošana (meklēšana + klusa ielāde), kamēr vadītājs vēl nav spiedis fragmentu
+let warming = Promise.resolve();
+function prepare(song) {
+  warming = (async () => {
+    if (song.audio) { audio.src = song.audio; audio.load(); return; }
+    if (!SP.loggedIn()) return;
+    await ensureUri(song);
+    if (spActivated) await SP.prewarm(song.uri, (song.start || 0) * 1000);
+  })().catch((e) => {
+    if (/^Spotify neatrada/.test(e.message)) socket.emit('screen:notFound', song.id);
+    else setSp(spStatus, 'Sagatavošana: ' + e.message);
+  });
+}
+
+// Komandas izpilda pēc kārtas; ja kamēr gaidām pienāk jaunāka komanda, vecā tiek pamesta
+let latestSeq = 0, latestAction = null;
 socket.on('play', async (cmd) => {
+  latestSeq = cmd.seq; latestAction = cmd.action;
+  const stale = () => cmd.seq !== latestSeq;
   try {
     if (cmd.song) current = cmd.song;
-    if (cmd.action === 'load') {
-      stopFragTimer(); pausePlayback();
-      if (!current.audio && !current.uri && SP.loggedIn()) ensureUri(current).catch((e) => setSp(spStatus, e.message)); // iepriekš sameklē
-    }
-    if (cmd.action === 'fragment') {
+    if (cmd.action === 'load') { stopFragTimer(); pausePlayback(); prepare(current); }
+    if (cmd.action === 'fragment' || cmd.action === 'reveal') {
       stopFragTimer();
+      await warming;
+      if (stale()) return;
       await startPlayback(current);
-      progress = { start: performance.now(), ms: cmd.seconds * 1000 };
-      fragTimer = setTimeout(() => { pausePlayback(); progress = null; socket.emit('screen:fragmentEnded', cmd.seq); }, cmd.seconds * 1000);
-      if (spError) setSp(spStatus === 'kļūda' ? 'gatavs' : spStatus);
+      // kamēr startējām, pienāca pauze (kāds nospieda pogu) — mūzikai jāklusē
+      if (stale()) { if (['pause', 'stop', 'load'].includes(latestAction)) pausePlayback(); return; }
+      if (cmd.action === 'fragment') {
+        // laiks skaitās tikai no brīža, kad mūzika tiešām skan
+        progress = { start: performance.now(), ms: cmd.seconds * 1000 };
+        fragTimer = setTimeout(() => { pausePlayback(); progress = null; socket.emit('screen:fragmentEnded', cmd.seq); }, cmd.seconds * 1000);
+      }
+      if (spError) setSp('gatavs');
     }
     if (cmd.action === 'pause' || cmd.action === 'stop') { stopFragTimer(); pausePlayback(); }
     if (cmd.action === 'resume') resumePlayback();
-    if (cmd.action === 'reveal') { stopFragTimer(); await startPlayback(current); }
   } catch (e) {
     if (/^Spotify neatrada/.test(e.message) && current) socket.emit('screen:notFound', current.id);
+    else if (cmd.action === 'fragment' && !stale()) socket.emit('screen:playFailed', { seq: cmd.seq, error: e.message });
     setSp(spStatus === 'gatavs' ? 'gatavs' : 'kļūda', 'Atskaņošana: ' + e.message);
   }
 });
