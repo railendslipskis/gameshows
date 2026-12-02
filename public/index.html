@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Viktorīna — spēlētājs</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { display: flex; flex-direction: column; min-height: 100dvh; padding: 16px; user-select: none; }
+  #join { margin: auto; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  #join h1 { color: var(--gold); margin: 0 0 8px; }
+  #game { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+  .top { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 1.1em; }
+  .top b { color: var(--gold); font-size: 1.4em; }
+  #status { min-height: 3em; text-align: center; font-size: 1.25em; font-weight: 700; }
+  #question { text-align: center; color: var(--muted); min-height: 1.5em; }
+  #buzz {
+    margin: auto; width: min(75vw, 55dvh); aspect-ratio: 1; border-radius: 50%;
+    font-size: clamp(28px, 9vw, 56px); font-weight: 900; letter-spacing: 2px;
+    background: radial-gradient(circle at 35% 30%, #ff6b5e, #b3170a);
+    box-shadow: 0 10px 0 #6b0d05, 0 14px 30px rgba(0,0,0,.6);
+    transition: transform .05s;
+  }
+  #buzz:active:not(:disabled) { transform: translateY(8px); box-shadow: 0 2px 0 #6b0d05; }
+  #buzz:disabled { background: radial-gradient(circle at 35% 30%, #555c7a, #2a2f45); box-shadow: 0 10px 0 #171a28; opacity: 1; color: #8a90aa; }
+  #buzz.won { background: radial-gradient(circle at 35% 30%, #ffe27a, #d19a00); box-shadow: 0 10px 0 #7a5a00; color: #1d1400; }
+  #err { color: var(--red); min-height: 1.2em; }
+</style>
+</head>
+<body>
+  <form id="join">
+    <h1>🎉 Viktorīna</h1>
+    <p class="muted">Ievadi savu vārdu, lai pievienotos spēlei</p>
+    <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off" autofocus>
+    <button class="gold" type="submit">Pievienoties</button>
+    <div id="err"></div>
+  </form>
+
+  <div id="game" class="hidden">
+    <div class="top"><span id="me"></span><b id="score">0</b></div>
+    <div id="status"></div>
+    <div id="question"></div>
+    <button id="buzz" disabled>SPIED!</button>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const $ = (id) => document.getElementById(id);
+let me = null;
+let S = null;
+let lastSeq = 0;
+
+function tryJoin(name) {
+  const token = localStorage.getItem('vk_token');
+  socket.emit('player:join', { name, token }, (res) => {
+    if (res.error) {
+      $('err').textContent = res.error;
+      localStorage.removeItem('vk_token');
+      $('join').classList.remove('hidden'); $('game').classList.add('hidden');
+      return;
+    }
+    me = res;
+    localStorage.setItem('vk_token', res.token);
+    $('me').textContent = res.name;
+    $('join').classList.add('hidden'); $('game').classList.remove('hidden');
+    render();
+  });
+}
+
+$('join').addEventListener('submit', (e) => { e.preventDefault(); $('err').textContent = ''; tryJoin($('name').value); });
+
+// Atkārtota pieslēgšanās (piem. pēc lapas pārlādes vai interneta pārrāvuma)
+socket.on('connect', () => { if (localStorage.getItem('vk_token')) tryJoin(''); });
+socket.on('kicked', () => { localStorage.removeItem('vk_token'); location.reload(); });
+socket.on('state', (s) => { S = s; render(); });
+
+const buzz = () => {
+  if ($('buzz').disabled) return;
+  socket.emit('player:buzz');
+  if (navigator.vibrate) navigator.vibrate(60);
+};
+$('buzz').addEventListener('pointerdown', (e) => { e.preventDefault(); buzz(); });
+document.addEventListener('keydown', (e) => { if (e.code === 'Space' && me) { e.preventDefault(); buzz(); } });
+
+function render() {
+  if (!S || !me) return;
+  const player = S.players.find((p) => p.id === me.id);
+  if (!player) return;
+  $('score').textContent = player.score;
+
+  const locked = S.lockedOut.includes(me.id);
+  const iWon = S.buzzed === me.id;
+  const canBuzz = S.phase === 'question' && S.buzzOpen && !S.buzzed && !locked;
+  const btn = $('buzz');
+  btn.disabled = !canBuzz;
+  btn.classList.toggle('won', iWon);
+
+  if (S.buzzSeq !== lastSeq) {
+    if (iWon && navigator.vibrate) navigator.vibrate([100, 50, 200]);
+    lastSeq = S.buzzSeq;
+  }
+
+  let status = '';
+  const buzzedName = S.players.find((p) => p.id === S.buzzed)?.name;
+  if (S.phase === 'lobby') status = 'Gaidām, kad vadītājs sāks spēli…';
+  else if (S.phase === 'board') status = S.controller === me.id ? '👉 Tu izvēlies nākamo jautājumu!' : 'Tiek izvēlēts jautājums…';
+  else if (S.phase === 'question') {
+    if (iWon) status = '🎤 Tu biji pirmais! Atbildi!';
+    else if (buzzedName) status = `${buzzedName} atbild…`;
+    else if (locked) status = 'Tu šo jau mēģināji 🙈';
+    else if (S.buzzOpen) status = 'SPIED POGU!';
+    else status = 'Klausies jautājumu…';
+  } else if (S.phase === 'reveal') status = 'Atbilde: ' + (S.current?.answer || '');
+  $('status').textContent = status;
+  $('question').textContent = S.current && S.phase !== 'board' ? `${S.current.category} — ${S.current.value}` : '';
+}
+</script>
+</body>
+</html>

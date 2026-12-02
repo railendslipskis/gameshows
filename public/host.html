@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viktorīna — vadītājs</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { padding: 16px; }
+  #login { max-width: 320px; margin: 15vh auto; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  #app { max-width: 1100px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+  section { background: rgba(20, 0, 60, .35); border-radius: 16px; padding: 14px; }
+  h2 { margin: 0 0 10px; font-family: var(--display); color: var(--gold); font-weight: 500; letter-spacing: .03em; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .board { height: 46vh; min-height: 300px; column-gap: 8px; row-gap: 8px; }
+  .board .cat { font-size: 14px; }
+  .board .cell { font-size: 26px; cursor: pointer; }
+  .board .cell:hover { filter: brightness(1.25); }
+  .board .cell.used { color: rgba(255,208,160,.5); opacity: .6; }
+  #cur .text { font-size: 1.35em; font-weight: 700; margin: 6px 0; }
+  #cur .ans { font-size: 1.25em; color: var(--gold); }
+  #buzzInfo { font-size: 1.3em; font-weight: 700; padding: 8px 0; }
+  #cur .row button { font-size: 1.1em; padding: .8em 1.2em; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 6px 4px; border-bottom: 1px solid rgba(255,255,255,.08); }
+  td.sc { font-family: var(--display); color: var(--gold); font-size: 1.3em; width: 90px; }
+  td input { width: 80px; padding: .3em .5em; }
+  td button { padding: .35em .7em; }
+  .ctrl-badge { background: var(--gold); color: #2a0866; border-radius: 999px; padding: 2px 8px; font-size: .8em; font-weight: 700; }
+  textarea { height: 360px; font-family: ui-monospace, Consolas, monospace; font-size: 13px; }
+  #links a { color: var(--gold); }
+  .msg { min-height: 1.2em; }
+  .err { color: #ff7b7b; }
+</style>
+</head>
+<body>
+  <form id="login">
+    <h2>Vadītāja pieeja</h2>
+    <input id="pin" type="password" placeholder="PIN" autofocus>
+    <button class="gold">Ieiet</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+
+  <div id="app" class="hidden">
+    <section>
+      <div class="row" style="justify-content: space-between">
+        <div id="links" class="muted">TV ekrāns: <a href="/screen.html" target="_blank">/screen.html</a> · Spēlētāji: <a href="/" target="_blank" id="playerUrl"></a></div>
+        <div class="row">
+          <button id="startBtn" class="gold">▶ Sākt spēli</button>
+          <button id="resetBtn" class="red">↺ Jauna spēle</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="cur" class="hidden">
+      <div class="muted" id="curMeta"></div>
+      <div class="text" id="curText"></div>
+      <div class="ans">Atbilde: <span id="curAns"></span></div>
+      <div id="buzzInfo"></div>
+      <div class="row">
+        <button id="openBtn" class="gold">🔓 Atvērt pogas</button>
+        <button id="correctBtn" class="green">✔ Pareizi</button>
+        <button id="wrongBtn" class="red">✘ Nepareizi</button>
+        <button id="revealBtn">👁 Rādīt atbildi</button>
+        <button id="boardBtn">⤺ Uz laukumu</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Laukums <span class="muted" style="font-size:.6em">— klikšķini uz vērtības, lai atvērtu jautājumu (labais klikšķis: atzīmēt kā izmantotu/neizmantotu)</span></h2>
+      <div id="board" class="board"></div>
+    </section>
+
+    <section>
+      <h2>Spēlētāji</h2>
+      <table id="players"></table>
+    </section>
+
+    <section>
+      <h2>Jautājumi (JSON)</h2>
+      <p class="muted">Rediģē un saglabā. Formāts: kategorijas ar jautājumiem <code>{ "value", "q", "a" }</code>. Saglabājot, laukums atiestatās.</p>
+      <textarea id="json" spellcheck="false"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="saveBtn" class="gold">💾 Saglabāt jautājumus</button>
+        <span id="saveMsg" class="msg"></span>
+      </div>
+    </section>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const emit = (ev, data) => socket.emit(ev, data);
+let S = null;
+$('playerUrl').textContent = location.host;
+
+function auth(pin, silent) {
+  socket.emit('host:auth', pin, (res) => {
+    if (res.error) {
+      sessionStorage.removeItem('vk_pin');
+      if (!silent) $('loginErr').textContent = res.error;
+      return;
+    }
+    sessionStorage.setItem('vk_pin', pin);
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    const b = res.board;
+    $('json').value = JSON.stringify({
+      title: b.title,
+      categories: b.categories.map((c) => ({ name: c.name, questions: c.questions.map(({ value, q, a }) => ({ value, q, a })) })),
+    }, null, 2);
+  });
+}
+$('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
+socket.on('connect', () => { const p = sessionStorage.getItem('vk_pin'); if (p) auth(p, true); });
+
+$('startBtn').onclick = () => emit('host:start');
+$('resetBtn').onclick = () => confirm('Nonullēt punktus un visus jautājumus?') && emit('host:resetGame');
+$('openBtn').onclick = () => emit('host:openBuzz');
+$('correctBtn').onclick = () => emit('host:correct');
+$('wrongBtn').onclick = () => emit('host:wrong');
+$('revealBtn').onclick = () => emit('host:reveal');
+$('boardBtn').onclick = () => emit('host:toBoard');
+$('saveBtn').onclick = () => {
+  socket.emit('host:saveBoard', $('json').value, (res) => {
+    $('saveMsg').className = 'msg ' + (res.error ? 'err' : '');
+    $('saveMsg').textContent = res.error ? 'Kļūda: ' + res.error : '✔ Saglabāts!';
+  });
+};
+
+$('board').addEventListener('click', (e) => {
+  const cell = e.target.closest('.cell'); if (!cell) return;
+  const c = +cell.dataset.c, q = +cell.dataset.q;
+  if (cell.classList.contains('used') && !confirm('Šis jautājums jau izmantots. Atvērt vēlreiz?')) return;
+  emit('host:select', { c, q });
+});
+$('board').addEventListener('contextmenu', (e) => {
+  const cell = e.target.closest('.cell'); if (!cell) return;
+  e.preventDefault();
+  emit('host:toggleUsed', { c: +cell.dataset.c, q: +cell.dataset.q });
+});
+
+$('players').addEventListener('click', (e) => {
+  const btn = e.target.closest('button'); if (!btn) return;
+  const id = btn.closest('tr').dataset.id;
+  const act = btn.dataset.act;
+  if (act === 'ctrl') emit('host:setController', id);
+  if (act === 'kick' && confirm('Izmest spēlētāju?')) emit('host:kick', id);
+  if (act === 'adj') {
+    const v = Number(btn.closest('tr').querySelector('input').value) || 0;
+    emit('host:adjust', { id, delta: v * Number(btn.dataset.sign) });
+  }
+});
+
+// Īsinājumtaustiņi: O — atvērt pogas, P — pareizi, N — nepareizi, A — atbilde, Esc — laukums
+document.addEventListener('keydown', (e) => {
+  if (!S || ['INPUT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
+  const map = { o: 'host:openBuzz', p: 'host:correct', n: 'host:wrong', a: 'host:reveal', Escape: 'host:toBoard' };
+  const ev = map[e.key] || map[e.key.toLowerCase()];
+  if (ev) emit(ev);
+});
+
+socket.on('state', (s) => {
+  S = s;
+  $('startBtn').classList.toggle('hidden', S.phase !== 'lobby');
+
+  // laukums
+  const rows = Math.max(0, ...S.categories.map((c) => c.questions.length));
+  const b = $('board');
+  b.style.gridTemplateColumns = `repeat(${S.categories.length}, 1fr)`;
+  b.style.gridTemplateRows = `auto repeat(${rows}, 1fr)`;
+  b.innerHTML = S.categories.map((c, ci) =>
+    `<div class="cat">${esc(c.name)}</div>` +
+    Array.from({ length: rows }, (_, qi) => {
+      const q = c.questions[qi];
+      return q ? `<div class="cell ${q.used ? 'used' : ''}" data-c="${ci}" data-q="${qi}">${q.value}</div>` : '<div></div>';
+    }).join('')
+  ).join('');
+
+  // pašreizējais jautājums
+  const inQ = S.current && (S.phase === 'question' || S.phase === 'reveal');
+  $('cur').classList.toggle('hidden', !inQ);
+  if (inQ) {
+    const buzzed = S.players.find((p) => p.id === S.buzzed);
+    $('curMeta').textContent = `${S.current.category} · ${S.current.value}`;
+    $('curText').textContent = S.current.text;
+    $('curAns').textContent = S.current.answer;
+    let info;
+    if (S.phase === 'reveal') info = 'Atbilde parādīta. Spied "Uz laukumu".';
+    else if (buzzed) info = `🔔 ${buzzed.name} spieda pirmais!`;
+    else if (S.buzzOpen) info = '🟢 Pogas atvērtas — gaidām…';
+    else info = '🔒 Pogas aizvērtas. Nolasi jautājumu un atver pogas.';
+    if (S.lockedOut.length && S.phase === 'question') {
+      info += ' · Jau mēģināja: ' + S.lockedOut.map((id) => S.players.find((p) => p.id === id)?.name).filter(Boolean).join(', ');
+    }
+    $('buzzInfo').textContent = info;
+    const q = S.phase === 'question';
+    $('openBtn').disabled = !q || S.buzzOpen || !!buzzed;
+    $('correctBtn').disabled = !q || !buzzed;
+    $('wrongBtn').disabled = !q || !buzzed;
+    $('revealBtn').disabled = !q;
+  }
+
+  // spēlētāji (nepārzīmē, ja vadītājs raksta punktu laukā)
+  const ae = document.activeElement;
+  if (ae && ae.tagName === 'INPUT' && ae.closest('#players')) return;
+  $('players').innerHTML = S.players.map((p) => `
+    <tr data-id="${p.id}">
+      <td>${p.connected ? '🟢' : '⚪'} <b>${esc(p.name)}</b> ${p.id === S.controller ? '<span class="ctrl-badge">izvēlas</span>' : ''}</td>
+      <td class="sc">${p.score}</td>
+      <td><div class="row">
+        <input type="number" value="100" step="100">
+        <button data-act="adj" data-sign="1">+</button>
+        <button data-act="adj" data-sign="-1">−</button>
+        <button data-act="ctrl">Dot izvēli</button>
+        <button data-act="kick" class="red">Izmest</button>
+      </div></td>
+    </tr>`).join('') || '<tr><td class="muted">Vēl neviens nav pievienojies.</td></tr>';
+});
+</script>
+</body>
+</html>

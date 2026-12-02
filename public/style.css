@@ -1,0 +1,79 @@
+:root {
+  --bg: #2a0866;
+  --bg-2: #4a0ea8;
+  --panel: #3d0f8f;
+  --panel-2: #5a1cc4;
+  --tile: #8a2cf5;
+  --tile-hi: #9d45ff;
+  --tile-used: #3a1180;
+  --gold: #ffd0a0;
+  --text: #ffffff;
+  --muted: #c3a8f0;
+  --display: "Oswald", "Bebas Neue", Impact, "Arial Narrow", sans-serif;
+  --green: #2ecc71;
+  --red: #e74c3c;
+  --radius: 10px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  background: radial-gradient(ellipse at 50% 0%, var(--bg-2), var(--bg) 70%) fixed var(--bg);
+  color: var(--text);
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  font: inherit; cursor: pointer; border: 0; border-radius: var(--radius);
+  padding: .6em 1em; background: var(--panel-2); color: var(--text);
+}
+button:hover:not(:disabled) { filter: brightness(1.2); }
+button:disabled { opacity: .4; cursor: default; }
+button.green { background: var(--green); color: #04220f; font-weight: 700; }
+button.red { background: var(--red); font-weight: 700; }
+button.gold { background: var(--gold); color: #2a0866; font-weight: 700; }
+input, textarea {
+  font: inherit; color: var(--text); background: #22064f; border: 2px solid var(--panel-2);
+  border-radius: var(--radius); padding: .6em .8em; width: 100%;
+}
+input:focus, textarea:focus { outline: none; border-color: var(--gold); }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+.gold-text { color: var(--gold); }
+.center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+
+/* Spēles laukums */
+.board {
+  display: grid; column-gap: 2.2%; row-gap: 3%; width: 100%; height: 100%;
+  grid-auto-flow: column;
+}
+.cat {
+  color: var(--gold); font-family: var(--display); font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  text-align: center; text-transform: uppercase; padding: .3em; line-height: 1.1;
+  border-bottom: 2px solid rgba(255, 208, 160, .35);
+}
+.cell {
+  background: linear-gradient(180deg, var(--tile-hi), var(--tile));
+  color: var(--gold); font-family: var(--display); font-weight: 700;
+  display: flex; align-items: center; justify-content: center; border-radius: 999px;
+  box-shadow: inset 0 -4px 10px rgba(40, 0, 100, .35), 0 4px 14px rgba(20, 0, 60, .4);
+  transition: opacity .4s, transform .4s;
+}
+.cell.used { background: var(--tile-used); color: transparent; box-shadow: none; opacity: .45; }
+.cell.pick { animation: pick .6s ease-out; }
+@keyframes pick { 0% { transform: scale(1); } 50% { transform: scale(1.12); background: var(--gold); } 100% { transform: scale(1); } }
+
+/* Rezultāti */
+.scores { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.score {
+  background: rgba(138, 44, 245, .35); border-radius: 999px; padding: .3em 1.4em; text-align: center;
+  border: 3px solid transparent; min-width: 120px;
+}
+.score .n { font-weight: 700; }
+.score .s { color: var(--gold); font-family: var(--display); font-weight: 700; font-size: 1.4em; }
+.score .s.neg { color: #ff7b7b; }
+.score.ctrl { border-color: var(--gold); }
+.score.buzzed { background: var(--gold); color: #2a0866; }
+.score.buzzed .s { color: #2a0866; }
+.score.off { opacity: .45; }
+.score.locked { opacity: .5; text-decoration: line-through; }

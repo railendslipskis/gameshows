@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Viktorīna — ekrāns</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap">
+<link rel="stylesheet" href="/style.css">
+<style>
+  body { display: flex; flex-direction: column; height: 100vh; padding: 1.2vh 1.2vw; gap: 1.2vh; overflow: hidden; }
+  header { text-align: center; font-family: var(--display); font-weight: 700; color: var(--gold);
+    font-size: 6.5vh; letter-spacing: .06em; text-transform: uppercase; line-height: 1.1;
+    text-shadow: 0 3px 12px rgba(20,0,60,.5); }
+  main { flex: 1; min-height: 0; position: relative; padding: 0 1vw; }
+  footer .score { font-size: 2.2vh; min-width: 10vw; }
+  .board .cat { font-size: 3.6vh; letter-spacing: .02em; }
+  .board .cell { font-size: 7vh; }
+  #lobby { height: 100%; gap: 3vh; text-align: center; }
+  #lobby h1 { display: none; }
+  #lobby img { height: 32vh; background: #fff; border-radius: 12px; padding: 8px; }
+  #lobby .url { font-size: 3.5vh; }
+  #lobby .names { display: flex; flex-wrap: wrap; gap: 1vh; justify-content: center; max-width: 80vw; font-size: 3vh; }
+  #lobby .names span { background: var(--panel); padding: .3em .8em; border-radius: 999px; }
+  #q { position: absolute; inset: 0; background: linear-gradient(180deg, var(--tile-hi), var(--tile) 60%, var(--panel-2)); border-radius: 40px;
+    box-shadow: 0 10px 40px rgba(20,0,60,.6); animation: grow .35s ease-out; padding: 4vh 5vw; text-align: center; gap: 4vh; }
+  #q .meta { font-size: 3.5vh; color: var(--gold); font-family: var(--display); text-transform: uppercase; letter-spacing: 2px; }
+  #q .text { font-size: 6.5vh; font-weight: 800; line-height: 1.25; text-shadow: 0 3px 10px rgba(20,0,60,.6); }
+  #q .answer { font-size: 7vh; color: var(--gold); font-family: var(--display); font-weight: 700; text-transform: uppercase; text-shadow: 0 3px 10px rgba(20,0,60,.6); }
+  #q .buzz { font-size: 5vh; background: var(--gold); color: #2a0866; padding: .2em 1.2em; border-radius: 999px; font-family: var(--display); font-weight: 700; animation: grow .25s ease-out; }
+  #q .hint { font-size: 3vh; }
+  #q .open { color: #7dffb0; font-weight: 800; animation: pulse 1s infinite; }
+  @keyframes grow { from { transform: scale(.2); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes pulse { 50% { opacity: .4; } }
+  #fs { position: fixed; right: 8px; top: 8px; opacity: .2; font-size: 14px; }
+  #fs:hover { opacity: 1; }
+</style>
+</head>
+<body>
+  <header id="head">Viktorīna</header>
+  <main>
+    <div id="lobby" class="center">
+      <h1 id="title">Viktorīna</h1>
+      <img src="/qr.svg" alt="QR kods">
+      <div class="url">Pievienojies: <b class="gold-text" id="url"></b></div>
+      <div class="names" id="names"></div>
+    </div>
+    <div id="boardWrap" class="board hidden"></div>
+    <div id="q" class="center hidden"></div>
+  </main>
+  <footer class="scores" id="scores"></footer>
+  <button id="fs">⛶ Pilnekrāns</button>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const socket = io();
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+$('url').textContent = location.host;
+$('fs').onclick = () => document.documentElement.requestFullscreen?.();
+
+let lastSeq = null;
+let audio;
+function beep() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    const o = audio.createOscillator(), g = audio.createGain();
+    o.type = 'square'; o.frequency.value = 880;
+    g.gain.setValueAtTime(.2, audio.currentTime); g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + .4);
+    o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .4);
+  } catch (_) {}
+}
+// Pārlūki atļauj skaņu tikai pēc lietotāja klikšķa
+document.addEventListener('click', () => { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); }, { once: true });
+
+socket.on('connect', () => socket.emit('screen:join'));
+socket.on('state', (S) => {
+  if (lastSeq !== null && S.buzzSeq !== lastSeq && S.buzzed) beep();
+  lastSeq = S.buzzSeq;
+
+  $('title').textContent = S.title;
+  $('head').textContent = S.title;
+  document.title = S.title;
+  $('lobby').classList.toggle('hidden', S.phase !== 'lobby');
+  $('boardWrap').classList.toggle('hidden', S.phase === 'lobby');
+  $('q').classList.toggle('hidden', !(S.phase === 'question' || S.phase === 'reveal'));
+
+  $('names').innerHTML = S.players.map((p) => `<span>${esc(p.name)}</span>`).join('') || '<span class="muted">Vēl neviena…</span>';
+
+  // laukums
+  const rows = Math.max(0, ...S.categories.map((c) => c.questions.length));
+  const b = $('boardWrap');
+  b.style.gridTemplateColumns = `repeat(${S.categories.length}, 1fr)`;
+  b.style.gridTemplateRows = `1.2fr repeat(${rows}, 1fr)`;
+  b.innerHTML = S.categories.map((c) =>
+    `<div class="cat">${esc(c.name)}</div>` +
+    Array.from({ length: rows }, (_, i) => {
+      const q = c.questions[i];
+      const ci = S.categories.indexOf(c);
+      const pick = S.current && S.current.c === ci && S.current.q === i && S.phase === 'board';
+      return q ? `<div class="cell ${q.used ? 'used' : ''} ${pick ? 'pick' : ''}">${q.value}</div>` : '<div></div>';
+    }).join('')
+  ).join('');
+
+  // jautājums
+  if (S.current) {
+    const buzzed = S.players.find((p) => p.id === S.buzzed);
+    let extra = '';
+    if (S.phase === 'reveal') extra = `<div class="answer">${esc(S.current.answer || '')}</div>`;
+    else if (buzzed) extra = `<div class="buzz">🔔 ${esc(buzzed.name)}</div>`;
+    else if (S.buzzOpen) extra = `<div class="hint open">Spiediet pogas!</div>`;
+    $('q').innerHTML = `
+      <div class="meta">${esc(S.current.category)} · ${S.current.value}</div>
+      <div class="text">${esc(S.current.text)}</div>
+      ${extra}`;
+  }
+
+  // rezultāti
+  $('scores').innerHTML = S.players.map((p) => {
+    const cls = ['score',
+      p.id === S.controller && S.phase === 'board' ? 'ctrl' : '',
+      p.id === S.buzzed ? 'buzzed' : '',
+      S.lockedOut.includes(p.id) && S.phase === 'question' ? 'locked' : '',
+      p.connected ? '' : 'off'].join(' ');
+    return `<div class="${cls}"><div class="n">${esc(p.name)}</div><div class="s ${p.score < 0 ? 'neg' : ''}">${p.score}</div></div>`;
+  }).join('');
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "dzimsanas-dienas-viktorina",
+  "version": "1.0.0",
+  "description": "Jeopardy stila viktorīna ar vadītāju, spēlētāju pogām un TV ekrānu",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.22.3",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.4"
+  }
+}
