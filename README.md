@@ -85,7 +85,9 @@ Adreses: spēlētāji `/alias/`, TV `/alias/screen.html`, vadītājs `/alias/hos
 
 **Īpašie lauciņi:** ⚡ ātrā kārta (30 s), 🤐 tikai žesti, ✏️ zīmēšana, 🔄 visi pret visiem, ✖2 dubulti punkti.
 
-**Vārdu paketes:** viegli, vidēji, grūti, Latvija, filmas, ballīte, **pikanti (18+)** un **pikanti ar rupjībām (18+)**. Paketes vadītājs izvēlas pirms spēles.
+**Vārdu paketes (~4000 vārdu):** viegli (787), vidēji (569), grūti (506), Latvija (548), filmas un seriāli (525), ballīte (523), **pikanti 18+** (277) un **pikanti ar rupjībām 18+** (220). Paketes vadītājs izvēlas pirms spēles.
+
+Vārdi glabājas mapē `words/alias/`, katra pakete atsevišķā teksta failā (vārdi atdalīti ar komatu vai jaunu rindu). Lai pievienotu vārdus, papildini failu un iepušo GitHub.
 
 ## 🎭 Mēmais šovs
 
