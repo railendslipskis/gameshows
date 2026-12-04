@@ -15,6 +15,13 @@
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 14px; }
   .cur-word { font-size: 1.6rem; font-weight: 800; letter-spacing: -.02em; margin: 6px 0; }
   #timerTxt { font-family: var(--display); color: var(--gold); font-size: 1.4rem; }
+
+  .rv { display: flex; flex-direction: column; gap: 6px; }
+  .rv-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 8px; border-radius: 10px; background: rgba(0,0,0,.15); border: 1px solid var(--line); }
+  .rv-row .w { flex: 1; min-width: 140px; font-weight: 700; }
+  .rv-row .opts { display: flex; gap: 4px; flex-wrap: wrap; }
+  .rv-row .opts button { padding: .4em .7em; font-size: .82rem; border-radius: 8px; opacity: .55; }
+  .rv-row .opts button.on { opacity: 1; box-shadow: 0 0 0 2px var(--c, var(--text)); background: color-mix(in srgb, var(--c, #888), transparent 70%); color: var(--text); }
 </style>
 </head>
 <body>
@@ -90,6 +97,7 @@ $('settings').addEventListener('change', (e) => {
 });
 $('turnBody').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.set !== undefined) return emit('host:setWord', { i: +b.dataset.set, ok: b.dataset.ok === '1' ? true : b.dataset.ok === '0' ? false : null, team: b.dataset.team });
   if (b.dataset.act) emit(b.dataset.act, b.dataset.arg !== undefined ? (b.dataset.arg === 'null' ? null : isNaN(b.dataset.arg) ? b.dataset.arg : Number(b.dataset.arg)) : undefined);
 });
 
@@ -121,8 +129,14 @@ function render(s) {
       <div class="row big"><button data-act="host:endRound">Beigt kārtu agrāk</button></div>`;
   if (ph === 'last') h = `<div class="cur-word">${esc(R.word || '')}</div><p class="hint">Pēdējais vārds — kura komanda uzminēja?</p>
       <div class="row">${s.teams.map((t) => `<button data-act="alias:last" data-arg="${t.id}" style="border-color:${t.color}">${esc(t.name)}</button>`).join('')}<button data-act="alias:last" data-arg="null">Neviens</button></div>`;
-  if (ph === 'review') h = `<p class="hint">Klikšķini uz vārda, lai mainītu: uzminēts → izlaists → neskaitās.</p>
-      <div class="wordlist">${R.words.map((e, i) => `<button class="${e.ok === true ? 'ok' : e.ok === false ? 'no' : 'nil'}" data-act="host:toggleWord" data-arg="${i}">${esc(e.w)}${e.team && e.team !== R.teamId ? ' → ' + esc(team(e.team)?.name || '') : ''}</button>`).join('') || '<span class="muted">Nav vārdu</span>'}</div>
+  if (ph === 'review') h = `<p class="hint">Pārbaudi un, ja vajag, izlabo: kura komanda uzminēja, izlaists (−${s.settings.skipPenalty}) vai neskaitās.</p>
+      <div class="rv">${R.words.map((e, i) => {
+        const cur = e.ok === true ? (e.team || R.teamId) : e.ok === false ? 'skip' : 'none';
+        return `<div class="rv-row"><span class="w">${esc(e.w)}</span><span class="opts">
+          ${s.teams.map((t) => `<button class="${cur === t.id ? 'on' : ''}" style="--c:${t.color}" data-set="${i}" data-ok="1" data-team="${t.id}">✓ ${esc(t.name)}</button>`).join('')}
+          <button class="${cur === 'skip' ? 'on' : ''}" style="--c:var(--red)" data-set="${i}" data-ok="0">✕ Izlaists</button>
+          <button class="${cur === 'none' ? 'on' : ''}" data-set="${i}" data-ok="">Neskaitās</button></span></div>`;
+      }).join('') || '<span class="muted">Nav vārdu</span>'}</div>
       <div class="row big" style="margin-top:12px"><button class="gold" data-act="host:confirmReview">Apstiprināt un virzīt figūriņas</button></div>`;
   if (ph === 'move') h = `<p class="hint">Figūriņas virzās uz TV.</p><div class="row big"><button class="gold" data-act="host:next">Nākamā komanda →</button></div>`;
   if ($('turnBody').dataset.h !== h) { $('turnBody').innerHTML = h; $('turnBody').dataset.h = h; }

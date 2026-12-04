@@ -102,6 +102,11 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
     prepareTurn();
   }
 
+  // Vadītāja +/− pogas: pārvieto komandas figūriņu pa laukumu
+  room.adjustScore = (t, d) => {
+    G.pos[t.id] = Math.max(0, Math.min(settings.boardSize, (G.pos[t.id] || 0) + d));
+    t.score = G.pos[t.id];
+  };
   room.onTeamsChanged = () => { if (G.phase === 'ready' && G.round && !G.round.explainer) G.round.explainer = pickExplainer(active()); };
 
   room.snapshot = (forHost) => {
@@ -197,11 +202,21 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
     hostOn('host:nextExplainer', () => { if (G.phase === 'ready') G.round.explainer = pickExplainer(active()); });
     hostOn('host:skipTurn', () => { if (G.phase === 'ready') { G.turn++; prepareTurn(); } });
     hostOn('host:endRound', () => { if (G.phase === 'round') { room.clearTimer(); timeUp(); } });
+    // Pārskatā: ✓ aktīvā komanda → ✓ citas komandas → ✕ izlaists → neskaitās → …
     hostOn('host:toggleWord', (i) => {
       const e = G.round?.words[i];
       if (!e || G.phase !== 'review') return;
-      e.ok = e.ok === true ? false : e.ok === false ? null : true;
-      if (e.ok === true && !e.team) e.team = G.round.teamId;
+      const order = [G.round.teamId, ...room.teams.map((t) => t.id).filter((id) => id !== G.round.teamId)];
+      const states = [...order.map((team) => ({ ok: true, team })), { ok: false, team: undefined }, { ok: null, team: undefined }];
+      const cur = states.findIndex((st) => st.ok === e.ok && (st.ok !== true || st.team === (e.team || G.round.teamId)));
+      Object.assign(e, states[(cur + 1) % states.length]);
+    });
+    hostOn('host:setWord', ({ i, ok, team } = {}) => {
+      const e = G.round?.words[i];
+      if (!e || G.phase !== 'review') return;
+      if (ok === true && room.team(team)) Object.assign(e, { ok: true, team });
+      else if (ok === false) Object.assign(e, { ok: false, team: undefined });
+      else Object.assign(e, { ok: null, team: undefined });
     });
     hostOn('host:confirmReview', () => { if (G.phase === 'review') applyReview(); });
     hostOn('host:next', () => { if (G.phase === 'move') afterMove(); });

@@ -98,7 +98,11 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
       for (const p of Object.values(room.players)) if (p.teamId === id) p.teamId = null;
       room.onTeamsChanged();
     });
-    hostOn('host:teamScore', ({ id, delta }) => { const t = room.team(id); if (t) t.score += Number(delta) || 0; });
+    hostOn('host:teamScore', ({ id, delta }) => {
+      const t = room.team(id), d = Number(delta) || 0;
+      if (!t || !d) return;
+      if (room.adjustScore) room.adjustScore(t, d); else t.score += d; // spēle var punktus glabāt citur (piem., Alias — laukuma pozīcija)
+    });
     hostOn('host:movePlayer', ({ id, teamId }) => { const p = room.players[id]; if (p) { p.teamId = room.team(teamId) ? teamId : null; room.onTeamsChanged(); } });
     hostOn('host:autoTeams', () => {
       shuffle([...room.order]).forEach((id, i) => { room.players[id].teamId = room.teams[i % room.teams.length].id; });

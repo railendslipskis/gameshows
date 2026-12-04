@@ -179,7 +179,20 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
     hostOn('host:resetHistory', () => { G.used.clear(); });
     hostOn('host:nextActor', () => { if (G.phase === 'ready') G.round.actor = pickActor(room.team(G.round.teamId)); });
     hostOn('host:endRound', () => { if (G.phase === 'round') { room.clearTimer(); timeUp(); } });
-    hostOn('host:toggleWord', (i) => { const e = G.round?.words[i]; if (e && G.phase === 'review') { e.ok = !e.ok; if (e.ok && !e.team) e.team = G.round.teamId; } });
+    // Pārskatā: klasiskajā/trīs raundos — uzminēts ↔ neuzminēts; duelī — ✓ komanda A → ✓ komanda B → neuzminēts
+    hostOn('host:toggleWord', (i) => {
+      const e = G.round?.words[i];
+      if (!e || G.phase !== 'review') return;
+      const teams = settings.mode === 'duel' ? [G.round.teamId, G.round.vsTeamId] : [G.round.teamId];
+      const states = [...teams.map((team) => ({ ok: true, team })), { ok: false, team: undefined }];
+      const cur = states.findIndex((st) => st.ok === !!e.ok && (!st.ok || st.team === e.team));
+      Object.assign(e, states[(cur + 1) % states.length]);
+    });
+    hostOn('host:setWord', ({ i, ok, team } = {}) => {
+      const e = G.round?.words[i];
+      if (!e || G.phase !== 'review') return;
+      if (ok && room.team(team)) Object.assign(e, { ok: true, team }); else Object.assign(e, { ok: false, team: undefined });
+    });
     hostOn('host:confirmReview', () => { if (G.phase === 'review') confirmReview(); });
     hostOn('host:nextStage', () => { if (G.phase === 'stage') { G.stage++; G.pile = shuffle([...G.deck]); prepareTurn(); } });
     hostOn('host:end', finish);
