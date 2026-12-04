@@ -55,11 +55,23 @@ window.Party = (() => {
   function host({ ns, pinKey = 'party_pin', onState }) {
     const socket = io(ns);
     const emit = (e, d) => socket.emit(e, d);
+    // Izspēlēto vārdu vēsture šajā pārlūkā — lai vārdi neatkārtotos arī pēc servera restarta
+    const histKey = 'hist:' + ns;
+    const loadHist = () => { try { return JSON.parse(localStorage.getItem(histKey)) || []; } catch (_) { return []; } };
+    const saveHist = (h) => { try { localStorage.setItem(histKey, JSON.stringify(h.slice(-8000))); } catch (_) {} };
+    function mergeHist(words) {
+      if (!words || !words.length) return;
+      const h = loadHist(), set = new Set(h);
+      let changed = false;
+      for (const w of words) if (!set.has(w)) { set.add(w); h.push(w); changed = true; }
+      if (changed) saveHist(h);
+    }
     function auth(pin, silent) {
       socket.emit('host:auth', pin, (r) => {
         if (r.error) { sessionStorage.removeItem(pinKey); if (!silent) $('loginErr').textContent = r.error; return; }
         sessionStorage.setItem(pinKey, pin);
         $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+        emit('host:history', loadHist());
       });
     }
     $('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
@@ -81,9 +93,20 @@ window.Party = (() => {
     socket.on('fx', (f) => { if (f.type === 'timeup') VK.play('timeup'); });
     socket.on('state', (S) => {
       VK.setTimer(S.timer);
+      mergeHist(S.lastUsed);
+      renderHist(S);
       renderTeams(S);
       onState(S);
     });
+    function renderHist(S) {
+      const box = document.getElementById('histBox');
+      if (!box || S.usedCount === undefined) return;
+      const html = `Izspēlēti vārdi: <b>${S.usedCount}</b>${S.poolSize ? ` no ${S.poolSize} izvēlētajās paketēs` : ''} — tie neatkārtosies, kamēr nebūs izspēlēti visi. <button id="histReset" style="margin-left:8px;padding:.35em .7em;font-size:.82rem">Atiestatīt vēsturi</button>`;
+      if (box.dataset.h !== html) {
+        box.innerHTML = html; box.dataset.h = html;
+        document.getElementById('histReset').onclick = () => { if (confirm('Aizmirst, kuri vārdi jau bijuši? Tie var atkal parādīties.')) { saveHist([]); emit('host:resetHistory'); } };
+      }
+    }
     function renderTeams(S) {
       const ae = document.activeElement;
       if (ae && ae.closest && ae.closest('#teams') && (ae.tagName === 'INPUT' || ae.tagName === 'SELECT')) return;

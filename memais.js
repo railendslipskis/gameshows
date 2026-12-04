@@ -17,7 +17,7 @@ const STAGES = [
 module.exports = function setupMemais({ ioServer, HOST_PIN }) {
   const room = createRoom(ioServer, '/memais', { HOST_PIN });
   const settings = { mode: 'classic', roundSeconds: 60, roundsPerTeam: 3, threeWords: 30, packs: MEM.map((p) => p.id) };
-  const G = { phase: 'lobby', turn: 0, rot: {}, pool: [], deck: [], pile: [], stage: 0, round: null, winner: null };
+  const G = { phase: 'lobby', turn: 0, rot: {}, pool: [], deck: [], pile: [], stage: 0, round: null, winner: null, used: new Set() };
   // phase: lobby | ready | round | review | stage (trīs raundu starpbrīdis) | end
 
   const teamAt = (i) => room.teams[((i % room.teams.length) + room.teams.length) % room.teams.length];
@@ -30,12 +30,17 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
     return m[i];
   }
   function buildPool() {
-    G.pool = shuffle(MEM.filter((p) => settings.packs.includes(p.id)).flatMap((p) => p.words.map((w) => ({ w, level: p.level, cat: p.name }))));
+    const all = MEM.filter((p) => settings.packs.includes(p.id)).flatMap((p) => p.words.map((w) => ({ w, level: p.level, cat: p.name })));
+    let fresh = all.filter((x) => !G.used.has(x.w));
+    if (fresh.length < 10) { G.used.clear(); fresh = all; } // visi izspēlēti — sākam no jauna
+    G.pool = shuffle(fresh);
   }
   function draw() {
     if (settings.mode === 'three') return G.pile.pop() || null;
     if (!G.pool.length) buildPool();
-    return G.pool.pop() || null;
+    const w = G.pool.pop() || null;
+    if (w) G.used.add(w.w);
+    return w;
   }
   const totalTurns = () => settings.roundsPerTeam * room.teams.length;
 
@@ -108,6 +113,8 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
       },
       winner: G.winner,
       timer: room.timer(),
+      usedCount: forHost ? G.used.size : undefined,
+      lastUsed: forHost ? [...G.used].slice(-60) : undefined,
     };
   };
   room.private = (pid) => {
@@ -159,11 +166,17 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
       buildPool();
       for (const t of room.teams) t.score = 0;
       Object.assign(G, { turn: 0, rot: {}, stage: 0, winner: null });
-      if (settings.mode === 'three') { G.deck = G.pool.splice(0, settings.threeWords); G.pile = shuffle([...G.deck]); }
+      if (settings.mode === 'three') { G.deck = G.pool.splice(0, settings.threeWords); G.pile = shuffle([...G.deck]); for (const x of G.deck) G.used.add(x.w); }
       room.locked = true;
       prepareTurn();
     });
     hostOn('host:startRound', startRound);
+    socket.on('host:history', (words) => {
+      if (!socket.data.isHost || !Array.isArray(words)) return;
+      for (const w of words.slice(-8000)) if (typeof w === 'string') G.used.add(w);
+      room.broadcast();
+    });
+    hostOn('host:resetHistory', () => { G.used.clear(); });
     hostOn('host:nextActor', () => { if (G.phase === 'ready') G.round.actor = pickActor(room.team(G.round.teamId)); });
     hostOn('host:endRound', () => { if (G.phase === 'round') { room.clearTimer(); timeUp(); } });
     hostOn('host:toggleWord', (i) => { const e = G.round?.words[i]; if (e && G.phase === 'review') { e.ok = !e.ok; if (e.ok && !e.team) e.team = G.round.teamId; } });

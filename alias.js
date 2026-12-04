@@ -127,6 +127,9 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
       moves: G.moves,
       winner: G.winner,
       timer: room.timer(),
+      usedCount: forHost ? G.used.size : undefined,
+      poolSize: forHost ? new Set(ALIAS.filter((p) => settings.packs.includes(p.id)).flatMap((p) => p.words)).size : undefined,
+      lastUsed: forHost ? [...G.used].slice(-60) : undefined,
     };
   };
   room.private = (pid) => {
@@ -175,7 +178,7 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
     });
     hostOn('host:start', () => {
       if (!settings.packs.length) settings.packs = ['viegli'];
-      G.used.clear(); buildDeck(); buildBoard();
+      buildDeck(); buildBoard(); // izspēlētos vārdus atceramies starp partijām
       G.pos = Object.fromEntries(room.teams.map((t) => [t.id, 0]));
       for (const t of room.teams) t.score = 0;
       G.turn = 0; G.rot = {}; G.winner = null; G.moves = null;
@@ -183,6 +186,14 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
       prepareTurn();
     });
     hostOn('host:startRound', startRound);
+    // Vadītāja pārlūks atsūta izspēlēto vārdu vēsturi (ja serveris bija restartējies)
+    socket.on('host:history', (words) => {
+      if (!socket.data.isHost || !Array.isArray(words)) return;
+      for (const w of words.slice(-8000)) if (typeof w === 'string') G.used.add(w);
+      G.deck = G.deck.filter((w) => !G.used.has(w));
+      room.broadcast();
+    });
+    hostOn('host:resetHistory', () => { G.used.clear(); buildDeck(); });
     hostOn('host:nextExplainer', () => { if (G.phase === 'ready') G.round.explainer = pickExplainer(active()); });
     hostOn('host:skipTurn', () => { if (G.phase === 'ready') { G.turn++; prepareTurn(); } });
     hostOn('host:endRound', () => { if (G.phase === 'round') { room.clearTimer(); timeUp(); } });
