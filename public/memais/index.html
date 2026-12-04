@@ -89,7 +89,7 @@ function render(S, P, team) {
     VK.restart($('word').parentElement, 'pop');
   }
 }
-(function tick() { const t = VK.timer(), el = document.getElementById('ptimer'); if (el) el.textContent = t ? Math.ceil(t.left / 1000) : ''; requestAnimationFrame(tick); })();
+(function tick() { const t = VK.timer(), el = document.getElementById('ptimer'); if (el) el.textContent = t ? Math.ceil(t.left / 1000) : ''; VK.countdown(el && ph.st.P?.role === 'actor' ? t : null, 10, { vibrate: true }); requestAnimationFrame(tick); })();
 </script>
 </body>
 </html>

@@ -59,9 +59,23 @@ window.VK = (() => {
     dd() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.25, 'triangle', .25)); },
     open() { tone(1046, 0, 0.12, 'sine', .2); tone(1568, 0.08, 0.25, 'sine', .2); },
     timeup() { tone(300, 0, 0.25); tone(200, 0.28, 0.5); },
+    // atpakaļskaitīšanas tikšķis: jo mazāk laika, jo augstāks un skaļāks; pēdējās 3 sekundes — divkāršs
+    tick(n = 10) { const f = 700 + (10 - n) * 45, v = .12 + (10 - n) * .012; tone(f, 0, .07, 'square', v); if (n <= 3) tone(f * 1.25, .12, .07, 'square', v); },
     fanfare() { [[523, 0], [523, .15], [523, .3], [659, .45], [784, .75], [659, .95], [784, 1.1], [1047, 1.3]].forEach(([f, s]) => tone(f, s, .35, 'triangle', .25)); },
   };
-  const play = (name) => { try { sounds[name] && sounds[name](); } catch (_) {} };
+  const play = (name, ...a) => { try { sounds[name] && sounds[name](...a); } catch (_) {} };
+
+  // Pēdējo sekunžu signāls: izsauc taimera ciklā ar VK.timer() (vai null, ja taimeris nav aktīvs)
+  let lastBeep = null;
+  function countdown(t, from = 10, { vibrate = false } = {}) {
+    if (!t || !t.total) { lastBeep = null; return; }
+    const s = Math.ceil(t.left / 1000);
+    if (s > from || s < 1) { if (s > from) lastBeep = null; return; }
+    if (s === lastBeep) return;
+    lastBeep = s;
+    window.VK.play('tick', s);
+    if (vibrate && navigator.vibrate) navigator.vibrate(s <= 3 ? [60, 60, 60] : 40);
+  }
 
   // --- Konfeti ---
   function confetti(n = 120) {
@@ -145,5 +159,5 @@ window.VK = (() => {
     setTimeout(() => d.remove(), 15000);
   }
 
-  return { audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
+  return { countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
 })();

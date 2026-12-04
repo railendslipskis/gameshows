@@ -249,6 +249,7 @@ function animateMoves() {
     $('ringFg').style.strokeDashoffset = 282.7 * (1 - f);
     $('ringT').textContent = Math.ceil(t.left / 1000);
     $('ring').classList.toggle('low', t.left < 10000);
+    VK.countdown(t, 10);
   } else if (S && S.phase === 'last') { $('ringT').textContent = '0'; $('ringFg').style.strokeDashoffset = 282.7; }
   requestAnimationFrame(tick);
 })();

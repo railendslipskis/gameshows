@@ -148,7 +148,8 @@ socket.on('state', (s) => {
     $('ringFg').style.strokeDashoffset = 282.7 * (1 - f);
     $('ringT').textContent = Math.ceil(t.left / 1000);
     $('ring').classList.toggle('low', t.left < 10000);
-  }
+    VK.countdown(t, 10);
+  } else VK.countdown(null);
   requestAnimationFrame(tick);
 })();
 </script>

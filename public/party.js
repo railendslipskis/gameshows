@@ -8,6 +8,7 @@ window.Party = (() => {
   function phone({ ns, tokenKey, render }) {
     const socket = io(ns);
     const st = { me: null, S: null, P: null, picking: false };
+    ['click', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => VK.unlockAudio(), { passive: true }));
     const show = (id, on) => $(id).classList.toggle('hidden', !on);
 
     function tryJoin(name) {

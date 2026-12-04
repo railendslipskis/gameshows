@@ -348,6 +348,8 @@ let lastNames = null;
     el.firstElementChild.style.width = f * 100 + '%';
     el.classList.toggle('low', f < 0.3);
   }
+  // atbildes taimeris ir īss — tikšķis pēdējās 5 s; fināla taimeris — pēdējās 10 s
+  VK.countdown(t, t && t.total > 20000 ? 10 : 5);
   requestAnimationFrame(tick);
 })();
 </script>

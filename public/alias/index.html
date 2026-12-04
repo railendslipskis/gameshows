@@ -39,6 +39,7 @@ let lastKey = null, lastWord = null;
 const ph = Party.phone({ ns: '/alias', tokenKey: 'al_token', render });
 const emit = (e, d) => { ph.socket.emit(e, d); navigator.vibrate?.(30); };
 const SP = (S, id) => id && S.specials[id];
+const P_role = () => ph.st.P?.role;
 
 function render(S, P, team) {
   const R = S.round, ph_ = S.phase;
@@ -101,6 +102,7 @@ function render(S, P, team) {
 (function tick() {
   const t = VK.timer(), el = document.getElementById('ptimer');
   if (el) el.textContent = t ? Math.ceil(t.left / 1000) : '';
+  VK.countdown(el && P_role() === 'explainer' ? t : null, 10, { vibrate: true });
   requestAnimationFrame(tick);
 })();
 </script>

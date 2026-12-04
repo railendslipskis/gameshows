@@ -430,6 +430,7 @@ function renderEnd() {
   const t = VK.timer();
   const bar = $('timerbar').firstElementChild;
   if (t && t.total) { bar.style.width = t.left / t.total * 100 + '%'; $('timerbar').classList.toggle('low', t.left / t.total < 0.3); }
+  VK.countdown(S && S.phase === 'round' ? t : null, 10);
   requestAnimationFrame(tick);
 })();
 
