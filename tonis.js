@@ -31,7 +31,7 @@ function checkClue(text, maxWords, ban) {
   return { text: t };
 }
 
-module.exports = function setupTonis({ ioServer, HOST_PIN }) {
+module.exports = function setupTonis({ ioServer, HOST_PIN, tour }) {
   const room = createRoom(ioServer, '/tonis', { HOST_PIN, teams: [] });
   const settings = { mode: 'classic', cluesEach: 1, memoryRounds: 6, guessSeconds: 45, showSeconds: 4, pickSeconds: 30, banColors: true, ideas: true };
   const G = { phase: 'lobby', plan: [], idx: 0, round: null, history: [], winner: null, notice: '', stats: {} };
@@ -168,6 +168,15 @@ module.exports = function setupTonis({ ioServer, HOST_PIN }) {
   }
 
   const pub = (id) => ({ id, name: P(id).name, emoji: P(id).emoji, score: P(id).score || 0, connected: P(id).connected });
+  // Beigu apbalvojumi + turnīra punkti
+  function endInfo() {
+    if (G.phase !== 'end') return { awards: null, tour: null };
+    const aw = buildAwards(G.stats, AWARD_DEFS);
+    if (!G.tourKey) G.tourKey = Date.now();
+    const groups = tour ? tour.placeByScore(room.order.map((id) => ({ names: [P(id).name], score: P(id).score }))) : [];
+    return { awards: aw, tour: tour ? tour.report('tonis', G.tourKey, { groups, awards: aw }) : null };
+  }
+
   room.snapshot = (forHost) => {
     const R = G.round, ph = G.phase;
     let round = null;
@@ -197,7 +206,7 @@ module.exports = function setupTonis({ ioServer, HOST_PIN }) {
     return {
       phase: ph, settings, modes: MODES, notice: forHost ? G.notice : undefined,
       players: room.order.map(pub),
-      round, history: G.history, winner: G.winner, awards: G.phase === 'end' ? buildAwards(G.stats, AWARD_DEFS) : null,
+      round, history: G.history, winner: G.winner, ...endInfo(),
       timer: room.timer(),
     };
   };
@@ -285,7 +294,7 @@ module.exports = function setupTonis({ ioServer, HOST_PIN }) {
       if (settings.mode !== 'memory' && connected().length < 2) { G.notice = 'Klasiskajam režīmam vajag vismaz 2 spēlētājus.'; return; }
       if (!connected().length) { G.notice = 'Vēl neviens nav pievienojies.'; return; }
       for (const id of room.order) P(id).score = 0;
-      Object.assign(G, { plan: buildPlan(), idx: 0, history: [], winner: null, stats: {} });
+      Object.assign(G, { plan: buildPlan(), idx: 0, history: [], winner: null, stats: {}, tourKey: Date.now() });
       room.locked = true;
       startRound();
     });

@@ -19,7 +19,7 @@ const POWERS = {
   arrest: { name: 'Arests', desc: 'Direktors arestē vienu spēlētāju. Ja tas ir Kurmis — Aģenti uzvar.' },
 };
 
-module.exports = function setupKurmis({ ioServer, HOST_PIN }) {
+module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
   const room = createRoom(ioServer, '/kurmis', { HOST_PIN, teams: [] });
   const settings = { help: true, log: true, discuss: 0, suspicion: true };
   const fresh = () => ({
@@ -158,6 +158,15 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN }) {
     }).filter(Boolean);
   }
 
+  // Turnīra punkti: uzvarētāju puse — 1. vieta, zaudētāji skaitās kā 4. vieta; apbalvojumi dod bonusu
+  function tourInfo() {
+    if (!tour || !G.winner || !G.seats.length) return null;
+    if (!G.tourKey) G.tourKey = Date.now();
+    const win = G.seats.filter((id) => team(id) === G.winner), lose = G.seats.filter((id) => team(id) !== G.winner);
+    const groups = [{ names: win.map(name), place: 1 }, { names: lose.map(name), place: 2, as: 4 }];
+    return tour.report('kurmis', G.tourKey, { groups, awards: awards().map((a) => ({ names: a.ids.map(name) })) });
+  }
+
   // ---------- Stāvoklis ----------
   room.snapshot = (forHost) => {
     const pub = room.order.map((id) => ({ id, name: P(id).name, connected: P(id).connected }));
@@ -184,7 +193,7 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN }) {
       claims: G.claims,
       winner: G.winner, reason: G.reason,
       timer: room.timer(),
-      truth: ended ? G.truth : undefined, awards: ended ? awards() : undefined,
+      truth: ended ? G.truth : undefined, awards: ended ? awards() : undefined, tour: ended ? tourInfo() : undefined,
       notice: forHost ? G.notice : undefined,
     };
   };

@@ -331,6 +331,7 @@ socket.on('state', (s) => {
     round: 'Klausies fragmentu un spied pogu, ja zini! Nosaukums dod pilnus punktus, izpildītājs — pusi. Jo īsāks fragments, jo vairāk punktu.',
     reveal: 'Pareizā atbilde. Nākamā dziesma sāksies, kad vadītājs būs gatavs.',
   }[ph], s.help);
+  VK.tourStrip(s.phase === 'end' ? s.tour : null);
   Music.settings({ on: true, volume: 0.45 });
   Music.setMood(ph === 'lobby' ? 'lobby' : ph === 'end' ? 'end' : null);
   if (ph === 'lobby') renderLobby();

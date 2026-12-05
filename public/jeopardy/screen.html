@@ -208,6 +208,7 @@ socket.on('state', (s) => {
     final_q: 'Ieraksti atbildi telefonā, kamēr skrien laiks.',
     final_judge: 'Vadītājs pārbauda atbildes: pareizi → +likme, nepareizi → −likme.',
   }[ph], s.help);
+  VK.tourStrip(s.phase === 'end' ? s.tour : null);
 
   const names = s.players.map((p) => p.name).join('|');
   if (names !== lastNames) {

@@ -88,7 +88,7 @@ function clean(b) {
 }
 
 const { buildAwards, secs } = require('./awards');
-module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
+module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) {
   const io = ioServer.of('/dziesmas');
   let lib;
   try { lib = validate(JSON.parse(fs.readFileSync(SONGS_FILE, 'utf8'))); } catch (e) { console.error('songs.json:', e.message); lib = validate({ songs: [] }); }
@@ -173,7 +173,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       attemptsPerFragment: lib.attemptsPerFragment,
       phase: state.phase,
       help: state.help,
-      awards: state.phase === 'end' ? awards() : null,
+      ...endInfo(),
       fragments: lib.fragments,
       points: lib.points,
       spotifyClientId: lib.spotifyClientId,
@@ -201,6 +201,15 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
     };
   }
   function stat(id) { const p = state.players[id]; if (!p) return null; return (state.stats[id] = state.stats[id] || { name: p.name, titles: 0, artists: 0, first: 0, wrong: 0, react: [] }); }
+  // Beigu apbalvojumi + turnīra punkti
+  function endInfo() {
+    if (state.phase !== 'end') return { awards: null, tour: null };
+    const aw = awards();
+    if (!state.tourKey) state.tourKey = Date.now();
+    const groups = tour ? tour.placeByScore(state.teams.map((t) => ({ names: state.order.filter((id) => state.players[id].teamId === t.id).map((id) => state.players[id].name), score: t.score }))) : [];
+    return { awards: aw, tour: tour ? tour.report('dziesmas', state.tourKey, { groups, awards: aw }) : null };
+  }
+
   function broadcast() {
     io.to('public').emit('state', snapshot(false));
     io.to('host').emit('state', snapshot(true));
@@ -414,7 +423,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       if (!lib.songs.length) return;
       syncSolo();
       for (const t of state.teams) t.score = 0;
-      state.stats = {}; state.missed = [];
+      state.stats = {}; state.missed = []; state.tourKey = Date.now();
       state.deck = shuffle(lib.songs.map((s) => s.id)).slice(0, lib.songsPerGame);
       state.roundNo = 0;
       nextSong();

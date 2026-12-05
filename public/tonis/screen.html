@@ -298,6 +298,7 @@ socket.on('fx', (f) => {
 });
 
 socket.on('state', (s) => {
+  VK.tourStrip(s.phase === 'end' ? s.tour : null);
   S = s; VK.setTimer(s.timer);
   const ph = s.phase, R = s.round;
   const classic = ['pick', 'guess1', 'clue2', 'guess2', 'reveal'].includes(ph);

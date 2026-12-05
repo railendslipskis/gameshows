@@ -15,7 +15,7 @@ const STAGES = [
   { name: '3. raunds — tikai rāda', rule: 'Bez vārdiem — tikai žesti un mīmika.' },
 ];
 
-module.exports = function setupMemais({ ioServer, HOST_PIN }) {
+module.exports = function setupMemais({ ioServer, HOST_PIN, tour }) {
   const room = createRoom(ioServer, '/memais', { HOST_PIN });
   const settings = { mode: 'classic', roundSeconds: 60, roundsPerTeam: 3, threeWords: 30, packs: MEM.map((p) => p.id) };
   const G = { phase: 'lobby', turn: 0, rot: {}, pool: [], deck: [], pile: [], stage: 0, round: null, winner: null, used: new Set(), stats: {} };
@@ -107,6 +107,15 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
     room.fx('fanfare');
   }
 
+  // Beigu apbalvojumi + turnīra punkti
+  function endInfo() {
+    if (G.phase !== 'end') return { awards: null, tour: null };
+    const aw = buildAwards(G.stats, AWARD_DEFS);
+    if (!G.tourKey) G.tourKey = Date.now();
+    const groups = tour ? tour.placeByScore(room.teams.map((t) => ({ names: room.members(t.id).map((id) => room.players[id].name), score: t.score + (t.id === G.winner ? 1e6 : 0) }))) : [];
+    return { awards: aw, tour: tour ? tour.report('memais', G.tourKey, { groups, awards: aw }) : null };
+  }
+
   room.snapshot = (forHost) => {
     const R = G.round;
     return {
@@ -131,7 +140,7 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
         words: forHost || G.phase === 'review' ? R.words : null,
       },
       winner: G.winner,
-      awards: G.phase === 'end' ? buildAwards(G.stats, AWARD_DEFS) : null,
+      ...endInfo(),
       timer: room.timer(),
       usedCount: forHost ? G.used.size : undefined,
       lastUsed: forHost ? [...G.used].slice(-60) : undefined,
@@ -182,7 +191,7 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
       if (Array.isArray(s.packs)) settings.packs = s.packs.filter((id) => MEM.some((p) => p.id === id));
     });
     hostOn('host:start', () => {
-      G.stats = {};
+      G.stats = {}; G.tourKey = Date.now();
       if (!settings.packs.length) settings.packs = MEM.map((p) => p.id);
       buildPool();
       for (const t of room.teams) t.score = 0;

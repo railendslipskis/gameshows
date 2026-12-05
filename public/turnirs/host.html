@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vakara turnīrs — vadītājs</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .grid label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: .85rem; color: var(--muted); }
+  .grid input { width: 100%; box-sizing: border-box; }
+  .state { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+  .state .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--muted); }
+  .state.on .dot { background: var(--green, #5fe08a); box-shadow: 0 0 10px var(--green, #5fe08a); }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+  th { font-size: .75rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  td.t { font: 600 1.4rem var(--display); color: var(--gold); text-align: right; }
+  td .adj { display: inline-flex; gap: 4px; } td .adj button { padding: 4px 10px; min-width: 0; }
+  td select { width: auto; max-width: 150px; padding: 4px 6px; }
+  .muted small, td small { color: var(--muted); font-weight: 500; }
+  .res { border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: rgba(0,0,0,.15); }
+  .res + .res { margin-top: 10px; }
+  .res .hd { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .res .hd b { font-size: 1.05rem; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips span { padding: 4px 10px; border-radius: 99px; background: var(--surface-2); font-size: .85rem; font-weight: 600; }
+  .chips em { font-style: normal; color: var(--gold); }
+  .tip { color: var(--muted); font-size: .88rem; line-height: 1.5; margin: 0 0 12px; }
+  #restoreBox { border: 1px solid var(--gold); border-radius: 14px; padding: 12px 14px; margin-top: 12px; }
+</style>
+</head>
+<body>
+  <form id="login">
+    <h2>Vakara turnīrs — vadītājs</h2>
+    <input id="pin" type="password" placeholder="PIN" autofocus>
+    <button class="gold">Ieiet</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+
+  <div id="app" class="hidden">
+    <section>
+      <div class="topbar">
+        <div><div class="eyebrow">Vadītāja panelis</div><h1>🏆 Vakara turnīrs</h1></div>
+        <div class="row">
+          <button id="onBtn" class="gold">Sākt turnīru</button>
+          <button id="finaleBtn">Paziņot čempionu</button>
+          <button id="resetBtn" class="red">Notīrīt turnīru</button>
+        </div>
+      </div>
+      <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="links"><a href="/">← Visas spēles</a><a href="/turnirs/screen.html" target="_blank">TV ekrāns ↗</a><span class="state" id="state"><span class="dot"></span><span id="stateTxt"></span></span></div>
+      </div>
+      <div id="restoreBox" class="hidden"></div>
+    </section>
+
+    <section>
+      <h2>Kā tas strādā</h2>
+      <p class="tip">Kamēr turnīrs ir ieslēgts, katra spēle (Viktorīna, Uzmini dziesmu, Alias, Mēmais šovs, Tonis, Kurmis) pēc beigām pati pievieno punktus šajā tabulā. Komandu spēlēs punktus par komandas vietu saņem katrs komandas biedrs. Kurmī uzvarētāju puse saņem 1. vietas punktus, zaudētāji — 4. vietas punktus. Par katru vakara apbalvojumu — bonuss.<br>Spēlētāji tiek sasaistīti pēc vārda (lielie/mazie burti nav svarīgi). Ja kāds spēlēja ar citu vārdu, apvieno tos tabulā.</p>
+      <div class="grid" id="settings">
+        <label>Nosaukums<input data-k="title" maxlength="40"></label>
+        <label>1. vieta<input type="number" min="0" max="100" data-p="0"></label>
+        <label>2. vieta<input type="number" min="0" max="100" data-p="1"></label>
+        <label>3. vieta<input type="number" min="0" max="100" data-p="2"></label>
+        <label>4. vieta<input type="number" min="0" max="100" data-p="3"></label>
+        <label>Pārējie<input type="number" min="0" max="100" data-k="rest"></label>
+        <label>Par apbalvojumu<input type="number" min="0" max="20" data-k="awardPts"></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Kopvērtējums</h2>
+      <div id="standings"></div>
+    </section>
+
+    <section>
+      <h2>Nospēlētās spēles</h2>
+      <div id="results"></div>
+    </section>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+const socket = io('/turnirs');
+const emit = (e, d) => socket.emit(e, d);
+const BK = 'turnirs_backup';
+
+function auth(pin, silent) {
+  socket.emit('host:auth', pin, (r) => {
+    if (r.error) { sessionStorage.removeItem('party_pin'); if (!silent) $('loginErr').textContent = r.error; return; }
+    sessionStorage.setItem('party_pin', pin);
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  });
+}
+$('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
+socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || sessionStorage.getItem('vk_pin') || sessionStorage.getItem('dz_pin'); if (p) auth(p, true); });
+
+let S = null;
+$('onBtn').onclick = () => { if (S.on && !confirm('Apturēt turnīru? Jaunās spēles vairs netiks pieskaitītas (esošie rezultāti paliek).')) return; emit('host:settings', { on: !S.on }); };
+$('finaleBtn').onclick = () => emit('host:finale', !S.finale);
+$('resetBtn').onclick = () => confirm('Notīrīt visus turnīra rezultātus? To nevar atsaukt.') && (emit('host:reset'), localStorage.removeItem(BK));
+$('settings').addEventListener('change', (e) => {
+  const el = e.target;
+  if (el.dataset.k) emit('host:settings', { [el.dataset.k]: el.value });
+  if (el.dataset.p) { const pl = [...S.places]; pl[+el.dataset.p] = +el.value; emit('host:settings', { places: pl }); }
+});
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  if (b.dataset.act === 'adj') emit('host:adjust', { key: b.dataset.key, delta: +b.dataset.d });
+  if (b.dataset.act === 'rm' && confirm('Izņemt šo spēli no turnīra?')) emit('host:remove', b.dataset.id);
+  if (b.dataset.act === 'unmerge') emit('host:unmerge', b.dataset.key);
+  if (b.dataset.act === 'restore') { try { emit('host:restore', JSON.parse(localStorage.getItem(BK))); } catch (_) {} }
+});
+document.addEventListener('change', (e) => {
+  const sel = e.target.closest('select[data-merge]'); if (!sel || !sel.value) return;
+  const from = sel.dataset.merge, to = sel.value;
+  if (confirm(`Apvienot „${from}” ar „${to}”? Punkti tiks saskaitīti kopā.`)) emit('host:merge', { from, to }); else sel.value = '';
+});
+
+const time = (t) => new Date(t).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
+socket.on('state', (s) => {
+  S = s;
+  // Rezerves kopija vadītāja pārlūkā (Render serveris var pārstartēties)
+  try {
+    if (s.results.length) localStorage.setItem(BK, JSON.stringify({ title: s.title, places: s.places, results: s.results, adjust: s.adjust, alias: s.alias, savedAt: Date.now() }));
+  } catch (_) {}
+  let bk = null; try { bk = JSON.parse(localStorage.getItem(BK) || 'null'); } catch (_) {}
+  const canRestore = !s.results.length && bk && bk.results && bk.results.length;
+  show('restoreBox', !!canRestore);
+  if (canRestore) $('restoreBox').innerHTML = `<b>Atrasta rezerves kopija</b> — ${bk.results.length} spēles (saglabāta ${new Date(bk.savedAt).toLocaleString('lv-LV')}). Ja serveris pa vidu pārstartējās, vari to atjaunot. <button class="gold" data-act="restore" style="margin-left:8px">Atjaunot</button>`;
+
+  $('onBtn').textContent = s.on ? 'Apturēt turnīru' : 'Sākt turnīru';
+  $('onBtn').className = s.on ? '' : 'gold';
+  $('finaleBtn').textContent = s.finale ? 'Atpakaļ uz tabulu' : '👑 Paziņot čempionu';
+  $('finaleBtn').disabled = !s.standings.length;
+  $('state').classList.toggle('on', s.on);
+  $('stateTxt').textContent = s.on ? `Turnīrs notiek · ${s.results.length} spēles · ${s.standings.length} spēlētāji` : 'Turnīrs nav ieslēgts — spēļu rezultāti netiek skaitīti';
+  document.querySelectorAll('#settings input').forEach((el) => {
+    if (el === document.activeElement) return;
+    el.value = el.dataset.p ? s.places[+el.dataset.p] ?? 0 : s[el.dataset.k];
+  });
+
+  const names = s.standings.map((p) => p.name);
+  const merged = Object.entries(s.alias || {});
+  $('standings').innerHTML = s.standings.length ? `<table><tr><th>Vieta</th><th>Spēlētājs</th><th>Spēles</th><th>Labot</th><th>Apvienot</th><th style="text-align:right">Punkti</th></tr>
+    ${s.standings.map((p) => `<tr><td>${p.place}.</td><td><b>${esc(p.name)}</b> ${p.wins ? `<small>${p.wins}× uzvara</small>` : ''}${p.adj ? ` <small>(labots ${p.adj > 0 ? '+' : ''}${p.adj})</small>` : ''}</td>
+      <td>${Object.keys(p.games).length}</td>
+      <td><span class="adj"><button data-act="adj" data-key="${esc(p.key)}" data-d="-1">−1</button><button data-act="adj" data-key="${esc(p.key)}" data-d="1">+1</button><button data-act="adj" data-key="${esc(p.key)}" data-d="5">+5</button></span></td>
+      <td><select data-merge="${esc(p.name)}"><option value="">Apvienot ar…</option>${names.filter((n) => n !== p.name).map((n) => `<option>${esc(n)}</option>`).join('')}</select></td>
+      <td class="t">${p.total}</td></tr>`).join('')}</table>
+    ${merged.length ? `<p class="tip" style="margin-top:12px">Apvienoti vārdi: ${merged.map(([f, t]) => `${esc(f)} → ${esc(t)} <button data-act="unmerge" data-key="${esc(f)}" style="padding:2px 8px">atcelt</button>`).join(' · ')}</p>` : ''}`
+    : `<p class="tip">${s.on ? 'Vēl nav nevienas pabeigtas spēles. Spēlējiet — rezultāti parādīsies šeit.' : 'Ieslēdz turnīru, un pēc tam nospēlētās spēles tiks pieskaitītas.'}</p>`;
+
+  $('results').innerHTML = s.results.length ? s.results.slice().reverse().map((r) => {
+    const g = s.games[r.game];
+    return `<div class="res"><div class="hd"><b>${g.icon} ${esc(g.name)} <small class="muted">· ${time(r.at)}</small></b><button class="red" data-act="rm" data-id="${esc(r.id)}">Izņemt</button></div>
+      <div class="chips">${r.rows.map((x) => `<span>${x.place}. ${esc(x.name)} <em>+${x.pts}</em>${x.aw ? ` <small>(${x.aw}🏅)</small>` : ''}</span>`).join('')}</div></div>`;
+  }).join('') : '<p class="tip">Nav.</p>';
+});
+</script>
+</body>
+</html>

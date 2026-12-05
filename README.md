@@ -131,6 +131,16 @@ Slēpto lomu spēle 5–10 spēlētājiem. Adreses: spēlētāji `/kurmis/`, TV 
 - **Beigu dosjē:** TV pārmaiņus rāda visu lomas un „Patieso vēsturi” — kādas kārtis katra valdība tiešām saņēma un kurš apgalvojums bija meli — kā arī apbalvojumus (Lielākais melis, Noplūžu kalējs, Protokolu sargs, Lētticīgais, Skeptiķis, Detektīvs, Šerifs).
 - Spēles mehānika iedvesmota no [Secret Hitler](https://www.secrethitler.com/) (Mike Boxleiter, Tommy Maranges, Mac Schubert), kas licencēta ar [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Šī versija ir nekomerciāla, ar citu tēmu, tekstiem un grafiku, un tiek izplatīta ar to pašu licenci.
 
+## 🏆 Vakara turnīrs
+
+Visu vakara spēļu kopvērtējums vienā tabulā. Vadītājs atver `/turnirs/host.html` un spiež **Sākt turnīru**; tabula uz TV — `/turnirs/screen.html` (telefonā — `/turnirs/`).
+
+- Katra spēle pēc beigām automātiski pievieno punktus: vietas dod 10 / 7 / 5 / 3, pārējie 1, par katru vakara apbalvojumu +2 (visu var mainīt panelī).
+- Komandu spēlēs punktus par komandas vietu saņem katrs komandas biedrs; Kurmī uzvarētāju puse saņem 1. vietas punktus, zaudētāji — 4. vietas.
+- Spēlētāji tiek sasaistīti pēc vārda. Ja kāds spēlēja ar citu vārdu, panelī tos var apvienot; punktus var arī labot vai izņemt visu spēli.
+- Beigās **Paziņot čempionu** — uz TV pjedestāls, fanfaras un konfeti.
+- Render bezmaksas serveris var pārstartēties — vadītāja pārlūks glabā rezerves kopiju, un panelī parādās poga „Atjaunot”.
+
 ## ✨ Visām spēlēm kopīgs
 
 - **Vakara apbalvojumi** — spēles beigās uz TV (un telefonos) parādās apbalvojumi no spēles statistikas: ātrākā poga, labākais skaidrotājs, precizitāte, atgriešanās no mīnusiem u.c. Katrai spēlei savi.

@@ -121,6 +121,7 @@ socket.on('fx', (f) => {
 });
 
 socket.on('state', (s) => {
+  VK.tourStrip(s.phase === 'end' ? s.tour : null);
   S = s; VK.setTimer(s.timer);
   const ph = s.phase;
   show('lobbyView', ph === 'lobby');

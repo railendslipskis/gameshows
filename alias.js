@@ -12,7 +12,7 @@ const SPECIALS = {
   double: { name: 'Dubulti punkti', desc: 'Katrs uzminētais vārds — +2.', icon: '✖2' },
 };
 
-module.exports = function setupAlias({ ioServer, HOST_PIN }) {
+module.exports = function setupAlias({ ioServer, HOST_PIN, tour }) {
   const room = createRoom(ioServer, '/alias', { HOST_PIN });
   const settings = { roundSeconds: 60, boardSize: 40, skipPenalty: 1, packs: ['viegli', 'videji', 'latvija', 'ballite'], lastWordAll: true, specials: true };
   const G = {
@@ -126,6 +126,15 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
   };
   room.onTeamsChanged = () => { if (G.phase === 'ready' && G.round && !G.round.explainer) G.round.explainer = pickExplainer(active()); };
 
+  // Beigu apbalvojumi + turnīra punkti
+  function endInfo() {
+    if (G.phase !== 'end') return { awards: null, tour: null };
+    const aw = buildAwards(G.stats, AWARD_DEFS);
+    if (!G.tourKey) G.tourKey = Date.now();
+    const groups = tour ? tour.placeByScore(room.teams.map((t) => ({ names: room.members(t.id).map((id) => room.players[id].name), score: t.score + (t.id === G.winner ? 1e6 : 0) }))) : [];
+    return { awards: aw, tour: tour ? tour.report('alias', G.tourKey, { groups, awards: aw }) : null };
+  }
+
   room.snapshot = (forHost) => {
     const R = G.round;
     return {
@@ -148,7 +157,7 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
       },
       moves: G.moves,
       winner: G.winner,
-      awards: G.phase === 'end' ? buildAwards(G.stats, AWARD_DEFS) : null,
+      ...endInfo(),
       timer: room.timer(),
       usedCount: forHost ? G.used.size : undefined,
       poolSize: forHost ? new Set(ALIAS.filter((p) => settings.packs.includes(p.id)).flatMap((p) => p.words)).size : undefined,
@@ -204,7 +213,7 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
       buildDeck(); buildBoard(); // izspēlētos vārdus atceramies starp partijām
       G.pos = Object.fromEntries(room.teams.map((t) => [t.id, 0]));
       for (const t of room.teams) t.score = 0;
-      G.turn = 0; G.rot = {}; G.winner = null; G.moves = null; G.stats = {};
+      G.turn = 0; G.rot = {}; G.winner = null; G.moves = null; G.stats = {}; G.tourKey = Date.now();
       room.locked = true;
       prepareTurn();
     });

@@ -129,6 +129,14 @@
     .disc { width: 150px; height: 150px; }
     .actions .icon { display: none; }
   }
+  .tour { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 18px 20px; border-radius: 22px; margin-bottom: 18px;
+    background: linear-gradient(120deg, color-mix(in srgb, var(--gold), transparent 84%), var(--surface) 55%); border: 1px solid color-mix(in srgb, var(--gold), transparent 60%); animation: fadeUp .5s both; }
+  .tour .ti { font-size: 42px; flex: none; }
+  .tour .tx { flex: 1 1 260px; }
+  .tour h3 { margin: 0 0 4px; font-size: 1.25rem; }
+  .tour p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
+  .tour .live { color: var(--gold); font-weight: 700; }
+  .tour .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
@@ -157,6 +165,11 @@
     </section>
 
     <div class="section-title"><h2>Spēles</h2><span class="muted" style="font-size:.88rem">Visām spēlēm viens vadītāja PIN</span></div>
+    <div class="tour">
+      <div class="ti">🏆</div>
+      <div class="tx"><h3>Vakara turnīrs</h3><p id="tourTxt">Visu vakara spēļu kopvērtējums vienā tabulā — vietas katrā spēlē dod turnīra punktus, beigās paziņo vakara čempionu.</p></div>
+      <div class="acts"><a class="btn main" href="/turnirs/screen.html">Tabula uz TV</a><a class="btn" href="/turnirs/host.html">Vadīt</a></div>
+    </div>
     <div class="grid" id="games"></div>
 
     <footer>Padoms: TV ekrānā vienreiz uzklikšķini, lai atļautu skaņu, un ieslēdz pilnekrānu. Vadītāja PIN nomaina Render iestatījumos (HOST_PIN).</footer>
@@ -229,6 +242,7 @@ async function refresh() {
       const s = st[g.id];
       return `<div class="live-row"><div><b>${esc(g.name)}</b><small>${s.phase === 'lobby' ? 'Gaida spēlētājus' : 'Spēle notiek'} · ${s.players} ${s.players === 1 ? 'spēlētājs' : 'spēlētāji'}</small></div><a class="btn main" href="/${g.id}/">Pievienoties</a></div>`;
     }).join('') : '<div class="live-empty">Šobrīd neviena spēle nenotiek. Kad vadītājs atvērs spēli uz TV, tā parādīsies šeit — un varēsi pievienoties.</div>';
+    if (st.turnirs) { const t = st.turnirs, el = document.getElementById('tourTxt'); if (t.on) el.innerHTML = `<span class="live">● Turnīrs notiek</span> · ${t.games} ${t.games === 1 ? 'spēle' : 'spēles'}${t.leader ? ` · vadībā <b>${esc(t.leader)}</b>` : ''}`; }
     const list = document.getElementById('liveList');
     if (list.dataset.h !== html) { list.innerHTML = html; list.dataset.h = html; }
   } catch (_) {}

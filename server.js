@@ -16,6 +16,8 @@ const server = http.createServer(app);
 const ioServer = new Server(server, { maxHttpBufferSize: 100e6 }); // lieli faili (bildes/audio) no redaktora
 // Katrai spēlei savs Socket.IO kanāls, lai vairākas spēles netraucētu viena otrai
 const io = ioServer.of('/jeopardy');
+// 🏆 Vakara turnīrs (visām spēlēm kopīgs)
+const tour = require('./turnirs')({ ioServer, HOST_PIN });
 
 // Vecās adreses (pirms spēļu izvēles lapas) → jaunās
 for (const f of ['screen.html', 'host.html', 'editor.html']) app.get('/' + f, (req, res) => res.redirect('/jeopardy/' + f));
@@ -288,6 +290,15 @@ function resetRound() {
   Object.assign(state, { current: null, buzzOpen: false, buzzed: null, lockedOut: [], dd: null });
 }
 
+// Beigu apbalvojumi + turnīra punkti
+function endInfo() {
+  if (state.phase !== 'end') return { awards: null, tour: null };
+  const aw = awards();
+  if (!state.tourKey) state.tourKey = Date.now();
+  const groups = tour.placeByScore(state.order.map((id) => ({ names: [state.players[id].name], score: state.players[id].score })));
+  return { awards: aw, tour: tour.report('jeopardy', state.tourKey, { groups, awards: aw }) };
+}
+
 function snapshot(forHost) {
   const cq = currentQuestion();
   const B = state.board;
@@ -302,7 +313,7 @@ function snapshot(forHost) {
     autoOpenAt: autoOpenHandle ? state.autoOpenAt - Date.now() : null,
     phase: state.phase,
     help: state.help,
-    awards: state.phase === 'end' ? awards() : null,
+    ...endInfo(),
     hasFinal: !!B.final,
     maxBoardValue: maxBoardValue(),
     categories: B.categories.map((c) => ({
@@ -460,7 +471,7 @@ io.on('connection', (socket) => {
     });
 
   hostOn('host:start', () => {
-    if (state.phase === 'lobby') state.phase = 'board';
+    if (state.phase === 'lobby') { state.phase = 'board'; state.tourKey = Date.now(); }
   });
 
   hostOn('host:select', ({ c, q }) => {
@@ -652,6 +663,7 @@ io.on('connection', (socket) => {
   });
 
   hostOn('host:resetGame', () => {
+    state.tourKey = null;
     for (const p of Object.values(state.players)) p.score = 0;
     state.stats = {};
     for (const c of state.board.categories) for (const q of c.questions) q.used = false;
@@ -715,13 +727,13 @@ function applyDDWager(n) {
 }
 
 // 🎵 Uzmini dziesmu
-const dziesmas = require('./dziesmas')({ ioServer, HOST_PIN, mediaUrl });
+const dziesmas = require('./dziesmas')({ ioServer, HOST_PIN, tour, mediaUrl });
 // 🗣️ Alias un 🎭 Mēmais šovs
-const alias = require('./alias')({ ioServer, HOST_PIN });
-const memais = require('./memais')({ ioServer, HOST_PIN });
-const tonis = require('./tonis')({ ioServer, HOST_PIN });
+const alias = require('./alias')({ ioServer, HOST_PIN, tour });
+const memais = require('./memais')({ ioServer, HOST_PIN, tour });
+const tonis = require('./tonis')({ ioServer, HOST_PIN, tour });
 // 🕵️ Kurmis
-const kurmis = require('./kurmis')({ ioServer, HOST_PIN });
+const kurmis = require('./kurmis')({ ioServer, HOST_PIN, tour });
 
 // Sākuma lapai: kura spēle notiek un cik tajā spēlētāju (bez personīgas informācijas)
 app.get('/api/status', (req, res) => {
@@ -733,6 +745,7 @@ app.get('/api/status', (req, res) => {
     memais: memais.status(),
     tonis: tonis.status(),
     kurmis: kurmis.status(),
+    turnirs: tour.status(),
   });
 });
 app.get('/vaditajs', (req, res) => res.redirect('/'));
@@ -740,5 +753,5 @@ app.get('/vaditajs/', (req, res) => res.redirect('/'));
 
 server.listen(PORT, () => {
   console.log(`Viktorīna darbojas: http://localhost:${PORT}`);
-  console.log(`  Spēles: /jeopardy/, /dziesmas/, /alias/, /memais/, /tonis/, /kurmis/ (vadītāja PIN: ${HOST_PIN === '1234' ? '1234 — nomaini ar HOST_PIN' : 'iestatīts'})`);
+  console.log(`  Spēles: /jeopardy/, /dziesmas/, /alias/, /memais/, /tonis/, /kurmis/, /turnirs/ (vadītāja PIN: ${HOST_PIN === '1234' ? '1234 — nomaini ar HOST_PIN' : 'iestatīts'})`);
 });

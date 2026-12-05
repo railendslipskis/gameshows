@@ -198,3 +198,13 @@ body.tv .vk-awards-wrap { font-size: 2.1vh; }
 .rules-link { display: block; text-align: center; margin: 14px auto 0; color: var(--muted); font-weight: 600; font-size: .9rem; text-decoration: none; }
 .rules-link:hover { color: var(--gold); }
 .phone-aw { margin-top: 18px; font-size: 14px; color: var(--text); width: 100%; }
+
+/* Turnīra punkti spēles beigās */
+.vk-tour { position: fixed; left: 2vw; top: 2.2vh; z-index: 15; max-width: 34vw; display: none; flex-direction: column; gap: .9vh; padding: 1.3vh 1.6vh; border-radius: 1.4vh;
+  background: color-mix(in srgb, var(--bg, #100a26), transparent 12%); border: 1px solid color-mix(in srgb, var(--gold), transparent 50%); color: var(--text); text-decoration: none;
+  box-shadow: 0 1vh 3vh rgba(0,0,0,.35); backdrop-filter: blur(6px); font-size: 1.7vh; animation: fadeUp .5s 2.6s both; }
+.vk-tour.on { display: flex; }
+.vk-tour b { font: 700 1.5vh var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+.vk-tour span { display: flex; flex-wrap: wrap; gap: .6vh .8vh; }
+.vk-tour i { font-style: normal; font-weight: 700; padding: .4vh 1vh; border-radius: 99px; background: rgba(255,255,255,.07); }
+.vk-tour em { font-style: normal; color: var(--gold); }

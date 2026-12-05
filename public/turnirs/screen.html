@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100a26">
+<title>Vakara turnīrs</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  html, body { height: 100%; }
+  body { margin: 0; overflow: hidden; }
+  .wrap { height: 100vh; display: flex; flex-direction: column; padding: 4vh 5vw 3vh; box-sizing: border-box; gap: 2.4vh; }
+  header { display: flex; align-items: flex-end; justify-content: space-between; gap: 3vw; animation: fadeUp .5s both; }
+  header .eyebrow { font-size: 1.9vh; }
+  header h1 { margin: .4vh 0 0; font-size: 7vh; font-weight: 800; letter-spacing: -.045em; line-height: 1; }
+  header h1 .cup { display: inline-block; animation: cupBob 3s ease-in-out infinite; }
+  @keyframes cupBob { 50% { transform: translateY(-.6vh) rotate(-6deg); } }
+  .played { display: flex; gap: 1vh; flex-wrap: wrap; justify-content: flex-end; max-width: 48vw; }
+  .played span { display: inline-flex; align-items: center; gap: .7vh; padding: .7vh 1.4vh; border-radius: 99px; background: var(--surface); border: 1px solid var(--line); font-weight: 700; font-size: 1.8vh; }
+  .played span.new { border-color: var(--gold); animation: pop .5s both; }
+
+  .table { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: var(--gap, 1.1vh); position: relative; }
+  .row { --h: 7.2vh; height: var(--h); flex: none; display: grid; grid-template-columns: calc(var(--h) * .9) minmax(14vw, 1fr) auto calc(var(--h) * 2.4); align-items: center; gap: 1.6vw;
+    padding: 0 2vw 0 1vw; border-radius: calc(var(--h) * .28); background: var(--surface); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .row .bar { position: absolute; inset: 0 auto 0 0; background: linear-gradient(90deg, color-mix(in srgb, var(--gold), transparent 84%), color-mix(in srgb, var(--gold), transparent 94%)); width: 0; transition: width 1.2s cubic-bezier(.2,.8,.2,1); z-index: 0; }
+  .row > *:not(.bar) { position: relative; z-index: 1; }
+  .row .pl { width: calc(var(--h) * .72); height: calc(var(--h) * .72); border-radius: 50%; display: grid; place-items: center; font: 700 calc(var(--h) * .36) var(--display); background: var(--surface-2); color: var(--muted); }
+  .row.p1 .pl { background: linear-gradient(150deg, #ffe49a, #f2b33d); color: var(--ink); box-shadow: 0 0 2.4vh color-mix(in srgb, var(--gold), transparent 55%); }
+  .row.p2 .pl { background: linear-gradient(150deg, #eef1fb, #aab3c8); color: var(--ink); }
+  .row.p3 .pl { background: linear-gradient(150deg, #f6c39b, #c5834f); color: var(--ink); }
+  .row.p1 { border-color: color-mix(in srgb, var(--gold), transparent 45%); }
+  .row .nm { font-size: calc(var(--h) * .4); font-weight: 800; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .nm small { font-size: .55em; color: var(--gold); margin-left: .6vw; font-weight: 700; }
+  .row .gs { display: flex; gap: .7vh; justify-content: flex-end; flex-wrap: nowrap; }
+  .row .g { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; width: calc(var(--h) * .82); height: calc(var(--h) * .74); border-radius: calc(var(--h) * .18); background: rgba(255,255,255,.05); font-size: calc(var(--h) * .2); line-height: 1.1; }
+  .row .g b { font: 600 calc(var(--h) * .26) var(--display); color: var(--text); }
+  .row .g.w { background: color-mix(in srgb, var(--gold), transparent 82%); }
+  .row .g.none { opacity: .25; }
+  .row .g.fresh { outline: 2px solid var(--gold); animation: pop .5s 1s both; }
+  .row .tot { text-align: right; font: 600 calc(var(--h) * .62) var(--display); color: var(--gold); line-height: 1; }
+  .row .gain { position: absolute; right: calc(var(--h) * 2.7); top: 50%; translate: 0 -50%; font: 600 calc(var(--h) * .34) var(--display); color: var(--green, #5fe08a); opacity: 0; animation: gain 2.8s 1.2s both; }
+  @keyframes gain { 0% { opacity: 0; transform: translateY(1vh); } 15%, 75% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(-1.5vh); } }
+  .row.moving { transition: transform .9s cubic-bezier(.2,.8,.2,1); }
+
+  .empty { flex: 1; display: grid; place-items: center; text-align: center; }
+  .empty .big { font-size: 6vh; font-weight: 800; letter-spacing: -.03em; }
+  .empty p { color: var(--muted); font-size: 2.4vh; max-width: 60vw; line-height: 1.5; margin: 2vh auto 0; }
+  .scheme { display: flex; justify-content: center; gap: 1.2vh; margin-top: 3vh; flex-wrap: wrap; }
+  .scheme span { padding: 1vh 1.8vh; border-radius: 1.4vh; background: var(--surface); border: 1px solid var(--line); font-size: 2vh; font-weight: 700; }
+  .scheme b { color: var(--gold); font-family: var(--display); font-weight: 600; margin-left: .4vw; }
+  footer.foot { display: flex; justify-content: space-between; color: var(--muted); font-size: 1.7vh; font-weight: 600; }
+
+  /* Fināls */
+  #finale { position: fixed; inset: 0; z-index: 20; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 3vh;
+    background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--gold), transparent 82%), transparent 60%), var(--bg, #100a26); }
+  #finale.on { display: flex; }
+  #finale .eyebrow { font-size: 2.4vh; animation: fadeUp .6s .3s both; }
+  #finale .champ { font-size: 13vh; font-weight: 800; letter-spacing: -.05em; line-height: 1; text-align: center; animation: champIn 1s 3s both; }
+  #finale .champ .crown { display: block; font-size: 9vh; animation: cupBob 2.4s 4s ease-in-out infinite; }
+  @keyframes champIn { 0% { opacity: 0; transform: scale(.4); filter: blur(10px); } 60% { transform: scale(1.08); } 100% { opacity: 1; transform: none; filter: none; } }
+  #finale .pts { font: 600 4vh var(--display); color: var(--gold); animation: fadeUp .5s 3.6s both; }
+  .fpod { display: flex; align-items: flex-end; gap: 1.6vw; margin-top: 2vh; }
+  .fpod .st { display: flex; flex-direction: column; align-items: center; gap: .8vh; width: 17vw; }
+  .fpod .st .n { font-size: 3vh; font-weight: 800; text-align: center; }
+  .fpod .st .s { font: 600 3vh var(--display); color: var(--gold); }
+  .fpod .st .blk { width: 100%; border-radius: 1.8vh 1.8vh 0 0; display: grid; place-items: center; font: 600 6vh var(--display); color: var(--ink); transform-origin: bottom; animation: grow .7s both; }
+  .fpod .s1 .blk { height: 22vh; background: linear-gradient(180deg, #ffe49a, #f2b33d); animation-delay: 2.2s; }
+  .fpod .s2 .blk { height: 15vh; background: linear-gradient(180deg, #eef1fb, #aab3c8); animation-delay: 1.4s; }
+  .fpod .s3 .blk { height: 10vh; background: linear-gradient(180deg, #f6c39b, #c5834f); animation-delay: .7s; }
+  .fpod .s1 .n, .fpod .s1 .s { animation: fadeUp .5s 2.8s both; } .fpod .s2 .n, .fpod .s2 .s { animation: fadeUp .5s 2s both; } .fpod .s3 .n, .fpod .s3 .s { animation: fadeUp .5s 1.3s both; }
+  @keyframes grow { from { transform: scaleY(0); } }
+
+  #sound { position: fixed; right: 2vw; bottom: 2vh; z-index: 30; }
+  #sound button { font-size: 1.5vh; padding: .8vh 1.4vh; }
+
+  /* Telefons */
+  @media (max-width: 760px) {
+    body { overflow: auto; }
+    .wrap { height: auto; min-height: 100vh; padding: 22px 14px 30px; gap: 16px; }
+    header { flex-direction: column; align-items: flex-start; gap: 10px; }
+    header h1 { font-size: 34px; }
+    header .eyebrow { font-size: 12px; }
+    .played { justify-content: flex-start; max-width: none; }
+    .played span { font-size: 13px; padding: 5px 10px; }
+    .table { gap: 8px; }
+    .row { --h: 58px !important; grid-template-columns: 42px 1fr 64px; padding: 0 12px 0 8px; }
+    .row .gs { grid-column: 2 / 4; display: none; }
+    .row .nm { font-size: 18px; }
+    .row .tot { font-size: 30px; }
+    .row .gain { right: 76px; font-size: 18px; }
+    .empty .big { font-size: 30px; } .empty p { font-size: 15px; max-width: none; }
+    .scheme span { font-size: 13px; }
+    footer.foot { font-size: 12px; flex-direction: column; gap: 4px; }
+    #finale .champ { font-size: 56px; } #finale .champ .crown { font-size: 48px; } #finale .pts { font-size: 22px; }
+    .fpod .st { width: 28vw; } .fpod .st .n { font-size: 15px; } .fpod .st .s { font-size: 16px; }
+    #sound { display: none; }
+  }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div><div class="eyebrow">Visu vakara spēļu kopvērtējums</div><h1><span class="cup">🏆</span> <span id="title">Vakara turnīrs</span></h1></div>
+      <div class="played" id="played"></div>
+    </header>
+    <div class="table" id="table"></div>
+    <footer class="foot"><span id="scheme"></span></footer>
+  </div>
+  <div id="finale"></div>
+  <div id="sound"><button id="soundBtn" class="need">Ieslēgt skaņu</button></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = VK.esc;
+const socket = io('/turnirs');
+socket.on('connect', () => socket.emit('screen:join'));
+$('soundBtn').onclick = () => { VK.unlockAudio(); $('soundBtn').classList.remove('need'); $('soundBtn').textContent = 'Skaņa ieslēgta'; };
+
+let S = null, prevResults = null, prevFinale = false;
+const isPhone = () => matchMedia('(max-width: 760px)').matches;
+const placeTxt = (n) => n + '.';
+
+socket.on('state', (s) => {
+  const newIds = prevResults ? s.results.filter((r) => !prevResults.includes(r.id)).map((r) => r.id) : [];
+  S = s;
+  $('title').textContent = s.title;
+  document.title = s.title;
+  $('played').innerHTML = s.results.map((r) => { const g = s.games[r.game]; return `<span class="${newIds.includes(r.id) ? 'new' : ''}">${g.icon} ${esc(g.name)}</span>`; }).join('');
+  $('scheme').textContent = `Punkti: ${s.places.map((p, i) => `${i + 1}. vieta ${p}`).join(' · ')} · pārējie ${s.rest}${s.awardPts ? ` · apbalvojums +${s.awardPts}` : ''}`;
+  renderTable(s, newIds);
+  renderFinale(s);
+  if (newIds.length) VK.play('correct');
+  prevResults = s.results.map((r) => r.id);
+});
+
+function renderTable(s, newIds) {
+  const el = $('table');
+  if (!s.on || !s.standings.length) {
+    el.innerHTML = `<div class="empty"><div>
+      <div class="big">${s.on ? 'Turnīrs ir sācies!' : 'Turnīrs vēl nav sācies'}</div>
+      <p>${s.on ? 'Spēlējiet jebkuru spēli — kad tā beigsies, rezultāti automātiski nonāks šeit. Spēlētāji tiek sasaistīti pēc vārda, tāpēc visās spēlēs izmantojiet vienu un to pašu vārdu.' : 'Vadītājs turnīru ieslēdz panelī <b>/turnirs/host.html</b>. Pēc tam katra nospēlētā spēle pievieno punktus kopējā tabulā.'}</p>
+      <div class="scheme">${s.places.map((p, i) => `<span>${i + 1}. vieta<b>${p}</b></span>`).join('')}<span>Pārējie<b>${s.rest}</b></span>${s.awardPts ? `<span>Apbalvojums<b>+${s.awardPts}</b></span>` : ''}</div>
+    </div></div>`;
+    return;
+  }
+  // FLIP: atceramies vecās pozīcijas, lai rindas pārvietotos animēti
+  const before = {}; el.querySelectorAll('.row').forEach((r) => { before[r.dataset.k] = r.getBoundingClientRect().top; });
+  const list = s.standings, max = Math.max(1, list[0].total);
+  const n = list.length, h = Math.max(4.2, Math.min(7.2, 74 / n - 1.1));
+  el.style.setProperty('--gap', Math.min(1.1, h * .15) + 'vh');
+  const freshRes = s.results.filter((r) => newIds.includes(r.id));
+  el.innerHTML = list.map((p) => {
+    const gained = freshRes.reduce((a, r) => a + (p.games[r.id]?.pts || 0), 0);
+    const gs = s.results.map((r) => { const x = p.games[r.id], g = s.games[r.game]; return x ? `<span class="g ${x.place === 1 ? 'w' : ''} ${newIds.includes(r.id) ? 'fresh' : ''}" title="${esc(g.name)}">${g.icon}<b>${x.pts}</b></span>` : `<span class="g none">${g.icon}<b>–</b></span>`; }).join('');
+    return `<div class="row p${p.place}" data-k="${esc(p.key)}" style="--h:${h}vh"><div class="bar" data-w="${Math.max(2, p.total / max * 100)}"></div>
+      <div class="pl">${placeTxt(p.place)}</div>
+      <div class="nm">${esc(p.name)}${p.wins ? `<small>${'★'.repeat(Math.min(p.wins, 5))}</small>` : ''}</div>
+      <div class="gs">${gs}</div>
+      <div class="tot">${p.total}</div>${gained ? `<div class="gain">+${gained}</div>` : ''}</div>`;
+  }).join('');
+  el.querySelectorAll('.row').forEach((r) => {
+    const t = before[r.dataset.k];
+    if (t != null) { const d = t - r.getBoundingClientRect().top; if (d) { r.style.transform = `translateY(${d}px)`; requestAnimationFrame(() => { r.classList.add('moving'); r.style.transform = ''; }); } }
+    const bar = r.querySelector('.bar');
+    // Josla: ja rinda jau bija, sāk no iepriekšējā platuma
+    bar.style.width = (before[r.dataset.k] != null && bars[r.dataset.k] != null ? bars[r.dataset.k] : 0) + '%';
+    requestAnimationFrame(() => requestAnimationFrame(() => { bar.style.width = bar.dataset.w + '%'; bars[r.dataset.k] = bar.dataset.w; }));
+  });
+}
+const bars = {};
+
+function renderFinale(s) {
+  const el = $('finale');
+  const on = s.finale && s.on && s.standings.length > 0;
+  el.classList.toggle('on', on);
+  if (on && !prevFinale) {
+    const L = s.standings, champs = L.filter((p) => p.place === 1);
+    const top = [L.find((p, i) => i === 1), L[0], L[2]];
+    const st = (p, k) => p ? `<div class="st s${k}"><div class="n">${esc(p.name)}</div><div class="s">${p.total}</div><div class="blk">${k}</div></div>` : '';
+    el.innerHTML = `<div class="eyebrow">${esc(s.title)} · ${s.results.length} ${s.results.length === 1 ? 'spēle' : 'spēles'}</div>
+      <div class="champ"><span class="crown">👑</span>${champs.map((p) => esc(p.name)).join(' & ')}</div>
+      <div class="pts">${champs.length > 1 ? 'Vakara čempioni' : 'Vakara čempions'} · ${L[0].total} punkti</div>
+      <div class="fpod">${st(top[0], 2)}${st(top[1], 1)}${st(top[2], 3)}</div>`;
+    setTimeout(() => VK.play('fanfare'), 2800);
+    setTimeout(() => VK.confetti(260), 3100);
+    setTimeout(() => VK.confetti(160), 5200);
+  }
+  prevFinale = on;
+}
+</script>
+</body>
+</html>

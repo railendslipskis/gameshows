@@ -260,6 +260,7 @@ function voteOverlay(s) {
 const PHASE_ICON = { nominate: 'seal', vote: 'dossier', voted: 'dossier', legislate1: 'dossier', legislate2: 'dossier', veto: 'veto', enacted: 'protocol', failed: 'crisis', power: null };
 let lastPhase = null;
 socket.on('state', (s) => {
+  VK.tourStrip(s.phase === 'end' ? s.tour : null);
   S = s;
   const ph = s.phase, help = s.settings.help;
   show('lobbyView', ph === 'lobby'); show('rolesView', ph === 'roles'); show('gameView', !['lobby', 'roles', 'end'].includes(ph)); show('endView', ph === 'end');
