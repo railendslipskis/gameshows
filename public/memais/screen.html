@@ -61,6 +61,7 @@
       <div class="eyebrow-tv">Spēle beigusies</div>
       <h2 id="endTitle"></h2>
       <div class="podium" id="podium"></div>
+      <div class="end-awards" id="endAwards"></div>
     </div>
   </main>
   <footer id="teams"></footer>
@@ -135,8 +136,18 @@ socket.on('state', (s) => {
     const top = [...s.teams].sort((a, b) => b.score - a.score).slice(0, 3);
     $('endTitle').innerHTML = `Uzvar <span style="color:${team(s.winner)?.color}">${esc(team(s.winner)?.name || '')}</span>`;
     $('podium').innerHTML = [[top[1], 2], [top[0], 1], [top[2], 3]].filter(([t]) => t).map(([t, n]) => `<div class="step p${n}" style="--c:${t.color}"><div class="nm">${esc(t.name)}</div><div class="scv">${t.score}</div><div class="blk">${n}</div></div>`).join('');
+    $('endAwards').innerHTML = VK.awardsHtml(s.awards, { delay: 3.2 });
+    $('endView').classList.toggle('has-aw', !!(s.awards && s.awards.length));
     setTimeout(() => VK.confetti(160), 2200);
   }
+  { const three = s.settings.mode === 'three', duel = s.settings.mode === 'duel';
+    VK.help({
+      lobby: 'Pievienojies ar telefonu (QR kods) un izvēlies komandu. ' + esc(mode.desc),
+      ready: duel ? 'Abi aktieri rāda <b>vienu un to pašu</b> vārdu vienlaikus. Punktu saņem komanda, kas uzmin pirmā.' : three ? `<b>${esc(s.stages[s.stage].name)}:</b> ${esc(s.stages[s.stage].rule)} Vārdi kaudzē ir tie paši visos trīs raundos.` : 'Aktieris telefonā redz vārdu un spiež „Sākt”. Rādīt drīkst tikai ar žestiem un mīmiku — bez vārdiem un skaņām.',
+      stage: 'Kaudze ir tukša — sākas nākamais raunds ar tiem pašiem vārdiem, bet stingrākiem noteikumiem.',
+      round: three ? esc(s.stages[s.stage].rule) : 'Uz TV redzama kategorija un grūtība (punkti 1–3). Aizliegts runāt, čukstēt un rādīt burtus.',
+      review: 'Vadītājs pārbauda uzminētos vārdus un apstiprina punktus.',
+    }[ph], s.help); }
   $('teams').innerHTML = ph === 'lobby' ? '' : Party.scoreboard(s, { activeId: R && !['end'].includes(ph) ? R.teamId : null });
   prevPhase = ph;
 });

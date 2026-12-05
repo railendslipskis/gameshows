@@ -56,3 +56,6 @@ tr { animation: fadeUp .25s both; }
 @keyframes toastIn { from { transform: translate(-50%, 16px); opacity: 0; } }
 .progress { height: 6px; background: rgba(255,255,255,.08); border-radius: 999px; overflow: hidden; margin-top: 10px; }
 .progress div { height: 100%; background: var(--green); width: 0; transition: width .2s; }
+
+.links .helpchk, .helpchk { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; font-weight: 600; cursor: pointer; margin: 0; font-size: inherit; color: var(--text); text-transform: none; letter-spacing: 0; }
+.helpchk input { width: 18px; height: 18px; margin: 0; }

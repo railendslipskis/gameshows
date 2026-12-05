@@ -1,5 +1,6 @@
 // 🎭 Mēmais šovs — aktieris telefonā redz vārdu un rāda to bez vārdiem.
 // Režīmi: classic (klasiskais), three (trīs raundi ar vienu vārdu kaudzi), duel (divi aktieri vienlaikus).
+const { buildAwards } = require('./awards');
 const { createRoom, shuffle } = require('./party');
 const { MEM } = require('./words');
 
@@ -17,7 +18,21 @@ const STAGES = [
 module.exports = function setupMemais({ ioServer, HOST_PIN }) {
   const room = createRoom(ioServer, '/memais', { HOST_PIN });
   const settings = { mode: 'classic', roundSeconds: 60, roundsPerTeam: 3, threeWords: 30, packs: MEM.map((p) => p.id) };
-  const G = { phase: 'lobby', turn: 0, rot: {}, pool: [], deck: [], pile: [], stage: 0, round: null, winner: null, used: new Set() };
+  const G = { phase: 'lobby', turn: 0, rot: {}, pool: [], deck: [], pile: [], stage: 0, round: null, winner: null, used: new Set(), stats: {} };
+  function statOf(id) { const p = room.players[id]; if (!p) return null; return (G.stats[id] = G.stats[id] || { name: p.name, words: 0, rounds: 0, best: 0, skips: 0, secs: 0 }); }
+  function recordTurn(actorId, ok, skips, seconds) {
+    const s = statOf(actorId); if (!s) return;
+    s.words += ok; s.rounds++; s.best = Math.max(s.best, ok); s.skips += skips; s.secs += seconds;
+  }
+  const pct = (s) => (s.words + s.skips >= 5 ? Math.round((100 * s.words) / (s.words + s.skips)) : null);
+  const AWARD_DEFS = [
+    { icon: '🎭', title: 'Mīmikas meistars', get: (s) => s.words, fmt: (v) => v + ' parādīti vārdi' },
+    { icon: '⚡', title: 'Rekordkārta', get: (s) => s.best, min: 3, fmt: (v) => v + ' vārdi vienā kārtā' },
+    { icon: '🏎️', title: 'Zibens žesti', get: (s) => (s.secs ? Math.round((s.words * 60) / s.secs * 10) / 10 : null), min: 1, fmt: (v) => String(v).replace('.', ',') + ' vārdi minūtē' },
+    { icon: '🎯', title: 'Bez kļūdām', get: pct, min: 50, fmt: (v) => v + '% bez izlaišanas' },
+    { icon: '🙈', title: 'Kautrīgākais aktieris', get: (s) => s.skips, min: 3, fmt: (v) => v + ' izlaisti vārdi' },
+  ];
+
   // phase: lobby | ready | round | review | stage (trīs raundu starpbrīdis) | end
 
   const teamAt = (i) => room.teams[((i % room.teams.length) + room.teams.length) % room.teams.length];
@@ -58,11 +73,12 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
     if (G.phase !== 'ready') return;
     G.round.word = draw();
     if (!G.round.word) return;
-    G.phase = 'round';
+    G.phase = 'round'; G.round.t0 = Date.now();
     room.startTimer(G.round.seconds, timeUp);
     room.fx('start');
   }
   function timeUp() {
+    G.round.t1 = Date.now();
     room.fx('timeup');
     // trīs raundos neizmantotais vārds atgriežas kaudzē
     if (settings.mode === 'three' && G.round.word) G.pile.unshift(G.round.word);
@@ -72,6 +88,9 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
   function pts(e) { return e.ok ? (settings.mode === 'three' ? 1 : e.level) : 0; }
   function confirmReview() {
     for (const e of G.round.words) if (e.ok) { const t = room.team(e.team); if (t) t.score += pts(e); }
+    { const R = G.round, used = Math.min(R.seconds, Math.round(((R.t1 || Date.now()) - (R.t0 || Date.now())) / 1000));
+      recordTurn(R.actor, R.words.filter((e) => e.ok && e.team === R.teamId).length, R.words.filter((e) => !e.ok).length, Math.max(5, used));
+      if (R.vsActor) recordTurn(R.vsActor, R.words.filter((e) => e.ok && e.team === R.vsTeamId).length, 0, Math.max(5, used)); }
     G.round.applied = true;
     G.turn++;
     if (settings.mode === 'three') {
@@ -112,6 +131,7 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
         words: forHost || G.phase === 'review' ? R.words : null,
       },
       winner: G.winner,
+      awards: G.phase === 'end' ? buildAwards(G.stats, AWARD_DEFS) : null,
       timer: room.timer(),
       usedCount: forHost ? G.used.size : undefined,
       lastUsed: forHost ? [...G.used].slice(-60) : undefined,
@@ -142,7 +162,7 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
       room.fx('ok', { teamId: team });
       G.round.word = draw();
       if (!G.round.word) { // trīs raundos kaudze iztukšota
-        room.clearTimer(); G.phase = 'review';
+        room.clearTimer(); G.phase = 'review'; G.round.t1 = Date.now();
       }
     });
     act('mem:skip', () => {
@@ -162,6 +182,7 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
       if (Array.isArray(s.packs)) settings.packs = s.packs.filter((id) => MEM.some((p) => p.id === id));
     });
     hostOn('host:start', () => {
+      G.stats = {};
       if (!settings.packs.length) settings.packs = MEM.map((p) => p.id);
       buildPool();
       for (const t of room.teams) t.score = 0;

@@ -15,6 +15,7 @@
     <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off" autofocus>
     <button class="gold">Tālāk</button>
     <div id="err"></div>
+    <a class="rules-link" href="/noteikumi.html?spele=alias" target="_blank">📖 Spēles noteikumi</a>
   </form>
   <div id="pick" class="center-box hidden">
     <div class="eyebrow">Gandrīz gatavs</div>
@@ -26,6 +27,7 @@
     <div id="status"></div>
     <div class="stage" id="stage"></div>
     <div id="lb"></div>
+    <a class="rules-link" href="/noteikumi.html?spele=alias" target="_blank">📖 Spēles noteikumi</a>
     <button class="link" id="changeTeam">Mainīt komandu</button>
   </div>
 
@@ -41,14 +43,14 @@ const emit = (e, d) => { ph.socket.emit(e, d); navigator.vibrate?.(30); };
 const SP = (S, id) => id && S.specials[id];
 const P_role = () => ph.st.P?.role;
 
-function render(S, P, team) {
+function render(S, P, team, me) {
   const R = S.round, ph_ = S.phase;
   const tName = (id) => S.teams.find((t) => t.id === id)?.name || '';
   const sp = R && SP(S, R.special);
   let key = ph_, html = '', st = '';
 
   if (ph_ === 'lobby') st = 'Gaidām, kad vadītājs sāks spēli…';
-  else if (ph_ === 'end') { st = 'Spēle beigusies!'; html = `<div class="biglabel">${S.winner === team.id ? 'Jūs uzvarējāt!' : 'Uzvarēja ' + esc(tName(S.winner))}</div>`; key += S.winner; }
+  else if (ph_ === 'end') { st = 'Spēle beigusies!'; html = `<div class="biglabel">${S.winner === team.id ? 'Jūs uzvarējāt!' : 'Uzvarēja ' + esc(tName(S.winner))}</div>` + (S.awards && S.awards.length ? `<div class="phone-aw">${VK.awardsHtml(S.awards, { me: me && me.id, delay: 0.4 })}</div>` : ''); key += S.winner; }
   else if (ph_ === 'ready') {
     if (P.role === 'explainer') {
       key = 'ready-me' + R.special;

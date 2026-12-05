@@ -107,3 +107,9 @@ body.tv { display: flex; flex-direction: column; height: 100vh; padding: 2.2vh 2
 .wordlist .ok { background: rgba(52,211,153,.15); border-color: rgba(52,211,153,.45); color: #a7f3d0; }
 .wordlist .no { background: rgba(248,113,113,.12); border-color: rgba(248,113,113,.4); color: #fca5a5; text-decoration: line-through; }
 .wordlist .nil { color: var(--muted); }
+
+/* Beigu ekrāns ar apbalvojumiem: kompaktāks pjedestāls */
+.has-aw { gap: 2.4vh !important; }
+.has-aw .step.p1 .blk { height: 19vh; } .has-aw .step.p2 .blk { height: 13vh; } .has-aw .step.p3 .blk { height: 8vh; }
+.has-aw .bigtitle { font-size: 7vh; }
+.end-awards { width: 86vw; }

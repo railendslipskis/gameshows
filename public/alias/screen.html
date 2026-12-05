@@ -91,6 +91,7 @@
       <div class="eyebrow-tv">Spēle beigusies</div>
       <div class="bigtitle" id="endTitle"></div>
       <div class="podium" id="podium"></div>
+      <div class="end-awards" id="endAwards"></div>
     </div>
   </main>
   <footer id="teams"></footer>
@@ -156,8 +157,19 @@ socket.on('state', (s) => {
     const top = [...s.teams].sort((a, b) => b.score - a.score).slice(0, 3);
     $('endTitle').innerHTML = `Uzvar <span style="color:${team(s.winner)?.color}">${esc(team(s.winner)?.name || '')}</span>`;
     $('podium').innerHTML = [[top[1], 2], [top[0], 1], [top[2], 3]].filter(([t]) => t).map(([t, n]) => `<div class="step p${n}" style="--c:${t.color}"><div class="nm">${esc(t.name)}</div><div class="scv">${t.score}</div><div class="blk">${n}</div></div>`).join('');
+    $('endAwards').innerHTML = VK.awardsHtml(s.awards, { delay: 3.2 });
+    $('endView').classList.toggle('has-aw', !!(s.awards && s.awards.length));
     setTimeout(() => VK.confetti(160), 2200);
   }
+  { const sp = R && R.special && s.specials[R.special];
+    VK.help({
+      lobby: 'Pievienojies ar telefonu (QR kods) un izvēlies komandu. Kad visi gatavi, vadītājs sāk spēli.',
+      ready: `Tagad skaidro <b>${esc(R?.explainerName || '—')}</b>. Kad gatavs, viņš spiež „Sākt” telefonā — tad sāk skrieties laiks.${sp ? ` Īpašais lauciņš: <b>${esc(sp.name)}</b> — ${esc(sp.desc)}` : ''}`,
+      round: `Skaidro vārdus, nesakot pašu vārdu, tā daļas vai tulkojumu. Grūtu vārdu var izlaist${s.settings.skipPenalty ? ' (−1)' : ''}.${sp ? ` <b>${esc(sp.name)}:</b> ${esc(sp.desc)}` : ''}`,
+      last: 'Laiks beidzies! Pēdējo vārdu drīkst minēt <b>visas</b> komandas — punktu saņem tā, kas uzmin pirmā.',
+      review: `Vadītājs pārbauda vārdus: +1 par uzminēto${s.settings.skipPenalty ? ', −1 par izlaisto' : ''}. Tad figūriņa pavirzīsies.`,
+      move: 'Figūriņas virzās pa laukumu. Krāsainie lauciņi ar ikonām ir īpašie — tie maina nākamās kārtas noteikumus.',
+    }[ph], s.help); }
   $('teams').innerHTML = Party.scoreboard(s, { activeId: s.turnTeam, extra: (t) => `${s.pos[t.id] || 0}<span style="font-size:.5em;color:var(--muted)">/${s.settings.boardSize}</span>` });
   if (ph === 'lobby') $('teams').innerHTML = '';
   prevPhase = ph;

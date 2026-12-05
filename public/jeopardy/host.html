@@ -64,7 +64,7 @@
       <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
         <div id="links" class="links">
           <a href="/">← Visas spēles</a>
-          <a href="/jeopardy/screen.html" target="_blank">TV ekrāns ↗</a>
+          <a href="/jeopardy/screen.html" target="_blank">TV ekrāns ↗</a><a href="/noteikumi.html?spele=jeopardy" target="_blank">Noteikumi ↗</a><label class="helpchk" title="Uz TV ekrāna augšējā kreisajā stūrī rāda īsu paskaidrojumu, kas notiek un kas jādara"><input type="checkbox" id="helpChk"> Palīdzība uz TV</label>
           <span>Spēlētāji: <a href="/jeopardy/" target="_blank" id="playerUrl"></a></span>
           <a href="/jeopardy/editor.html" target="_blank">Jautājumu redaktors ↗</a>
         </div>
@@ -238,6 +238,7 @@ socket.on('fx', (f) => {
 const pname = (id) => S.players.find((p) => p.id === id)?.name || '?';
 
 socket.on('state', (s) => {
+  { const hc = document.getElementById('helpChk'); if (hc) hc.checked = !!s.help; }
   S = s;
   VK.setTimer(s.timer);
   VK.applyTheme(s.theme);
@@ -357,6 +358,7 @@ function renderPlayers() {
   $('finTimer').textContent = txt;
   requestAnimationFrame(tick);
 })();
+document.getElementById('helpChk').onchange = (e) => emit('host:help', e.target.checked);
 </script>
 </body>
 </html>

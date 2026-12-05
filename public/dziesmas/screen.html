@@ -91,6 +91,8 @@
 
   /* Beigas */
   #end { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
+  #end.has-aw { gap: 2.4vh; } #end.has-aw .big { font-size: 7vh !important; }
+  #end.has-aw .step.p1 .blk { height: 19vh; } #end.has-aw .step.p2 .blk { height: 13vh; } #end.has-aw .step.p3 .blk { height: 8vh; }
   .podium { display: flex; align-items: flex-end; gap: 1.6vw; }
   .step { display: flex; flex-direction: column; align-items: center; gap: 1vh; width: 18vw; }
   .step .nm { font-size: 3.4vh; font-weight: 800; color: var(--c); }
@@ -137,6 +139,7 @@
     <div id="end" class="view hidden">
       <div class="eyebrow" style="font-size:2vh">Spēle beigusies</div><div class="big" style="font-size:9vh">Uzvarētāji</div>
       <div class="podium" id="podium"></div>
+      <div id="endAwards" style="width:86vw;font-size:2.1vh"></div>
     </div>
   </main>
   <footer id="teams"></footer>
@@ -323,6 +326,11 @@ socket.on('state', (s) => {
   $('lobbyTitle').textContent = s.title;
   $('rn').textContent = s.round && ph !== 'end' ? `Dziesma ${s.roundNo} / ${s.totalRounds}` : '';
   show('lobby', ph === 'lobby'); show('round', ph === 'round' || ph === 'reveal'); show('end', ph === 'end');
+  VK.help({
+    lobby: 'Noskenē QR kodu, ievadi vārdu un izvēlies komandu. Kad visi klāt, vadītājs sāk spēli.',
+    round: 'Klausies fragmentu un spied pogu, ja zini! Nosaukums dod pilnus punktus, izpildītājs — pusi. Jo īsāks fragments, jo vairāk punktu.',
+    reveal: 'Pareizā atbilde. Nākamā dziesma sāksies, kad vadītājs būs gatavs.',
+  }[ph], s.help);
   Music.settings({ on: true, volume: 0.45 });
   Music.setMood(ph === 'lobby' ? 'lobby' : ph === 'end' ? 'end' : null);
   if (ph === 'lobby') renderLobby();
@@ -418,6 +426,8 @@ function renderEnd() {
   const top = [...S.teams].sort((a, b) => b.score - a.score).slice(0, 3);
   const order = [[top[1], 2], [top[0], 1], [top[2], 3]].filter(([t]) => t);
   $('podium').innerHTML = order.map(([t, n]) => `<div class="step p${n}" style="--c:${t.color}"><div class="nm">${esc(t.name)}</div><div class="scv">${t.score}</div><div class="blk">${n}</div></div>`).join('');
+  $('endAwards').innerHTML = VK.awardsHtml(S.awards, { delay: 3 });
+  $('end').classList.toggle('has-aw', !!(S.awards && S.awards.length));
   setTimeout(() => VK.confetti(200), 2200);
 }
 

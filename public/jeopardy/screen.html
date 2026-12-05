@@ -59,6 +59,8 @@
 
   /* Beigas */
   #end { gap: 4vh; }
+  #end.has-aw { gap: 2.4vh; } #end.has-aw .big { font-size: 7vh !important; }
+  #end.has-aw .step.p1 .blk { height: 19vh; } #end.has-aw .step.p2 .blk { height: 13vh; } #end.has-aw .step.p3 .blk { height: 8vh; }
   .podium { display: flex; align-items: flex-end; gap: 1.6vw; }
   .step { display: flex; flex-direction: column; align-items: center; gap: 1vh; width: 18vw; }
   .step .nm { font-size: 3.6vh; font-weight: 800; text-align: center; }
@@ -118,6 +120,7 @@
     <div id="end" class="view center hidden">
       <div class="eyebrow" style="font-size:2vh">Spēle beigusies</div><div class="big" style="font-size:9vh">Apsveicam!</div>
       <div class="podium" id="podium"></div>
+      <div id="endAwards" style="width:86vw;font-size:2.1vh"></div>
     </div>
   </main>
   <footer class="scores" id="scores"></footer>
@@ -195,6 +198,16 @@ socket.on('state', (s) => {
   show('dd', ph === 'dd_wager');
   show('final', ph.startsWith('final_'));
   show('end', ph === 'end');
+  VK.help({
+    lobby: 'Noskenē QR kodu un ievadi vārdu. Kad visi klāt, vadītājs sāk spēli.',
+    board: 'Spēlētājs ar kontroli izvēlas kategoriju un vērtību. Jo lielāka vērtība, jo grūtāks jautājums.',
+    dd_wager: 'Divkāršā likme! Atbild tikai izvēlētājs — vispirms viņš telefonā liek likmi.',
+    question: 'Gaidi, kad atveras poga, tad spied! Pareizi → +vērtība, nepareizi → −vērtība.',
+    reveal: 'Pareizā atbilde. Kontrole pāriet pie pēdējā pareizi atbildējušā.',
+    final_wager: 'Fināls: redzama tikai kategorija. Katrs slepeni telefonā liek likmi.',
+    final_q: 'Ieraksti atbildi telefonā, kamēr skrien laiks.',
+    final_judge: 'Vadītājs pārbauda atbildes: pareizi → +likme, nepareizi → −likme.',
+  }[ph], s.help);
 
   const names = s.players.map((p) => p.name).join('|');
   if (names !== lastNames) {
@@ -311,6 +324,8 @@ function renderEnd() {
   const order = [[top[1], 2], [top[0], 1], [top[2], 3]].filter(([p]) => p);
   $('podium').innerHTML = order.map(([p, n]) => `
     <div class="step p${n}"><div class="nm">${esc(p.name)}</div><div class="sc">${p.score}</div><div class="blk">${n}</div></div>`).join('');
+  $('endAwards').innerHTML = VK.awardsHtml(S.awards, { delay: 3 });
+  $('end').classList.toggle('has-aw', !!(S.awards && S.awards.length));
   setTimeout(() => VK.confetti(200), 2200);
 }
 

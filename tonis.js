@@ -4,6 +4,7 @@
 // Krāsu atmiņa: krāsa uz mirkli parādās uz TV, katrs to atjauno telefonā — punkti pēc sakritības %.
 const { createRoom, shuffle, str } = require('./party');
 const Pal = require('./public/tonis/palette.js');
+const { buildAwards } = require('./awards');
 
 const EMOJI = ['🦊', '🐸', '🐼', '🐙', '🦄', '🐝', '🐧', '🦁', '🐳', '🍄', '🌵', '🍕', '🐢', '🦉', '🐞', '🦩', '🐯', '🍉', '🚀', '👾', '🐨', '🦔', '🌻', '🍒'];
 const MODES = {
@@ -33,7 +34,14 @@ function checkClue(text, maxWords, ban) {
 module.exports = function setupTonis({ ioServer, HOST_PIN }) {
   const room = createRoom(ioServer, '/tonis', { HOST_PIN, teams: [] });
   const settings = { mode: 'classic', cluesEach: 1, memoryRounds: 6, guessSeconds: 45, showSeconds: 4, pickSeconds: 30, banColors: true, ideas: true };
-  const G = { phase: 'lobby', plan: [], idx: 0, round: null, history: [], winner: null, notice: '' };
+  const G = { phase: 'lobby', plan: [], idx: 0, round: null, history: [], winner: null, notice: '', stats: {} };
+  const stat = (id) => (P(id) ? (G.stats[id] = G.stats[id] || { name: P(id).name, exact: 0, near: 0, pins: 0, given: 0, giverRounds: 0, mem: null }) : null);
+  const AWARD_DEFS = [
+    { icon: '🎯', title: 'Snaipers', get: (s) => s.exact, fmt: (v) => v + '× tieši mērķī' },
+    { icon: '🗣️', title: 'Mājienu meistars', get: (s) => (s.giverRounds ? s.given : null), fmt: (v) => v + ' žetoni rāmī pēc tā mājieniem' },
+    { icon: '🧠', title: 'Fotogrāfiskā atmiņa', get: (s) => s.mem, min: 60, fmt: (v) => v + '% sakritība' },
+    { icon: '🧲', title: 'Vienmēr tuvumā', get: (s) => (s.pins >= 4 ? Math.round((100 * s.near) / s.pins) : null), min: 40, fmt: (v) => v + '% žetonu blakus mērķim' },
+  ];
   // phase: lobby | pick | guess1 | clue2 | guess2 | reveal | mshow | mpick | mreveal | end
 
   const P = (id) => room.players[id];
@@ -119,9 +127,10 @@ module.exports = function setupTonis({ ioServer, HOST_PIN }) {
       const pts = pins.reduce((s, x) => s + x.pts, 0);
       giverPts += pins.filter((x) => Pal.dist(x.cell, t) <= 1).length;
       P(id).score += pts;
+      { const st = stat(id); if (st) for (const x of pins) { st.pins++; if (x.pts === 3) st.exact++; if (x.pts >= 2) st.near++; } }
       results.push({ pid: id, pts, pins });
     }
-    if (P(R.giver)) P(R.giver).score += giverPts;
+    if (P(R.giver)) { P(R.giver).score += giverPts; const st = stat(R.giver); st.given += giverPts; st.giverRounds++; }
     R.results = { list: results.sort((a, b) => b.pts - a.pts), giverPts };
     G.history.push({ kind: 'classic', hex: Pal.cells[t].hex, name: Pal.cellName(t), label: Pal.label(t), clues: R.clues, by: P(R.giver)?.name || '' });
     G.phase = 'reveal';
@@ -136,6 +145,7 @@ module.exports = function setupTonis({ ioServer, HOST_PIN }) {
       const c = Pal.freeColor(pick);
       const pct = Pal.match(c.lab, R.mtarget.lab), pts = Pal.matchPoints(pct);
       P(id).score += pts;
+      { const st = stat(id); if (st) st.mem = Math.max(st.mem ?? 0, pct); }
       results.push({ pid: id, hex: c.hex, pct, pts });
     }
     R.results = { list: results.sort((a, b) => b.pct - a.pct) };
@@ -187,7 +197,7 @@ module.exports = function setupTonis({ ioServer, HOST_PIN }) {
     return {
       phase: ph, settings, modes: MODES, notice: forHost ? G.notice : undefined,
       players: room.order.map(pub),
-      round, history: G.history, winner: G.winner,
+      round, history: G.history, winner: G.winner, awards: G.phase === 'end' ? buildAwards(G.stats, AWARD_DEFS) : null,
       timer: room.timer(),
     };
   };
@@ -275,7 +285,7 @@ module.exports = function setupTonis({ ioServer, HOST_PIN }) {
       if (settings.mode !== 'memory' && connected().length < 2) { G.notice = 'Klasiskajam režīmam vajag vismaz 2 spēlētājus.'; return; }
       if (!connected().length) { G.notice = 'Vēl neviens nav pievienojies.'; return; }
       for (const id of room.order) P(id).score = 0;
-      Object.assign(G, { plan: buildPlan(), idx: 0, history: [], winner: null });
+      Object.assign(G, { plan: buildPlan(), idx: 0, history: [], winner: null, stats: {} });
       room.locked = true;
       startRound();
     });

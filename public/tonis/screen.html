@@ -169,6 +169,10 @@
   .gal i { width: 100%; height: 7vh; border-radius: 1.6vh; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
   .gal b { font-size: 2vh; text-align: center; line-height: 1.2; }
   .gal small { font-size: 1.6vh; color: var(--muted); text-align: center; }
+  .swap { position: relative; width: 92vw; height: 27vh; }
+  .swap .pane { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 1.4vh; opacity: 0; transform: translateY(2vh); transition: opacity .7s, transform .7s; pointer-events: none; }
+  .swap .pane.on { opacity: 1; transform: none; }
+  .swap .vk-awards-wrap { font-size: 1.9vh; }
   .eyebrow-tv { font: 700 2vh/1 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
 </style>
 </head>
@@ -310,6 +314,18 @@ socket.on('state', (s) => {
   if (classic) renderClassic(s);
   if (mem) renderMemory(s);
   if (ph === 'end') renderEnd(s);
+  { const g = R && R.giver && s.players.find((p) => p.id === R.giver);
+    VK.help({
+      lobby: 'Pievienojies ar telefonu un izvēlies savu žetonu. Kad visi gatavi, vadītājs sāk spēli.',
+      pick: `<b>${esc(g?.name || '')}</b> slepeni izvēlas krāsu un dod <b>viena vārda</b> mājienu. Krāsu nosaukumi un cipari nav atļauti.`,
+      guess1: 'Velc pirkstu pa paleti telefonā un noliec žetonu tur, kur, tavuprāt, ir mājiena krāsa.',
+      clue2: `<b>${esc(g?.name || '')}</b> dod otro mājienu — <b>divus vārdus</b>, lai precizētu.`,
+      guess2: 'Noliec otro žetonu. Punkti: tieši mērķī +3, blakus +2, divu lauciņu attālumā +1.',
+      reveal: 'Baltais rāmis — 3×3 ap mērķi. Skaidrotājs saņem +1 par katru žetonu rāmī.',
+      mshow: 'Iegaumē krāsu! Pēc brīža tā pazudīs, un tev tā būs jāatjauno telefonā.',
+      mpick: 'Atjauno redzēto krāsu telefonā: izvēlies toni joslā un gaišumu/piesātinājumu laukumā.',
+      mreveal: 'Punkti pēc sakritības: 92%+ → 5, 84% → 4, 75% → 3, 65% → 2, 50% → 1.',
+    }[ph], s.help); }
   if (!['reveal', 'mreveal'].includes(ph) || doneKey === roundKey) syncShown();
   renderSide(s);
   prev = { phase: ph, n: roundKey };
@@ -529,8 +545,13 @@ function renderEnd(s) {
   }).join('');
   const gal = s.history.map((h, i) => `<div class="gal" style="animation-delay:${1 + i * .08}s"><i style="background:${h.hex}"></i><b>${h.clues[0] ? '„' + esc(h.clues[0]) + '”' : 'Atmiņa'}</b><small>${esc(h.name)}${h.by ? ' · ' + esc(h.by) : ''}</small></div>`).join('');
   const html = `<div class="eyebrow-tv">Spēle beigusies</div><h2>${w ? `Uzvar ${w.emoji} ${esc(w.name)}!` : 'Paldies par spēli!'}</h2><div class="pod">${podium}</div>
-    ${gal ? `<div class="eyebrow-tv" style="margin-top:1vh;color:var(--muted)">Vakara palete</div><div class="gallery">${gal}</div>` : ''}`;
-  if ($('endView').dataset.h !== html) { $('endView').innerHTML = html; $('endView').dataset.h = html; }
+    <div class="swap"><div class="pane on" id="paneA">${gal ? `<div class="eyebrow-tv" style="color:var(--muted)">Vakara palete</div><div class="gallery">${gal}</div>` : ''}</div>
+    <div class="pane" id="paneB">${VK.awardsHtml(s.awards)}</div></div>`;
+  if ($('endView').dataset.h !== html) {
+    $('endView').innerHTML = html; $('endView').dataset.h = html;
+    clearInterval(window.endSwap); let k = 0;
+    if (s.awards && s.awards.length) window.endSwap = setInterval(() => { if (!$('paneA') || S.phase !== 'end') return clearInterval(window.endSwap); k = 1 - k; $('paneA').classList.toggle('on', !k); $('paneB').classList.toggle('on', !!k); }, 9000);
+  }
 }
 
 // ---------- Taimeris ----------

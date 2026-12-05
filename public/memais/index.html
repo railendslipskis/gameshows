@@ -15,6 +15,7 @@
     <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off" autofocus>
     <button class="gold">Tālāk</button>
     <div id="err"></div>
+    <a class="rules-link" href="/noteikumi.html?spele=memais" target="_blank">📖 Spēles noteikumi</a>
   </form>
   <div id="pick" class="center-box hidden">
     <div class="eyebrow">Gandrīz gatavs</div>
@@ -26,6 +27,7 @@
     <div id="status"></div>
     <div class="stage" id="stage"></div>
     <div id="lb"></div>
+    <a class="rules-link" href="/noteikumi.html?spele=memais" target="_blank">📖 Spēles noteikumi</a>
     <button class="link" id="changeTeam">Mainīt komandu</button>
   </div>
 
@@ -44,12 +46,12 @@ function rule(S) {
   if (S.settings.mode === 'duel') return 'Rādi vienlaikus ar otras komandas aktieri — kura komanda uzmin pirmā, tā saņem punktus.';
   return 'Rādi vārdu bez vārdiem un skaņām. Grūtāki vārdi dod vairāk punktu.';
 }
-function render(S, P, team) {
+function render(S, P, team, me) {
   const R = S.round, p = S.phase;
   const tName = (id) => S.teams.find((t) => t.id === id)?.name || '';
   let key = p, html = '', st = '';
   if (p === 'lobby') st = 'Gaidām, kad vadītājs sāks spēli…';
-  else if (p === 'end') { st = 'Spēle beigusies!'; key += S.winner; html = `<div class="biglabel">${S.winner === team.id ? 'Jūs uzvarējāt!' : 'Uzvarēja ' + esc(tName(S.winner))}</div>`; }
+  else if (p === 'end') { st = 'Spēle beigusies!'; key += S.winner; html = `<div class="biglabel">${S.winner === team.id ? 'Jūs uzvarējāt!' : 'Uzvarēja ' + esc(tName(S.winner))}</div>` + (S.awards && S.awards.length ? `<div class="phone-aw">${VK.awardsHtml(S.awards, { me: me && me.id, delay: 0.4 })}</div>` : ''); }
   else if (p === 'stage') st = `${S.stages[S.stage].name} pabeigts! Gaidām nākamo raundu…`;
   else if (p === 'review') st = 'Pārbaudām vārdus — skaties TV';
   else if (p === 'ready') {

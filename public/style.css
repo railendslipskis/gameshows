@@ -172,3 +172,29 @@ body:has(.lobby2:not(.hidden)) > header, body:has(.lobby2:not(.hidden)) > footer
 /* TV stūra pogas — redzamas tikai vajadzības gadījumā vai uzbraucot ar peli */
 #sound button:not(.need) { opacity: 0 !important; transition: opacity .2s; }
 #sound:hover button { opacity: 1 !important; }
+
+/* ============ Vakara apbalvojumi ============ */
+.vk-awards-wrap { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; width: 100%; }
+.vk-awards-h { font: 700 .78em/1 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); }
+.vk-awards { display: flex; flex-wrap: wrap; justify-content: center; gap: .8em; width: 100%; }
+.vk-aw { flex: 0 1 10.5em; display: flex; flex-direction: column; align-items: center; text-align: center; gap: .25em; padding: .9em .7em .8em; border-radius: 1em;
+  background: linear-gradient(170deg, color-mix(in srgb, var(--gold), transparent 84%), var(--surface)); border: 1px solid color-mix(in srgb, var(--gold), transparent 70%);
+  box-shadow: var(--shadow); animation: awIn .6s cubic-bezier(.2,1.4,.4,1) both; }
+.vk-aw .ai { font-size: 1.9em; line-height: 1.1; filter: drop-shadow(0 .15em .3em rgba(0,0,0,.4)); }
+.vk-aw small { font: 700 .62em/1.2 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+.vk-aw b { font-size: 1.05em; font-weight: 800; line-height: 1.15; }
+.vk-aw .aw-v { font-size: .75em; color: var(--muted); font-weight: 600; }
+.vk-aw.mine { box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
+@keyframes awIn { from { transform: translateY(1.2em) scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+body.tv .vk-awards-wrap { font-size: 2.1vh; }
+
+/* ============ Palīdzības josla (TV) ============ */
+.vk-help { position: fixed; left: 2vw; top: 2.2vh; z-index: 15; max-width: 31vw; display: none; gap: 1.1vh; align-items: flex-start; padding: 1.2vh 1.5vh; border-radius: 1.4vh;
+  background: rgba(16,10,38,.82); border: 1px solid color-mix(in srgb, var(--gold), transparent 60%); backdrop-filter: blur(8px); font: 500 1.75vh/1.45 var(--ui); color: var(--text); box-shadow: var(--shadow); }
+.vk-help.on { display: flex; animation: fadeUp .4s both; }
+.vk-help b { flex: none; width: 2.6vh; height: 2.6vh; border-radius: 50%; background: var(--gold); color: var(--ink); display: grid; place-items: center; font: 800 1.6vh var(--ui); }
+.vk-help.pulse1 { animation: fadeUp .4s both; }
+
+.rules-link { display: block; text-align: center; margin: 14px auto 0; color: var(--muted); font-weight: 600; font-size: .9rem; text-decoration: none; }
+.rules-link:hover { color: var(--gold); }
+.phone-aw { margin-top: 18px; font-size: 14px; color: var(--text); width: 100%; }

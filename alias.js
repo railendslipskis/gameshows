@@ -1,6 +1,7 @@
 // 🗣️ Alias — komandu spēle: skaidrotājs telefonā redz vārdus, komanda min, figūriņas virzās pa laukumu.
 const { createRoom, shuffle, str } = require('./party');
 const { ALIAS } = require('./words');
+const { buildAwards } = require('./awards');
 
 // Īpašie lauciņi
 const SPECIALS = {
@@ -24,7 +25,22 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
     round: null,      // { teamId, explainer, special, word, words: [{ w, ok, team }], seconds }
     moves: null,      // [{ teamId, from, to, delta }]
     winner: null,
+    stats: {},        // skaidrotāju statistika apbalvojumiem
   };
+  function statOf(id) { const p = room.players[id]; if (!p) return null; return (G.stats[id] = G.stats[id] || { name: p.name, words: 0, rounds: 0, best: 0, skips: 0, secs: 0 }); }
+  function recordTurn(actorId, ok, skips, seconds) {
+    const s = statOf(actorId); if (!s) return;
+    s.words += ok; s.rounds++; s.best = Math.max(s.best, ok); s.skips += skips; s.secs += seconds;
+  }
+  const pct = (s) => (s.words + s.skips >= 5 ? Math.round((100 * s.words) / (s.words + s.skips)) : null);
+  const AWARD_DEFS = [
+    { icon: '🎤', title: 'Labākais skaidrotājs', get: (s) => s.words, fmt: (v) => v + ' uzminēti vārdi' },
+    { icon: '⚡', title: 'Rekordkārta', get: (s) => s.best, min: 3, fmt: (v) => v + ' vārdi vienā kārtā' },
+    { icon: '🏎️', title: 'Ātrākā mēle', get: (s) => (s.secs ? Math.round((s.words * 60) / s.secs * 10) / 10 : null), min: 1, fmt: (v) => String(v).replace('.', ',') + ' vārdi minūtē' },
+    { icon: '🎯', title: 'Precizitāte', get: pct, min: 50, fmt: (v) => v + '% bez izlaišanas' },
+    { icon: '🙈', title: 'Izlaišanas karalis', get: (s) => s.skips, min: 3, fmt: (v) => v + ' izlaisti vārdi' },
+  ];
+
 
   const active = () => room.teams[G.turn % room.teams.length];
   function pickExplainer(team) {
@@ -87,6 +103,7 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
       return { teamId: t.id, from, to, delta };
     }).filter((m) => m.delta !== 0 || m.teamId === G.round.teamId);
     for (const m of moves) { G.pos[m.teamId] = m.to; room.team(m.teamId).score = m.to; }
+    recordTurn(G.round.explainer, G.round.words.filter((e) => e.ok === true && (e.team || G.round.teamId) === G.round.teamId).length, G.round.words.filter((e) => e.ok === false).length, G.round.seconds);
     G.moves = moves;
     G.phase = 'move';
     room.fx('dice');
@@ -131,6 +148,7 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
       },
       moves: G.moves,
       winner: G.winner,
+      awards: G.phase === 'end' ? buildAwards(G.stats, AWARD_DEFS) : null,
       timer: room.timer(),
       usedCount: forHost ? G.used.size : undefined,
       poolSize: forHost ? new Set(ALIAS.filter((p) => settings.packs.includes(p.id)).flatMap((p) => p.words)).size : undefined,
@@ -186,7 +204,7 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
       buildDeck(); buildBoard(); // izspēlētos vārdus atceramies starp partijām
       G.pos = Object.fromEntries(room.teams.map((t) => [t.id, 0]));
       for (const t of room.teams) t.score = 0;
-      G.turn = 0; G.rot = {}; G.winner = null; G.moves = null;
+      G.turn = 0; G.rot = {}; G.winner = null; G.moves = null; G.stats = {};
       room.locked = true;
       prepareTurn();
     });

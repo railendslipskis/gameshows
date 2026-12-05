@@ -131,6 +131,12 @@ Slēpto lomu spēle 5–10 spēlētājiem. Adreses: spēlētāji `/kurmis/`, TV 
 - **Beigu dosjē:** TV pārmaiņus rāda visu lomas un „Patieso vēsturi” — kādas kārtis katra valdība tiešām saņēma un kurš apgalvojums bija meli — kā arī apbalvojumus (Lielākais melis, Noplūžu kalējs, Protokolu sargs, Lētticīgais, Skeptiķis, Detektīvs, Šerifs).
 - Spēles mehānika iedvesmota no [Secret Hitler](https://www.secrethitler.com/) (Mike Boxleiter, Tommy Maranges, Mac Schubert), kas licencēta ar [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Šī versija ir nekomerciāla, ar citu tēmu, tekstiem un grafiku, un tiek izplatīta ar to pašu licenci.
 
+## ✨ Visām spēlēm kopīgs
+
+- **Vakara apbalvojumi** — spēles beigās uz TV (un telefonos) parādās apbalvojumi no spēles statistikas: ātrākā poga, labākais skaidrotājs, precizitāte, atgriešanās no mīnusiem u.c. Katrai spēlei savi.
+- **Palīdzība uz TV** — vadītāja panelī ieslēdz „Palīdzība uz TV”, un TV augšējā kreisajā stūrī katrā spēles brīdī redzams īss paskaidrojums, kas notiek un kas jādara. Noderīgi pirmajai spēlei.
+- **Noteikumi** — `/noteikumi.html?spele=<jeopardy|dziesmas|alias|memais|tonis>`; saite ir telefonos un vadītāja panelī.
+
 ## Palaist lokāli
 ```bash
 npm install

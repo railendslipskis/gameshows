@@ -159,5 +159,20 @@ window.VK = (() => {
     setTimeout(() => d.remove(), 15000);
   }
 
-  return { countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
+  // ---------- Vakara apbalvojumi (beigu ekrāni) ----------
+  function awardsHtml(list, { me, delay = 0, title = 'Vakara apbalvojumi' } = {}) {
+    if (!list || !list.length) return '';
+    return `<div class="vk-awards-wrap"><div class="vk-awards-h">${esc(title)}</div><div class="vk-awards">${list.map((a, i) => `<div class="vk-aw ${me && (a.ids || []).includes(me) ? 'mine' : ''}" style="animation-delay:${(delay + i * 0.18).toFixed(2)}s">
+      <span class="ai">${esc(a.icon)}</span><small>${esc(a.title)}</small><b>${(a.names || []).map(esc).join(', ')}</b><span class="aw-v">${esc(a.value || '')}</span></div>`).join('')}</div></div>`;
+  }
+  // ---------- Palīdzības josla uz TV ----------
+  let helpEl = null;
+  function help(text, on = true) {
+    if (!helpEl) { helpEl = document.createElement('div'); helpEl.className = 'vk-help'; document.body.appendChild(helpEl); }
+    const vis = !!(on && text);
+    helpEl.classList.toggle('on', vis);
+    if (vis && helpEl.dataset.t !== text) { helpEl.dataset.t = text; helpEl.innerHTML = `<b>?</b><span>${text}</span>`; VK.restart(helpEl, 'pulse1'); }
+  }
+
+  return { awardsHtml, help, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
 })();

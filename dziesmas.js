@@ -87,6 +87,7 @@ function clean(b) {
   };
 }
 
+const { buildAwards, secs } = require('./awards');
 module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
   const io = ioServer.of('/dziesmas');
   let lib;
@@ -104,7 +105,23 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
     round: null,      // { songId, stage, playing, buzzOpen, buzzed, locked[], answer, draft, titleBy, artistBy, log[] }
     screen: { spotify: 'nav', device: '', error: '' }, // TV ekrāna atskaņotāja statuss
     playSeq: 0,
+    help: true,
+    stats: {},        // spēlētāja id -> statistika apbalvojumiem
+    missed: [],       // dziesmas, kuras neviens neuzminēja
   };
+  const AWARD_DEFS = [
+    { icon: '🎧', title: 'Muzikālā enciklopēdija', get: (s) => s.titles + s.artists, fmt: (v) => v + ' uzminēti nosaukumi un izpildītāji' },
+    { icon: '⚡', title: 'No pirmajām notīm', get: (s) => s.first, fmt: (v) => v + '× jau pirmajā fragmentā' },
+    { icon: '🏎️', title: 'Ātrākā poga', low: true, get: (s) => (s.react.length >= 2 ? s.react.reduce((a, b) => a + b, 0) / s.react.length : null), fmt: (v) => 'vidēji ' + secs(v) + ' līdz pogai' },
+    { icon: '🎤', title: 'Izpildītāju eksperts', get: (s) => s.artists, min: 2, fmt: (v) => v + ' izpildītāji' },
+    { icon: '🤔', title: 'Drosmīgākais minētājs', get: (s) => s.wrong, min: 2, fmt: (v) => v + ' neveiksmīgi minējumi' },
+  ];
+  function awards() {
+    const list = buildAwards(state.stats, AWARD_DEFS, { max: 5 });
+    const m = state.missed[0];
+    if (m) list.push({ icon: '🕳️', title: 'Neviens neuzminēja', ids: [], names: [m.title], value: m.artist + (state.missed.length > 1 ? ` (+${state.missed.length - 1} vēl)` : '') });
+    return list;
+  }
   let teamSeq = DEFAULT_TEAMS.length;
 
   // Individuālajā režīmā katram spēlētājam ir sava "komanda"
@@ -155,6 +172,8 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       mode: state.mode,
       attemptsPerFragment: lib.attemptsPerFragment,
       phase: state.phase,
+      help: state.help,
+      awards: state.phase === 'end' ? awards() : null,
       fragments: lib.fragments,
       points: lib.points,
       spotifyClientId: lib.spotifyClientId,
@@ -181,6 +200,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       timer: timer && { remaining: Math.max(0, timer.end - Date.now()), total: timer.total },
     };
   }
+  function stat(id) { const p = state.players[id]; if (!p) return null; return (state.stats[id] = state.stats[id] || { name: p.name, titles: 0, artists: 0, first: 0, wrong: 0, react: [] }); }
   function broadcast() {
     io.to('public').emit('state', snapshot(false));
     io.to('host').emit('state', snapshot(true));
@@ -205,6 +225,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
     clearTimer(); clearAuto();
     R.stage = stage;
     R.playing = true;
+    R.stageAt = Date.now();
     R.buzzed = null; R.answer = null; R.draft = null; R.judged = null;
     // jaunā fragmentā visi atkal var minēt (līdz N mēģinājumiem); atkārtojot to pašu — skaitītājs paliek
     if (!replay) { R.locked = []; R.attempts = 0; R.exhausted = false; }
@@ -232,6 +253,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
     clearTimer(); clearAuto();
     if (!state.round) return;
     state.phase = 'reveal';
+    if (!state.round.titleBy && !state.round.missedLogged) { const sg = song(); if (sg) state.missed.push({ title: sg.title, artist: sg.artist }); state.round.missedLogged = true; }
     state.round.buzzOpen = false;
     state.round.buzzed = null;
     state.round.playing = true;
@@ -277,7 +299,8 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
     socket.on('player:buzz', () => {
       const p = me(), R = state.round;
       if (!p || !p.teamId || !R || state.phase !== 'round' || !R.buzzOpen || R.buzzed || R.exhausted || R.locked.includes(p.teamId)) return;
-      R.buzzed = p.teamId; R.buzzOpen = false; R.playing = false;
+      R.buzzed = p.teamId; R.buzzOpen = false; R.playing = false; R.buzzerId = p.id;
+      { const t = stat(p.id); if (t && R.stageAt) t.react.push(Date.now() - R.stageAt); }
       R.draft = { title: '', artist: '', by: p.name };
       playCmd('pause');
       startTimer(lib.answerSeconds, submitAnswer);
@@ -391,6 +414,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       if (!lib.songs.length) return;
       syncSolo();
       for (const t of state.teams) t.score = 0;
+      state.stats = {}; state.missed = [];
       state.deck = shuffle(lib.songs.map((s) => s.id)).slice(0, lib.songsPerGame);
       state.roundNo = 0;
       nextSong();
@@ -411,6 +435,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       if (gotT) { gained += pts; R.titleBy = R.buzzed; }
       if (gotA) { gained += Math.round(pts / 2); R.artistBy = R.buzzed; }
       if (team) team.score += gained;
+      { const t = stat(R.buzzerId); if (t) { if (gotT) t.titles++; if (gotA) t.artists++; if (!gained) t.wrong++; if (gained && R.stage === 0) t.first++; } }
       const done = R.titleBy && R.artistBy;
       R.judged = { title: gotT, artist: gotA, gained };
       R.log.push({ teamId: R.buzzed, answer: R.answer, title: gotT, artist: gotA, gained, stage: R.stage, need });
@@ -423,6 +448,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
       if (R.attempts >= lib.attemptsPerFragment || state.teams.every((t) => R.locked.includes(t.id))) return stageExhausted();
       R.buzzOpen = R.stage >= 0;
     });
+    hostOn('host:help', (on) => { state.help = !!on; });
     hostOn('host:reveal', reveal);
     hostOn('host:next', nextSong);
     hostOn('host:end', () => { clearTimer(); clearAuto(); state.phase = 'end'; state.round = null; playCmd('stop'); fx('fanfare'); });

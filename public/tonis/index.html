@@ -131,6 +131,7 @@
       <button class="gold btn-main">Pievienoties</button>
       <div id="err"></div>
     </div>
+    <a class="rules-link" href="/noteikumi.html?spele=tonis" target="_blank">📖 Spēles noteikumi</a>
   </form>
 
   <div id="app" class="screen hidden">
@@ -213,7 +214,7 @@ function lobby(mine) {
       <div class="big">Tu esi iekšā!</div>
       <p class="hint">Šis ir tavs žetons — ar to tu liksi minējumus uz paletes. Pieskaries, lai nomainītu.</p>
       <div class="emojis" id="emojis" style="display:none">${(P.emojis || []).map((e) => `<button data-e="${e}" class="${e === mine.emoji ? 'sel' : ''}" ${e !== mine.emoji && (P.takenEmoji || []).includes(e) ? 'disabled' : ''}>${e}</button>`).join('')}</div>
-      <p class="hint" style="margin-top:8px">Gaidām, kad vadītājs sāks spēli…</p></div>`, () => {
+      <p class="hint" style="margin-top:8px">Gaidām, kad vadītājs sāks spēli…</p><a class="rules-link" href="/noteikumi.html?spele=tonis" target="_blank">📖 Spēles noteikumi</a></div>`, () => {
     $('mytok').onclick = () => { const el = $('emojis'); el.style.display = el.style.display === 'none' ? 'grid' : 'none'; };
     $('emojis').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; vib(15); socket.emit('tonis:emoji', b.dataset.e, () => {}); };
   });
@@ -484,7 +485,7 @@ function colorPicker(R) {
 function endView(mine, rank) {
   setView('end' + mine.score + rank, `<div class="center"><div class="mytok">${mine.emoji}</div><div class="eyebrow">Spēle beigusies</div><div class="big">${rank === 1 ? 'Tu uzvarēji! 🏆' : rank + '. vieta'}</div>
     <p class="hint">${mine.score} punkti</p>
-    <div class="chips">${S.history.map((h) => `<span style="background:${h.hex};color:${lum(h.hex) > 150 ? '#1a1430' : '#fff'}">${h.clues[0] ? esc(h.clues[0]) : 'atmiņa'}</span>`).join('')}</div></div>`, () => { if (rank === 1) VK.confetti(80); });
+    <div class="chips">${S.history.map((h) => `<span style="background:${h.hex};color:${lum(h.hex) > 150 ? '#1a1430' : '#fff'}">${h.clues[0] ? esc(h.clues[0]) : 'atmiņa'}</span>`).join('')}</div>${S.awards && S.awards.length ? `<div class="phone-aw">${VK.awardsHtml(S.awards, { me: me.id, delay: 0.4 })}</div>` : ''}<a class="rules-link" href="/noteikumi.html?spele=tonis" target="_blank">📖 Spēles noteikumi</a></div>`, () => { if (rank === 1) VK.confetti(80); });
 }
 
 // ---------- Taimeris ----------

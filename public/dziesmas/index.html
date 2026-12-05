@@ -60,6 +60,7 @@
     <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off" autofocus>
     <button class="gold">Tālāk</button>
     <div id="err"></div>
+    <a class="rules-link" href="/noteikumi.html?spele=dziesmas" target="_blank">📖 Spēles noteikumi</a>
   </form>
 
   <div id="pick" class="center-box hidden">
@@ -73,6 +74,7 @@
     <div id="status"></div>
     <div class="stage" id="stage"></div>
     <div id="lb"></div>
+    <a class="rules-link" href="/noteikumi.html?spele=dziesmas" target="_blank">📖 Spēles noteikumi</a>
     <button class="link" id="changeTeam">Mainīt komandu</button>
   </div>
 
@@ -150,7 +152,7 @@ function render() {
       <button class="gold">Iesniegt atbildi</button></form>`;
   } else if (ph === 'reveal' || ph === 'end') {
     key = 'rev' + S.roundNo + ph;
-    html = ph === 'end' ? `<div class="result"><div class="big">${rankText(team)}</div></div>`
+    html = ph === 'end' ? `<div class="result"><div class="big">${rankText(team)}</div></div>${S.awards && S.awards.length ? `<div class="phone-aw">${VK.awardsHtml(S.awards, { me: me.id, delay: 0.4 })}</div>` : ''}`
       : `<div class="result"><b>${esc(R?.song?.title || '')}</b><br>${esc(R?.song?.artist || '')}${R?.titleBy === team.id ? '<div class="big">+ punkti!</div>' : ''}</div>`;
   } else {
     key = 'buzz';

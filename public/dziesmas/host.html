@@ -48,7 +48,7 @@
       <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
         <div class="links">
           <a href="/">← Visas spēles</a>
-          <a href="/dziesmas/screen.html" target="_blank">TV ekrāns ↗</a>
+          <a href="/dziesmas/screen.html" target="_blank">TV ekrāns ↗</a><a href="/noteikumi.html?spele=dziesmas" target="_blank">Noteikumi ↗</a><label class="helpchk" title="Uz TV ekrāna augšējā kreisajā stūrī rāda īsu paskaidrojumu, kas notiek un kas jādara"><input type="checkbox" id="helpChk"> Palīdzība uz TV</label>
           <span>Spēlētāji: <a href="/dziesmas/" target="_blank" id="pUrl"></a></span>
           <a href="/dziesmas/editor.html" target="_blank">Dziesmu saraksts ↗</a>
         </div>
@@ -156,6 +156,7 @@ document.addEventListener('click', () => VK.unlockAudio(), { once: true });
 
 const team = (id) => S.teams.find((t) => t.id === id);
 socket.on('state', (s) => {
+  { const hc = document.getElementById('helpChk'); if (hc) hc.checked = !!s.help; }
   S = s; VK.setTimer(s.timer);
   const ph = s.phase;
   show('startBtn', ph === 'lobby' || ph === 'end');
@@ -237,6 +238,7 @@ $('unassigned').addEventListener('change', (e) => { if (e.target.matches('select
   $('timerTxt').textContent = t ? `⏱ ${Math.ceil(t.left / 1000)}s` : '';
   requestAnimationFrame(tick);
 })();
+document.getElementById('helpChk').onchange = (e) => emit('host:help', e.target.checked);
 </script>
 </body>
 </html>

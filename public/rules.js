@@ -1,0 +1,114 @@
+// Visu spēļu noteikumi vienā vietā (lapa /noteikumi.html?spele=<id>).
+window.RULES = {
+  jeopardy: {
+    name: 'Viktorīna', icon: '🧠', meta: '2–12 spēlētāji · individuāli · 20–40 min',
+    intro: 'Uz TV ir laukums ar kategorijām un vērtībām. Jo lielāka vērtība, jo grūtāks jautājums. Kurš pirmais nospiež pogu telefonā — tas atbild.',
+    sections: [
+      ['Gaita', [
+        'Spēlētājs, kuram ir kontrole, izvēlas kategoriju un vērtību.',
+        'Jautājums parādās uz TV. Pēc īsa brīža telefonos atveras <b>poga</b> — kurš pirmais nospiež, tas atbild skaļi.',
+        'Pareizi → <b>+vērtība</b> un kontrole pār nākamo izvēli. Nepareizi → <b>−vērtība</b>, un pārējie var mēģināt vēlreiz.',
+        'Ja nospiedi pogu pirms tās atvēršanas — nekas nenotiek, tāpēc gaidi signālu.',
+      ]],
+      ['Divkāršā likme', [
+        'Daži lauciņi slēpj <b>divkāršo likmi</b>. Uz to atbild tikai izvēlētājs, bet vispirms viņš izvēlas, cik punktu likt uz spēles.',
+        'Drīkst likt līdz savam punktu skaitam (vai līdz lielākajai laukuma vērtībai, ja punktu ir mazāk).',
+      ]],
+      ['Fināls', [
+        'Finālā piedalās visi ar pozitīvu punktu skaitu. Vispirms redzama tikai kategorija — katrs slepeni telefonā ievada likmi.',
+        'Tad parādās jautājums, un katrs ieraksta atbildi telefonā. Pareizi → +likme, nepareizi → −likme.',
+      ]],
+    ],
+    tips: ['Ātrums ir svarīgs, bet nepareiza atbilde maksā punktus — spied tikai tad, ja zini!', 'Finālā līderim der likt tik, lai otrais vieta viņu nevarētu apsteigt.'],
+    awards: 'Gudrinieks, Ātrākie pirksti (vidējais reakcijas laiks), Lielākais lēciens, Precizitāte, Atgriešanās no mīnusiem, Drosminieks.',
+  },
+  dziesmas: {
+    name: 'Uzmini dziesmu', icon: '🎵', meta: '2–20 spēlētāji · komandās vai individuāli · 20–40 min',
+    intro: 'Dziesma skan arvien garākos fragmentos. Jo ātrāk uzmini nosaukumu un izpildītāju, jo vairāk punktu.',
+    sections: [
+      ['Gaita', [
+        'Uz TV atskan pirmais fragments (dažas sekundes). Ja zini — spied pogu telefonā.',
+        'Kura komanda (vai spēlētājs) nospiež pirmā, tā telefonā ieraksta <b>nosaukumu</b> un <b>izpildītāju</b>.',
+        'Vadītājs novērtē: par nosaukumu — pilni fragmenta punkti, par izpildītāju — puse.',
+        'Ja uzminēta tikai daļa, pārējie var mēģināt uzminēt atlikušo. Katrā fragmentā ir ierobežots mēģinājumu skaits.',
+        'Ja neviens neuzmin, skan nākamais, garāks fragments — bet par to ir mazāk punktu.',
+      ]],
+      ['Punkti', [
+        'Pirmais fragments dod visvairāk punktu, katrs nākamais — mazāk. Precīzas vērtības redzamas uz TV.',
+        'Pareizrakstība nav jāievēro perfekti — sistēma iesaka vadītājam, vai atbilde ir pietiekami tuvu.',
+      ]],
+    ],
+    tips: ['Ja zini tikai izpildītāju — arī tas dod punktus!', 'Nesteidzies spiest, ja nezini: pēc kļūdas tava komanda šajā fragmentā vairs nevar minēt.'],
+    awards: 'Muzikālā enciklopēdija, No pirmajām notīm, Ātrākā poga, Izpildītāju eksperts, Drosmīgākais minētājs un vakara dziesma, kuru neviens neuzminēja.',
+  },
+  alias: {
+    name: 'Alias', icon: '🗣️', meta: '4–20 spēlētāji · komandās · 30–60 min',
+    intro: 'Skaidro vārdus savai komandai, nesakot pašu vārdu. Katrs uzminētais vārds pavirza komandas figūriņu pa laukumu.',
+    sections: [
+      ['Gaita', [
+        'Komandas skaidro pēc kārtas. Skaidrotājs mainās — telefonā viņš redz vārdu.',
+        'Skaidrotājam ir ierobežots laiks (parasti 60 s). Uzminēts → <b>✓</b>, grūts → <b>izlaist</b>.',
+        'Nedrīkst teikt pašu vārdu, tā daļas vai tulkojumu citā valodā.',
+        'Pēc kārtas vadītājs pārskata vārdus, un figūriņa pavirzās: +1 par katru uzminēto, −1 par izlaisto (ja ieslēgts sods).',
+      ]],
+      ['Pēdējais vārds', [
+        'Kad laiks beidzas, pēdējo vārdu drīkst minēt <b>visas</b> komandas. Punktu saņem tā, kura uzmin pirmā.',
+      ]],
+      ['Īpašie lauciņi', [
+        '⚡ <b>Ātrā kārta</b> — tikai 30 sekundes.',
+        '🤐 <b>Tikai žesti</b> — skaidrot drīkst tikai ar žestiem.',
+        '✏️ <b>Zīmē</b> — skaidrot drīkst tikai zīmējot.',
+        '🔄 <b>Visi pret visiem</b> — minēt drīkst visi, punktu saņem uzminētāju komanda.',
+        '✖2 <b>Dubulti punkti</b> — katrs uzminētais vārds +2.',
+      ]],
+      ['Uzvara', ['Uzvar komanda, kuras figūriņa pirmā sasniedz finišu.']],
+    ],
+    tips: ['Izmanto pretstatus, asociācijas un „tas, ko dara ar…”.', 'Neiestrēgsti — izlaists vārds maksā mazāk nekā pazaudēts laiks.'],
+    awards: 'Labākais skaidrotājs, Rekordkārta, Ātrākā mēle (vārdi minūtē), Precizitāte, Izlaišanas karalis.',
+  },
+  memais: {
+    name: 'Mēmais šovs', icon: '🎭', meta: '4–20 spēlētāji · komandās · 20–45 min',
+    intro: 'Aktieris telefonā redz vārdu un rāda to bez vārdiem. Komanda min.',
+    sections: [
+      ['Klasiskais režīms', [
+        'Komandas rāda pēc kārtas. Aktieris telefonā redz vārdu un tā grūtības līmeni.',
+        'Uz TV redzama kategorija un grūtība — tas palīdz minētājiem.',
+        'Grūtāki vārdi dod vairāk punktu (1–3).',
+      ]],
+      ['Trīs raundi', [
+        'Visa spēle notiek ar <b>vienu vārdu kaudzi</b>, kas tiek izspēlēta trīs reizes:',
+        '1) skaidro ar vārdiem (nesakot pašu vārdu); 2) drīkst pateikt tikai <b>vienu</b> vārdu; 3) tikai rāda — bez vārdiem.',
+        'Tā kā vārdi atkārtojas, katrs raunds kļūst grūtāks, bet arī smieklīgāks.',
+      ]],
+      ['Duelis', [
+        'Divu komandu aktieri rāda <b>vienu un to pašu</b> vārdu vienlaikus. Punktu saņem komanda, kura uzmin pirmā.',
+      ]],
+      ['Aizliegts', ['Runāt, čukstēt, rādīt burtus vai norādīt uz priekšmetiem telpā (ja vien tas nav daļa no žesta).']],
+    ],
+    tips: ['Vispirms parādi kategoriju (filma, darbība…), tad detaļas.', 'Sadali garu vārdu daļās un parādi, cik daļu būs.'],
+    awards: 'Mīmikas meistars, Rekordkārta, Zibens žesti (vārdi minūtē), Bez kļūdām, Kautrīgākais aktieris.',
+  },
+  tonis: {
+    name: 'Tonis', icon: '🎨', meta: '2–20 spēlētāji · individuāli · 15–40 min',
+    intro: 'Uz TV ir palete ar 480 toņiem. Viens dod mājienu, pārējie cenšas atrast tieši to krāsu.',
+    sections: [
+      ['Klasiskais režīms', [
+        'Skaidrotājs telefonā izvēlas vienu no 4 krāsām un dod <b>viena vārda</b> mājienu (piem., „Avokado”).',
+        'Pārējie telefonā velk pirkstu pa paleti — rādās lupa — un noliek savu žetonu.',
+        'Tad skaidrotājs dod <b>divu vārdu</b> mājienu, un katrs noliek otru žetonu.',
+        'Krāsu nosaukumi (sarkans, zils…) un cipari mājienos nav atļauti.',
+      ]],
+      ['Punkti', [
+        'Par katru žetonu: tieši mērķī <b>+3</b>, blakus lauciņā <b>+2</b>, divu lauciņu attālumā <b>+1</b>.',
+        'Skaidrotājs saņem +1 par katru žetonu baltajā 3×3 rāmī ap mērķi.',
+      ]],
+      ['Krāsu atmiņa', [
+        'Krāsa uz dažām sekundēm piepilda TV ekrānu. Pēc tam katrs to atjauno telefonā ar krāsu izvēlni.',
+        'Punkti pēc sakritības: 92%+ → 5, 84% → 4, 75% → 3, 65% → 2, 50% → 1.',
+      ]],
+      ['Mikslis', ['Pēc katrām 2 klasiskajām kārtām seko viena atmiņas kārta.']],
+    ],
+    tips: ['Labākie mājieni ir lietas, kuru krāsu visi iztēlojas vienādi: „Gurķis”, „Lavanda”, „Rūsa”.', 'Skaidrotājam palīdz ideju palīgs — tas iesaka asociācijas, kas ir tuvu izvēlētajam tonim.'],
+    awards: 'Snaipers, Mājienu meistars, Fotogrāfiskā atmiņa, Vienmēr tuvumā.',
+  },
+};

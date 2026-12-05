@@ -67,6 +67,7 @@
     <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off" autofocus>
     <button class="gold" type="submit">Pievienoties</button>
     <div id="err"></div>
+    <a class="rules-link" href="/noteikumi.html?spele=jeopardy" target="_blank">📖 Spēles noteikumi</a>
   </form>
 
   <div id="game" class="hidden">
@@ -114,6 +115,7 @@
       <summary>Rezultāti</summary>
       <div id="board"></div>
     </details>
+    <a class="rules-link" href="/noteikumi.html?spele=jeopardy" target="_blank">📖 Spēles noteikumi</a>
   </div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -266,7 +268,7 @@ function render() {
   }
   if (ph === 'end' && !endShown) {
     endShown = true;
-    $('endMsg').innerHTML = rank === 1 ? 'Tu uzvarēji!' : `Tu ieguvi<br>${rank}. vietu!`;
+    $('endMsg').innerHTML = (rank === 1 ? 'Tu uzvarēji!' : `Tu ieguvi<br>${rank}. vietu!`) + (S.awards && S.awards.length ? `<div class="phone-aw">${VK.awardsHtml(S.awards, { me: me.id, delay: 0.4 })}</div>` : '');
     if (rank <= 3) VK.confetti(60);
   }
   if (ph !== 'end') endShown = false;

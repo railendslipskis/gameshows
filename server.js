@@ -210,7 +210,31 @@ const state = {
   final: null,    // { eligible, wagers, answers, judged, revealed, shown, answerShown }
   musicOn: true,
   musicVolume: 0.5,
+  help: true,     // palīdzības josla uz TV
+  stats: {},      // id -> statistika apbalvojumiem
+  buzzOpenedAt: 0,
 };
+const { buildAwards, secs } = require('./awards');
+function st(id) { const p = state.players[id]; if (!p) return null; return (state.stats[id] = state.stats[id] || { name: p.name, correct: 0, wrong: 0, react: [], bestGain: 0, minScore: 0 }); }
+function trackScore(id, delta) {
+  const s = st(id), p = state.players[id]; if (!s || !p) return;
+  if (delta > 0) { s.correct++; s.bestGain = Math.max(s.bestGain, delta); } else if (delta < 0) s.wrong++;
+  s.minScore = Math.min(s.minScore, p.score);
+}
+const AWARD_DEFS = [
+  { icon: '🧠', title: 'Gudrinieks', get: (s) => s.correct, fmt: (v) => v + ' pareizas atbildes' },
+  { icon: '⚡', title: 'Ātrākie pirksti', low: true, get: (s) => (s.react.length >= 2 ? s.react.reduce((a, b) => a + b, 0) / s.react.length : null), fmt: (v) => 'vidēji ' + secs(v) },
+  { icon: '💥', title: 'Lielākais lēciens', get: (s) => s.bestGain, fmt: (v) => '+' + v + ' vienā jautājumā' },
+  { icon: '🎯', title: 'Precizitāte', get: (s) => (s.correct + s.wrong >= 4 ? Math.round((100 * s.correct) / (s.correct + s.wrong)) : null), min: 60, fmt: (v) => v + '% pareizi' },
+  { icon: '🚀', title: 'Atgriešanās', get: (s) => s.comeback, fmt: (v) => '+' + v + ' no mīnusiem' },
+  { icon: '🔥', title: 'Drosminieks', get: (s) => s.wrong, min: 2, fmt: (v) => v + ' riskantas atbildes' },
+];
+function awards() {
+  // "Atgriešanās": no zemākā punkta līdz beigām (tikai, ja bija mīnusos)
+  const stats = {};
+  for (const [id, s] of Object.entries(state.stats)) stats[id] = { ...s, comeback: s.minScore < 0 && state.players[id] ? state.players[id].score - s.minScore : null };
+  return buildAwards(stats, AWARD_DEFS);
+}
 
 // Pogu automātiska atvēršana pēc jautājuma parādīšanas
 let autoOpenHandle = null;
@@ -277,6 +301,8 @@ function snapshot(forHost) {
     musicVolume: state.musicVolume,
     autoOpenAt: autoOpenHandle ? state.autoOpenAt - Date.now() : null,
     phase: state.phase,
+    help: state.help,
+    awards: state.phase === 'end' ? awards() : null,
     hasFinal: !!B.final,
     maxBoardValue: maxBoardValue(),
     categories: B.categories.map((c) => ({
@@ -373,6 +399,7 @@ io.on('connection', (socket) => {
     state.buzzed = p.id;
     state.buzzOpen = false;
     state.buzzSeq++;
+    if (state.buzzOpenedAt && st(p.id)) st(p.id).react.push(Date.now() - state.buzzOpenedAt);
     startTimer(state.board.answerSeconds);
     fx('buzz', { id: p.id });
     broadcast();
@@ -408,7 +435,7 @@ io.on('connection', (socket) => {
   socket.on('disconnect', () => {
     const id = socket.data.playerId;
     if (id && state.players[id]) {
-      const stillOnline = [...io.sockets.sockets.values()].some((s) => s !== socket && s.data.playerId === id);
+      const stillOnline = [...io.sockets.values()].some((s) => s !== socket && s.data.playerId === id);
       if (!stillOnline) {
         state.players[id].connected = false;
         broadcast();
@@ -456,6 +483,8 @@ io.on('connection', (socket) => {
     if (Number.isFinite(Number(volume))) state.musicVolume = Math.min(1, Math.max(0, Number(volume)));
   });
 
+  hostOn('host:help', (on) => { state.help = !!on; });
+
   hostOn('host:ddWager', (n) => {
     if (state.phase === 'dd_wager') applyDDWager(n);
   });
@@ -466,6 +495,7 @@ io.on('connection', (socket) => {
     cancelAutoOpen();
     state.buzzed = null;
     state.buzzOpen = true;
+    state.buzzOpenedAt = Date.now();
   });
 
   hostOn('host:closeBuzz', () => {
@@ -477,6 +507,7 @@ io.on('connection', (socket) => {
     const p = state.players[state.buzzed];
     if (state.phase !== 'question' || !p) return;
     p.score += currentValue();
+    trackScore(p.id, currentValue());
     state.controller = p.id;
     state.buzzOpen = false;
     state.phase = 'reveal';
@@ -490,6 +521,7 @@ io.on('connection', (socket) => {
     if (state.phase !== 'question' || !p) return;
     const v = currentValue();
     p.score -= v;
+    trackScore(p.id, -v);
     clearTimer();
     fx('wrong', { id: p.id, delta: -v });
     if (state.dd) {
@@ -502,6 +534,7 @@ io.on('connection', (socket) => {
     state.buzzed = null;
     const remaining = state.order.filter((id) => state.players[id].connected && !state.lockedOut.includes(id));
     state.buzzOpen = remaining.length > 0;
+    state.buzzOpenedAt = Date.now();
   });
 
   hostOn('host:reveal', () => {
@@ -534,7 +567,7 @@ io.on('connection', (socket) => {
 
   hostOn('host:kick', (id) => {
     if (!state.players[id]) return;
-    for (const s of io.sockets.sockets.values()) {
+    for (const s of io.sockets.values()) {
       if (s.data.playerId === id) {
         s.emit('kicked');
         s.data.playerId = null;
@@ -596,6 +629,7 @@ io.on('connection', (socket) => {
     if (!F || !p || !F.eligible.includes(id) || F.judged[id] != null) return;
     const w = F.wagers[id] ?? 0;
     p.score += correct ? w : -w;
+    if (w) trackScore(id, correct ? w : -w);
     F.judged[id] = !!correct;
     if (!F.revealed.includes(id)) F.revealed.push(id);
     F.shown = id;
@@ -619,6 +653,7 @@ io.on('connection', (socket) => {
 
   hostOn('host:resetGame', () => {
     for (const p of Object.values(state.players)) p.score = 0;
+    state.stats = {};
     for (const c of state.board.categories) for (const q of c.questions) q.used = false;
     resetRound();
     state.final = null;
@@ -661,6 +696,7 @@ function scheduleAutoOpen() {
     const same = state.current && state.current.c + '-' + state.current.q === key;
     if (same && state.phase === 'question' && !state.dd && !state.buzzOpen && !state.buzzed) {
       state.buzzOpen = true;
+      state.buzzOpenedAt = Date.now();
       fx('open');
       broadcast();
     }
