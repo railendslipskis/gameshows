@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f0d">
+<title>Blefs — noteikumi</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/blefs/blefs.css">
+<style>
+  body { padding: 0 16px 60px; color: #f3ead2; }
+  .wrap { max-width: 780px; margin: 0 auto; }
+  .hero { text-align: center; padding: 40px 0 10px; }
+  .hero h1 { margin: 0; font: 900 clamp(3rem, 13vw, 5.4rem)/1 var(--serif); letter-spacing: .25em; padding-left: .25em; color: var(--gold);
+    background: linear-gradient(180deg, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { margin: 14px auto 0; max-width: 560px; color: rgba(255,255,255,.72); font: italic 600 1.1rem/1.5 var(--serif); }
+  .fan { display: flex; justify-content: center; font-size: 8px; margin: 26px 0 6px; }
+  .fan .bfc { margin: 0 -14px; box-shadow: 0 10px 26px rgba(0,0,0,.6); }
+  .sec { border: 1px solid rgba(233,196,106,.28); border-radius: 16px; padding: 22px 22px 24px; margin: 22px 0; background: linear-gradient(180deg, rgba(23,39,31,.75), rgba(11,15,13,.85)); }
+  .sec h2 { margin: 0 0 14px; font: 400 1.5rem/1.1 var(--deco); letter-spacing: .14em; text-transform: uppercase; color: var(--gold); }
+  .sec p, .sec li { line-height: 1.65; color: rgba(255,255,255,.86); }
+  .sec ul, .sec ol { padding-left: 1.2em; margin: 8px 0; }
+  .sec b { color: var(--gold-hi); }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+  .role { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.03); }
+  .role .bfc { font-size: 7px; }
+  .role h3 { margin: 0 0 4px; font: 800 1.05rem var(--serif); }
+  .role p { margin: 0; font-size: .92rem; line-height: 1.45; }
+  .role em { font-style: normal; color: rgba(255,255,255,.6); font-size: .85rem; }
+  .tbl { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; font-size: .94rem; }
+  th, td { border-bottom: 1px solid rgba(233,196,106,.15); padding: 9px 6px; text-align: left; vertical-align: top; }
+  th { font: 400 .8rem var(--deco); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+  td:first-child { white-space: nowrap; font-weight: 700; }
+  @media (max-width: 620px) {
+    table, tbody, tr, td { display: block; } tr:first-child { display: none; }
+    tr { padding: 10px 0; border-bottom: 1px solid rgba(233,196,106,.15); }
+    td { border: 0; padding: 2px 0; } td:first-child { font-size: 1.05rem; color: var(--gold-hi); }
+    td:nth-child(3):not(:empty)::before { content: 'Apgalvo: '; color: rgba(255,255,255,.5); }
+    td:nth-child(4)::before { content: 'Bloķē: '; color: rgba(255,255,255,.5); }
+  }
+  .tip { border-left: 3px solid var(--gold); padding: 10px 14px; background: rgba(233,196,106,.07); border-radius: 0 12px 12px 0; margin: 12px 0; line-height: 1.55; }
+  .flow { display: grid; gap: 10px; counter-reset: s; }
+  .flow > div { display: grid; grid-template-columns: 40px 1fr; gap: 12px; align-items: start; }
+  .flow > div::before { counter-increment: s; content: counter(s); width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font: 800 1.1rem var(--serif); color: #2a1c05; background: radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); }
+  .back { display: inline-block; margin-top: 20px; color: var(--gold); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div class="fan" id="fan"></div>
+    <h1>BLEFS</h1>
+    <p>Pagrīdes pilsēta, divas slepenas kārtis un daudz melu. Paliec pēdējais ar ietekmi — ar patiesību vai bez tās.</p>
+  </div>
+
+  <div class="sec"><h2>Īsumā</h2>
+    <ul>
+      <li>Katram ir <b>2 slēptas kārtis</b> (ietekme) un sākumā <b>2 Ls</b>.</li>
+      <li>Savā gājienā izvēlies vienu darbību. Lomu darbības vari izmantot <b>arī tad, ja tev tās kārts nav</b> — tas ir blefs.</li>
+      <li>Jebkurš var tevi <b>apšaubīt</b>. Kurš kļūdījies — tas zaudē vienu kārti.</li>
+      <li>Kad abas kārtis zaudētas, tu izkrīti. <b>Pēdējais spēlē palikušais uzvar.</b></li>
+    </ul>
+  </div>
+
+  <div class="sec"><h2>Lomas</h2>
+    <div class="roles" id="roles"></div>
+    <div class="tip">Kavā ir 3 katras lomas kārtis (6–8 spēlētājiem — 4). Tavas kārtis redzi tikai tu — telefonā. Pieskaries tām, lai paslēptu no kaimiņa.</div>
+  </div>
+
+  <div class="sec"><h2>Darbības</h2>
+    <div class="tbl"><table>
+      <tr><th>Darbība</th><th>Efekts</th><th>Kas jāapgalvo</th><th>Kas var bloķēt</th></tr>
+      <tr><td>🔨 Darbs</td><td>+1 Ls</td><td>—</td><td>—</td></tr>
+      <tr><td>🤲 Ziedojums</td><td>+2 Ls</td><td>—</td><td>Jebkurš, apgalvojot Baņķieri</td></tr>
+      <tr><td>💥 Izrēķināšanās</td><td>Maksā 7 Ls, mērķis zaudē kārti</td><td>—</td><td>Neviens</td></tr>
+      <tr><td>🏦 Procenti</td><td>+3 Ls</td><td>Baņķieris</td><td>—</td></tr>
+      <tr><td>⚖️ Honorārs</td><td>+2 Ls</td><td>Advokāts</td><td>—</td></tr>
+      <tr><td>🗡️ Pasūtījums</td><td>Maksā 3 Ls, mērķis zaudē kārti</td><td>Algotnis</td><td>Mērķis, apgalvojot Advokātu</td></tr>
+      <tr><td>⚓ Laupījums</td><td>Paņem līdz 2 Ls no mērķa</td><td>Kontrabandists</td><td>Mērķis — Kontrabandists vai Inspektors</td></tr>
+      <tr><td>🔍 Kratīšana</td><td>Apskati vienu mērķa kārti; vari likt to nomainīt pret kavas kārti</td><td>Inspektors</td><td>—</td></tr>
+      <tr><td>🎭 Maskarāde</td><td>Paņem 2 kārtis no kavas, patur labākās, pārējās atdod</td><td>Viltvārdis</td><td>—</td></tr>
+    </table></div>
+    <div class="tip">Ja tev ir <b>10 Ls vai vairāk</b>, gājienā obligāti jārīko Izrēķināšanās.</div>
+  </div>
+
+  <div class="sec"><h2>Apšaubīšana</h2>
+    <div class="flow">
+      <div><p>Kad kāds apgalvo lomu (darbībā vai bloķējot), visiem telefonā parādās <b>„Apšaubīt”</b> un <b>„Pieņemt”</b>.</p></div>
+      <div><p>Ja kāds apšauba, apgalvotājs atklāj kārti. TV ekrānā kārts apgriežas visiem redzami.</p></div>
+      <div><p><b>Patiesība:</b> apšaubītājs zaudē kārti. Atklātā kārts aiziet kavā, un apgalvotājs saņem jaunu — tātad tā vairs nav droši zināma.</p></div>
+      <div><p><b>Meli:</b> melotājs zaudē kārti, un darbība neizdodas (Pasūtījuma 3 Ls tiek atdoti). Ja iestatījumos ieslēgta balva, apšaubītājs saņem <b>+1 Ls</b>.</p></div>
+    </div>
+    <div class="tip">Arī bloku var apšaubīt! Ja bloķētājs meloja — viņš zaudē kārti, un sākotnējā darbība notiek.</div>
+  </div>
+
+  <div class="sec"><h2>Gudrības</h2>
+    <ul>
+      <li>Blefo konsekventi: ja trīs gājienus pēc kārtas esi Baņķieris, citiem būs grūti tev neticēt.</li>
+      <li>Skaiti kārtis: ja divi Baņķieri jau atklāti un vēl kāds to apgalvo — iespējams, meli.</li>
+      <li>Apšaubīšana ir riskanta — tu liec uz spēles savu kārti. Ļauj citiem apšaubīt tavā vietā.</li>
+      <li>Krātuve ir bīstama: kuram 7 Ls, tas kļūst par mērķi visiem.</li>
+    </ul>
+  </div>
+
+  <a class="back" href="/">← Visas spēles</a>
+</div>
+<script src="/blefs/art.js"></script>
+<script>
+  const R = ['banker', 'hitman', 'smuggler', 'lawyer', 'inspector', 'impostor'];
+  document.getElementById('fan').innerHTML = ['hitman', 'banker', 'impostor'].map((r, i) => `<div style="transform:rotate(${(i - 1) * 10}deg) translateY(${i === 1 ? -8 : 4}px)">${BF.card(r)}</div>`).join('');
+  document.getElementById('roles').innerHTML = R.map((r) => { const x = BF.ROLE[r]; return `<div class="role">${BF.card(r, { small: true })}<div><h3 style="color:${x.c}">${BF.esc(x.name)}</h3><p>${BF.esc(x.act)}</p>${x.blk ? `<em>${BF.esc(x.blk)}</em>` : ''}</div></div>`; }).join('');
+</script>
+</body>
+</html>

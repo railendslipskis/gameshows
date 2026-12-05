@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Blefs — vadītājs</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+<link rel="stylesheet" href="/blefs/blefs.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: rgba(0,0,0,.2); border: 1px solid var(--line); cursor: pointer; }
+  .opt input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .opt b { display: block; margin-bottom: 4px; } .opt span { color: var(--muted); font-size: .85rem; line-height: 1.45; }
+  .opt select { width: auto; flex: none; }
+  .plist { display: flex; flex-direction: column; gap: 6px; }
+  .pr { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid var(--line); flex-wrap: wrap; }
+  .pr .n { flex: 1; min-width: 120px; font-weight: 700; } .pr .n small { color: var(--muted); font-weight: 500; }
+  .pr.off { opacity: .5; } .pr.out .n { text-decoration: line-through; } .pr.turn { border-color: var(--gold); }
+  .pr .hand { display: flex; gap: 4px; font-size: 4px; }
+  .status { font-size: 1.15rem; font-weight: 700; } .status small { display: block; color: var(--muted); font-weight: 500; font-size: .9rem; margin-top: 4px; }
+  .klog { max-height: 320px; overflow-y: auto; font-size: .9rem; line-height: 1.6; color: var(--muted); }
+  h1 { font-family: var(--serif); letter-spacing: .12em; text-transform: uppercase; color: var(--gold); }
+</style>
+</head>
+<body>
+  <form id="login"><h2>Blefs — vadītājs</h2><input id="pin" type="password" placeholder="PIN" autofocus><button class="gold">Ieiet</button><div id="loginErr" class="err"></div></form>
+  <div id="app" class="hidden">
+    <section>
+      <div class="topbar">
+        <div><div class="eyebrow">Vadītāja panelis</div><h1>Blefs</h1></div>
+        <div class="row"><button id="startBtn" class="gold">Sākt spēli</button><button id="endBtn">Beigt spēli</button><button id="resetBtn" class="red">Jauna spēle</button></div>
+      </div>
+      <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="links"><a href="/">← Visas spēles</a><a href="/blefs/screen.html" target="_blank">TV ekrāns ↗</a><a href="/blefs/noteikumi.html" target="_blank">Noteikumi ↗</a><span>Spēlētāji: <a href="/blefs/" target="_blank" id="pUrl"></a></span></div>
+      </div>
+      <div class="err" id="notice" style="margin-top:8px"></div>
+    </section>
+    <section id="turnSec" class="sticky hidden">
+      <div class="status" id="status"></div>
+      <div class="row" style="margin-top:12px"><button id="skipBtn">Izlaist / turpināt bez šī spēlētāja</button></div>
+    </section>
+    <section>
+      <h2>Iestatījumi</h2>
+      <div class="grid" id="settings">
+        <label class="opt"><select data-n="react"><option value="8">8 s</option><option value="12">12 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select><div><b>Laiks reakcijai</b><span>Cik ilgi pārējie var apšaubīt vai bloķēt. Ja visi nospiež „Pieņemt”, spēle turpinās ātrāk.</span></div></label>
+        <label class="opt"><select data-n="coins"><option value="1">1 Ls</option><option value="2">2 Ls</option><option value="3">3 Ls</option><option value="4">4 Ls</option></select><div><b>Sākuma nauda</b><span>Cik latu katram spēles sākumā (parasti 2).</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="reward"><div><b>Atlīdzība par atmaskošanu</b><span>Kas veiksmīgi pieķer meli, saņem +1 Ls. Mudina apšaubīt biežāk.</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="help"><div><b>Palīdzība</b><span>Uz TV un telefonos īsi paskaidrojumi, kas notiek un ko darīt.</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="voice"><div><b>🔊 Balss diktors</b><span>TV latviski paziņo gājienus, apšaubījumus un uzvarētāju. Ieteicams Microsoft Edge.</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="revealHost"><div><b>Rādīt kārtis vadītājam</b><span>Tikai tad, ja vadītājs pats nespēlē.</span></div></label>
+      </div>
+    </section>
+    <section><h2>Spēlētāji</h2><p class="hint" style="margin:0 0 10px">2–8 spēlētāji. Sēdvietu secību nosaka nejauši.</p><div class="plist" id="players"></div></section>
+    <section id="logSec" class="hidden"><h2>Žurnāls</h2><div class="klog" id="log"></div></section>
+  </div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/blefs/art.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+const socket = io('/blefs');
+const emit = (e, d) => socket.emit(e, d);
+const set = (id, h) => { const el = $(id); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } };
+$('pUrl').textContent = location.host + '/blefs';
+function auth(pin, silent) {
+  socket.emit('host:auth', pin, (r) => {
+    if (r.error) { sessionStorage.removeItem('party_pin'); if (!silent) $('loginErr').textContent = r.error; return; }
+    sessionStorage.setItem('party_pin', pin); show('login', false); show('app', true);
+  });
+}
+$('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
+socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || sessionStorage.getItem('vk_pin'); if (p) auth(p, true); });
+$('startBtn').onclick = () => emit('host:start');
+$('endBtn').onclick = () => confirm('Beigt spēli?') && emit('host:end');
+$('resetBtn').onclick = () => confirm('Sākt jaunu spēli? Pašreizējā tiks dzēsta.') && emit('host:reset');
+$('skipBtn').onclick = () => confirm('Izlaist? (Ja jāizvēlas zaudējamā kārts — tiks izvēlēta automātiski)') && emit('host:skip');
+$('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.checked }); if (el.dataset.n) emit('host:settings', { [el.dataset.n]: +el.value }); });
+$('players').onclick = (e) => { const b = e.target.closest('[data-kick]'); if (b && confirm('Izmest spēlētāju?')) emit('host:kick', b.dataset.kick); };
+let S = null;
+socket.on('state', (s) => {
+  S = s;
+  const ph = s.phase, idle = ph === 'lobby' || ph === 'end';
+  const nmRaw = (id) => (s.seats.find((x) => x.id === id) || s.players.find((x) => x.id === id) || {}).name || '—';
+  const nm = (id) => esc(nmRaw(id));
+  show('startBtn', idle); show('endBtn', !idle); $('startBtn').textContent = ph === 'end' ? 'Spēlēt vēlreiz' : 'Sākt spēli';
+  $('notice').textContent = s.notice || '';
+  document.querySelectorAll('[data-s]').forEach((el) => { el.checked = !!s.settings[el.dataset.s]; });
+  document.querySelectorAll('[data-n]').forEach((el) => { if (el !== document.activeElement) el.value = String(s.settings[el.dataset.n]); });
+  show('turnSec', !idle);
+  if (!idle) {
+    const p = s.p;
+    const t = { turn: [`Gājiens: ${nm(s.turn)}`, 'Gaida darbības izvēli telefonā'], react: [p && BF.actText(p, nm), p && p.stage === 'block' ? `${nm(p.blocker)} bloķē — gaida apšaubījumu` : `Gaida reakcijas: ${p ? p.responders.filter((id) => !p.passed.includes(id)).map(nm).join(', ') : ''}`],
+      challenge: ['Apšaubījums!', 'TV rāda atklāšanu'], lose: [`${nm(s.lose && s.lose.pid)} zaudē ietekmi`, 'Gaida izvēli telefonā'], exchange: ['Maskarāde', 'Gaida kāršu izvēli'], search: ['Kratīšana', 'Gaida inspektora lēmumu'], resolving: ['…', ''] }[ph] || ['', ''];
+    set('status', `${t[0] || ''}<small>${t[1] || ''}</small>`);
+  }
+  const rows = (s.seats.length ? s.seats : s.players.map((p) => ({ ...p, cards: [] }))).map((x) => {
+    const p = s.players.find((y) => y.id === x.id) || x;
+    const g = s.grim && s.grim[x.id];
+    return `<div class="pr ${p.connected ? '' : 'off'} ${x.out ? 'out' : ''} ${x.id === s.turn && !idle ? 'turn' : ''}"><span class="n">${esc(p.name)}${p.connected ? '' : ' <small>atvienojies</small>'}${x.out ? ' <small>izkritis</small>' : ''}</span>
+      ${x.coins != null ? BF.coin(x.coins) : ''}<span class="hand">${(x.cards || []).map((c) => (c.lost || c.role ? BF.card(c.role, { small: true, lost: c.lost }) : '')).join('')}${g ? g.map((r) => BF.card(r, { small: true })).join('') : ''}</span>
+      <button data-kick="${x.id}" class="red" ${idle ? '' : 'disabled'}>✕</button></div>`;
+  });
+  set('players', rows.join('') || '<span class="muted">Vēl neviens nav pievienojies. Atver TV ekrānu un ļauj draugiem noskenēt QR kodu.</span>');
+  show('logSec', s.log.length > 0);
+  set('log', s.log.slice().reverse().map((e) => `<div>${esc(BF.logLine(e, nmRaw))}</div>`).join(''));
+});
+</script>
+</body>
+</html>

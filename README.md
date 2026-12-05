@@ -1,6 +1,6 @@
 # 🎉 Spēļu vakars
 
-Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Tā ir aiz paroles, ko iestata Render vides mainīgajā `HUB_PASSWORD` (kodā paroles nav; ja mainīgais nav iestatīts, lapu nevar atvērt neviens). Pēc pareizas paroles pārlūks to atceras 60 dienas. Minēšana ir ierobežota: 5 kļūdas no vienas IP → 15 min bloķēts, kopā ne vairāk kā 20 kļūdas 15 minūtēs. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`, **🎨 Tonis** `/tonis/`, **🕵️ Kurmis** `/kurmis/`.
+Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Tā ir aiz paroles, ko iestata Render vides mainīgajā `HUB_PASSWORD` (kodā paroles nav; ja mainīgais nav iestatīts, lapu nevar atvērt neviens). Pēc pareizas paroles pārlūks to atceras 60 dienas. Minēšana ir ierobežota: 5 kļūdas no vienas IP → 15 min bloķēts, kopā ne vairāk kā 20 kļūdas 15 minūtēs. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`, **🎨 Tonis** `/tonis/`, **🕵️ Kurmis** `/kurmis/`, **🃏 Blefs** `/blefs/`.
 
 **Sākuma lapa `/`:** visas spēles ar pogām „Atvērt uz TV”, „Vadīt” un vadītāja QR kodu, kā arī saraksts „Notiek tagad” (no `/api/status`), kur viesi var pievienoties aktīvajai spēlei. Visām spēlēm ir viens vadītāja PIN.
 
@@ -140,6 +140,16 @@ Slēpto lomu spēle 5–10 spēlētājiem. Adreses: spēlētāji `/kurmis/`, TV 
 - Spēles mehānika iedvesmota no [Secret Hitler](https://www.secrethitler.com/) (Mike Boxleiter, Tommy Maranges, Mac Schubert), kas licencēta ar [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Šī versija ir nekomerciāla, ar citu tēmu, tekstiem un grafiku, un tiek izplatīta ar to pašu licenci.
 
 **Papildopcijas** (vadītāja panelī; var spēlēt arī klasiski): ⚡ ātrā spēle (4 Protokoli / 5 Noplūdes), 🎭 Dubultaģents (pārbaudē izskatās pēc Aģenta), 🎯 slepenie uzdevumi katram spēlētājam, 💬 arestētā pēdējie vārdi uz TV.
+
+## 🃏 Blefs
+
+Blefošanas kāršu spēle 2–8 spēlētājiem art deco kazino stilā. Adreses: spēlētāji `/blefs/`, TV `/blefs/screen.html`, vadītājs `/blefs/host.html`, noteikumi `/blefs/noteikumi.html`.
+
+- Katram 2 slēptas lomu kārtis (redzamas tikai telefonā) un 2 Ls. Pēdējais ar ietekmi uzvar.
+- **Lomas:** Baņķieris (Procenti +3 Ls, bloķē Ziedojumu), Algotnis (Pasūtījums par 3 Ls), Kontrabandists (Laupījums, bloķē Laupījumu), Advokāts (Honorārs +2 Ls, bloķē Pasūtījumu), Inspektors (Kratīšana — apskata mērķa kārti, bloķē Laupījumu), Viltvārdis (Maskarāde — apmaina kārtis ar kavu).
+- Jebkuru lomas darbību var izmantot arī bez kārts. Ikviens var **apšaubīt** — TV kārts dramatiski apgriežas; kurš kļūdījies, zaudē ietekmi. Arī blokus var apšaubīt. Ar 10+ Ls obligāta Izrēķināšanās (7 Ls).
+- Vadītāja iestatījumi: reakcijas laiks, sākuma nauda, +1 Ls balva par atmaskotiem meliem, palīdzība, diktors, lomu rādīšana vadītājam.
+- Beigās vietas pēc izkrišanas secības un apbalvojumi (Lielākais blefotājs, Melu detektors, Pārāk aizdomīgs, Turīgākais, Bīstamākais, Mūris, Pieķerts); rezultāti nonāk turnīrā.
 
 ## 🏆 Vakara turnīrs
 

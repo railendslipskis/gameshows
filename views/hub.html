@@ -100,6 +100,12 @@
   .kd i.n { outline-color: #c8323c; }
   .kd i b { font: 700 7px/1 'Courier New', monospace; letter-spacing: .05em; color: #2f7fb8; margin-bottom: 6px; }
   .kd i.n b { color: #c8323c; }
+  .bfa { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, #17694a, #0f4a33 50%, #08261a 85%); display: flex; align-items: center; justify-content: center; }
+  .bfa i { width: 56px; height: 82px; margin: 0 -8px; border-radius: 7px; background: var(--bg2, #1d3b2f); box-shadow: 0 8px 18px rgba(0,0,0,.5), inset 0 0 0 2px var(--c); display: grid; place-items: center; transition: transform .35s; transform: rotate(calc((var(--k) - 1) * 12deg)) translateY(calc(abs(var(--k) - 1) * 6px)); }
+  .bfa i b { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 55%); display: grid; place-items: center; font: 800 15px/1 Georgia, serif; color: #2a1c05; }
+  .bfa .co { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e9c46a 50%, #a8761f); box-shadow: 0 0 0 2px #7a5514, 0 3px 6px rgba(0,0,0,.5); }
+  .bfa .q { position: absolute; right: 18px; top: 12px; font: 900 italic 34px/1 Georgia, serif; color: #e9c46a; text-shadow: 0 3px 10px rgba(0,0,0,.6); }
+  @media (hover: hover) { .game:hover .bfa i { transform: rotate(calc((var(--k) - 1) * 20deg)) translateY(calc(abs(var(--k) - 1) * 10px - 6px)); } }
   .kstamp { position: absolute; right: 16px; bottom: 14px; transform: rotate(-10deg); font: 800 13px/1 'Courier New', monospace; letter-spacing: .15em; color: #ef5a63; border: 3px solid; border-radius: 5px; padding: 4px 8px; }
   @media (hover: hover) { .game:hover .kd i { transform: rotate(calc((var(--k) - 2) * 14deg)) translateY(calc(abs(var(--k) - 2) * 9px - 6px)); } }
   .hpin { position: absolute; width: 26px; height: 26px; margin: -26px 0 0 -13px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; display: grid; place-items: center; font-size: 14px; box-shadow: 2px 3px 8px rgba(0,0,0,.4); animation: pinBob 2.6s ease-in-out infinite; }
@@ -197,7 +203,9 @@ const GAMES = [
   { id: 'tonis', name: 'Tonis', desc: 'Atrodi krāsu no 480 toņiem pēc viena vārda mājiena. Vai arī atjauno krāsu pēc atmiņas.',
     meta: ['2–20 spēlētāji', 'Individuāli', '15–40 min'], art: 'hues' },
   { id: 'kurmis', name: 'Kurmis', desc: 'Slēpto lomu spiegu spēle. Aģenti meklē Kurmi, kamēr Tīkls nopludina noslēpumus. Kam tu uzticies?',
-    meta: ['5–10 spēlētāji', 'Slēptās lomas', '30–45 min'], art: 'dossier', isNew: true },
+    meta: ['5–10 spēlētāji', 'Slēptās lomas', '30–45 min'], art: 'dossier' },
+  { id: 'blefs', name: 'Blefs', desc: 'Divas slēptas kārtis, nauda un meli. Apgalvo jebkuru lomu — bet, ja kāds apšauba un tevi pieķer, zaudē ietekmi.',
+    meta: ['2–8 spēlētāji', 'Blefošana', '15–30 min'], art: 'felt', isNew: true },
 ];
 const art = {
   board: () => `<div class="mini-board">${Array.from({ length: 20 }, (_, i) => `<i class="${[2, 6, 13, 19].includes(i) ? 'u' : ''}" style="animation-delay:${(i % 5) * 50 + Math.floor(i / 5) * 60}ms">${(Math.floor(i / 5) + 1) * 100}</i>`).join('')}</div>`,
@@ -205,6 +213,7 @@ const art = {
   path: () => { const p = { 3: '#ff5e7e', 9: '#4da3ff', 12: '#5fe08a' }; return `<div class="path">${Array.from({ length: 16 }, (_, i) => `<i class="${[5, 10].includes(i) ? 'sp' : ''}">${p[i] ? `<b style="background:${p[i]}"></b>` : ''}</i>`).join('')}</div><div class="die">+3</div>`; },
   hues: () => `<div class="hues">${Array.from({ length: 8 * 20 }, (_, i) => { const r = Math.floor(i / 20), c = i % 20; return `<i style="background:oklch(${0.9 - r * 0.075} ${0.06 + Math.sin(r / 7 * Math.PI) * 0.15} ${c * 18 + 15})"></i>`; }).join('')}</div><span class="hpin" style="left:31%;top:38%"><b>🦊</b></span><span class="hpin" style="left:58%;top:62%"><b>🐸</b></span><span class="hring" style="left:56%;top:57%"></span>`,
   dossier: () => `<div class="kd">${['p', 'n', 'n', 'p', 'n'].map((t, i) => `<i class="${t}" style="--k:${i}"><b>${t === 'p' ? 'PROTOKOLS' : 'NOPLŪDE'}</b></i>`).join('')}</div><div class="kstamp">SLEPENI</div>`,
+  felt: () => `<div class="bfa">${[['#e46a5e', '#3a1418', '†'], ['#e8c36a', '#1d3b2f', 'B'], ['#ff9fc8', '#3a1830', '?']].map(([c, b, t], k) => `<i style="--c:${c};--bg2:${b};--k:${k}"><b>${t}</b></i>`).join('')}<span class="co" style="left:18%;top:62%"></span><span class="co" style="left:23%;top:52%"></span><span class="co" style="left:76%;top:66%"></span><span class="q">?!</span></div>`,
   cards: () => `<div class="wcard c1"><small>Darbības</small><b>Cept pankūkas</b></div><div class="wcard c2"><small>Filmas</small><b>Titāniks</b></div>`,
 };
 document.getElementById('games').innerHTML = GAMES.map((g, i) => `

@@ -1,0 +1,45 @@
+/* Blefs — art deco kazino stils */
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,700;1,900&family=Federo&display=swap');
+:root {
+  --bg: #0b0f0d; --bg-2: #13201a;
+  --gold: #e9c46a; --gold-hi: #ffe39a; --gold-lo: #8a6a2a;
+  --felt: #0f4a33; --felt-2: #0a3324;
+  --ruby: #e0524a; --deco: 'Federo', 'Playfair Display', serif; --serif: 'Playfair Display', Georgia, serif;
+}
+body { background: radial-gradient(120% 90% at 50% 0%, #17271f, #0b0f0d 60%, #050706); }
+
+/* ---------- Kārts ---------- (izmērs no font-size: 1em = 1% no kārts platuma × ~10) */
+.bfc { --w: 10em; width: var(--w); aspect-ratio: 5 / 7.4; border-radius: .7em; position: relative; flex: none;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--bg, #1b1b1b), white 6%), var(--bg, #111) 60%, color-mix(in srgb, var(--bg, #111), black 30%));
+  box-shadow: 0 .5em 1.4em rgba(0,0,0,.55), inset 0 0 0 .12em color-mix(in srgb, var(--c, var(--gold)), transparent 30%); overflow: hidden; color: var(--c, var(--gold)); }
+.bfc .fr { position: absolute; inset: .45em; border: .08em solid color-mix(in srgb, var(--c, var(--gold)), transparent 35%); border-radius: .4em; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35em; padding: .5em; }
+.bfc .cn { position: absolute; width: 1.1em; height: 1.1em; border: .1em solid var(--c, var(--gold)); }
+.bfc .cn.tl { top: .25em; left: .25em; border-right: 0; border-bottom: 0; } .bfc .cn.tr { top: .25em; right: .25em; border-left: 0; border-bottom: 0; }
+.bfc .cn.bl { bottom: .25em; left: .25em; border-right: 0; border-top: 0; } .bfc .cn.br { bottom: .25em; right: .25em; border-left: 0; border-top: 0; }
+.bfc .rays { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .16; }
+.bfc .rays line { stroke: var(--c, var(--gold)); stroke-width: .5; }
+.bfc .medal { position: relative; width: 4.6em; height: 4.6em; border-radius: 50%; display: grid; place-items: center; margin-top: -.6em;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c), white 25%), var(--c) 55%, color-mix(in srgb, var(--c), black 35%));
+  color: var(--bg, #111); box-shadow: 0 0 0 .14em color-mix(in srgb, var(--c), black 20%), 0 0 0 .32em color-mix(in srgb, var(--c), transparent 70%), 0 .4em 1em rgba(0,0,0,.5); }
+.bfc .medal .emb { width: 3em; height: 3em; }
+.bfc .medal .mono { font: 400 3em/1 var(--deco); color: #2a1c05; }
+.bfc .nm { position: relative; font: 800 1.02em/1 var(--serif); letter-spacing: .06em; text-transform: uppercase; text-align: center; margin-top: .2em; }
+.bfc .ab { position: relative; font: 500 .56em/1.35 var(--ui); color: rgba(255,255,255,.82); text-align: center; }
+.bfc .ab em { color: color-mix(in srgb, var(--c), white 25%); font-style: normal; font-weight: 700; }
+.bfc.sm .medal { width: 5.4em; height: 5.4em; margin-top: 0; } .bfc.sm .medal .emb { width: 3.6em; height: 3.6em; }
+.bfc.sm .nm { font-size: 1.15em; }
+.bfc.back { --c: var(--gold); --bg: #14261d; background: repeating-linear-gradient(45deg, #13241b 0 .5em, #0f1d16 .5em 1em); }
+.bfc.back .medal { background: radial-gradient(circle at 35% 30%, var(--gold-hi), var(--gold) 55%, var(--gold-lo)); }
+.bfc.lost { filter: grayscale(.85) brightness(.55); }
+.bfc .x { position: absolute; inset: 0; }
+.bfc .x::before, .bfc .x::after { content: ''; position: absolute; left: -10%; right: -10%; top: 50%; height: .35em; background: var(--ruby); box-shadow: 0 0 .6em rgba(224,82,74,.7); transform: rotate(-56deg); }
+.bfc .x::after { transform: rotate(56deg); }
+
+/* ---------- Monēta ---------- */
+.coin { display: inline-flex; align-items: center; gap: .35em; font: 800 1em/1 var(--serif); color: var(--gold-hi); }
+.coin i { width: 1.5em; height: 1.5em; border-radius: 50%; display: grid; place-items: center; font: 800 .55em/1 var(--ui); font-style: normal; color: #5a3d0a;
+  background: radial-gradient(circle at 35% 30%, #fff3c4, var(--gold) 50%, #a8761f); box-shadow: 0 0 0 .12em #7a5514, 0 .15em .4em rgba(0,0,0,.5); }
+
+/* Dekoratīva līnija */
+.deco-line { display: flex; align-items: center; gap: .8em; color: var(--gold); font: 400 1em var(--deco); letter-spacing: .3em; text-transform: uppercase; }
+.deco-line::before, .deco-line::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
