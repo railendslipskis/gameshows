@@ -7,10 +7,27 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/admin.css">
 <style>
-  .board { height: 46vh; min-height: 300px; column-gap: 10px; row-gap: 10px; }
+  .board { height: min(46vh, 380px); min-height: 280px; column-gap: 10px; row-gap: 10px; }
   .board .cat { font-size: 12px; }
   .board .cell { font-size: 24px; cursor: pointer; position: relative; transition: transform .15s, filter .15s; }
-  .board .cell:hover { transform: translateY(-2px); filter: brightness(1.12); }
+  @media (hover: hover) { .board .cell:hover { transform: translateY(-2px); filter: brightness(1.12); } }
+  .board .cell { -webkit-touch-callout: none; user-select: none; }
+  .board .cat { overflow-wrap: anywhere; hyphens: auto; }
+  #players .row { flex-wrap: nowrap; gap: 6px; }
+  #players .row input { width: 84px; }
+  @media (max-width: 640px) {
+    #players tr { display: grid; grid-template-columns: 1fr auto; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--line); }
+    #players td { display: block; border: 0; padding: 2px 0; }
+    #players td.sc { font-size: 1.3rem; }
+    #players td:nth-child(3) { grid-column: 1 / -1; padding-top: 8px; }
+    #players .row { flex-wrap: wrap; }
+    #players .row input { width: 76px; }
+    .board { height: auto; min-height: 0; column-gap: 6px; row-gap: 6px; }
+    .board .cell { min-height: 46px; }
+    .board .cat { font-size: 9px; letter-spacing: .02em; padding: .2em 0 .5em; }
+    .board .cell { font-size: 17px; border-radius: 12px; }
+    .board .cell .star { right: 6px; top: 6px; transform: none; width: 5px; height: 5px; }
+  }
   .board .cell.used { color: color-mix(in srgb, var(--gold), transparent 60%); }
   .board .cell .star { position: absolute; right: 14%; top: 50%; transform: translateY(-50%); width: 7px; height: 7px; border-radius: 50%; background: var(--gold); font-size: 0; }
   .qtext { font-size: 1.3rem; font-weight: 700; margin: 8px 0 4px; letter-spacing: -.01em; }
@@ -107,7 +124,7 @@
     </section>
 
     <section id="boardSec">
-      <h2>Laukums <span class="muted" style="font-size:.8rem">· klikšķis — atvērt · labais klikšķis — atzīmēt kā izmantotu · punkts — divkāršā likme</span></h2>
+      <h2>Laukums <span class="muted" style="font-size:.8rem">· klikšķis — atvērt · labais klikšķis vai ilgs pieskāriens — atzīmēt kā izmantotu · punkts — divkāršā likme</span></h2>
       <div id="board" class="board"></div>
     </section>
 
@@ -177,7 +194,16 @@ $('board').addEventListener('click', (e) => {
   if (cell.classList.contains('used') && !confirm('Šis jautājums jau izmantots. Atvērt vēlreiz?')) return;
   emit('host:select', { c: +cell.dataset.c, q: +cell.dataset.q });
 });
+// ilgs pieskāriens telefonā/planšetē = labais klikšķis
+let lpTimer = null, lpFired = false;
+$('board').addEventListener('touchstart', (e) => {
+  const cell = e.target.closest('.cell'); lpFired = false; if (!cell) return;
+  lpTimer = setTimeout(() => { lpFired = true; navigator.vibrate?.(30); emit('host:toggleUsed', { c: +cell.dataset.c, q: +cell.dataset.q }); }, 550);
+}, { passive: true });
+['touchend', 'touchmove', 'touchcancel'].forEach((ev) => $('board').addEventListener(ev, () => clearTimeout(lpTimer), { passive: true }));
+$('board').addEventListener('click', (e) => { if (lpFired) { lpFired = false; e.stopImmediatePropagation(); } }, true);
 $('board').addEventListener('contextmenu', (e) => {
+  if (lpFired) return e.preventDefault();
   const cell = e.target.closest('.cell'); if (!cell) return;
   e.preventDefault();
   emit('host:toggleUsed', { c: +cell.dataset.c, q: +cell.dataset.q });
@@ -227,7 +253,7 @@ socket.on('state', (s) => {
   // laukums
   const rows = Math.max(0, ...S.categories.map((c) => c.questions.length));
   const b = $('board');
-  b.style.gridTemplateColumns = `repeat(${S.categories.length}, 1fr)`;
+  b.style.gridTemplateColumns = `repeat(${S.categories.length}, minmax(0, 1fr))`;
   b.style.gridTemplateRows = `auto repeat(${rows}, 1fr)`;
   b.innerHTML = S.categories.map((c, ci) =>
     `<div class="cat">${esc(c.name)}</div>` +
