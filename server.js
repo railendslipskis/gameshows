@@ -684,6 +684,8 @@ const dziesmas = require('./dziesmas')({ ioServer, HOST_PIN, mediaUrl });
 const alias = require('./alias')({ ioServer, HOST_PIN });
 const memais = require('./memais')({ ioServer, HOST_PIN });
 const tonis = require('./tonis')({ ioServer, HOST_PIN });
+// 🕵️ Kurmis
+const kurmis = require('./kurmis')({ ioServer, HOST_PIN });
 
 // Sākuma lapai: kura spēle notiek un cik tajā spēlētāju (bez personīgas informācijas)
 app.get('/api/status', (req, res) => {
@@ -694,6 +696,7 @@ app.get('/api/status', (req, res) => {
     alias: alias.status(),
     memais: memais.status(),
     tonis: tonis.status(),
+    kurmis: kurmis.status(),
   });
 });
 app.get('/vaditajs', (req, res) => res.redirect('/'));
@@ -701,5 +704,5 @@ app.get('/vaditajs/', (req, res) => res.redirect('/'));
 
 server.listen(PORT, () => {
   console.log(`Viktorīna darbojas: http://localhost:${PORT}`);
-  console.log(`  Spēles: /jeopardy/, /dziesmas/, /alias/, /memais/, /tonis/ (vadītāja PIN: ${HOST_PIN === '1234' ? '1234 — nomaini ar HOST_PIN' : 'iestatīts'})`);
+  console.log(`  Spēles: /jeopardy/, /dziesmas/, /alias/, /memais/, /tonis/, /kurmis/ (vadītāja PIN: ${HOST_PIN === '1234' ? '1234 — nomaini ar HOST_PIN' : 'iestatīts'})`);
 });

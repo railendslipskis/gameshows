@@ -1,0 +1,104 @@
+/* 🕵️ Kurmis — kopīgais "dosjē" stils. Izmēri em vienībās, lai kārtis mērogojas gan telefonā, gan TV. */
+@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap');
+:root {
+  --paper: #efe5cf; --paper-2: #e3d6b8; --paper-ink: #2b2219; --paper-line: rgba(60, 40, 20, .18);
+  --pblue: #2f7fb8; --pblue-hi: #5aa6dc; --nred: #c8323c; --nred-hi: #ef5a63;
+  --type: 'Special Elite', 'Courier Prime', 'Courier New', monospace;
+  --mono: 'Courier Prime', 'Courier New', monospace;
+}
+.km-ico svg, .ico svg { width: 100%; height: 100%; display: block; }
+.km-ico, .ico, .crisis .ci, .track .ti, .klog .li, .phase .pico, .rc-ico, .pw { display: inline-block; flex: none; }
+.crisis .ci svg, .track .ti svg, .klog .li svg, .phase .pico svg, .rc-ico svg { width: 100%; height: 100%; display: block; }
+
+/* Papīra faktūra */
+.paper {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 1.55em, var(--paper-line) 1.55em calc(1.55em + 1px)),
+    radial-gradient(120% 90% at 20% 0%, #f7efdc, transparent 60%),
+    radial-gradient(90% 80% at 100% 100%, #d8c8a4, transparent 70%),
+    var(--paper);
+  color: var(--paper-ink); font-family: var(--type);
+}
+
+/* ---------- Politikas kārts ---------- */
+.kcard { --c: var(--pblue); width: 7em; aspect-ratio: 5 / 7; border-radius: .6em; padding: .35em; position: relative; flex: none;
+  background: var(--paper); box-shadow: 0 .5em 1.4em rgba(0,0,0,.45), inset 0 0 0 1px rgba(0,0,0,.08); color: var(--paper-ink); font-family: var(--type); }
+.kcard.n { --c: var(--nred); }
+.kcard .kc-in { height: 100%; border: .14em solid var(--c); border-radius: .4em; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: .45em .3em .35em;
+  background: repeating-linear-gradient(-45deg, transparent 0 .5em, color-mix(in srgb, var(--c), transparent 93%) .5em 1em); }
+.kcard .kc-top { font: 700 .62em/1 var(--mono); letter-spacing: .18em; color: var(--c); }
+.kcard .kc-ico { width: 62%; color: var(--c); }
+.kcard .kc-ico svg { width: 100%; height: auto; display: block; }
+.kcard b { font: 400 1.02em/1 var(--type); color: var(--c); text-transform: uppercase; letter-spacing: .02em; }
+.kcard .kc-no { font: 400 .5em/1 var(--mono); opacity: .6; }
+.kcard.back { background: #2a1d4f; color: var(--gold); }
+.kcard.back .kc-in { border-color: color-mix(in srgb, var(--gold), transparent 50%); justify-content: center; gap: .5em;
+  background: repeating-linear-gradient(45deg, transparent 0 .4em, rgba(255,210,154,.06) .4em .8em); }
+.kcard.back .kc-ico { color: var(--gold); width: 50%; }
+.kcard.back b { color: var(--gold); font-size: .8em; letter-spacing: .2em; }
+.kcard.mini { width: 100%; height: 100%; aspect-ratio: auto; font-size: inherit; padding: .2em; }
+.kcard.mini .kc-top, .kcard.mini .kc-no { display: none; }
+.kcard.mini .kc-in { justify-content: center; gap: .2em; }
+.kcard.mini b { font-size: .7em; }
+
+/* ---------- Lomas kārts ---------- */
+.rcard { position: relative; width: 100%; max-width: 21em; border-radius: .8em; padding: 1.1em 1.2em 1.3em; text-align: center; overflow: hidden;
+  font-family: var(--type); color: var(--paper-ink); box-shadow: 0 1em 3em rgba(0,0,0,.5);
+  background: repeating-linear-gradient(0deg, transparent 0 1.55em, var(--paper-line) 1.55em calc(1.55em + 1px)), radial-gradient(120% 90% at 20% 0%, #f7efdc, transparent 60%), var(--paper); }
+.rcard .rc-head { display: flex; justify-content: space-between; font: 700 .7em/1 var(--mono); letter-spacing: .15em; opacity: .7; border-bottom: 1px dashed currentColor; padding-bottom: .6em; }
+.rcard .rc-ico { width: 6.5em; height: 6.5em; margin: 1em auto .4em; filter: drop-shadow(0 .3em .4em rgba(0,0,0,.25)); }
+.rcard .rc-team { font: 700 .75em/1 var(--mono); letter-spacing: .3em; text-transform: uppercase; color: var(--pblue); }
+.rcard:not(.agent) .rc-team { color: var(--nred); }
+.rcard h2 { font: 400 2.2em/1 var(--type); margin: .2em 0 .35em; text-transform: uppercase; }
+.rcard p { margin: 0; font: 400 .95em/1.4 var(--mono); }
+.rcard .rc-allies { margin-top: .9em; padding-top: .8em; border-top: 1px dashed rgba(0,0,0,.3); font: 400 .9em/1.5 var(--mono); }
+.rcard .rc-allies b { background: var(--paper-ink); color: var(--paper); padding: 0 .3em; }
+.stamp { position: absolute; right: .6em; top: 2.6em; transform: rotate(14deg); font: 400 1.15em/1 var(--type); letter-spacing: .12em; color: var(--nred);
+  border: .16em solid currentColor; border-radius: .3em; padding: .25em .5em; opacity: .85; mix-blend-mode: multiply; }
+.rcard.agent .stamp { color: var(--pblue); }
+.redact { background: #15121c; color: transparent; border-radius: 2px; padding: 0 .2em; user-select: none; }
+
+/* ---------- Skalas ---------- */
+.track { border-radius: .9em; padding: .7em .9em .8em; position: relative; }
+.ptrack { background: linear-gradient(160deg, #1d4f75, #143553); box-shadow: inset 0 0 0 1px rgba(90,166,220,.35), 0 .6em 1.6em rgba(0,0,0,.35); }
+.ntrack { background: linear-gradient(160deg, #6d1d27, #431219); box-shadow: inset 0 0 0 1px rgba(239,90,99,.35), 0 .6em 1.6em rgba(0,0,0,.35); }
+.track .tlab { display: flex; align-items: center; gap: .45em; font: 600 1.05em/1 var(--display); letter-spacing: .1em; text-transform: uppercase; margin-bottom: .55em; color: #f4ecd8; }
+.track .ti { width: 1.3em; height: 1.3em; color: #f4ecd8; }
+.track .slots { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .55em; }
+.track .slot { aspect-ratio: 5 / 7; border-radius: .5em; border: .12em dashed rgba(244,236,216,.32); display: grid; place-items: center; position: relative; font-size: 1em;
+  background: rgba(0,0,0,.18); color: rgba(244,236,216,.75); }
+.track .slot.on { border: 0; background: none; animation: slam .6s cubic-bezier(.2,1.4,.4,1) both; }
+.track .slot .sn { font: 600 1.4em var(--display); opacity: .35; }
+.track .slot .pw { display: flex; flex-direction: column; align-items: center; gap: .3em; padding: .3em; text-align: center; }
+.track .slot .pw svg { width: 2.1em; height: 2.1em; }
+.track .slot .pw small { font: 600 .55em/1.15 var(--ui); }
+.track .slot em { position: absolute; bottom: -.15em; left: 50%; transform: translate(-50%, 50%); font: 700 .5em/1 var(--ui); letter-spacing: .15em; background: #f4ecd8; color: #2b2219; padding: .35em .6em; border-radius: 99px; font-style: normal; }
+.track .slot .vt { position: absolute; top: -.1em; left: 50%; transform: translate(-50%, -50%); font: 700 .48em/1 var(--ui); letter-spacing: .15em; background: #15121c; color: #f4ecd8; padding: .3em .5em; border-radius: 99px; font-style: normal; }
+.ntrack .slot.danger:not(.on) { border-color: rgba(239,90,99,.6); }
+.track .tnote { font: 500 .62em/1.3 var(--ui); color: rgba(244,236,216,.7); margin-top: .7em; }
+@keyframes slam { 0% { transform: translateY(-40%) scale(1.5) rotate(-8deg); opacity: 0; } 100% { transform: none; opacity: 1; } }
+
+.crisis { display: flex; align-items: center; gap: .55em; font: 600 .95em/1 var(--ui); flex-wrap: wrap; }
+.crisis .ci { width: 1.3em; height: 1.3em; color: var(--gold); }
+.crisis i { width: 1.8em; height: 1.8em; border-radius: 50%; display: grid; place-items: center; font: 600 .9em var(--display); font-style: normal; border: .12em solid var(--line-2); color: var(--muted); }
+.crisis i.on { background: var(--gold); color: #2b2219; border-color: var(--gold); box-shadow: 0 0 1em color-mix(in srgb, var(--gold), transparent 50%); animation: pop .4s both; }
+.crisis small { color: var(--muted); font-weight: 500; font-size: .75em; flex-basis: 100%; }
+
+/* Lomas žetoni (Direktors / Vietnieks) */
+.badge-d, .badge-v { display: inline-flex; align-items: center; font: 700 .7em/1 var(--ui); letter-spacing: .1em; text-transform: uppercase; padding: .35em .6em; border-radius: 99px; }
+.badge-d { background: var(--gold); color: #2b2219; }
+.badge-v { background: #f4ecd8; color: #2b2219; }
+.tag-type { font-family: var(--type); }
+
+/* Žurnāls */
+.klog { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .45em; }
+.klog .lg { display: grid; grid-template-columns: 1.5em 1fr auto; gap: .55em; align-items: start; font: 500 .9em/1.35 var(--ui); padding: .5em .6em; border-radius: .6em; background: var(--surface); border: 1px solid var(--line); animation: fadeUp .35s both; }
+.klog .lg .li { width: 1.5em; height: 1.5em; color: var(--muted); }
+.klog .lg.P .li, .klog .lg.ok .li { color: var(--pblue-hi); }
+.klog .lg.N .li, .klog .lg.bad .li { color: var(--nred-hi); }
+.klog .lg.pw .li, .klog .lg.claim .li { color: var(--gold); }
+.klog .lg.claim { font-family: var(--mono); background: color-mix(in srgb, var(--gold), transparent 93%); }
+.klog .lg small { display: block; color: var(--muted); font-size: .85em; }
+.klog .lg em { font: 600 .8em var(--display); color: var(--muted); font-style: normal; opacity: .7; }
+.klog .lg u { text-decoration: none; font-weight: 800; }
+.klog .lg.P u { color: var(--pblue-hi); } .klog .lg.N u { color: var(--nred-hi); }

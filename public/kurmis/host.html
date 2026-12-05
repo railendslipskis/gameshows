@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kurmis — vadītājs</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+<link rel="stylesheet" href="/party.css">
+<link rel="stylesheet" href="/kurmis/kurmis.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 12px; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: rgba(0,0,0,.15); border: 1px solid var(--line); cursor: pointer; }
+  .opt input { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .opt b { display: block; margin-bottom: 4px; } .opt span { color: var(--muted); font-size: .85rem; line-height: 1.45; }
+  .status { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; }
+  .status .ico { width: 52px; height: 52px; flex: none; color: var(--gold); }
+  .status b { font-size: 1.2rem; } .status .muted { font-size: .9rem; }
+  .boards { font-size: 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+  @media (max-width: 700px) { .boards { grid-template-columns: 1fr; } }
+  .plist { display: flex; flex-direction: column; gap: 6px; }
+  .pr { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.15); border: 1px solid var(--line); flex-wrap: wrap; }
+  .pr .n { flex: 1; min-width: 120px; font-weight: 700; }
+  .pr .n small { color: var(--muted); font-weight: 500; }
+  .pr .rl { font: 400 .95rem var(--type); text-transform: uppercase; }
+  .pr .rl.agent { color: var(--pblue-hi); } .pr .rl.network, .pr .rl.mole { color: var(--nred-hi); }
+  .pr.off { opacity: .5; } .pr.dead .n { text-decoration: line-through; }
+  .notice { color: var(--red); font-weight: 600; }
+  .klog { max-height: 420px; overflow-y: auto; }
+</style>
+</head>
+<body>
+  <form id="login">
+    <h2>Kurmis — vadītājs</h2>
+    <input id="pin" type="password" placeholder="PIN" autofocus>
+    <button class="gold">Ieiet</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+
+  <div id="app" class="hidden">
+    <section>
+      <div class="topbar">
+        <div><div class="eyebrow">Vadītāja panelis</div><h1>Kurmis</h1></div>
+        <div class="row">
+          <button id="startBtn" class="gold">Sākt spēli</button>
+          <button id="endBtn">Beigt spēli</button>
+          <button id="resetBtn" class="red">Jauna spēle</button>
+        </div>
+      </div>
+      <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="links"><a href="/">← Visas spēles</a><a href="/kurmis/screen.html" target="_blank">TV ekrāns ↗</a><a href="/kurmis/noteikumi.html" target="_blank">Noteikumi ↗</a><span>Spēlētāji: <a href="/kurmis/" target="_blank" id="pUrl"></a></span></div>
+      </div>
+      <div class="notice" id="notice"></div>
+    </section>
+
+    <section id="turnSec" class="sticky hidden">
+      <div class="status" id="status"></div>
+      <div class="row big" style="margin-top:12px" id="acts"></div>
+      <div class="boards" id="boards"></div>
+    </section>
+
+    <section>
+      <h2>Palīdzība</h2>
+      <div class="grid" id="settings">
+        <label class="opt"><input type="checkbox" data-s="help"><div><b>Spēle ar palīdzību</b><span>TV un telefonos rāda, kas notiek katrā fāzē, ko drīkst darīt un padomus katrai lomai. Ieteicams pirmajām spēlēm.</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="log"><div><b>Notikumu žurnāls</b><span>Uz TV un telefonos redzama valdību, balsojumu un pilnvaru vēsture. Direktors un Vietnieks var paziņot, kādas kārtis saņēma (drīkst melot).</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="revealHost"><div><b>Rādīt lomas vadītājam</b><span>Tikai tad, ja vadītājs pats nespēlē! Lomas redzamas šajā panelī.</span></div></label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Spēlētāji</h2>
+      <p class="hint" style="margin:0 0 10px">5–10 spēlētāji. Sēdvietu (Direktora) secību nosaka nejauši.</p>
+      <div class="plist" id="players"></div>
+    </section>
+
+    <section id="logSec" class="hidden">
+      <h2>Žurnāls</h2>
+      <ul class="klog" id="log"></ul>
+    </section>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/kurmis/art.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+const socket = io('/kurmis');
+const emit = (e, d) => socket.emit(e, d);
+const set = (id, h) => { const el = $(id); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } };
+$('pUrl').textContent = location.host + '/kurmis';
+
+function auth(pin, silent) {
+  socket.emit('host:auth', pin, (r) => {
+    if (r.error) { sessionStorage.removeItem('party_pin'); if (!silent) $('loginErr').textContent = r.error; return; }
+    sessionStorage.setItem('party_pin', pin);
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  });
+}
+$('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
+socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || sessionStorage.getItem('vk_pin'); if (p) auth(p, true); });
+
+$('startBtn').onclick = () => emit('host:start');
+$('endBtn').onclick = () => confirm('Beigt spēli un atklāt visas lomas?') && emit('host:end');
+$('resetBtn').onclick = () => confirm('Sākt jaunu spēli? Pašreizējā tiks dzēsta.') && emit('host:reset');
+$('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.checked }); });
+$('acts').onclick = (e) => { const b = e.target.closest('[data-act]'); if (b) { if (b.dataset.confirm && !confirm(b.dataset.confirm)) return; emit(b.dataset.act); } };
+$('players').onclick = (e) => { const b = e.target.closest('[data-kick]'); if (b && confirm('Izmest spēlētāju?')) emit('host:kick', b.dataset.kick); };
+
+const ROLE_NAME = { agent: 'Aģents', network: 'Tīkls', mole: 'Kurmis' };
+let S = null;
+socket.on('state', (s) => {
+  S = s;
+  const ph = s.phase, idle = ph === 'lobby' || ph === 'end';
+  const nm = (id) => esc((s.seats.find((x) => x.id === id) || s.players.find((x) => x.id === id) || {}).name || '—');
+  show('startBtn', idle); show('endBtn', !idle);
+  $('notice').textContent = s.notice || '';
+  document.querySelectorAll('[data-s]').forEach((el) => { el.checked = !!s.settings[el.dataset.s]; });
+
+  show('turnSec', ph !== 'lobby');
+  if (ph !== 'lobby') {
+    const hp = ph === 'roles' ? ['Spēlētāji apskata lomas', `${s.seats.filter((x) => x.ready).length}/${s.seats.length} gatavi`]
+      : ph === 'end' ? [s.winner === 'agent' ? 'Uzvar Aģentūra' : s.winner === 'network' ? 'Uzvar Tīkls' : 'Spēle beigta', esc(s.reason)] : KM.phaseHelp(s, nm) || ['', ''];
+    const icn = ph === 'power' ? KM.POWER_ICON[s.power] : ph === 'end' ? 'mole' : 'dossier';
+    set('status', `<span class="ico">${KM.I[icn]}</span><div><b>${hp[0]}</b><div class="muted">${hp[1]}</div></div>`);
+    let a = '';
+    if (ph === 'roles') a = '<button data-act="host:skipReady" data-confirm="Sākt, negaidot visus?">Sākt, negaidot visus</button>';
+    if (ph === 'nominate' || ph === 'vote') a = '<button data-act="host:skipDir" data-confirm="Izlaist šo Direktoru (piem., ja viņš nav pie telefona)? Krīzes skala nemainīsies.">Izlaist Direktoru</button>';
+    if (ph === 'enacted' || ph === 'failed') a = '<button class="gold" data-act="host:next">Turpināt — nākamais Direktors →</button>';
+    set('acts', a);
+    set('boards', ph === 'roles' ? '' : `<div>${KM.tracks(s).replace('<div class="track ntrack"', '</div><div><div class="track ntrack"')}</div><div style="grid-column:1/-1">${KM.crisis(s.tracker)} <span class="muted">Kavā ${s.deckCount} · iznīcinātas ${s.discardCount}</span></div>`);
+  }
+
+  const rows = (s.seats.length ? s.seats : s.players.map((p) => ({ ...p, alive: true }))).map((x) => {
+    const p = s.players.find((y) => y.id === x.id) || x;
+    const tag = x.id === s.director ? ' <small>· Direktors</small>' : x.id === s.deputy ? ' <small>· Vietnieks</small>' : '';
+    return `<div class="pr ${p.connected ? '' : 'off'} ${x.alive === false ? 'dead' : ''}"><span class="n">${esc(p.name)}${tag}${p.connected ? '' : ' <small>atvienojies</small>'}${x.alive === false ? ' <small>arestēts</small>' : ''}</span>
+      ${x.role ? `<span class="rl ${x.role}">${ROLE_NAME[x.role]}</span>` : ''}<button data-kick="${x.id}" class="red" ${idle ? '' : 'disabled title="Spēles laikā nevar izmest"'}>✕</button></div>`;
+  });
+  const late = s.seats.length ? s.players.filter((p) => !s.seats.some((x) => x.id === p.id)).map((p) => `<div class="pr off"><span class="n">${esc(p.name)} <small>skatītājs</small></span><button data-kick="${p.id}" class="red">✕</button></div>`) : [];
+  set('players', rows.concat(late).join('') || '<span class="muted">Vēl neviens nav pievienojies. Atver TV ekrānu un ļauj draugiem noskenēt QR kodu.</span>');
+  show('logSec', s.log.length > 0);
+  set('log', KM.logHtml(s.log, nm));
+});
+</script>
+</body>
+</html>

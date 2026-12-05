@@ -1,6 +1,6 @@
 # 🎉 Spēļu vakars
 
-Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Tā ir aiz paroles, ko iestata Render vides mainīgajā `HUB_PASSWORD` (kodā paroles nav; ja mainīgais nav iestatīts, lapu nevar atvērt neviens). Pēc pareizas paroles pārlūks to atceras 60 dienas. Minēšana ir ierobežota: 5 kļūdas no vienas IP → 15 min bloķēts, kopā ne vairāk kā 20 kļūdas 15 minūtēs. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`, **🎨 Tonis** `/tonis/`.
+Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Tā ir aiz paroles, ko iestata Render vides mainīgajā `HUB_PASSWORD` (kodā paroles nav; ja mainīgais nav iestatīts, lapu nevar atvērt neviens). Pēc pareizas paroles pārlūks to atceras 60 dienas. Minēšana ir ierobežota: 5 kļūdas no vienas IP → 15 min bloķēts, kopā ne vairāk kā 20 kļūdas 15 minūtēs. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`, **🎨 Tonis** `/tonis/`, **🕵️ Kurmis** `/kurmis/`.
 
 **Sākuma lapa `/`:** visas spēles ar pogām „Atvērt uz TV”, „Vadīt” un vadītāja QR kodu, kā arī saraksts „Notiek tagad” (no `/api/status`), kur viesi var pievienoties aktīvajai spēlei. Visām spēlēm ir viens vadītāja PIN.
 
@@ -115,6 +115,17 @@ Krāsu minēšanas spēle. Katrs spēlē par sevi. Adreses: spēlētāji `/tonis
 - **Krāsu atmiņa:** krāsa uz dažām sekundēm piepilda TV ekrānu, un katrs to atjauno telefonā ar krāsu izvēlni. Punkti pēc sakritības procentiem (0–5).
 - **Mikslis:** pēc katrām 2 klasiskajām kārtām seko viena atmiņas kārta.
 - Beigās TV rāda „Vakara paleti” — visas spēles krāsas ar mājieniem.
+
+## 🕵️ Kurmis
+
+Slēpto lomu spēle 5–10 spēlētājiem. Adreses: spēlētāji `/kurmis/`, TV `/kurmis/screen.html`, vadītājs `/kurmis/host.html`, noteikumi `/kurmis/noteikumi.html`.
+
+- **Lomas:** Aģenti (vairākums) pret Tīklu un tā slepeno vadoni Kurmi. Tīkls zina, kas ir Kurmis; Kurmis zina savējos tikai 5–6 spēlētāju spēlē.
+- **Kārta:** Direktors izvēlas Vietnieku, visi atklāti balso „Uzticos/Pret”. Apstiprināta valdība slepeni izskata 3 kārtis no kavas (6 Protokoli, 11 Noplūdes): Direktors vienu iznīcina, Vietnieks no atlikušajām divām vienu pieņem.
+- **Uzvara:** Aģenti — 5 Protokoli vai arestēts Kurmis. Tīkls — 6 Noplūdes vai Kurmis ievēlēts par Vietnieku pēc 3 Noplūdēm.
+- **Pilnvaras** uz Noplūžu skalas (atkarībā no spēlētāju skaita): Drošības pārbaude, Ārkārtas iecelšana, Pārtverti dati, Arests. Pēc 5 Noplūdēm Vietnieks var pieprasīt veto. Trīs neizdevušās valdības pēc kārtas → Krīze: augšējā kārts tiek pieņemta automātiski.
+- **Palīdzība** (vadītājs var izslēgt): TV un telefonos skaidrojums katrai fāzei un padomi lomai. **Žurnāls** (var izslēgt): balsojumu un valdību vēsture, kā arī Direktora/Vietnieka apgalvojumi par saņemtajām kārtīm.
+- Spēles mehānika iedvesmota no [Secret Hitler](https://www.secrethitler.com/) (Mike Boxleiter, Tommy Maranges, Mac Schubert), kas licencēta ar [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Šī versija ir nekomerciāla, ar citu tēmu, tekstiem un grafiku, un tiek izplatīta ar to pašu licenci.
 
 ## Palaist lokāli
 ```bash

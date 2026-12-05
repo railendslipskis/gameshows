@@ -1,0 +1,261 @@
+// 🕵️ Kurmis — slēpto lomu spēle (5–10 spēlētāji).
+// Mehānika iedvesmota no „Secret Hitler” (Mike Boxleiter, Tommy Maranges, Mac Schubert; CC BY-NC-SA 4.0),
+// bet ar citu tēmu: spiegu aģentūra, kurā darbojas slepens Tīkls un tā vadonis — Kurmis.
+const { createRoom, shuffle } = require('./party');
+
+const ROLES = { // [aģenti, tīkls bez kurmja]
+  5: [3, 1], 6: [4, 1], 7: [4, 2], 8: [5, 2], 9: [5, 3], 10: [6, 3],
+};
+// Spējas uz Noplūžu skalas (indekss = noplūde nr. - 1)
+function powerTrack(n) {
+  if (n <= 6) return [null, null, 'peek', 'arrest', 'arrest', null];
+  if (n <= 8) return [null, 'investigate', 'special', 'arrest', 'arrest', null];
+  return ['investigate', 'investigate', 'special', 'arrest', 'arrest', null];
+}
+const POWERS = {
+  investigate: { name: 'Drošības pārbaude', desc: 'Direktors slepeni uzzina viena spēlētāja piederību (Aģentūra vai Tīkls).' },
+  special: { name: 'Ārkārtas iecelšana', desc: 'Direktors izvēlas, kurš būs nākamais Direktora kandidāts.' },
+  peek: { name: 'Pārtverti dati', desc: 'Direktors slepeni apskata 3 augšējās kārtis kavā.' },
+  arrest: { name: 'Arests', desc: 'Direktors arestē vienu spēlētāju. Ja tas ir Kurmis — Aģenti uzvar.' },
+};
+
+module.exports = function setupKurmis({ ioServer, HOST_PIN }) {
+  const room = createRoom(ioServer, '/kurmis', { HOST_PIN, teams: [] });
+  const settings = { help: true, log: true };
+  const fresh = () => ({
+    phase: 'lobby', seats: [], roles: {}, alive: {}, ready: {},
+    rot: -1, director: null, deputy: null, lastDir: null, lastDep: null,
+    votes: {}, lastVotes: null, tracker: 0, deck: [], discard: [], P: 0, N: 0, track: [],
+    hand: [], hand2: [], special: null, veto: null, vetoDenied: false, power: null, investigated: [], peek: null, inv: null,
+    lastEnacted: null, chaos: false, log: [], winner: null, reason: '', round: 0, claims: {},
+  });
+  let G = fresh();
+  const P = (id) => room.players[id];
+  const name = (id) => P(id)?.name || '—';
+  const alive = () => G.seats.filter((id) => G.alive[id]);
+  const team = (id) => (G.roles[id] === 'agent' ? 'agent' : 'network');
+  const log = (type, data) => { G.log.push({ t: Date.now(), type, round: G.round, ...data }); };
+
+  function newDeck() { G.deck = shuffle([...Array(6).fill('P'), ...Array(11).fill('N')]); G.discard = []; }
+  function ensureDeck() { if (G.deck.length < 3) { G.deck = shuffle([...G.deck, ...G.discard]); G.discard = []; room.fx('reshuffle'); } }
+
+  function start() {
+    const ids = room.order.filter((id) => P(id).connected);
+    const cfg = ROLES[ids.length];
+    if (!cfg) return 'Vajag 5–10 spēlētājus (šobrīd ' + ids.length + ').';
+    G = fresh();
+    G.seats = shuffle([...ids]); // sēdvietu secība = Direktora rotācija
+    const roles = shuffle([...Array(cfg[0]).fill('agent'), ...Array(cfg[1]).fill('network'), 'mole']);
+    G.seats.forEach((id, i) => { G.roles[id] = roles[i]; G.alive[id] = true; });
+    G.track = powerTrack(ids.length);
+    newDeck();
+    G.rot = Math.floor(Math.random() * G.seats.length) - 1;
+    G.phase = 'roles';
+    room.locked = true;
+    return null;
+  }
+  function nextDirector() {
+    const n = G.seats.length;
+    for (let k = 1; k <= n; k++) { const i = (G.rot + k) % n; if (G.alive[G.seats[i]]) { G.rot = i; return G.seats[i]; } }
+    return null;
+  }
+  function beginElection(director) {
+    G.round++;
+    G.director = director; G.deputy = null; G.votes = {}; G.veto = null; G.vetoDenied = false; G.claims = {};
+    G.phase = 'nominate';
+  }
+  function eligible(id) {
+    if (!G.alive[id] || id === G.director) return false;
+    if (id === G.lastDep) return false;
+    if (id === G.lastDir && alive().length > 5) return false;
+    return true;
+  }
+  function enact(card, byChaos) {
+    G.chaos = !!byChaos;
+    G.lastEnacted = card;
+    if (card === 'P') G.P++; else G.N++;
+    G.tracker = 0;
+    log('enact', { card, chaos: !!byChaos, dir: byChaos ? null : G.director, dep: byChaos ? null : G.deputy });
+    room.fx('enact', { card, chaos: !!byChaos });
+    if (G.P >= 5) return win('agent', 'Pieci Protokoli pieņemti — Aģentūra ir drošībā.');
+    if (G.N >= 6) return win('network', 'Sešas Noplūdes — Tīkls pārņēmis Aģentūru.');
+    ensureDeck();
+    const pw = card === 'N' && !byChaos ? G.track[G.N - 1] : null;
+    if (pw) { G.power = pw; G.phase = 'power'; G.peek = pw === 'peek' ? G.deck.slice(0, 3) : null; G.inv = null; return; }
+    G.phase = 'enacted';
+  }
+  function afterRound() { // pāriet uz nākamo Direktoru
+    G.power = null; G.peek = null; G.inv = null;
+    if (G.special) { const s = G.special; G.special = null; return beginElection(s); }
+    beginElection(nextDirector());
+  }
+  function failElection(reason) {
+    G.tracker++;
+    log('fail', { reason, dir: G.director, dep: G.deputy, tracker: G.tracker });
+    if (G.tracker >= 3) {
+      ensureDeck();
+      const card = G.deck.shift();
+      G.lastDir = null; G.lastDep = null; // termiņa ierobežojumi aizmirsti
+      room.fx('chaos');
+      enact(card, true);
+      if (G.phase === 'end') return;
+      G.phase = 'enacted';
+      return;
+    }
+    G.phase = 'failed';
+  }
+  function tallyVotes() {
+    const a = alive(), ja = a.filter((id) => G.votes[id] === true).length;
+    G.lastVotes = { ...G.votes, dir: G.director, dep: G.deputy, passed: ja > a.length / 2 };
+    log('vote', { dir: G.director, dep: G.deputy, votes: { ...G.votes }, passed: G.lastVotes.passed });
+    if (!G.lastVotes.passed) { room.fx('voteFail'); return failElection('vote'); }
+    room.fx('votePass');
+    G.lastDir = G.director; G.lastDep = G.deputy;
+    if (G.N >= 3 && G.roles[G.deputy] === 'mole') return win('network', `Kurmis (${name(G.deputy)}) iecelts par Vietnieku pēc 3 Noplūdēm.`);
+    if (G.N >= 3) log('notmole', { id: G.deputy });
+    ensureDeck();
+    G.hand = G.deck.splice(0, 3);
+    G.phase = 'legislate1';
+  }
+  function win(t, reason) { G.winner = t; G.reason = reason; G.phase = 'end'; room.locked = false; log('end', { winner: t, reason }); room.fx('end', { winner: t }); }
+
+  // ---------- Stāvoklis ----------
+  room.snapshot = (forHost) => {
+    const pub = room.order.map((id) => ({ id, name: P(id).name, connected: P(id).connected }));
+    const ended = G.phase === 'end';
+    return {
+      phase: G.phase, settings, powers: POWERS,
+      players: pub,
+      seats: G.seats.map((id) => ({
+        id, name: name(id), alive: !!G.alive[id], connected: !!P(id)?.connected, ready: !!G.ready[id],
+        voted: G.phase === 'vote' ? G.votes[id] !== undefined : undefined,
+        role: ended || (forHost && settings.revealHost) ? G.roles[id] : undefined,
+        termLimited: G.phase === 'nominate' && G.seats.includes(id) && G.alive[id] && id !== G.director && !eligible(id),
+      })),
+      director: G.director, deputy: G.deputy,
+      lastDir: G.lastDir, lastDep: G.lastDep,
+      lastVotes: G.phase === 'voted' ? { ...G.votes, dir: G.director, dep: G.deputy, passed: alive().filter((id) => G.votes[id]).length > alive().length / 2 } : ['legislate1', 'legislate2', 'veto', 'enacted', 'power', 'failed', 'end'].includes(G.phase) ? G.lastVotes : null,
+      tracker: G.tracker, P: G.P, N: G.N, track: G.track, deckCount: G.deck.length, discardCount: G.discard.length,
+      vetoUnlocked: G.N >= 5, veto: G.veto, vetoDenied: G.vetoDenied,
+      power: G.power, investigated: G.investigated,
+      lastEnacted: G.lastEnacted, chaos: G.chaos, round: G.round,
+      roleCounts: G.seats.length ? { agents: ROLES[G.seats.length][0], network: ROLES[G.seats.length][1] } : null,
+      log: settings.log || ended || forHost ? G.log : [],
+      claims: G.claims,
+      winner: G.winner, reason: G.reason,
+      notice: forHost ? G.notice : undefined,
+    };
+  };
+  room.private = (pid) => {
+    const role = G.roles[pid];
+    if (!role) return { inGame: false };
+    const out = { inGame: true, role, team: team(pid), alive: !!G.alive[pid], ready: !!G.ready[pid] };
+    // Kurš ko zina: Tīkls zina visus savējos un Kurmi; Kurmis zina savējos tikai 5–6 spēlētāju spēlē
+    if (role === 'network' || (role === 'mole' && G.seats.length <= 6)) {
+      out.allies = G.seats.filter((id) => id !== pid && G.roles[id] !== 'agent').map((id) => ({ id, name: name(id), role: G.roles[id] }));
+    }
+    if (G.phase === 'legislate1' && pid === G.director) out.hand = G.hand;
+    if (G.phase === 'legislate2' && pid === G.deputy) out.hand = G.hand2;
+    if (G.phase === 'veto' && (pid === G.director || pid === G.deputy)) out.hand = G.hand2;
+    if (G.phase === 'power' && pid === G.director) { out.peek = G.peek; out.inv = G.inv; }
+    if (G.phase === 'vote') out.myVote = G.votes[pid];
+    return out;
+  };
+
+  room.onConnection = (socket, { hostOn }) => {
+    const me = () => socket.data.playerId;
+    const act = (ev, fn) => socket.on(ev, (d, cb = () => {}) => { const r = fn(d) || {}; if (typeof cb === 'function') cb(r); room.broadcast(); });
+    const isDir = () => me() === G.director && G.alive[me()];
+
+    act('km:ready', () => {
+      if (G.phase !== 'roles' || !G.roles[me()]) return;
+      G.ready[me()] = true;
+      if (G.seats.every((id) => G.ready[id] || !P(id).connected)) beginElection(nextDirector());
+    });
+    act('km:nominate', (id) => {
+      if (G.phase !== 'nominate' || !isDir()) return { error: 'Ne tagad' };
+      if (!eligible(id)) return { error: 'Šo spēlētāju nevar izvēlēties' };
+      G.deputy = id; G.votes = {}; G.phase = 'vote';
+      log('nominate', { dir: G.director, dep: id });
+    });
+    act('km:vote', (v) => {
+      if (G.phase !== 'vote' || !G.alive[me()]) return;
+      G.votes[me()] = !!v;
+      if (alive().every((id) => G.votes[id] !== undefined)) { G.phase = 'voted'; room.fx('reveal'); setTimeout(() => { if (G.phase === 'voted') { tallyVotes(); room.broadcast(); } }, 4200); }
+    });
+    act('km:discard1', (i) => {
+      if (G.phase !== 'legislate1' || !isDir() || !(i >= 0 && i < 3)) return;
+      G.discard.push(G.hand[i]);
+      G.hand2 = G.hand.filter((_, k) => k !== i); G.hand = [];
+      G.phase = 'legislate2';
+    });
+    act('km:enact', (i) => {
+      if (G.phase !== 'legislate2' || me() !== G.deputy || !(i >= 0 && i < 2)) return;
+      G.discard.push(G.hand2[1 - i]);
+      const card = G.hand2[i]; G.hand2 = [];
+      enact(card, false);
+    });
+    act('km:veto', () => {
+      if (G.phase !== 'legislate2' || me() !== G.deputy || G.N < 5 || G.vetoDenied) return;
+      G.phase = 'veto'; log('vetoAsk', { dep: G.deputy });
+    });
+    act('km:vetoAnswer', (yes) => {
+      if (G.phase !== 'veto' || !isDir()) return;
+      if (yes) {
+        G.discard.push(...G.hand2); G.hand2 = [];
+        log('veto', { dir: G.director, dep: G.deputy });
+        room.fx('veto');
+        ensureDeck();
+        failElection('veto');
+      } else { G.vetoDenied = true; G.phase = 'legislate2'; log('vetoNo', { dir: G.director }); }
+    });
+    act('km:power', (target) => {
+      if (G.phase !== 'power' || !isDir()) return;
+      const pw = G.power;
+      if (pw === 'peek') { log('power', { power: pw, dir: G.director }); return afterRound(); }
+      if (!G.alive[target] || target === G.director) return { error: 'Nederīgs mērķis' };
+      if (pw === 'investigate') {
+        if (G.inv) return afterRound(); // jau apskatīts → turpinām
+        if (G.investigated.includes(target)) return { error: 'Šis spēlētājs jau pārbaudīts' };
+        G.investigated.push(target); G.inv = { id: target, name: name(target), team: team(target) };
+        log('power', { power: pw, dir: G.director, target });
+        return;
+      }
+      if (pw === 'special') { G.special = target; log('power', { power: pw, dir: G.director, target }); return afterRound(); }
+      if (pw === 'arrest') {
+        G.alive[target] = false;
+        log('power', { power: pw, dir: G.director, target });
+        room.fx('arrest', { id: target, mole: G.roles[target] === 'mole' });
+        if (G.roles[target] === 'mole') return win('agent', `Kurmis (${name(target)}) arestēts!`);
+        return afterRound();
+      }
+    });
+    act('km:invDone', () => { if (G.phase === 'power' && isDir() && G.power === 'investigate' && G.inv) afterRound(); });
+    act('km:next', () => { if ((G.phase === 'enacted' || G.phase === 'failed') && (isDir() || socket.data.isHost)) afterRound(); });
+    // Neobligāts apgalvojums žurnālam: cik Noplūžu saņēmi (var melot!)
+    act('km:claim', (n) => {
+      const id = me();
+      if (!['enacted', 'power'].includes(G.phase) || G.chaos) return;
+      if (id !== G.lastDir && id !== G.lastDep) return;
+      const max = id === G.lastDir ? 3 : 2;
+      if (!(n >= 0 && n <= max) || G.claims[id] !== undefined) return;
+      G.claims[id] = n;
+      log('claim', { id, role: id === G.lastDir ? 'dir' : 'dep', n, max });
+    });
+
+    hostOn('host:settings', (s = {}) => {
+      if (s.help !== undefined) settings.help = !!s.help;
+      if (s.log !== undefined) settings.log = !!s.log;
+      if (s.revealHost !== undefined) settings.revealHost = !!s.revealHost;
+    });
+    hostOn('host:start', () => { G.notice = start(); });
+    hostOn('host:next', () => { if (G.phase === 'enacted' || G.phase === 'failed') afterRound(); });
+    hostOn('host:skipDir', () => { if (['nominate', 'vote'].includes(G.phase)) { log('skip', { dir: G.director }); beginElection(nextDirector()); } });
+    hostOn('host:skipReady', () => { if (G.phase === 'roles') beginElection(nextDirector()); });
+    hostOn('host:end', () => { if (G.phase !== 'lobby') win(null, 'Vadītājs beidza spēli.'); });
+    hostOn('host:reset', () => { G = fresh(); room.locked = false; });
+  };
+
+  room.status = () => ({ players: Object.values(room.players).filter((p) => p.connected).length, phase: G.phase });
+  return room;
+};

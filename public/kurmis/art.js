@@ -1,0 +1,132 @@
+// 🕵️ Kurmis — kopīgā grafika un teksti (TV, telefons, vadītājs, noteikumi).
+(function () {
+  const I = {
+    // Kurmis ar platmali un tumšajām brillēm
+    mole: `<svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="43" rx="19" ry="17" fill="#5a4334"/><ellipse cx="32" cy="47" rx="11" ry="10" fill="#7a5d48"/>
+      <ellipse cx="32" cy="40" rx="5.5" ry="4" fill="#f29aa6"/><ellipse cx="32" cy="38.8" rx="2.4" ry="1.4" fill="#fff" opacity=".45"/>
+      <rect x="15" y="29" width="13" height="7" rx="3.5" fill="#15121c"/><rect x="36" y="29" width="13" height="7" rx="3.5" fill="#15121c"/><rect x="27" y="31" width="10" height="2" fill="#15121c"/>
+      <rect x="17" y="30" width="4" height="2" rx="1" fill="#fff" opacity=".5"/><rect x="38" y="30" width="4" height="2" rx="1" fill="#fff" opacity=".5"/>
+      <path d="M6 25c5-3 16-4 26-4s21 1 26 4c-4 2.5-15 3.6-26 3.6S10 27.5 6 25z" fill="#2a2230"/>
+      <path d="M17 24c0-9 5-15 15-15s15 6 15 15c-4 1.2-9 1.8-15 1.8s-11-.6-15-1.8z" fill="#3a3044"/><path d="M17.5 21.5c4 1.4 9 2 14.5 2s10.5-.6 14.5-2l.4 2.6c-4 1.3-9 2-14.9 2s-10.9-.7-14.9-2z" fill="#c8323c"/>
+      <path d="M25 51l-3 6M32 52v6M39 51l3 6" stroke="#f29aa6" stroke-width="2.4" stroke-linecap="round"/></svg>`,
+    // Aģents: vairogs ar zvaigzni
+    agent: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 5l22 8v16c0 14-9 24-22 30C19 53 10 43 10 29V13z" fill="#2f7fb8"/><path d="M32 10l17 6v13c0 11-7 19-17 24-10-5-17-13-17-24V16z" fill="#4d9bd3"/>
+      <path d="M32 18l3.8 8.1 8.8 1-6.5 6 1.8 8.7L32 37.4l-7.9 4.4 1.8-8.7-6.5-6 8.8-1z" fill="#f4ecd8"/></svg>`,
+    // Tīkls: mezglu tīkls
+    network: `<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="#c8323c" stroke-width="3" fill="none"><path d="M14 16L32 30 50 14M32 30l-14 20M32 30l18 18M14 16l4 34M50 14l0 34"/></g>
+      <g fill="#e2454f"><circle cx="32" cy="30" r="7"/><circle cx="14" cy="16" r="5"/><circle cx="50" cy="14" r="5"/><circle cx="18" cy="50" r="5"/><circle cx="50" cy="48" r="5"/></g><circle cx="32" cy="30" r="3" fill="#f4ecd8"/></svg>`,
+    // Protokols: vairogs ar slēdzeni
+    protocol: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l23 8v17c0 15-10 26-23 31C19 55 9 44 9 29V12z" fill="currentColor" opacity=".18"/>
+      <path d="M32 4l23 8v17c0 15-10 26-23 31C19 55 9 44 9 29V12z" fill="none" stroke="currentColor" stroke-width="3.2"/>
+      <path d="M24 30v-5a8 8 0 0116 0v5" fill="none" stroke="currentColor" stroke-width="3.6"/><rect x="20" y="29" width="24" height="17" rx="3" fill="currentColor"/>
+      <circle cx="32" cy="36" r="2.8" fill="#f4ecd8"/><rect x="30.8" y="37" width="2.4" height="5" fill="#f4ecd8"/></svg>`,
+    // Noplūde: dokuments, no kura pil
+    leak: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 4h26l11 11v30H14z" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/>
+      <path d="M40 4v11h11" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linejoin="round"/><path d="M20 20h16M20 27h24M20 34h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+      <path d="M25 45c0 0-5 6-5 9.5a5 5 0 0010 0C30 51 25 45 25 45z" fill="currentColor"/><path d="M39 45c0 0-3.5 4.2-3.5 6.6a3.5 3.5 0 007 0C42.5 49.2 39 45 39 45z" fill="currentColor"/></svg>`,
+    magnifier: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="27" cy="27" r="16" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="5"/><path d="M39 39l15 15" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M19 24a9 9 0 019-8" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" opacity=".6"/></svg>`,
+    seal: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l5 5 7-1 2 7 7 3-2 7 4 6-6 4v7l-7 2-3 6-7-2-6 4-5-5-7 1-2-7-7-3 2-7-4-6 6-4v-7l7-2 3-6 7 2z" fill="currentColor" opacity=".2" stroke="currentColor" stroke-width="2.6" stroke-linejoin="round"/>
+      <path d="M32 18l3.6 7.6 8.4 1-6.2 5.6 1.7 8.3L32 36.4l-7.5 4.1 1.7-8.3-6.2-5.6 8.4-1z" fill="currentColor"/><path d="M22 50l-4 10 7-3 4 6 3-11M42 50l4 10-7-3-4 6-3-11" fill="currentColor"/></svg>`,
+    eye: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M4 32s10-17 28-17 28 17 28 17-10 17-28 17S4 32 4 32z" fill="currentColor" opacity=".15" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><circle cx="32" cy="32" r="10" fill="currentColor"/><circle cx="35" cy="29" r="3" fill="#f4ecd8"/></svg>`,
+    cuffs: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="19" cy="38" r="12" fill="none" stroke="currentColor" stroke-width="5.5"/><circle cx="45" cy="38" r="12" fill="none" stroke="currentColor" stroke-width="5.5"/>
+      <rect x="13" y="20" width="12" height="7" rx="2" fill="currentColor"/><rect x="39" y="20" width="12" height="7" rx="2" fill="currentColor"/><path d="M25 22c3-6 11-6 14 0" fill="none" stroke="currentColor" stroke-width="3.5" stroke-dasharray="3 2.5"/></svg>`,
+    veto: `<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="25" fill="none" stroke="currentColor" stroke-width="5"/><path d="M14 14l36 36" stroke="currentColor" stroke-width="5"/></svg>`,
+    dossier: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M5 14h20l5 5h29v37H5z" fill="currentColor" opacity=".25"/><path d="M5 22h54v34H5z" fill="currentColor" opacity=".5"/><rect x="18" y="32" width="28" height="6" fill="currentColor"/></svg>`,
+    yes: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 33l12 12 24-26" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    no: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M17 17l30 30M47 17L17 47" stroke="currentColor" stroke-width="8" stroke-linecap="round"/></svg>`,
+    crisis: `<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6l28 50H4z" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="4" stroke-linejoin="round"/><path d="M32 24v15" stroke="currentColor" stroke-width="5.5" stroke-linecap="round"/><circle cx="32" cy="47" r="3.4" fill="currentColor"/></svg>`,
+  };
+  const POWER_ICON = { investigate: 'magnifier', special: 'seal', peek: 'eye', arrest: 'cuffs' };
+  const ROLE = {
+    agent: { name: 'Aģents', team: 'Aģentūra', icon: 'agent', goal: 'Pieņem 5 Protokolus vai arestē Kurmi.',
+      tip: 'Tu nezini, kam uzticēties. Vēro, kā balso citi, un salīdzini, ko Direktors un Vietnieks stāsta par saņemtajām kārtīm. Katra Noplūde ir pierādījums — bet ne vienmēr pret to, ko visi domā: kava ir pilna ar Noplūdēm (11 pret 6).' },
+    network: { name: 'Tīkla aģents', team: 'Tīkls', icon: 'network', goal: 'Pieņem 6 Noplūdes vai panāc, ka Kurmis kļūst par Vietnieku pēc 3 Noplūdēm.',
+      tip: 'Tu zini, kas ir Kurmis. Izliecies par lojālu aģentu: dažreiz pieņem Protokolu, lai iegūtu uzticību, un sēj šaubas pret godīgajiem. Sargā Kurmi — bet ne pārāk acīmredzami.' },
+    mole: { name: 'Kurmis', team: 'Tīkls', icon: 'mole', goal: 'Pieņem 6 Noplūdes vai tiec iecelts par Vietnieku pēc 3 Noplūdēm.',
+      tip: 'Uzvedies kā priekšzīmīgs aģents. Pieņem Protokolus, kad vari, un neaizstāvi savus sabiedrotos pārāk dedzīgi. Kad uz skalas ir 3 Noplūdes, tavs ievēlēšanas mirklis var nest uzvaru.' },
+  };
+  const POWER_TEXT = {
+    investigate: ['Drošības pārbaude', 'Direktors slepeni uzzina viena spēlētāja piederību.'],
+    special: ['Ārkārtas iecelšana', 'Direktors izvēlas nākamo Direktora kandidātu.'],
+    peek: ['Pārtverti dati', 'Direktors slepeni apskata 3 augšējās kārtis.'],
+    arrest: ['Arests', 'Direktors arestē spēlētāju. Ja tas ir Kurmis — Aģenti uzvar.'],
+  };
+
+  // Politikas kārts: type 'P' | 'N' | null (aizmugure)
+  function card(type, extra = '') {
+    if (!type) return `<div class="kcard back ${extra}"><div class="kc-in"><div class="kc-ico">${I.dossier}</div><b>SLEPENI</b></div></div>`;
+    const P = type === 'P';
+    return `<div class="kcard ${P ? 'p' : 'n'} ${extra}"><div class="kc-in"><div class="kc-top">${P ? 'AĢENTŪRA' : 'TĪKLS'}</div>
+      <div class="kc-ico">${P ? I.protocol : I.leak}</div><b>${P ? 'Protokols' : 'Noplūde'}</b><div class="kc-no">${P ? 'Forma P-5' : 'Forma N-6'}</div></div></div>`;
+  }
+  function roleCard(role, allies) {
+    const R = ROLE[role];
+    return `<div class="rcard ${role}"><div class="rc-head"><span>PERSONAS LIETA</span><span>${role === 'mole' ? 'Nr. 000' : role === 'agent' ? 'Nr. 117' : 'Nr. 404'}</span></div>
+      <div class="rc-ico">${I[R.icon]}</div><div class="rc-team">${R.team}</div><h2>${R.name}</h2><p>${R.goal}</p>
+      ${allies ? `<div class="rc-allies">${allies}</div>` : ''}<div class="stamp">${role === 'agent' ? 'LOJĀLS' : 'SLEPENI'}</div></div>`;
+  }
+  // Skalas: P (5 lauciņi) un N (6 lauciņi ar spējām)
+  function tracks(s) {
+    const pSlots = Array.from({ length: 5 }, (_, i) => `<div class="slot ${i < s.P ? 'on' : ''}">${i < s.P ? card('P', 'mini') : `<span class="sn">${i + 1}</span>`}${i === 4 ? '<em>UZVARA</em>' : ''}</div>`).join('');
+    const nSlots = Array.from({ length: 6 }, (_, i) => {
+      const pw = s.track[i];
+      const inner = i < s.N ? card('N', 'mini') : pw ? `<span class="pw">${I[POWER_ICON[pw]]}<small>${POWER_TEXT[pw][0]}</small></span>` : `<span class="sn">${i + 1}</span>`;
+      return `<div class="slot ${i < s.N ? 'on' : ''} ${i >= 2 ? 'danger' : ''}">${inner}${i === 5 ? '<em>UZVARA</em>' : ''}${i === 4 ? '<i class="vt">VETO</i>' : ''}</div>`;
+    }).join('');
+    return `<div class="track ptrack"><div class="tlab"><span class="ti">${I.protocol}</span>Protokoli</div><div class="slots">${pSlots}</div></div>
+      <div class="track ntrack"><div class="tlab"><span class="ti">${I.leak}</span>Noplūdes</div><div class="slots">${nSlots}</div>
+      <div class="tnote">Pēc 3. Noplūdes: ja Kurmi ievēl par Vietnieku — Tīkls uzvar.</div></div>`;
+  }
+  function crisis(n) {
+    return `<div class="crisis"><span class="ci">${I.crisis}</span><span>Krīzes skala</span>${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${i}</i>`).join('')}<small>3 → augšējā kārts tiek pieņemta automātiski</small></div>`;
+  }
+
+  // Fāžu skaidrojumi (palīdzības režīms)
+  function phaseHelp(s, nm) {
+    const d = nm(s.director), v = nm(s.deputy);
+    switch (s.phase) {
+      case 'roles': return ['Slepenās lomas', 'Katrs telefonā apskata savu lomu — slepeni! Aģenti nezina neko. Tīkls zina savus biedrus un Kurmi.'];
+      case 'nominate': return [`${d} ir Direktors`, `Direktors izvēlas Vietnieku. Pelēkie spēlētāji nevar būt Vietnieki (iepriekšējā valdība). Apspriediet — runāt var visi!`];
+      case 'vote': return ['Balsojums', `Vai uzticaties valdībai ${d} + ${v}? Ja vairāk nekā puse saka „Uzticos”, valdība sāk darbu.`];
+      case 'voted': return ['Balsis atklātas', 'Atcerieties, kurš kā balsoja — tas vēlāk būs svarīgi!'];
+      case 'legislate1': return ['Slepenā sēde', `${d} paņem 3 kārtis, vienu slepeni iznīcina un 2 nodod Vietniekam. Runāt šajā laikā nedrīkst!`];
+      case 'legislate2': return ['Slepenā sēde', `${v} no 2 kārtīm vienu pieņem, otru iznīcina.${s.vetoUnlocked && !s.vetoDenied ? ' Vietnieks var pieprasīt veto.' : ''}`];
+      case 'veto': return ['Veto pieprasījums', `${v} vēlas noraidīt abas kārtis. Ja ${d} piekrīt — kārtis iznīcina, un Krīzes skala pieaug.`];
+      case 'enacted': return s.chaos ? ['Krīze!', 'Trīs neveiksmīgas valdības pēc kārtas — augšējā kārts pieņemta automātiski. Termiņu ierobežojumi atcelti.']
+        : ['Lēmums pieņemts', 'Direktors un Vietnieks var paziņot, ko saņēma. Bet viņi var melot! Apspriediet, tad Direktors turpina.'];
+      case 'failed': return ['Valdība neizveidojās', 'Krīzes skala pieaug. Ja tā sasniegs 3, augšējā kārts tiks pieņemta automātiski. Direktora loma pāriet nākamajam.'];
+      case 'power': return [POWER_TEXT[s.power][0], POWER_TEXT[s.power][1] + ' Direktors drīkst melot par redzēto.'];
+      default: return null;
+    }
+  }
+
+  // Notikumu žurnāls
+  const cardsTxt = (n, max) => { const p = max - n; return [n ? `${n} Noplūd${n === 1 ? 'i' : 'es'}` : '', p ? `${p} Protokol${p === 1 ? 'u' : 'us'}` : ''].filter(Boolean).join(' un '); };
+  function fmtLog(e, nm) {
+    const b = (id) => `<b>${nm(id)}</b>`;
+    switch (e.type) {
+      case 'vote': {
+        const ids = Object.keys(e.votes), no = ids.filter((id) => !e.votes[id]), yes = ids.filter((id) => e.votes[id]);
+        return { k: e.passed ? 'ok' : 'bad', ico: e.passed ? 'yes' : 'no', t: `${b(e.dir)} + ${b(e.dep)}: ${e.passed ? 'apstiprināta' : 'noraidīta'} ${yes.length}:${no.length}`,
+          sub: no.length && yes.length ? `Pret: ${no.map(nm).join(', ')}` : no.length ? 'Visi pret' : 'Visi par' };
+      }
+      case 'enact': return e.chaos ? { k: e.card, ico: 'crisis', t: `Krīze! Automātiski pieņemta ${e.card === 'P' ? 'Protokols' : 'Noplūde'}` }
+        : { k: e.card, ico: e.card === 'P' ? 'protocol' : 'leak', t: `${b(e.dir)} → ${b(e.dep)} pieņēma <u>${e.card === 'P' ? 'Protokolu' : 'Noplūdi'}</u>` };
+      case 'claim': return { k: 'claim', ico: 'dossier', t: `${b(e.id)} (${e.role === 'dir' ? 'Direktors' : 'Vietnieks'}) apgalvo: saņēma ${cardsTxt(e.n, e.max)}` };
+      case 'notmole': return { k: 'ok', ico: 'agent', t: `${b(e.id)} nav Kurmis — ievēlēts pēc 3 Noplūdēm` };
+      case 'power': return { k: 'pw', ico: POWER_ICON[e.power], t: e.power === 'peek' ? `${b(e.dir)} apskatīja 3 augšējās kārtis` : e.power === 'investigate' ? `${b(e.dir)} pārbaudīja ${b(e.target)}`
+        : e.power === 'special' ? `${b(e.dir)} iecēla ${b(e.target)} par nākamo Direktoru` : `${b(e.dir)} arestēja ${b(e.target)}` };
+      case 'vetoAsk': return { k: 'pw', ico: 'veto', t: `${b(e.dep)} pieprasa veto` };
+      case 'veto': return { k: 'bad', ico: 'veto', t: `Veto pieņemts — abas kārtis iznīcinātas` };
+      case 'vetoNo': return { k: 'pw', ico: 'veto', t: `${b(e.dir)} noraidīja veto` };
+      case 'skip': return { k: 'bad', ico: 'no', t: `Vadītājs izlaida Direktoru ${b(e.dir)}` };
+      default: return null;
+    }
+  }
+  function logHtml(log, nm, limit) {
+    const items = log.map((e) => [e, fmtLog(e, nm)]).filter(([, f]) => f);
+    return items.slice(limit ? -limit : 0).reverse().map(([e, f]) => `<li class="lg ${f.k}"><span class="li">${I[f.ico]}</span><span><span class="lt">${f.t}</span>${f.sub ? `<small>${f.sub}</small>` : ''}</span><em>${e.round}</em></li>`).join('');
+  }
+
+  window.KM = { fmtLog, logHtml, cardsTxt, I, ROLE, POWER_ICON, POWER_TEXT, card, roleCard, tracks, crisis, phaseHelp };
+})();

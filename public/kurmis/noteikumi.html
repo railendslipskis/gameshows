@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#100a26">
+<title>Kurmis — noteikumi</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/kurmis/kurmis.css">
+<style>
+  body { padding: 0 16px 60px; }
+  .wrap { max-width: 760px; margin: 0 auto; }
+  .hero { display: flex; align-items: center; gap: 18px; padding: 34px 0 20px; }
+  .hero .ico { width: 96px; height: 96px; flex: none; }
+  .hero h1 { margin: 0; font: 400 clamp(2.4rem, 9vw, 4rem)/1 var(--type); text-transform: uppercase; letter-spacing: .04em; }
+  .hero p { margin: 6px 0 0; color: var(--muted); }
+  .ico svg { width: 100%; height: 100%; display: block; }
+  .doc { border-radius: 14px; padding: 22px 22px 26px; margin: 18px 0; box-shadow: 0 12px 34px rgba(0,0,0,.4); position: relative; }
+  .doc > h2 { margin: 0 0 12px; font: 400 1.6rem/1.1 var(--type); text-transform: uppercase; display: flex; gap: 10px; align-items: center; }
+  .doc > h2 .ico { width: 30px; height: 30px; }
+  .doc > h2 small { font: 700 .7rem var(--mono); letter-spacing: .2em; opacity: .55; margin-left: auto; }
+  .doc p, .doc li { font: 400 1rem/1.6 var(--mono); }
+  .doc ul, .doc ol { padding-left: 1.2em; margin: 8px 0; }
+  .doc b { font-weight: 700; }
+  .doc .hl { background: var(--paper-ink); color: var(--paper); padding: 0 .3em; }
+  .doc .blue { color: var(--pblue); font-weight: 700; } .doc .red { color: var(--nred); font-weight: 700; }
+  .doc > .stamp { top: auto; bottom: 18px; right: 18px; }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; font-size: 12px; margin: 14px 0; }
+  .cards { display: flex; gap: 14px; justify-content: center; font-size: 13px; margin: 16px 0; flex-wrap: wrap; }
+  table { width: 100%; border-collapse: collapse; font: 400 .92rem/1.4 var(--mono); }
+  th, td { border-bottom: 1px dashed rgba(60,40,20,.35); padding: 7px 6px; text-align: left; vertical-align: top; }
+  th { font-weight: 700; }
+  .tbl { overflow-x: auto; }
+  .pw { display: grid; grid-template-columns: 44px 1fr; gap: 12px; align-items: start; margin: 12px 0; }
+  .pw .ico { width: 44px; height: 44px; color: var(--nred); }
+  .pw p { margin: 0; }
+  .tip { border-left: 4px solid var(--gold); padding: 10px 14px; background: var(--surface); border-radius: 0 12px 12px 0; margin: 12px 0; line-height: 1.55; }
+  .back { display: inline-block; margin-top: 20px; color: var(--gold); }
+  .credit { color: var(--muted); font-size: .85rem; line-height: 1.6; margin-top: 30px; }
+  .credit a { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><span class="ico" id="heroIco"></span><div><h1>Kurmis</h1><p>Slēpto lomu spiegu spēle 5–10 spēlētājiem · 30–45 min</p></div></div>
+
+  <div class="doc paper"><h2>Lieta Nr. 1 <small>IEVADS</small></h2>
+    <p>Aģentūrā ir iefiltrējies <span class="hl">Tīkls</span>. Tā vadonis — <span class="hl">Kurmis</span> — sēž tieši šeit, starp jums. Katrā kārtā tiek iecelta valdība, kas pieņem jaunu dokumentu: vai nu drošības <span class="blue">Protokolu</span>, vai slepenu datu <span class="red">Noplūdi</span>.</p>
+    <p>Aģenti nezina, kas ir kas. Tīkls zina gandrīz visu. Jūsu ierocis ir balsojumi, aizdomas un — meli.</p>
+    <span class="stamp">SLEPENI</span>
+  </div>
+
+  <div class="doc paper"><h2>Lomas <small>KOMANDAS</small></h2>
+    <div class="roles" id="roles"></div>
+    <div class="tbl"><table>
+      <tr><th>Spēlētāji</th><th>5</th><th>6</th><th>7</th><th>8</th><th>9</th><th>10</th></tr>
+      <tr><td class="blue">Aģenti</td><td>3</td><td>4</td><td>4</td><td>5</td><td>5</td><td>6</td></tr>
+      <tr><td class="red">Tīkls</td><td>1</td><td>1</td><td>2</td><td>2</td><td>3</td><td>3</td></tr>
+      <tr><td class="red">Kurmis</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+    </table></div>
+    <p><b>Kurš ko zina?</b> Tīkla aģenti zina viens otru un zina, kas ir Kurmis. Kurmis savus sabiedrotos zina <b>tikai 5–6 spēlētāju</b> spēlē; lielākā spēlē Kurmis nezina neviena. Aģenti nezina neko.</p>
+  </div>
+
+  <div class="doc paper"><h2>Uzvara <small>MĒRĶI</small></h2>
+    <div class="cards" id="cards"></div>
+    <ul>
+      <li><span class="blue">Aģentūra</span> uzvar, ja pieņemti <b>5 Protokoli</b> vai ja <b>Kurmis ir arestēts</b>.</li>
+      <li><span class="red">Tīkls</span> uzvar, ja pieņemtas <b>6 Noplūdes</b> vai ja <b>pēc 3 Noplūdēm Kurmis tiek ievēlēts par Vietnieku</b>.</li>
+    </ul>
+    <p>Kavā ir <b>6 Protokoli</b> un <b>11 Noplūdes</b>. Tāpēc Noplūde ne vienmēr nozīmē nodevību — dažreiz rokā vienkārši nav nekā cita.</p>
+  </div>
+
+  <div class="doc paper"><h2>Kārtas gaita <small>PROCEDŪRA</small></h2>
+    <ol>
+      <li><b>Direktors.</b> Direktora loma iet pa apli (secība redzama uz TV). Direktors izvēlas <b>Vietnieku</b>.<br>Par Vietnieku nevar izvēlēties pēdējo ievēlēto Direktoru un Vietnieku (kad dzīvi palikuši 5 vai mazāk spēlētāji — tikai pēdējo Vietnieku).</li>
+      <li><b>Balsojums.</b> Visi (arī Direktors un kandidāts) balso <span class="blue">Uzticos</span> vai <span class="red">Pret</span>. Balsis atklāj vienlaikus. Valdība apstiprināta, ja „Uzticos” ir <b>vairāk nekā puse</b>; neizšķirts = noraidīta.</li>
+      <li><b>Slepenā sēde.</b> Direktors saņem 3 kārtis un vienu slepeni iznīcina. Vietnieks saņem atlikušās 2, vienu pieņem, otru iznīcina. Sēdes laikā runāt nedrīkst!</li>
+      <li><b>Pēc tam</b> visi drīkst apspriesties. Direktors un Vietnieks var stāstīt, ko saņēma — bet var arī melot. Ja ieslēgts žurnāls, apgalvojumu var ierakstīt telefonā.</li>
+    </ol>
+    <p><b>Krīzes skala.</b> Ja valdība netiek apstiprināta, Direktora loma pāriet tālāk un Krīzes skala pieaug. Pēc <b>3 neveiksmēm pēc kārtas</b> augšējā kārts tiek pieņemta automātiski (bez pilnvarām), skala tiek nonullēta un termiņu ierobežojumi aizmirsti. Kad pieņemta jebkura kārts, skala arī nonullējas.</p>
+    <p>Kad kavā paliek mazāk par 3 kārtīm, iznīcinātās kārtis tiek sajauktas atpakaļ kavā.</p>
+  </div>
+
+  <div class="doc paper"><h2>Pilnvaras <small>NOPLŪDES</small></h2>
+    <p>Kad valdība pieņem Noplūdi, Direktors var saņemt pilnvaru (redzama Noplūžu skalā). Pilnvara jāizmanto pirms nākamās kārtas.</p>
+    <div id="powers"></div>
+    <div class="tbl"><table>
+      <tr><th>Noplūde nr.</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th></tr>
+      <tr><td>5–6 spēlētāji</td><td>—</td><td>—</td><td>Pārtverti dati</td><td>Arests</td><td>Arests</td></tr>
+      <tr><td>7–8 spēlētāji</td><td>—</td><td>Pārbaude</td><td>Iecelšana</td><td>Arests</td><td>Arests</td></tr>
+      <tr><td>9–10 spēlētāji</td><td>Pārbaude</td><td>Pārbaude</td><td>Iecelšana</td><td>Arests</td><td>Arests</td></tr>
+    </table></div>
+    <p><b>Veto.</b> Pēc 5 Noplūdēm Vietnieks var pieprasīt veto. Ja Direktors piekrīt, abas kārtis tiek iznīcinātas un Krīzes skala pieaug. Ja nepiekrīt — Vietniekam jāpieņem viena.</p>
+  </div>
+
+  <div class="doc paper"><h2>Padomi <small>INSTRUKTĀŽA</small></h2>
+    <ul>
+      <li>Vērojiet balsojumus: kurš atbalstīja valdību, kas pieņēma Noplūdi?</li>
+      <li>Ja Direktors saka „man bija 3 Noplūdes”, bet Vietnieks — „man iedeva Protokolu un Noplūdi”, kāds melo.</li>
+      <li>Tīklam der reizēm pieņemt Protokolu — lai iegūtu uzticību.</li>
+      <li>Pēc 3 Noplūdēm katra valdība ir bīstama. Ja kāds tiek ievēlēts par Vietnieku un spēle turpinās — viņš <b>nav</b> Kurmis (to parāda žurnālā).</li>
+      <li>Arestētais spēlētājs vairs nerunā par savu lomu un nebalso.</li>
+    </ul>
+  </div>
+
+  <div class="tip"><b>Palīdzības režīms.</b> Vadītājs var ieslēgt vai izslēgt palīdzību: tad uz TV un telefonos katrā fāzē parādās skaidrojums, ko darīt, un padomi tavai lomai. Žurnālu arī var izslēgt pieredzējušiem spēlētājiem, kas visu atceras paši.</div>
+
+  <a class="back" href="/kurmis/">← Atpakaļ uz spēli</a>
+  <p class="credit">Spēles mehānika iedvesmota no <a href="https://www.secrethitler.com/" target="_blank" rel="noopener">Secret Hitler</a> (Mike Boxleiter, Tommy Maranges, Mac Schubert), licencēta ar <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>. Šī ir nekomerciāla adaptācija ar citu tēmu, tekstiem un grafiku, izplatīta ar to pašu licenci.</p>
+</div>
+<script src="/kurmis/art.js"></script>
+<script>
+document.getElementById('heroIco').innerHTML = KM.I.mole;
+document.getElementById('roles').innerHTML = ['agent', 'network', 'mole'].map((r) => KM.roleCard(r, '')).join('');
+document.getElementById('cards').innerHTML = KM.card('P') + KM.card('N');
+document.querySelectorAll('.doc > h2').forEach((h, i) => { const n = ['dossier', 'agent', 'protocol', 'seal', 'leak', 'eye'][i]; h.insertAdjacentHTML('afterbegin', `<span class="ico">${KM.I[n]}</span>`); });
+document.getElementById('powers').innerHTML = Object.entries(KM.POWER_TEXT).map(([k, [t, d]]) => `<div class="pw"><span class="ico">${KM.I[KM.POWER_ICON[k]]}</span><p><b>${t}.</b> ${d}${k === 'investigate' ? ' Rāda tikai komandu (Aģentūra vai Tīkls), ne to, vai tas ir Kurmis. Vienu spēlētāju var pārbaudīt tikai vienreiz.' : k === 'special' ? ' Pēc tam rotācija turpinās no tā Direktora, kurš izmantoja pilnvaru.' : k === 'arrest' ? ' Arestētais neatklāj savu lomu.' : ' Direktors drīkst par tām melot.'}</p></div>`).join('');
+</script>
+</body>
+</html>

@@ -94,6 +94,14 @@
 
   .hues { position: absolute; inset: 14px; display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; }
   .hues i { border-radius: 3px; }
+  .kd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+  .kd i { width: 58px; height: 82px; margin: 0 -9px; border-radius: 7px; background: #efe5cf; box-shadow: 0 6px 16px rgba(0,0,0,.45); display: grid; place-items: end center; padding: 4px;
+    transform: rotate(calc((var(--k) - 2) * 9deg)) translateY(calc(abs(var(--k) - 2) * 6px)); border: 3px solid #efe5cf; outline: 2px solid #2f7fb8; outline-offset: -7px; transition: transform .3s; }
+  .kd i.n { outline-color: #c8323c; }
+  .kd i b { font: 700 7px/1 'Courier New', monospace; letter-spacing: .05em; color: #2f7fb8; margin-bottom: 6px; }
+  .kd i.n b { color: #c8323c; }
+  .kstamp { position: absolute; right: 16px; bottom: 14px; transform: rotate(-10deg); font: 800 13px/1 'Courier New', monospace; letter-spacing: .15em; color: #ef5a63; border: 3px solid; border-radius: 5px; padding: 4px 8px; }
+  @media (hover: hover) { .game:hover .kd i { transform: rotate(calc((var(--k) - 2) * 14deg)) translateY(calc(abs(var(--k) - 2) * 9px - 6px)); } }
   .hpin { position: absolute; width: 26px; height: 26px; margin: -26px 0 0 -13px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; display: grid; place-items: center; font-size: 14px; box-shadow: 2px 3px 8px rgba(0,0,0,.4); animation: pinBob 2.6s ease-in-out infinite; }
   .hpin b { transform: rotate(45deg); font-weight: 400; }
   .game:last-child:nth-child(odd) { grid-column: 1 / -1; }
@@ -174,13 +182,16 @@ const GAMES = [
   { id: 'memais', name: 'Mēmais šovs', desc: 'Rādi vārdu bez vārdiem. Klasiskais režīms, trīs raundi ar vienu kaudzi vai duelis.',
     meta: ['4–20 spēlētāji', 'Komandās', '20–45 min'], art: 'cards' },
   { id: 'tonis', name: 'Tonis', desc: 'Atrodi krāsu no 480 toņiem pēc viena vārda mājiena. Vai arī atjauno krāsu pēc atmiņas.',
-    meta: ['2–20 spēlētāji', 'Individuāli', '15–40 min'], art: 'hues', isNew: true },
+    meta: ['2–20 spēlētāji', 'Individuāli', '15–40 min'], art: 'hues' },
+  { id: 'kurmis', name: 'Kurmis', desc: 'Slēpto lomu spiegu spēle. Aģenti meklē Kurmi, kamēr Tīkls nopludina noslēpumus. Kam tu uzticies?',
+    meta: ['5–10 spēlētāji', 'Slēptās lomas', '30–45 min'], art: 'dossier', isNew: true },
 ];
 const art = {
   board: () => `<div class="mini-board">${Array.from({ length: 20 }, (_, i) => `<i class="${[2, 6, 13, 19].includes(i) ? 'u' : ''}" style="animation-delay:${(i % 5) * 50 + Math.floor(i / 5) * 60}ms">${(Math.floor(i / 5) + 1) * 100}</i>`).join('')}</div>`,
   disc: () => `<div class="disc"></div><div class="rungs"><span>2s</span><span>5s</span><span>10s</span><span>20s</span></div>`,
   path: () => { const p = { 3: '#ff5e7e', 9: '#4da3ff', 12: '#5fe08a' }; return `<div class="path">${Array.from({ length: 16 }, (_, i) => `<i class="${[5, 10].includes(i) ? 'sp' : ''}">${p[i] ? `<b style="background:${p[i]}"></b>` : ''}</i>`).join('')}</div><div class="die">+3</div>`; },
   hues: () => `<div class="hues">${Array.from({ length: 8 * 20 }, (_, i) => { const r = Math.floor(i / 20), c = i % 20; return `<i style="background:oklch(${0.9 - r * 0.075} ${0.06 + Math.sin(r / 7 * Math.PI) * 0.15} ${c * 18 + 15})"></i>`; }).join('')}</div><span class="hpin" style="left:31%;top:38%"><b>🦊</b></span><span class="hpin" style="left:58%;top:62%"><b>🐸</b></span><span class="hring" style="left:56%;top:57%"></span>`,
+  dossier: () => `<div class="kd">${['p', 'n', 'n', 'p', 'n'].map((t, i) => `<i class="${t}" style="--k:${i}"><b>${t === 'p' ? 'PROTOKOLS' : 'NOPLŪDE'}</b></i>`).join('')}</div><div class="kstamp">SLEPENI</div>`,
   cards: () => `<div class="wcard c1"><small>Darbības</small><b>Cept pankūkas</b></div><div class="wcard c2"><small>Filmas</small><b>Titāniks</b></div>`,
 };
 document.getElementById('games').innerHTML = GAMES.map((g, i) => `
