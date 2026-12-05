@@ -1,6 +1,6 @@
 # 🎉 Spēļu vakars
 
-Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`, **🎨 Tonis** `/tonis/`.
+Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Tā ir aiz paroles, ko iestata Render vides mainīgajā `HUB_PASSWORD` (kodā paroles nav; ja mainīgais nav iestatīts, lapu nevar atvērt neviens). Pēc pareizas paroles pārlūks to atceras 60 dienas. Minēšana ir ierobežota: 5 kļūdas no vienas IP → 15 min bloķēts, kopā ne vairāk kā 20 kļūdas 15 minūtēs. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`, **🎨 Tonis** `/tonis/`.
 
 **Sākuma lapa `/`:** visas spēles ar pogām „Atvērt uz TV”, „Vadīt” un vadītāja QR kodu, kā arī saraksts „Notiek tagad” (no `/api/status`), kur viesi var pievienoties aktīvajai spēlei. Visām spēlēm ir viens vadītāja PIN.
 

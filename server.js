@@ -20,6 +20,65 @@ const io = ioServer.of('/jeopardy');
 // Vecās adreses (pirms spēļu izvēles lapas) → jaunās
 for (const f of ['screen.html', 'host.html', 'editor.html']) app.get('/' + f, (req, res) => res.redirect('/jeopardy/' + f));
 
+// ---------- Sākuma lapa aiz paroles ----------
+// Parole glabājas TIKAI Render vides mainīgajā HUB_PASSWORD (repozitorijs ir publisks, tāpēc kodā tās nav).
+// Ja mainīgais nav iestatīts, sākuma lapu nevar atvērt neviens. Spēļu lapas (/alias/ u.c.) paliek atvērtas viesiem.
+const HUB_PASSWORD = process.env.HUB_PASSWORD || '';
+const HUB_FILE = path.join(__dirname, 'views', 'hub.html'); // ārpus public/, lai to nevar atvērt pa tiešo
+const hubToken = HUB_PASSWORD ? crypto.createHmac('sha256', HUB_PASSWORD).update('hub-access-v1').digest('hex') : null;
+function hubOk(req) {
+  if (!hubToken) return false;
+  const m = /(?:^|;\s*)hub=([a-f0-9]{64})/.exec(req.headers.cookie || '');
+  return !!m && crypto.timingSafeEqual(Buffer.from(m[1]), Buffer.from(hubToken));
+}
+// Minēšanas ierobežojumi: 5 kļūdas no vienas IP → 15 min bloķēts; kopā ne vairāk kā 20 kļūdas 15 minūtēs (pret daudzām IP)
+const LOCK_MS = 15 * 60 * 1000, PER_IP = 5, GLOBAL = 20;
+const fails = new Map(); let globalFails = [];
+function limited(ip) {
+  const now = Date.now();
+  globalFails = globalFails.filter((t) => now - t < LOCK_MS);
+  const f = (fails.get(ip) || []).filter((t) => now - t < LOCK_MS);
+  fails.set(ip, f);
+  if (f.length >= PER_IP) return Math.ceil((f[0] + LOCK_MS - now) / 60000);
+  if (globalFails.length >= GLOBAL) return Math.ceil((globalFails[0] + LOCK_MS - now) / 60000);
+  return 0;
+}
+function lockPage(msg = '') {
+  return `<!doctype html><html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spēļu vakars</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/style.css"><style>
+body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
+.box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;text-align:center;padding:30px 24px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);animation:fadeUp .5s both}
+.mark{display:grid;grid-template-columns:repeat(2,14px);gap:4px;margin:0 auto 4px}.mark i{width:14px;height:14px;border-radius:4px}
+h1{margin:0;font-size:2rem;letter-spacing:-.04em;font-weight:800}p{margin:0;color:var(--muted);line-height:1.5}
+input{font-size:1.6rem;text-align:center;letter-spacing:.3em;padding:14px;font-family:var(--display)}button{padding:15px;font-size:1.05rem}
+.err{color:var(--red);font-weight:600;min-height:1.3em}</style></head><body>
+<form class="box" method="post" action="/unlock"><div class="mark"><i style="background:#ff5e7e"></i><i style="background:#4da3ff"></i><i style="background:#ffd04d"></i><i style="background:#5fe08a"></i></div>
+<h1>Spēļu vakars</h1><p>Vēl ir slepeni. Ievadi paroli, lai turpinātu.</p>
+<input name="pw" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64" autofocus required>
+<button class="gold">Atvērt</button><div class="err">${msg}</div></form></body></html>`;
+}
+app.get(['/', '/index.html'], (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (hubOk(req)) return res.sendFile(HUB_FILE);
+  res.type('html').send(lockPage());
+});
+app.post('/unlock', express.urlencoded({ extended: false, limit: '1kb' }), (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const ip = req.ip || 'unknown';
+  const wait = limited(ip);
+  if (wait) return res.status(429).type('html').send(lockPage(`Pārāk daudz mēģinājumu. Mēģini pēc ${wait} min.`));
+  const pw = String((req.body && req.body.pw) || '').slice(0, 64);
+  const a = crypto.createHash('sha256').update(pw).digest(), b = crypto.createHash('sha256').update(HUB_PASSWORD).digest();
+  if (HUB_PASSWORD && crypto.timingSafeEqual(a, b)) {
+    fails.delete(ip);
+    res.cookie('hub', hubToken, { httpOnly: true, sameSite: 'lax', secure: req.secure, maxAge: 60 * 24 * 3600 * 1000, path: '/' });
+    return res.redirect(303, '/');
+  }
+  const now = Date.now();
+  fails.get(ip).push(now); globalFails.push(now);
+  setTimeout(() => res.status(401).type('html').send(lockPage('Nepareiza parole')), 600);
+});
+
 app.use(express.static(path.join(__dirname, 'public')));
 
 // QR kods uz spēlētāja lapu (rāda TV ekrānā)
@@ -628,6 +687,7 @@ const tonis = require('./tonis')({ ioServer, HOST_PIN });
 
 // Sākuma lapai: kura spēle notiek un cik tajā spēlētāju (bez personīgas informācijas)
 app.get('/api/status', (req, res) => {
+  if (!hubOk(req)) return res.status(401).set('Cache-Control', 'no-store').json({ error: 'locked' });
   res.set('Cache-Control', 'no-store').json({
     jeopardy: { players: Object.values(state.players).filter((p) => p.connected).length, phase: state.phase },
     dziesmas: dziesmas.status(),
