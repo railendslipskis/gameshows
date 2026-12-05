@@ -25,6 +25,12 @@
   .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
   .seg button { border: 0; border-radius: 0; background: transparent; }
   .seg button.gold { background: var(--gold); color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+  .chips button { padding: .4em .8em; font-size: .9rem; }
+  .chips button.on { background: var(--gold); color: var(--ink); border-color: transparent; }
+  .chips button small { opacity: .7; font-weight: 500; }
+  #yearBox { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid var(--line); }
+  #yearBox .g { display: inline-block; margin: 4px 10px 0 0; }
 </style>
 </head>
 <body>
@@ -57,6 +63,15 @@
       <div id="notice" class="err hidden" style="margin-top:10px"></div>
     </section>
 
+    <section id="optsSec">
+      <h2 style="margin:0 0 4px">Režīmi</h2>
+      <p class="muted" style="margin:0 0 10px">Izvēlies pirms spēles. Nekas nav atzīmēts — klasiskā spēle ar visām dziesmām.</p>
+      <label class="helpchk" style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="yearChk"> 🗓️ <b>Uzmini gadu</b> — pēc katras dziesmas visi telefonā min izdošanas gadu (precīzi +300, ±2 gadi +150, ±5 gadi +50)</label>
+      <div style="margin-top:12px"><b>Desmitgades</b> <span class="muted" id="decHint"></span><div class="chips" id="decChips"></div></div>
+      <div style="margin-top:12px" id="tagWrap"><b>Kategorijas</b> <span class="muted">(dziesmu sarakstā kolonna „Kategorija”)</span><div class="chips" id="tagChips"></div></div>
+      <div style="margin-top:10px;font-weight:600" id="poolTxt"></div>
+    </section>
+
     <section id="roundSec" class="sticky hidden">
       <div class="row" style="justify-content:space-between">
         <div class="muted" id="rn"></div><div id="timerTxt"></div>
@@ -70,6 +85,7 @@
       </div>
       <div id="info" style="margin-top:10px"></div>
       <div id="answerBox"></div>
+      <div id="yearBox" class="hidden"></div>
       <div class="row big" style="margin-top:8px">
         <button id="revealBtn">Atklāt dziesmu</button>
         <button id="nextBtn" class="gold">Nākamā dziesma →</button>
@@ -119,6 +135,11 @@ $('resumeBtn').onclick = () => emit('host:resume');
 $('revealBtn').onclick = () => emit('host:reveal');
 $('nextBtn').onclick = () => emit('host:next');
 $('teamAdd').onclick = () => emit('host:teamAdd');
+$('yearChk').onchange = (e) => emit('host:opts', { yearBonus: e.target.checked });
+const toggleIn = (arr, v) => (arr.includes(v) ? arr.filter((x) => x !== v) : [...arr, v]);
+$('decChips').onclick = (e) => { const b = e.target.closest('button'); if (b) emit('host:opts', { decades: b.dataset.v === 'all' ? [] : toggleIn(S.opts.decades, +b.dataset.v) }); };
+$('tagChips').onclick = (e) => { const b = e.target.closest('button'); if (b) emit('host:opts', { tags: b.dataset.v === '' ? [] : toggleIn(S.opts.tags, b.dataset.v) }); };
+$('yearBox').onclick = (e) => { if (e.target.closest('[data-act="yearClose"]')) emit('host:yearClose'); };
 $('modeTeams').onclick = () => emit('host:mode', 'teams');
 $('modeSolo').onclick = () => emit('host:mode', 'solo');
 socket.on('notice', (t) => { $('notice').textContent = '⚠ ' + t; show('notice', true); setTimeout(() => show('notice', false), 8000); });
@@ -160,15 +181,30 @@ socket.on('state', (s) => {
   S = s; VK.setTimer(s.timer);
   const ph = s.phase;
   show('startBtn', ph === 'lobby' || ph === 'end');
-  $('startBtn').textContent = ph === 'end' ? 'Spēlēt vēlreiz' : `Sākt spēli · ${s.librarySize} dziesmas`;
+  $('startBtn').textContent = ph === 'end' ? 'Spēlēt vēlreiz' : `Sākt spēli · ${s.pool.size} dziesmas`;
   show('endBtn', ph === 'round' || ph === 'reveal');
   const sp = s.screen;
   $('spInfo').innerHTML = sp.spotify === 'gatavs'
     ? `<span class="ok">● Spotify gatavs · ${esc(sp.device || '?')}</span>${sp.error ? ` <span class="err">(${esc(sp.error)})</span>` : ''}`
     : `<span class="err">● TV ekrāns: ${esc(sp.error || { login: 'Spotify nav pieslēgts — TV ekrānā spied "Pieslēgties Spotify"', nav: 'TV ekrāns nav atvērts vai Spotify nav iestatīts', savienojas: 'savienojas…' }[sp.spotify] || sp.spotify)}</span>`;
+  renderOpts();
   renderRound();
   renderTeams();
 });
+
+function renderOpts() {
+  const o = S.opts, P = S.pool, can = S.phase === 'lobby' || S.phase === 'end';
+  show('optsSec', can);
+  if (!can) return;
+  $('yearChk').checked = o.yearBonus;
+  const decs = Object.keys(P.decades).map(Number).sort((a, b) => a - b);
+  $('decChips').innerHTML = `<button data-v="all" class="${o.decades.length ? '' : 'on'}">Visas</button>` + decs.map((d) => `<button data-v="${d}" class="${o.decades.includes(d) ? 'on' : ''}">${d >= 2000 ? d : String(d).slice(2)}. gadi <small>${P.decades[d]}</small></button>`).join('');
+  $('decHint').textContent = P.noYear ? `(${P.noYear} dziesmām gads nav zināms — tās desmitgažu atlasē neiekļūst; gadus var aizpildīt dziesmu sarakstā ar „Atrast visas Spotify”)` : '';
+  const tags = Object.keys(P.tags).sort((a, b) => a.localeCompare(b, 'lv'));
+  show('tagWrap', tags.length > 0);
+  $('tagChips').innerHTML = `<button data-v="" class="${o.tags.length ? '' : 'on'}">Visas</button>` + tags.map((t) => `<button data-v="${esc(t)}" class="${o.tags.includes(t) ? 'on' : ''}">${esc(t)} <small>${P.tags[t]}</small></button>`).join('');
+  $('poolTxt').innerHTML = P.size ? `Spēlē būs ${Math.min(P.size, S.songsPerGame || P.size)} dziesmas no ${P.size} atlasītajām` : '<span class="err">Atlasei neatbilst neviena dziesma</span>';
+}
 
 function renderRound() {
   const R = S.round, ph = S.phase;
@@ -208,6 +244,14 @@ function renderRound() {
   const key = a ? R.answer.title + R.answer.artist + R.buzzed : '';
   if ($('answerBox').dataset.k !== key) { $('answerBox').innerHTML = a; $('answerBox').dataset.k = key; }
   $('nextBtn').classList.toggle('gold', ph === 'reveal');
+  const Y = R.year;
+  show('yearBox', ph === 'reveal' && !!Y);
+  if (Y) {
+    const gs = S.teams.map((t) => { const g = Y.guesses[t.id]; return `<span class="g" style="color:${t.color}">${esc(t.name)}: <b>${g ? g.y + ' <span class="muted">(' + esc(g.by) + ')</span>' : '…'}</b></span>`; }).join('');
+    $('yearBox').innerHTML = Y.open
+      ? `<b>🗓️ Min gadu (${R.song?.year})</b> — <span class="muted">${Object.keys(Y.guesses).length}/${S.teams.length} minējuši</span><div>${gs}</div><div class="row" style="margin-top:8px"><button data-act="yearClose">Beigt minēšanu un rādīt</button></div>`
+      : `<b>🗓️ Gads: ${R.song?.year}</b><div>${Y.result.map((x) => { const t = team(x.teamId); return `<span class="g" style="color:${t?.color}">${esc(t?.name || '')}: ${x.guess ?? '—'} ${x.pts ? '<b>+' + x.pts + '</b>' : ''}</span>`; }).join('')}</div>`;
+  }
 }
 
 function renderTeams() {

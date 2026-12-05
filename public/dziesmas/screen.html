@@ -64,6 +64,16 @@
   .reveal-title { font-size: 7.5vh; font-weight: 800; letter-spacing: -.035em; line-height: 1; color: var(--gold); animation: fadeUp .5s .25s both; }
   .reveal-artist { font-size: 4vh; font-weight: 700; animation: fadeUp .5s .4s both; }
   .reveal-year { font: 600 2.4vh/1 var(--ui); color: var(--muted); letter-spacing: .1em; animation: fadeUp .5s .55s both; }
+  .l-modes { display: flex; gap: 1vh; flex-wrap: wrap; justify-content: center; }
+  .l-modes span { padding: .6vh 1.6vh; border-radius: 99px; background: rgba(255,211,77,.14); color: var(--gold); font-weight: 700; font-size: 2.2vh; }
+  .yq { font-size: 4.6vh; font-weight: 800; color: var(--gold); animation: pop .5s .5s both; }
+  .yg { display: flex; flex-wrap: wrap; gap: 1vh; }
+  .yg span { padding: .5vh 1.4vh; border-radius: 99px; font-size: 2.2vh; font-weight: 700; border: 2px solid var(--c); color: var(--c); opacity: .45; }
+  .yg span.ok { opacity: 1; background: color-mix(in srgb, var(--c), transparent 82%); animation: pop .3s both; }
+  .ybig { font: 800 9vh/1 var(--display); color: var(--gold); animation: pop .6s cubic-bezier(.3,1.6,.5,1) both; }
+  .yres { display: flex; flex-direction: column; gap: .6vh; font-size: 2.5vh; }
+  .yres div { display: flex; gap: 1.6vh; align-items: baseline; animation: fadeUp .4s both; }
+  .yres b { min-width: 5ch; } .yres .p { color: var(--gold); font-weight: 800; }
   .winner { font-size: 3vh; margin-top: 1vh; padding: .5em 1em; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); animation: bounceIn .5s .75s both; }
 
   .ladder { display: flex; gap: 1vw; }
@@ -124,6 +134,7 @@
         <div class="l-eyebrow">Pievienojies spēlei</div>
         <h2 class="l-title" id="lobbyTitle">Uzmini dziesmu</h2>
         <div class="l-join">Atver telefonā <b id="url"></b> vai noskenē QR kodu</div>
+        <div class="l-modes" id="lobbyModes"></div>
         <div class="l-players"><div class="teams-lobby" id="teamsLobby"></div></div>
       </div>
       <div class="l-qr"><img src="/qr.svg?path=/dziesmas/" alt="QR kods"></div>
@@ -237,7 +248,7 @@ async function ensureUri(song) {
   const t = await SP.resolve(song.title, song.artist);
   if (!t) throw new Error(`Spotify neatrada: ${song.artist} — ${song.title}`);
   song.uri = t.uri; song.cover = t.coverBig || t.cover;
-  socket.emit('screen:resolved', { id: song.id, uri: t.uri, cover: song.cover });
+  socket.emit('screen:resolved', { id: song.id, uri: t.uri, cover: song.cover, year: t.year });
   return song;
 }
 async function startPlayback(song) {
@@ -304,6 +315,7 @@ socket.on('fx', (f) => {
   if (sound) VK.play(sound);
   if (f.type === 'buzz') { VK.flash('gold'); VK.restart(document.querySelector('main'), 'shake'); }
   if (f.type === 'correct') { VK.flash('ok'); VK.confetti(80); }
+  if (f.type === 'yearResult') { VK.play(f.best ? 'correct' : 'open'); if (f.best) VK.confetti(60); }
   if (f.type === 'wrong') VK.flash('bad');
   if (f.teamId && (f.type === 'correct' || f.type === 'wrong' || f.type === 'partial')) {
     const el = document.querySelector(`.team[data-id="${f.teamId}"]`);
@@ -321,7 +333,8 @@ function narrate(s, p) {
   const tn = (id) => s.teams.find((t) => t.id === id)?.name || '';
   const R = s.round, PR = p.round;
   if (R && R.buzzed && R.buzzed !== (PR && PR.buzzed)) VK.say(tn(R.buzzed) + '!', { interrupt: true });
-  if (s.phase === 'reveal' && p.phase !== 'reveal' && R && R.song) VK.say(`Tā bija ${R.song.title}. Izpildītājs: ${R.song.artist}.`);
+  if (s.phase === 'reveal' && p.phase !== 'reveal' && R && R.song) VK.say(`Tā bija ${R.song.title}. Izpildītājs: ${R.song.artist}.` + (R.year && R.year.open ? ' Kurā gadā tā iznāca? Miniet telefonā!' : ''));
+  if (R && R.year && !R.year.open && PR && PR.year && PR.year.open) { const b = R.year.result[0]; VK.say(`Pareizais gads: ${R.song.year}.` + (b && b.pts ? ` Tuvāk bija ${tn(b.teamId)}.` : '')); }
   if (s.phase === 'end' && p.phase !== 'end') { const t = [...s.teams].sort((a, b) => b.score - a.score)[0]; if (t) VK.say(`Spēle beigusies! Uzvar ${t.name} ar ${t.score} punktiem!`); }
 }
 socket.on('state', (s) => {
@@ -340,7 +353,7 @@ socket.on('state', (s) => {
   VK.help({
     lobby: 'Noskenē QR kodu, ievadi vārdu un izvēlies komandu. Kad visi klāt, vadītājs sāk spēli.',
     round: 'Klausies fragmentu un spied pogu, ja zini! Nosaukums dod pilnus punktus, izpildītājs — pusi. Jo īsāks fragments, jo vairāk punktu.',
-    reveal: 'Pareizā atbilde. Nākamā dziesma sāksies, kad vadītājs būs gatavs.',
+    reveal: s.round?.year?.open ? 'Bonuss: telefonā ieraksti, kurā gadā dziesma iznāca. Precīzi +300, ±2 gadi +150, ±5 gadi +50.' : 'Pareizā atbilde. Nākamā dziesma sāksies, kad vadītājs būs gatavs.',
   }[ph], s.help);
   VK.tourStrip(s.phase === 'end' ? s.tour : null);
   Music.settings({ on: true, volume: 0.45 });
@@ -354,6 +367,11 @@ socket.on('state', (s) => {
 socket.on('draft', () => { const t = document.getElementById('typing'); if (t) VK.restart(t, 'pop'); });
 
 function renderLobby() {
+  const o = S.opts || {}, m = [];
+  if (o.decades?.length) m.push('🕰️ ' + o.decades.slice().sort().map((d) => (d >= 2000 ? d : String(d).slice(2)) + '.').join(', ') + ' gadi');
+  if (o.tags?.length) m.push('🏷️ ' + o.tags.map(esc).join(', '));
+  if (o.yearBonus) m.push('🗓️ Uzmini gadu');
+  $('lobbyModes').innerHTML = m.map((x) => `<span>${x}</span>`).join('');
   if (S.mode === 'solo') {
     $('teamsLobby').innerHTML = `<div class="solo-list">${S.teams.map((t) => `<span style="--c:${t.color}">${esc(t.name)}</span>`).join('') || '<span style="--c:var(--muted)">Vēl neviena…</span>'}</div>
       <div id="unassigned">Katrs spēlē par sevi</div>`;
@@ -385,10 +403,13 @@ function renderRound() {
   let h = '';
   if (S.phase === 'reveal') {
     const by = R.titleBy && team(R.titleBy);
+    const Y = R.year;
     h = `<div class="reveal-title">${esc(R.song?.title || '')}</div>
       <div class="reveal-artist">${esc(R.song?.artist || '')}</div>
-      ${R.song?.year ? `<div class="reveal-year">${R.song.year}</div>` : ''}
+      ${R.song?.year && !Y ? `<div class="reveal-year">${R.song.year}</div>` : ''}
       <div class="winner">${by ? `Uzminēja <b style="color:${by.color}">${esc(by.name)}</b>` : 'Neviens neuzminēja'}</div>`;
+    if (Y && Y.open) h += `<div class="yq">🗓️ Kurā gadā iznāca?</div><div class="sub">Miniet telefonā!</div><div class="yg">${S.teams.map((t) => `<span class="${Y.guesses[t.id] ? 'ok' : ''}" style="--c:${t.color}">${Y.guesses[t.id] ? '✓ ' : ''}${esc(t.name)}</span>`).join('')}</div>`;
+    else if (Y) h += `<div class="ybig">${R.song?.year || ''}</div><div class="yres">${Y.result.map((x, i) => { const t = team(x.teamId); return `<div style="animation-delay:${0.3 + i * 0.15}s"><b style="color:${t?.color}">${esc(t?.name || '')}</b><span>${x.guess ?? '—'}${x.diff != null ? ` <span class="muted">(${x.diff ? '±' + x.diff : 'precīzi!'})</span>` : ''}</span>${x.pts ? `<span class="p">+${x.pts}</span>` : ''}</div>`; }).join('')}</div>`;
   } else {
     const bz = R.buzzed && team(R.buzzed);
     if (bz) {
@@ -416,7 +437,7 @@ function renderRound() {
   $('ladder').innerHTML = S.fragments.map((sec, i) => `
     <div class="rung ${i === R.stage ? 'cur' : ''} ${i < R.stage ? 'past' : ''}" data-i="${i}"><div class="fill"></div><div class="s">${sec} sek.</div><div class="p">${S.points[i]}</div></div>`).join('');
   show('ladder', S.phase === 'round');
-  show('timerbar', !!S.timer && S.phase === 'round');
+  show('timerbar', !!S.timer && (S.phase === 'round' || (S.phase === 'reveal' && R.year?.open)));
 }
 
 function renderTeams() {

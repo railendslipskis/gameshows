@@ -49,6 +49,10 @@
   #lb .r { display: flex; justify-content: space-between; padding: 8px 2px; font-size: .95rem; font-weight: 600; }
   #lb .r + .r { border-top: 1px solid var(--line); }
   #lb .r b { font-family: var(--display); font-weight: 600; color: var(--text); }
+  #yearIn { font: 700 2.6rem/1 var(--display); text-align: center; letter-spacing: .05em; }
+  #yearIn::-webkit-inner-spin-button, #yearIn::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; } #yearIn { -moz-appearance: textfield; }
+  .ystep { display: flex; gap: 8px; justify-content: center; }
+  .ystep button { flex: 1; font-weight: 700; }
   .link { background: none; border: 0; color: var(--muted); text-decoration: underline; padding: 4px; font-size: .85rem; font-weight: 500; }
 </style>
 </head>
@@ -150,10 +154,20 @@ function render() {
       ${R.need.artist ? '<input id="aArtist" placeholder="Izpildītājs" autocomplete="off" maxlength="80">' : `<div class="result">✓ Izpildītājs jau uzminēts: <b>${esc(k.artist)}</b></div><input id="aArtist" type="hidden">`}
       <div class="timerbar" id="tb"><div></div></div>
       <button class="gold">Iesniegt atbildi</button></form>`;
+  } else if (ph === 'reveal' && R?.year?.open) {
+    const g = R.year.guesses[team.id];
+    key = 'year' + S.roundNo + (g ? 'g' : '');
+    html = g ? `<div class="result">🗓️ ${solo ? 'Tavs' : 'Jūsu'} minējums nosūtīts${g.by && !solo ? ` (${esc(g.by)})` : ''}<div class="big">✓</div>Gaidām pārējos…</div>`
+      : `<form class="ans" id="yearForm"><h2>Kurā gadā iznāca?</h2>
+        <div class="result"><b>${esc(R.song?.title || '')}</b> — ${esc(R.song?.artist || '')}</div>
+        <input id="yearIn" type="number" inputmode="numeric" min="1900" max="2100" value="${yearDraft}">
+        <div class="ystep"><button type="button" data-d="-10">−10</button><button type="button" data-d="-1">−1</button><button type="button" data-d="1">+1</button><button type="button" data-d="10">+10</button></div>
+        <div class="timerbar" id="tb"><div></div></div>
+        <button class="gold">Iesniegt gadu</button></form>`;
   } else if (ph === 'reveal' || ph === 'end') {
     key = 'rev' + S.roundNo + ph;
     html = ph === 'end' ? `<div class="result"><div class="big">${rankText(team)}</div></div>${S.awards && S.awards.length ? `<div class="phone-aw">${VK.awardsHtml(S.awards, { me: me.id, delay: 0.4 })}</div>` : ''}`
-      : `<div class="result"><b>${esc(R?.song?.title || '')}</b><br>${esc(R?.song?.artist || '')}${R?.titleBy === team.id ? '<div class="big">+ punkti!</div>' : ''}</div>`;
+      : `<div class="result"><b>${esc(R?.song?.title || '')}</b><br>${esc(R?.song?.artist || '')}${R?.song?.year ? ` (${R.song.year})` : ''}${R?.titleBy === team.id ? '<div class="big">+ punkti!</div>' : ''}${yearRes(R, team)}</div>`;
   } else {
     key = 'buzz';
     html = `<button id="buzzBtn" disabled>SPIED</button>`;
@@ -162,6 +176,11 @@ function render() {
     lastStageKey = key;
     $('stage').innerHTML = html;
     if ($('buzzBtn')) $('buzzBtn').addEventListener('pointerdown', (e) => { e.preventDefault(); buzz(); });
+    if ($('yearForm')) {
+      $('yearForm').onclick = (e) => { const b = e.target.closest('[data-d]'); if (b) { $('yearIn').value = yearDraft = Math.max(1900, Math.min(2100, (+$('yearIn').value || yearDraft) + +b.dataset.d)); } };
+      $('yearIn').oninput = () => { if (+$('yearIn').value) yearDraft = +$('yearIn').value; };
+      $('yearForm').onsubmit = (e) => { e.preventDefault(); socket.emit('player:year', +$('yearIn').value); navigator.vibrate?.(40); };
+    }
     if ($('ansForm')) {
       (R.need.title ? $('aTitle') : $('aArtist')).focus();
       $('aTitle').oninput = $('aArtist').oninput = sendDraft;
@@ -185,12 +204,19 @@ function render() {
       const known = [R.known?.title && `„${R.known.title}”`, R.known?.artist && `${R.known.artist}`].filter(Boolean).join(' · ');
       st = (R.playing ? 'Skan…' : 'Zināt? Spiediet!') + ` Jāmin: ${left}` + (known ? ` (jau zināms: ${known})` : '');
     }
-  } else if (ph === 'reveal') st = R.titleBy ? `Uzminēja: ${S.teams.find((t) => t.id === R.titleBy)?.name}` : 'Neviens neuzminēja';
+  } else if (ph === 'reveal' && R.year?.open) st = '🗓️ Bonuss: uzmini izdošanas gadu!';
+  else if (ph === 'reveal') st = R.titleBy ? `Uzminēja: ${S.teams.find((t) => t.id === R.titleBy)?.name}` : 'Neviens neuzminēja';
   else if (ph === 'end') st = 'Spēle beigusies!';
   if ($('status').textContent !== st) { $('status').textContent = st; VK.restart($('status'), 'chg'); }
 
   const sorted = [...S.teams].sort((a, b) => b.score - a.score);
   $('lb').innerHTML = sorted.map((t, i) => `<div class="r" style="color:${t.color}"><span>${i + 1}. ${esc(t.name)}</span><b>${t.score}</b></div>`).join('');
+}
+let yearDraft = 2000;
+function yearRes(R, team) {
+  const x = R?.year?.result?.find((r) => r.teamId === team.id);
+  if (!x) return '';
+  return `<div style="margin-top:10px">🗓️ ${x.guess ? `Minējāt ${x.guess}` : 'Gadu neminējāt'}${x.pts ? `<div class="big">+${x.pts}</div>` : ''}</div>`;
 }
 function rankText(team) {
   const r = 1 + S.teams.filter((t) => t.score > team.score).length;

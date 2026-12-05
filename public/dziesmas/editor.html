@@ -20,7 +20,7 @@
   .res .t b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   td img { width: 40px; height: 40px; border-radius: 6px; object-fit: cover; }
   td input { padding: .45em .6em; font-size: .92rem; }
-  td.y input { width: 80px; } td.st input { width: 70px; }
+  td.y input { width: 80px; } td.tg input { width: 120px; } td.st input { width: 70px; }
   .badge.b-sp { background: rgba(30,215,96,.15); color: #4ade80; text-decoration: none; } .badge.b-mp3 { } .badge.b-auto { background: var(--surface-2); color: var(--muted); }
   tr.new { animation: pop .35s both; }
 </style>
@@ -92,12 +92,12 @@
       <div class="row" style="justify-content:space-between;margin-bottom:8px">
         <h2 id="count">Dziesmas</h2>
         <div class="row"><input id="filter" placeholder="Filtrēt…" style="width:200px">
-          <button id="resolveAll" title="Sameklē Spotify visām dziesmām, kurām tā vēl nav">Atrast visas Spotify</button>
+          <button id="resolveAll" title="Sameklē Spotify ierakstu un izdošanas gadu visām dziesmām, kurām tā vēl nav">Atrast Spotify + gadus</button>
           <button id="clearAll" class="red">Dzēst visas</button></div>
       </div>
       <div class="progress hidden" id="resProg"><div></div></div>
-      <p class="hint">„Sāk no” — no kuras sekundes atskaņot (ja dziesmai ir garš ievads). Dziesmām ar <span class="badge b-auto">meklēs</span> Spotify ierakstu TV ekrāns atradīs automātiski spēles laikā.</p>
-      <div class="tscroll"><table><thead><tr><th></th><th>Nosaukums</th><th>Izpildītājs</th><th>Gads</th><th>Sāk no (s)</th><th>Avots</th><th></th></tr></thead><tbody id="songs"></tbody></table></div>
+      <p class="hint">„Kategorija” — brīvs nosaukums (piem. „Latviešu”, „Rokmūzika”, „Eirovīzija”), pēc kā vadītājs var atlasīt dziesmas spēlei. „Sāk no” — no kuras sekundes atskaņot (ja dziesmai ir garš ievads). Dziesmām ar <span class="badge b-auto">meklēs</span> Spotify ierakstu TV ekrāns atradīs automātiski spēles laikā.</p>
+      <div class="tscroll"><table><thead><tr><th></th><th>Nosaukums</th><th>Izpildītājs</th><th>Gads</th><th>Kategorija</th><th>Sāk no (s)</th><th>Avots</th><th></th></tr></thead><tbody id="songs"></tbody></table></div><datalist id="tagList"></datalist>
     </section>
   </div>
   <div id="toast" class="hidden"></div>
@@ -180,19 +180,21 @@ const source = (s) => s.audio ? '<span class="badge b-mp3">mp3</span>' : s.uri ?
 let showLimit = 150;
 function renderSongs() {
   const f = $('filter').value.trim().toLowerCase();
-  const all = L.songs.map((s, i) => [s, i]).filter(([s]) => !f || (s.title + ' ' + s.artist + ' ' + (s.year || '')).toLowerCase().includes(f));
+  const all = L.songs.map((s, i) => [s, i]).filter(([s]) => !f || (s.title + ' ' + s.artist + ' ' + (s.year || '') + ' ' + (s.tag || '')).toLowerCase().includes(f));
   const list = all.slice(0, showLimit);
   $('count').textContent = `Dziesmas (${L.songs.length})`;
+  $('tagList').innerHTML = [...new Set(L.songs.map((x) => x.tag).filter(Boolean))].map((t) => `<option value="${esc(t)}">`).join('');
   $('songs').innerHTML = list.map(([s, i]) => `
     <tr data-i="${i}" class="${newIds.has(s.id) ? 'new' : ''}">
       <td>${s.cover ? `<img src="${esc(s.cover)}" alt="" loading="lazy">` : ''}</td>
       <td><input data-k="title" value="${esc(s.title)}"></td>
       <td><input data-k="artist" value="${esc(s.artist)}"></td>
       <td class="y"><input data-k="year" type="number" value="${s.year || ''}"></td>
+      <td class="tg"><input data-k="tag" list="tagList" placeholder="—" value="${esc(s.tag || '')}"></td>
       <td class="st"><input data-k="start" type="number" min="0" value="${s.start || 0}"></td>
       <td>${source(s)}</td>
       <td><button class="icon" data-act="del" title="Dzēst">✕</button></td>
-    </tr>`).join('') + (all.length > list.length ? `<tr><td colspan="7" style="text-align:center;padding:12px"><button id="more">Rādīt vēl (${all.length - list.length})</button></td></tr>` : '');
+    </tr>`).join('') + (all.length > list.length ? `<tr><td colspan="8" style="text-align:center;padding:12px"><button id="more">Rādīt vēl (${all.length - list.length})</button></td></tr>` : '');
   if ($('more')) $('more').onclick = () => { showLimit += 300; renderSongs(); };
   newIds.clear();
 }
@@ -264,13 +266,13 @@ $('mFile').onchange = async (e) => {
 };
 $('resolveAll').onclick = async () => {
   if (!SP.loggedIn()) return alert('Vispirms pieslēdzies Spotify (augstāk)');
-  const todo = L.songs.filter((s) => !s.uri && !s.audio);
-  if (!todo.length) return toast('Visām dziesmām jau ir avots ✔');
+  const todo = L.songs.filter((s) => !s.audio && (!s.uri || !s.year));
+  if (!todo.length) return toast('Visām dziesmām jau ir avots un gads ✔');
   if (todo.length > 100 && !confirm(`Meklēt ${todo.length} dziesmas? Tas aizņems ~${Math.ceil(todo.length * 0.6 / 60)} min. Nav obligāti — TV ekrāns dziesmas atrod pats spēles laikā.`)) return;
   const prog = $('resProg'); prog.classList.remove('hidden');
   let found = 0, missing = [];
   for (let i = 0; i < todo.length; i++) {
-    try { const t = await SP.resolve(todo[i].title, todo[i].artist); if (t) { todo[i].uri = t.uri; todo[i].cover = t.coverBig || t.cover; found++; } else missing.push(todo[i].title); }
+    try { const t = await SP.resolve(todo[i].title, todo[i].artist); if (t) { if (!todo[i].uri) { todo[i].uri = t.uri; todo[i].cover = t.coverBig || t.cover; } if (!todo[i].year && t.year) todo[i].year = t.year; found++; } else missing.push(todo[i].title); }
     catch (e) {
       if (e.status === 429) { toast('Spotify lūdz pagaidīt — turpināšu pēc 30 s…'); await new Promise((r) => setTimeout(r, 30000)); i--; continue; }
       alert(e.message); break;

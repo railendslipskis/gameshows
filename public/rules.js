@@ -41,9 +41,13 @@ window.RULES = {
         'Pirmais fragments dod visvairāk punktu, katrs nākamais — mazāk. Precīzas vērtības redzamas uz TV.',
         'Pareizrakstība nav jāievēro perfekti — sistēma iesaka vadītājam, vai atbilde ir pietiekami tuvu.',
       ]],
+      ['Režīmi (ja vadītājs ieslēdz)', [
+        '<b>🗓️ Uzmini gadu</b>: pēc katras dziesmas visi telefonā min tās izdošanas gadu. Precīzi → <b>+300</b>, ±2 gadi → <b>+150</b>, ±5 gadi → <b>+50</b>. Komandā skaitās pēdējais iesūtītais minējums.',
+        '<b>🕰️ Desmitgades / kategorijas</b>: vadītājs var atlasīt tikai, piem., 80. un 90. gadu dziesmas vai kādu kategoriju (piem. „Latviešu”).',
+      ]],
     ],
     tips: ['Ja zini tikai izpildītāju — arī tas dod punktus!', 'Nesteidzies spiest, ja nezini: pēc kļūdas tava komanda šajā fragmentā vairs nevar minēt.'],
-    awards: 'Muzikālā enciklopēdija, No pirmajām notīm, Ātrākā poga, Izpildītāju eksperts, Drosmīgākais minētājs un vakara dziesma, kuru neviens neuzminēja.',
+    awards: 'Muzikālā enciklopēdija, No pirmajām notīm, Ātrākā poga, Izpildītāju eksperts, Laika mašīna (gadu minēšana), Drosmīgākais minētājs un vakara dziesma, kuru neviens neuzminēja.',
   },
   alias: {
     name: 'Alias', icon: '🗣️', meta: '4–20 spēlētāji · komandās · 30–60 min',

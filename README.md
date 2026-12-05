@@ -61,6 +61,13 @@ Kad izmaiņas saglabātas, tās uzreiz redzamas spēlē.
    - Ja divos mēģinājumos dziesma nav uzminēta, automātiski skan nākamais, garākais fragments, un visi var minēt atkal.
 5. Kad uzminēts viss vai beigušies fragmenti, TV parāda albuma vāciņu, un dziesma skan tālāk.
 
+**Režīmi** (vadītāja panelī pirms spēles, var kombinēt; nekas neatzīmēts — klasiskā spēle):
+- **🗓️ Uzmini gadu** — pēc katras dziesmas 20 s visi telefonā min izdošanas gadu: precīzi +300, ±2 gadi +150, ±5 gadi +50. Dziesmām bez gada bonusa nav.
+- **🕰️ Desmitgades** — spēlē tikai izvēlēto desmitgažu dziesmas (vajag zināmu gadu).
+- **🏷️ Kategorijas** — dziesmu sarakstā katrai dziesmai var ierakstīt kategoriju (piem. „Latviešu”, „Eirovīzija”) un spēlē atlasīt tikai tās.
+
+Lielākajai daļai dziesmu gads vēl nav ierakstīts. Dziesmu sarakstā poga **„Atrast Spotify + gadus”** to aizpilda no Spotify, un arī TV ekrāns gadu saglabā, kad dziesmu atrod spēles laikā. Spotify dažreiz atrod vēlāku izdevumu (remaster vai izlasi), tāpēc gadu ir vērts pārskatīt.
+
 **Dziesmas:** sarakstā ir ~1900 dziesmu no 1950. gadiem līdz mūsdienām, gan zināmi hiti, gan mazāk zināmas dziesmas, tostarp latviešu dziesmas. Ja Spotify kādu dziesmu neatrod, spēle to automātiski izlaiž.
 
 **Spotify iestatīšana (vienreiz):**

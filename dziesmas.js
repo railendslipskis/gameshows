@@ -71,6 +71,7 @@ function validate(b) {
       cover: /^https:\/\//.test(str(s.cover)) ? str(s.cover) : '',
       audio: str(s.audio),
       start: num(s.start, 0, 0, 3600),
+      tag: str(s.tag).slice(0, 30),
     })),
   };
 }
@@ -80,7 +81,7 @@ function clean(b) {
     fragments: b.fragments, points: b.points, songsPerGame: b.songsPerGame, answerSeconds: b.answerSeconds, attemptsPerFragment: b.attemptsPerFragment,
     songs: b.songs.map((s) => {
       const o = { id: s.id, title: s.title, artist: s.artist };
-      for (const k of ['year', 'uri', 'cover', 'audio']) if (s[k]) o[k] = s[k];
+      for (const k of ['year', 'uri', 'cover', 'audio', 'tag']) if (s[k]) o[k] = s[k];
       if (s.start) o.start = s.start;
       return o;
     }),
@@ -108,12 +109,29 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     help: true,
     stats: {},        // spēlētāja id -> statistika apbalvojumiem
     missed: [],       // dziesmas, kuras neviens neuzminēja
+    // Režīmi: "Uzmini gadu" bonuss pēc katras dziesmas; dziesmu atlase pēc desmitgadēm / kategorijām
+    opts: { yearBonus: false, decades: [], tags: [] },
   };
+  const YEAR_SECONDS = 20;
+  const YEAR_PTS = [[0, 300], [2, 150], [5, 50]]; // [maks. kļūda gados, punkti]
+  const yearPts = (diff) => (YEAR_PTS.find(([d]) => diff <= d) || [0, 0])[1];
+  const decadeOf = (y) => (y ? Math.floor(y / 10) * 10 : null);
+  // Dziesmas, kas atbilst izvēlētajām desmitgadēm/kategorijām (tukšs saraksts = visas)
+  function pool() {
+    const { decades, tags } = state.opts;
+    return lib.songs.filter((s) => (!decades.length || decades.includes(decadeOf(s.year))) && (!tags.length || tags.includes(s.tag)));
+  }
+  function poolInfo() {
+    const dec = {}, tag = {};
+    for (const s of lib.songs) { const d = decadeOf(s.year); if (d) dec[d] = (dec[d] || 0) + 1; if (s.tag) tag[s.tag] = (tag[s.tag] || 0) + 1; }
+    return { decades: dec, tags: tag, size: pool().length, noYear: lib.songs.filter((s) => !s.year).length };
+  }
   const AWARD_DEFS = [
     { icon: '🎧', title: 'Muzikālā enciklopēdija', get: (s) => s.titles + s.artists, fmt: (v) => v + ' uzminēti nosaukumi un izpildītāji' },
     { icon: '⚡', title: 'No pirmajām notīm', get: (s) => s.first, fmt: (v) => v + '× jau pirmajā fragmentā' },
     { icon: '🏎️', title: 'Ātrākā poga', low: true, get: (s) => (s.react.length >= 2 ? s.react.reduce((a, b) => a + b, 0) / s.react.length : null), fmt: (v) => 'vidēji ' + secs(v) + ' līdz pogai' },
     { icon: '🎤', title: 'Izpildītāju eksperts', get: (s) => s.artists, min: 2, fmt: (v) => v + ' izpildītāji' },
+    { icon: '🗓️', title: 'Laika mašīna', get: (s) => s.yearPts, min: 50, fmt: (v) => '+' + v + ' par gadu minēšanu' },
     { icon: '🤔', title: 'Drosmīgākais minētājs', get: (s) => s.wrong, min: 2, fmt: (v) => v + ' neveiksmīgi minējumi' },
   ];
   function awards() {
@@ -183,7 +201,9 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
       teams: state.teams.map((t) => ({ ...t, members: state.order.filter((id) => state.players[id].teamId === t.id).map((id) => ({ id, name: state.players[id].name, connected: state.players[id].connected })) })),
       unassigned: state.order.filter((id) => !state.players[id].teamId).map((id) => ({ id, name: state.players[id].name })),
       screen: state.screen,
-      librarySize: lib.songs.length,
+      librarySize: lib.songs.length, songsPerGame: lib.songsPerGame,
+      opts: state.opts,
+      pool: forHost ? poolInfo() : { size: pool().length },
       round: R && {
         stage: R.stage, playing: R.playing, buzzOpen: R.buzzOpen, buzzed: R.buzzed, locked: R.locked,
         answer: R.answer, draft: forHost ? R.draft : undefined, judged: R.judged,
@@ -195,12 +215,17 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
         lastStage: R.stage >= lib.fragments.length - 1,
         points: stagePoints(),
         suggest: forHost && R.answer ? { title: !R.titleBy && similar(R.answer.title, s?.title), artist: !R.artistBy && artistMatch(R.answer.artist, s?.artist) } : undefined,
-        song: s && showSong ? { title: s.title, artist: s.artist, year: s.year, cover: s.cover } : null,
+        song: s && showSong ? { title: s.title, artist: s.artist, year: R.year && R.year.open && !forHost ? null : s.year, cover: s.cover } : null,
+        year: R.year && {
+          open: R.year.open, result: R.year.result,
+          // kamēr minēšana atvērta, citiem nerāda, ko kurš minējis — tikai to, ka minējis
+          guesses: Object.fromEntries(Object.entries(R.year.guesses).map(([tid, g]) => [tid, forHost || !R.year.open ? g : { by: g.by }])),
+        },
       },
       timer: timer && { remaining: Math.max(0, timer.end - Date.now()), total: timer.total },
     };
   }
-  function stat(id) { const p = state.players[id]; if (!p) return null; return (state.stats[id] = state.stats[id] || { name: p.name, titles: 0, artists: 0, first: 0, wrong: 0, react: [] }); }
+  function stat(id) { const p = state.players[id]; if (!p) return null; return (state.stats[id] = state.stats[id] || { name: p.name, titles: 0, artists: 0, first: 0, wrong: 0, react: [], yearPts: 0 }); }
   // Beigu apbalvojumi + turnīra punkti
   function endInfo() {
     if (state.phase !== 'end') return { awards: null, tour: null };
@@ -217,7 +242,25 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
 
   function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+  // "Uzmini gadu": minēšanas beigas un punkti
+  function closeYear() {
+    const R = state.round, sg = song();
+    if (!R || !R.year || !R.year.open) return;
+    clearTimer();
+    R.year.open = false;
+    R.year.result = state.teams.map((t) => {
+      const g = R.year.guesses[t.id];
+      if (!g || !sg?.year) return { teamId: t.id, guess: null, diff: null, pts: 0 };
+      const diff = Math.abs(g.y - sg.year), pts = yearPts(diff);
+      t.score += pts;
+      { const st = stat(g.pid); if (st) st.yearPts += pts; }
+      return { teamId: t.id, guess: g.y, by: g.by, diff, pts };
+    }).sort((a, b) => (a.diff ?? 1e9) - (b.diff ?? 1e9));
+    fx('yearResult', { best: R.year.result[0]?.pts > 0 ? R.year.result[0].teamId : null });
+  }
+
   function nextSong() {
+    if (state.round && state.round.year && state.round.year.open) closeYear();
     clearTimer(); clearAuto();
     const id = state.deck.shift();
     if (!id) { state.phase = 'end'; state.round = null; playCmd('stop'); fx('fanfare'); return; }
@@ -266,8 +309,13 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     state.round.buzzOpen = false;
     state.round.buzzed = null;
     state.round.playing = true;
-    playCmd('reveal');
+    if (!state.round.revealPlayed) { state.round.revealPlayed = true; playCmd('reveal'); }
     fx('reveal');
+    const sg = song();
+    if (state.opts.yearBonus && sg && sg.year && !state.round.year) {
+      state.round.year = { open: true, guesses: {}, result: null };
+      startTimer(YEAR_SECONDS, closeYear);
+    }
   }
 
   function submitAnswer() {
@@ -330,6 +378,14 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
       submitAnswer();
       broadcast();
     });
+    socket.on('player:year', (y) => {
+      const p = me(), R = state.round;
+      y = Math.round(Number(y));
+      if (!p || !p.teamId || !R || state.phase !== 'reveal' || !R.year || !R.year.open || !(y >= 1900 && y <= 2100)) return;
+      R.year.guesses[p.teamId] = { y, by: p.name, pid: p.id };
+      if (state.teams.every((t) => R.year.guesses[t.id] || !state.order.some((id) => state.players[id].teamId === t.id && state.players[id].connected))) closeYear();
+      broadcast();
+    });
     socket.on('disconnect', () => {
       const id = socket.data.playerId;
       if (id && state.players[id] && ![...io.sockets.values()].some((s) => s !== socket && s.data.playerId === id)) {
@@ -365,12 +421,13 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
       nextSong(); broadcast();
     });
     // Ekrāns atrada dziesmu Spotify — saglabājam, lai nākamreiz nav jāmeklē
-    socket.on('screen:resolved', ({ id, uri, cover } = {}) => {
+    socket.on('screen:resolved', ({ id, uri, cover, year } = {}) => {
       if (!socket.data.isScreen) return;
       const s = lib.songs.find((x) => x.id === id);
       if (!s) return;
       if (/^spotify:track:[A-Za-z0-9]+$/.test(str(uri))) s.uri = uri;
       if (/^https:\/\//.test(str(cover))) s.cover = cover;
+      if (!s.year && Number(year) >= 1900 && Number(year) <= 2100) s.year = Number(year);
       save();
       if (state.phase === 'reveal') broadcast();
     });
@@ -419,12 +476,18 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
       syncSolo();
     });
 
+    hostOn('host:opts', (o = {}) => {
+      if (typeof o.yearBonus === 'boolean') state.opts.yearBonus = o.yearBonus;
+      if (Array.isArray(o.decades)) state.opts.decades = o.decades.map(Number).filter((d) => d >= 1900 && d <= 2100 && d % 10 === 0).slice(0, 20);
+      if (Array.isArray(o.tags)) state.opts.tags = o.tags.map((t) => str(t).slice(0, 30)).filter(Boolean).slice(0, 30);
+    });
+    hostOn('host:yearClose', closeYear);
     hostOn('host:start', () => {
-      if (!lib.songs.length) return;
+      if (!pool().length) return;
       syncSolo();
       for (const t of state.teams) t.score = 0;
       state.stats = {}; state.missed = []; state.tourKey = Date.now();
-      state.deck = shuffle(lib.songs.map((s) => s.id)).slice(0, lib.songsPerGame);
+      state.deck = shuffle(pool().map((s) => s.id)).slice(0, lib.songsPerGame);
       state.roundNo = 0;
       nextSong();
     });
@@ -461,7 +524,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     hostOn('host:voice', (on) => { state.voice = !!on; });
     hostOn('host:reveal', reveal);
     hostOn('host:next', nextSong);
-    hostOn('host:end', () => { clearTimer(); clearAuto(); state.phase = 'end'; state.round = null; playCmd('stop'); fx('fanfare'); });
+    hostOn('host:end', () => { if (state.round?.year?.open) closeYear(); clearTimer(); clearAuto(); state.phase = 'end'; state.round = null; playCmd('stop'); fx('fanfare'); });
     hostOn('host:reset', () => {
       clearTimer(); clearAuto();
       for (const t of state.teams) t.score = 0;
