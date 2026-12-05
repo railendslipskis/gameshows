@@ -1,5 +1,5 @@
 {
-  "title": "Dzimšanas dienas viktorīna",
+  "title": "Viktorīna",
   "categories": [
     {
       "name": "Latvija",
@@ -125,32 +125,32 @@
       ]
     },
     {
-      "name": "Par gaviļnieku",
+      "name": "Zinātne un daba",
       "questions": [
         {
           "value": 100,
-          "q": "Ieraksti savu jautājumu par sevi (100)",
-          "a": "Atbilde"
+          "q": "Cik kāju ir zirneklim?",
+          "a": "8"
         },
         {
           "value": 200,
-          "q": "Ieraksti savu jautājumu par sevi (200)",
-          "a": "Atbilde"
+          "q": "Kura planēta ir vistuvāk Saulei?",
+          "a": "Merkurs"
         },
         {
           "value": 300,
-          "q": "Ieraksti savu jautājumu par sevi (300)",
-          "a": "Atbilde"
+          "q": "Kādā temperatūrā (°C) ūdens vārās jūras līmenī?",
+          "a": "100 °C"
         },
         {
           "value": 400,
-          "q": "Ieraksti savu jautājumu par sevi (400)",
-          "a": "Atbilde"
+          "q": "Kurš ir lielākais dzīvnieks pasaulē?",
+          "a": "Zilais valis"
         },
         {
           "value": 500,
-          "q": "Ieraksti savu jautājumu par sevi (500)",
-          "a": "Atbilde"
+          "q": "Kāds ir zelta ķīmiskais simbols?",
+          "a": "Au"
         }
       ]
     }
@@ -159,9 +159,9 @@
   "answerSeconds": 10,
   "finalSeconds": 30,
   "final": {
-    "category": "Dzimšanas dienas",
-    "q": "Kurā valstī radās dziesma \"Happy Birthday to You\" melodija?",
-    "a": "ASV"
+    "category": "Ģeogrāfija",
+    "q": "Kurā valstī atrodas senā inku pilsēta Maču Pikču?",
+    "a": "Peru"
   },
   "buzzDelay": 1.5
 }

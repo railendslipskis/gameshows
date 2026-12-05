@@ -199,5 +199,6 @@ module.exports = function setupMemais({ ioServer, HOST_PIN }) {
     hostOn('host:reset', () => { room.clearTimer(); Object.assign(G, { phase: 'lobby', round: null, winner: null, pile: [], deck: [], stage: 0 }); room.locked = false; for (const t of room.teams) t.score = 0; });
   };
 
+  room.status = () => ({ players: Object.values(room.players).filter((p) => p.connected).length, phase: G.phase });
   return room;
 };

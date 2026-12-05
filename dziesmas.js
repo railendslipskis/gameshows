@@ -446,5 +446,6 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, mediaUrl }) {
   });
 
   // Ekrānam vajag Client ID arī pirms vadītāja pieslēgšanās
-  return { getClientId: () => lib.spotifyClientId, _test: { similar, artistMatch, norm } };
+  const status = () => ({ players: Object.values(state.players).filter((p) => p.connected).length, phase: state.phase });
+  return { status, getClientId: () => lib.spotifyClientId, _test: { similar, artistMatch, norm } };
 };

@@ -226,5 +226,6 @@ module.exports = function setupAlias({ ioServer, HOST_PIN }) {
     hostOn('host:setPos', ({ id, pos }) => { if (room.team(id) && Number.isFinite(Number(pos))) { G.pos[id] = Math.max(0, Math.min(settings.boardSize, Number(pos))); room.team(id).score = G.pos[id]; } });
   };
 
+  room.status = () => ({ players: Object.values(room.players).filter((p) => p.connected).length, phase: G.phase });
   return room;
 };

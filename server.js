@@ -24,7 +24,7 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 // QR kods uz spēlētāja lapu (rāda TV ekrānā)
 app.get('/qr.svg', async (req, res) => {
-  const p = typeof req.query.path === 'string' && /^\/[\w\-\/]*$/.test(req.query.path) ? req.query.path : '/';
+  const p = typeof req.query.path === 'string' && /^\/[\w\-\/.]*$/.test(req.query.path) && !req.query.path.includes('..') ? req.query.path : '/';
   const url = `${req.protocol}://${req.get('host')}${p}`;
   const svg = await QRCode.toString(url, { type: 'svg', margin: 1, color: { dark: '#2a0866', light: '#ffffff' } });
   res.type('image/svg+xml').send(svg);
@@ -620,10 +620,22 @@ function applyDDWager(n) {
 }
 
 // 🎵 Uzmini dziesmu
-require('./dziesmas')({ ioServer, HOST_PIN, mediaUrl });
+const dziesmas = require('./dziesmas')({ ioServer, HOST_PIN, mediaUrl });
 // 🗣️ Alias un 🎭 Mēmais šovs
-require('./alias')({ ioServer, HOST_PIN });
-require('./memais')({ ioServer, HOST_PIN });
+const alias = require('./alias')({ ioServer, HOST_PIN });
+const memais = require('./memais')({ ioServer, HOST_PIN });
+
+// Sākuma lapai: kura spēle notiek un cik tajā spēlētāju (bez personīgas informācijas)
+app.get('/api/status', (req, res) => {
+  res.set('Cache-Control', 'no-store').json({
+    jeopardy: { players: Object.values(state.players).filter((p) => p.connected).length, phase: state.phase },
+    dziesmas: dziesmas.status(),
+    alias: alias.status(),
+    memais: memais.status(),
+  });
+});
+app.get('/vaditajs', (req, res) => res.redirect('/'));
+app.get('/vaditajs/', (req, res) => res.redirect('/'));
 
 server.listen(PORT, () => {
   console.log(`Viktorīna darbojas: http://localhost:${PORT}`);

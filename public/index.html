@@ -2,27 +2,213 @@
 <html lang="lv">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spēļu vakars</title>
-<meta name="robots" content="noindex">
+<meta name="description" content="Ballīšu spēles kompānijai: spēle rādās uz TV, telefoni ir pultis.">
 <link rel="stylesheet" href="/style.css">
 <style>
-  body { min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 24px; text-align: center; }
-  .box { max-width: 460px; animation: fadeUp .5s both; }
-  h1 { margin: 14px 0 12px; font-size: clamp(40px, 10vw, 72px); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
-  h1 span { color: var(--gold); }
-  p { color: var(--muted); font-size: 1.1rem; line-height: 1.55; margin: 0; }
-  .dots { display: flex; gap: 8px; justify-content: center; margin-top: 28px; }
-  .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--gold); animation: pulse 1.2s infinite; }
-  .dots i:nth-child(2) { animation-delay: .2s; } .dots i:nth-child(3) { animation-delay: .4s; }
+  html, body { height: auto; }
+  body { min-height: 100dvh; background-attachment: fixed; padding: 0 max(20px, env(safe-area-inset-left)) 56px; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+
+  /* Augšējā josla */
+  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.05rem; }
+  .mark { display: grid; grid-template-columns: repeat(2, 9px); gap: 3px; }
+  .mark i { width: 9px; height: 9px; border-radius: 3px; }
+  .top a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 600; }
+  .top a:hover { color: var(--text); }
+
+  /* Ievads */
+  .hero { padding: 7vh 0 5vh; display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; animation: fadeUp .5s both; }
+  .hero h1 { margin: 12px 0 14px; font-size: clamp(42px, 7vw, 82px); font-weight: 800; letter-spacing: -.05em; line-height: .93; }
+  .hero h1 span { color: var(--gold); }
+  .hero p { margin: 0; color: var(--muted); font-size: 1.12rem; line-height: 1.55; max-width: 480px; }
+
+  /* Notiek tagad */
+  .live { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+  .live .eyebrow { display: flex; align-items: center; gap: 8px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(52,211,153,.6); animation: livePulse 1.8s infinite; }
+  @keyframes livePulse { 70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
+  .live-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,.2); border: 1px solid var(--line); animation: fadeUp .3s both; }
+  .live-row b { font-size: 1.05rem; }
+  .live-row small { display: block; color: var(--muted); font-size: .82rem; margin-top: 2px; }
+  .live-empty { color: var(--muted); font-size: .95rem; line-height: 1.5; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; border-radius: 10px; padding: .72em 1.1em; font-weight: 600; font-size: .95rem;
+    color: var(--text); background: var(--surface-2); border: 1px solid var(--line); transition: filter .15s, transform .1s; white-space: nowrap; cursor: pointer; font-family: var(--ui); }
+  .btn:active { transform: scale(.97); }
+  @media (hover: hover) { .btn:hover { filter: brightness(1.15); } }
+  .btn.main { background: var(--gold); color: var(--ink); border-color: transparent; }
+
+  /* Kā sākt */
+  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 8px 0 40px; }
+  .step { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); animation: fadeUp .45s both; }
+  .step .n { flex: none; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font: 600 1.05rem var(--display); background: color-mix(in srgb, var(--gold), transparent 82%); color: var(--gold); }
+  .step b { display: block; margin-bottom: 4px; }
+  .step span { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+
+  /* Spēles */
+  .section-title { display: flex; justify-content: space-between; align-items: end; margin: 0 0 14px; }
+  .section-title h2 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .game { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line);
+    transition: border-color .2s, transform .2s; animation: fadeUp .5s both; }
+  .game:hover { border-color: var(--line-2); }
+  .art { height: 150px; border-radius: 14px; background: rgba(0,0,0,.25); border: 1px solid var(--line); position: relative; overflow: hidden; }
+  .game h3 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; }
+  .game p { margin: 6px 0 0; color: var(--muted); line-height: 1.5; }
+  .meta { display: flex; flex-wrap: wrap; gap: 6px; }
+  .meta span { font-size: .78rem; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
+  .meta span.warn { color: #fbbf77; border-color: rgba(251,191,119,.35); }
+  .status { position: absolute; top: 28px; right: 28px; font-size: .75rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; display: flex; align-items: center; gap: 6px;
+    background: rgba(10,6,25,.75); border: 1px solid var(--line-2); backdrop-filter: blur(6px); }
+  .status:empty { display: none; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+  .actions .btn { flex: 1 1 auto; }
+  .actions .icon { flex: 0 0 auto; padding: .72em .9em; }
+
+  /* Ilustrācijas */
+  .mini-board { position: absolute; inset: 20px 22px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  .mini-board i { border-radius: 999px; background: linear-gradient(180deg, var(--tile-hi), var(--tile)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+    display: flex; align-items: center; justify-content: center; font: 600 12px var(--display); color: var(--gold); font-style: normal; animation: pop .4s both; }
+  .mini-board i.u { background: var(--tile-used); box-shadow: inset 0 0 0 1px var(--line); color: transparent; }
+  .disc { position: absolute; width: 190px; height: 190px; right: 26px; top: -22px; border-radius: 50%;
+    background: radial-gradient(circle, var(--gold) 0 14%, #140c2c 14.5% 16%, transparent 16.5%), repeating-radial-gradient(circle, #1d1733 0 2px, #120e20 2px 5px);
+    border: 2px solid #2c2550;
+    box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: spin 6s linear infinite; }
+  .disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 40deg, rgba(255,255,255,.1) 55deg, transparent 75deg 220deg, rgba(255,255,255,.06) 235deg, transparent 255deg); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .rungs { position: absolute; left: 22px; bottom: 20px; display: flex; gap: 6px; }
+  .rungs span { padding: 6px 10px; border-radius: 999px; font: 600 12px var(--display); color: var(--gold); border: 1px solid var(--line-2); background: rgba(0,0,0,.3); }
+  .rungs span:first-child { border-color: var(--gold); }
+  .path { position: absolute; inset: 22px 24px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .path i { border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); position: relative; }
+  .path i.sp { background: color-mix(in srgb, var(--gold), transparent 85%); border-color: color-mix(in srgb, var(--gold), transparent 55%); }
+  .path b { position: absolute; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
+  .die { position: absolute; right: 26px; bottom: 18px; width: 44px; height: 44px; border-radius: 10px; background: #5fe08a; color: var(--ink); display: flex; align-items: center; justify-content: center;
+    font: 600 22px var(--display); box-shadow: inset 0 -4px 0 rgba(0,0,0,.15), 0 8px 18px rgba(0,0,0,.35); transform: rotate(-12deg); }
+  .wcard { position: absolute; left: 50%; top: 50%; width: 190px; padding: 14px 16px; border-radius: 14px; background: var(--text); color: var(--ink); box-shadow: var(--shadow); }
+  .wcard small { display: block; font: 700 10px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #6b6290; margin-bottom: 8px; }
+  .wcard b { font-size: 21px; letter-spacing: -.02em; }
+  .wcard.c1 { transform: translate(-82%, -55%) rotate(-8deg); opacity: .55; } .wcard.c2 { transform: translate(-28%, -45%) rotate(5deg); }
+
+  /* QR vadītājam */
+  dialog { border: 1px solid var(--line-2); border-radius: 22px; background: var(--panel); color: var(--text); padding: 26px; max-width: 340px; text-align: center; box-shadow: var(--shadow); }
+  dialog::backdrop { background: rgba(5,2,20,.7); backdrop-filter: blur(4px); }
+  dialog img { width: 220px; height: 220px; background: #fff; border-radius: 16px; padding: 12px; margin: 14px 0; }
+  dialog h3 { margin: 6px 0 0; font-size: 1.3rem; letter-spacing: -.02em; }
+  dialog p { color: var(--muted); font-size: .9rem; line-height: 1.5; margin: 0 0 14px; }
+  footer { color: var(--muted); font-size: .85rem; margin-top: 40px; line-height: 1.6; }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 4vh; }
+    .steps { grid-template-columns: 1fr; }
+    .grid { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 420px) {
+    .art { height: 120px; }
+    .disc { width: 150px; height: 150px; }
+    .actions .icon { display: none; }
+  }
 </style>
 </head>
 <body>
-  <div class="box">
-    <div class="eyebrow">Drīz sāksies</div>
-    <h1>Spēļu <span>vakars</span></h1>
-    <p>Gaidi, kad vadītājs parādīs nākamās spēles QR kodu uz TV ekrāna — noskenē to ar telefonu, lai pievienotos.</p>
-    <div class="dots"><i></i><i></i><i></i></div>
+  <div class="wrap">
+    <div class="top">
+      <div class="brand"><span class="mark"><i style="background:#ff5e7e"></i><i style="background:#4da3ff"></i><i style="background:#ffd04d"></i><i style="background:#5fe08a"></i></span>Spēļu vakars</div>
+      <a href="#ka-sakt">Kā sākt?</a>
+    </div>
+
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Ballīšu spēles kompānijai</div>
+        <h1>Spēles, ko spēlē <span>kopā</span></h1>
+        <p>Spēle rādās uz TV, bet katra telefons kļūst par pulti. Nekas nav jāinstalē — tikai noskenē QR kodu.</p>
+      </div>
+      <div class="live" id="live">
+        <div class="eyebrow"><span class="dot"></span>Notiek tagad</div>
+        <div id="liveList"><div class="live-empty">Šobrīd neviena spēle nenotiek. Kad vadītājs atvērs spēli uz TV, tā parādīsies šeit — un varēsi pievienoties.</div></div>
+      </div>
+    </section>
+
+    <section class="steps" id="ka-sakt">
+      <div class="step"><div class="n">1</div><div><b>Atver spēli uz TV</b><span>Datorā vai TV pārlūkā izvēlies spēli un spied „Atvērt uz TV”. Labākais variants — dators, kas pieslēgts TV ar HDMI.</span></div></div>
+      <div class="step"><div class="n">2</div><div><b>Vadi no telefona</b><span>Spied „Vadīt” vai noskenē vadītāja QR kodu. Vadītājs sāk spēli, apstiprina atbildes un labo punktus.</span></div></div>
+      <div class="step"><div class="n">3</div><div><b>Draugi pievienojas</b><span>Uz TV ir QR kods — katrs to noskenē ar telefonu, ievada vārdu un ir gatavs spēlēt.</span></div></div>
+    </section>
+
+    <div class="section-title"><h2>Spēles</h2><span class="muted" style="font-size:.88rem">Visām spēlēm viens vadītāja PIN</span></div>
+    <div class="grid" id="games"></div>
+
+    <footer>Padoms: TV ekrānā vienreiz uzklikšķini, lai atļautu skaņu, un ieslēdz pilnekrānu. Vadītāja PIN nomaina Render iestatījumos (HOST_PIN).</footer>
   </div>
+
+  <dialog id="qr">
+    <div class="eyebrow">Vadīt no telefona</div>
+    <h3 id="qrTitle"></h3>
+    <img id="qrImg" alt="QR kods vadītāja panelim">
+    <p>Noskenē ar savu telefonu — atvērsies vadītāja panelis. Šo kodu nerādi spēlētājiem.</p>
+    <button class="btn" onclick="document.getElementById('qr').close()">Aizvērt</button>
+  </dialog>
+
+<script>
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const GAMES = [
+  { id: 'jeopardy', name: 'Viktorīna', desc: 'Izvēlies kategoriju un vērtību, spied pogu pirmais un atbildi. Ar divkāršām likmēm un finālu.',
+    meta: ['2–12 spēlētāji', 'Individuāli', '20–40 min'], art: 'board' },
+  { id: 'dziesmas', name: 'Uzmini dziesmu', desc: 'Dziesma skan arvien garākos fragmentos — jo ātrāk uzmini nosaukumu un izpildītāju, jo vairāk punktu.',
+    meta: ['2–20 spēlētāji', 'Komandās vai individuāli', '20–40 min'], warn: 'Vajag Spotify Premium', art: 'disc' },
+  { id: 'alias', name: 'Alias', desc: 'Skaidro vārdus savai komandai, nesakot pašu vārdu, un virzies pa laukumu līdz finišam.',
+    meta: ['4–20 spēlētāji', 'Komandās', '30–60 min'], warn: 'Ir 18+ vārdu paketes', art: 'path' },
+  { id: 'memais', name: 'Mēmais šovs', desc: 'Rādi vārdu bez vārdiem. Klasiskais režīms, trīs raundi ar vienu kaudzi vai duelis.',
+    meta: ['4–20 spēlētāji', 'Komandās', '20–45 min'], art: 'cards' },
+];
+const art = {
+  board: () => `<div class="mini-board">${Array.from({ length: 20 }, (_, i) => `<i class="${[2, 6, 13, 19].includes(i) ? 'u' : ''}" style="animation-delay:${(i % 5) * 50 + Math.floor(i / 5) * 60}ms">${(Math.floor(i / 5) + 1) * 100}</i>`).join('')}</div>`,
+  disc: () => `<div class="disc"></div><div class="rungs"><span>2s</span><span>5s</span><span>10s</span><span>20s</span></div>`,
+  path: () => { const p = { 3: '#ff5e7e', 9: '#4da3ff', 12: '#5fe08a' }; return `<div class="path">${Array.from({ length: 16 }, (_, i) => `<i class="${[5, 10].includes(i) ? 'sp' : ''}">${p[i] ? `<b style="background:${p[i]}"></b>` : ''}</i>`).join('')}</div><div class="die">+3</div>`; },
+  cards: () => `<div class="wcard c1"><small>Darbības</small><b>Cept pankūkas</b></div><div class="wcard c2"><small>Filmas</small><b>Titāniks</b></div>`,
+};
+document.getElementById('games').innerHTML = GAMES.map((g, i) => `
+  <div class="game" style="animation-delay:${0.08 * i}s">
+    <div class="art">${art[g.art]()}</div>
+    <span class="status" id="st-${g.id}"></span>
+    <div><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p></div>
+    <div class="meta">${g.meta.map((m) => `<span>${esc(m)}</span>`).join('')}${g.warn ? `<span class="warn">${esc(g.warn)}</span>` : ''}</div>
+    <div class="actions">
+      <a class="btn main" href="/${g.id}/screen.html">Atvērt uz TV</a>
+      <a class="btn" href="/${g.id}/host.html">Vadīt</a>
+      <button class="btn icon" data-qr="${g.id}" title="Vadītāja QR kods telefonam">QR vadītājam</button>
+    </div>
+  </div>`).join('');
+
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-qr]'); if (!b) return;
+  const g = GAMES.find((x) => x.id === b.dataset.qr);
+  document.getElementById('qrTitle').textContent = g.name;
+  document.getElementById('qrImg').src = `/qr.svg?path=/${g.id}/host.html`;
+  document.getElementById('qr').showModal();
+});
+
+// Kas notiek tagad — atjaunojas ik pēc 5 sekundēm
+async function refresh() {
+  try {
+    const st = await (await fetch('/api/status', { cache: 'no-store' })).json();
+    const live = GAMES.filter((g) => st[g.id] && (st[g.id].players > 0 || st[g.id].phase !== 'lobby'));
+    for (const g of GAMES) {
+      const s = st[g.id], el = document.getElementById('st-' + g.id);
+      if (!s) continue;
+      el.innerHTML = s.phase !== 'lobby' ? `<span class="dot"></span>Notiek · ${s.players}` : s.players ? `<span class="dot" style="background:var(--gold)"></span>Gaida · ${s.players}` : '';
+    }
+    const html = live.length ? live.map((g) => {
+      const s = st[g.id];
+      return `<div class="live-row"><div><b>${esc(g.name)}</b><small>${s.phase === 'lobby' ? 'Gaida spēlētājus' : 'Spēle notiek'} · ${s.players} ${s.players === 1 ? 'spēlētājs' : 'spēlētāji'}</small></div><a class="btn main" href="/${g.id}/">Pievienoties</a></div>`;
+    }).join('') : '<div class="live-empty">Šobrīd neviena spēle nenotiek. Kad vadītājs atvērs spēli uz TV, tā parādīsies šeit — un varēsi pievienoties.</div>';
+    const list = document.getElementById('liveList');
+    if (list.dataset.h !== html) { list.innerHTML = html; list.dataset.h = html; }
+  } catch (_) {}
+}
+refresh(); setInterval(refresh, 5000);
+</script>
 </body>
 </html>

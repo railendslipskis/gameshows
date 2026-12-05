@@ -2,7 +2,7 @@
 
 Galvenā adrese (`/`) ir neitrāla sveiciena lapa bez spēļu saraksta, lai viesi iepriekš neuzzina, kādas spēles būs. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`.
 
-**Vadītāja lapa ar visām spēlēm un saitēm:** `/vaditajs/`. Šo adresi viesiem neizpaud. Visām spēlēm ir viens vadītāja PIN.
+**Sākuma lapa `/`:** visas spēles ar pogām „Atvērt uz TV”, „Vadīt” un vadītāja QR kodu, kā arī saraksts „Notiek tagad” (no `/api/status`), kur viesi var pievienoties aktīvajai spēlei. Visām spēlēm ir viens vadītāja PIN.
 
 ## 🧠 Viktorīna
 
