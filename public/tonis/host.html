@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tonis — vadītājs</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+<link rel="stylesheet" href="/party.css">
+<style>
+  .modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; }
+  .mode { text-align: left; padding: 14px 16px; border-radius: 14px; background: rgba(0,0,0,.15); border: 1px solid var(--line); display: flex; flex-direction: column; gap: 6px; }
+  .mode b { font-size: 1rem; } .mode span { color: var(--muted); font-size: .85rem; font-weight: 500; line-height: 1.45; }
+  .mode.sel { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); background: color-mix(in srgb, var(--gold), transparent 92%); }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-top: 14px; }
+  .cur { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; }
+  .sw { width: 64px; height: 64px; border-radius: 14px; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .cur b { font-size: 1.25rem; } .cur .muted { font-size: .9rem; }
+  #timerTxt { font-family: var(--display); color: var(--gold); font-size: 1.4rem; }
+  .plist { display: flex; flex-direction: column; gap: 6px; }
+  .pr { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.15); border: 1px solid var(--line); flex-wrap: wrap; }
+  .pr .e { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 20px; flex: none; }
+  .pr .n { flex: 1; min-width: 100px; font-weight: 700; }
+  .pr .n small { color: var(--muted); font-weight: 500; }
+  .pr .sc { font: 600 1.5rem var(--display); min-width: 40px; text-align: right; }
+  .pr button { padding: .45em .8em; }
+  .pr.off { opacity: .5; }
+  .notice { color: var(--red); font-weight: 600; }
+  .opts { display: flex; gap: 6px; }
+  .opts i { width: 34px; height: 34px; border-radius: 8px; display: block; }
+</style>
+</head>
+<body>
+  <form id="login">
+    <h2>Tonis — vadītājs</h2>
+    <input id="pin" type="password" placeholder="PIN" autofocus>
+    <button class="gold">Ieiet</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+
+  <div id="app" class="hidden">
+    <section>
+      <div class="topbar">
+        <div><div class="eyebrow">Vadītāja panelis</div><h1>Tonis</h1></div>
+        <div class="row">
+          <button id="startBtn" class="gold">Sākt spēli</button>
+          <button id="endBtn">Beigt spēli</button>
+          <button id="resetBtn" class="red">Jauna spēle</button>
+        </div>
+      </div>
+      <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="links"><a href="/">← Visas spēles</a><a href="/tonis/screen.html" target="_blank">TV ekrāns ↗</a><span>Spēlētāji: <a href="/tonis/" target="_blank" id="pUrl"></a></span></div>
+      </div>
+      <div class="notice" id="notice"></div>
+    </section>
+
+    <section id="turnSec" class="sticky hidden">
+      <div class="row" style="justify-content:space-between"><div class="eyebrow" id="turnTitle"></div><div id="timerTxt"></div></div>
+      <div id="turnBody" style="margin-top:10px"></div>
+    </section>
+
+    <section id="setSec">
+      <h2>Režīms</h2>
+      <div class="modes" id="modes"></div>
+      <div class="grid" id="settings">
+        <label>Mājieni katram spēlētājam<input data-s="cluesEach" type="number" min="1" max="5"></label>
+        <label>Atmiņas kārtas<input data-s="memoryRounds" type="number" min="1" max="30"></label>
+        <label>Minēšanas laiks (sek.)<input data-s="guessSeconds" type="number" min="10" max="180"></label>
+        <label>Krāsa redzama (sek.)<input data-s="showSeconds" type="number" min="1" max="15"></label>
+        <label>Krāsas atjaunošana (sek.)<input data-s="pickSeconds" type="number" min="10" max="120"></label>
+        <label class="inline"><input type="checkbox" data-s="banColors"> Aizliegt krāsu nosaukumus</label>
+      </div>
+      <p class="hint" style="margin-top:12px">Punkti: precīzi +3, blakus lauciņš +2, divu lauciņu attālumā +1 — par katru žetonu. Skaidrotājs saņem +1 par katru žetonu baltajā rāmī. Krāsu atmiņā: 92%+ → 5, 84% → 4, 75% → 3, 65% → 2, 50% → 1.</p>
+    </section>
+
+    <section>
+      <h2>Spēlētāji</h2>
+      <p class="hint" style="margin:0 0 10px">Katrs spēlē par sevi. Skaidrotāji mainās pēc kārtas.</p>
+      <div class="plist" id="players"></div>
+    </section>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/tonis/palette.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+const socket = io('/tonis');
+const emit = (e, d) => socket.emit(e, d);
+$('pUrl').textContent = location.host + '/tonis';
+
+function auth(pin, silent) {
+  socket.emit('host:auth', pin, (r) => {
+    if (r.error) { sessionStorage.removeItem('party_pin'); if (!silent) $('loginErr').textContent = r.error; return; }
+    sessionStorage.setItem('party_pin', pin);
+    $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+  });
+}
+$('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
+socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || sessionStorage.getItem('vk_pin'); if (p) auth(p, true); });
+socket.on('fx', (f) => { if (f.type === 'lock') VK.play('open'); });
+
+$('startBtn').onclick = () => emit('host:start');
+$('endBtn').onclick = () => confirm('Beigt spēli un rādīt uzvarētājus?') && emit('host:end');
+$('resetBtn').onclick = () => confirm('Sākt jaunu spēli? Punkti tiks nodzēsti.') && emit('host:reset');
+$('modes').onclick = (e) => { const b = e.target.closest('[data-mode]'); if (b && !b.disabled) emit('host:settings', { mode: b.dataset.mode }); };
+$('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.type === 'checkbox' ? el.checked : Number(el.value) }); });
+$('turnBody').onclick = (e) => { const b = e.target.closest('[data-act]'); if (b) { if (b.dataset.confirm && !confirm(b.dataset.confirm)) return; emit(b.dataset.act); } };
+$('players').onclick = (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.d) emit('host:score', { id: b.dataset.id, delta: +b.dataset.d });
+  if (b.dataset.kick && confirm('Izmest spēlētāju?')) emit('host:kick', b.dataset.kick);
+};
+
+let S = null;
+socket.on('state', (s) => {
+  S = s; VK.setTimer(s.timer);
+  const ph = s.phase, R = s.round, idle = ph === 'lobby' || ph === 'end';
+  show('startBtn', idle); show('endBtn', !idle);
+  $('notice').textContent = s.notice || '';
+  const modes = Object.entries(s.modes).map(([id, m]) => `<button class="mode ${s.settings.mode === id ? 'sel' : ''}" data-mode="${id}" ${idle ? '' : 'disabled'}><b>${esc(m.name)}</b><span>${esc(m.desc)}</span></button>`).join('');
+  if ($('modes').dataset.h !== modes) { $('modes').innerHTML = modes; $('modes').dataset.h = modes; }
+  document.querySelectorAll('[data-s]').forEach((el) => {
+    if (el === document.activeElement) return;
+    const v = s.settings[el.dataset.s];
+    if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
+    el.disabled = !idle;
+  });
+
+  show('turnSec', !!R && !idle);
+  if (R && !idle) {
+    const g = s.players.find((p) => p.id === R.giver);
+    $('turnTitle').textContent = `Kārta ${R.n}/${R.total} · ${R.kind === 'memory' ? 'Krāsu atmiņa' : 'skaidro ' + (g ? g.emoji + ' ' + g.name : '—')}`;
+    const t = R.target;
+    const sw = t ? `<div class="sw" style="background:${t.hex}"></div>` : '';
+    const ready = `${R.locked.filter((id) => R.guessers.includes(id)).length}/${R.guessers.length} gatavi`;
+    let h = '';
+    if (ph === 'pick') h = `<div class="cur"><div class="opts">${(R.options || []).map((i) => `<i style="background:${Pal.cells[i].hex}"></i>`).join('')}</div><div><b>${esc(g?.name || '')} izvēlas krāsu un mājienu</b><div class="muted">Ja skaidrotājs nav pie telefona — izlaid kārtu.</div></div></div>
+      <div class="row big" style="margin-top:12px"><button data-act="host:skip" data-confirm="Izlaist šo kārtu?">Izlaist kārtu</button></div>`;
+    if (ph === 'guess1' || ph === 'guess2' || ph === 'clue2') h = `<div class="cur">${sw}<div><b>„${esc(R.clues.join(' · '))}”</b><div class="muted">${t ? esc(t.name) + ' · ' + t.label : ''} · ${ph === 'clue2' ? 'gaidām otro mājienu' : ready}</div></div></div>
+      <div class="row big" style="margin-top:12px">${ph !== 'clue2' ? '<button class="gold" data-act="host:endGuess">Beigt minēšanu</button>' : ''}<button data-act="host:skip" data-confirm="Izlaist šo kārtu? Punkti netiks skaitīti.">Izlaist kārtu</button></div>`;
+    if (ph === 'reveal') h = `<div class="cur">${sw}<div><b>${esc(t.name)} · ${t.label}</b><div class="muted">Skaidrotājs +${R.results.giverPts} · ${R.results.list.map((r) => { const p = s.players.find((x) => x.id === r.pid); return p ? `${p.emoji} +${r.pts}` : ''; }).join(' · ')}</div></div></div>
+      <div class="row big" style="margin-top:12px"><button class="gold" data-act="host:next">${R.n >= R.total ? 'Uz rezultātiem →' : 'Nākamā kārta →'}</button></div>`;
+    if (ph === 'mshow' || ph === 'mpick') h = `<div class="cur">${sw}<div><b>${t ? esc(t.name) : ''}</b><div class="muted">${ph === 'mshow' ? 'Krāsa redzama uz TV' : 'Spēlētāji atjauno krāsu · ' + ready}</div></div></div>
+      <div class="row big" style="margin-top:12px"><button class="gold" data-act="host:endGuess">${ph === 'mshow' ? 'Paslēpt krāsu' : 'Beigt un rādīt'}</button></div>`;
+    if (ph === 'mreveal') h = `<div class="cur">${sw}<div><b>${esc(t.name)}</b><div class="muted">${R.results.list.map((r) => { const p = s.players.find((x) => x.id === r.pid); return p ? `${p.emoji} ${r.pct}%` : ''; }).join(' · ') || 'Neviens neiesniedza'}</div></div></div>
+      <div class="row big" style="margin-top:12px"><button class="gold" data-act="host:next">${R.n >= R.total ? 'Uz rezultātiem →' : 'Nākamā kārta →'}</button></div>`;
+    if ($('turnBody').dataset.h !== h) { $('turnBody').innerHTML = h; $('turnBody').dataset.h = h; }
+  }
+
+  const pl = [...s.players].sort((a, b) => b.score - a.score).map((p) => `<div class="pr ${p.connected ? '' : 'off'}"><span class="e">${p.emoji || '🎨'}</span><span class="n">${esc(p.name)}${p.connected ? '' : ' <small>atvienojies</small>'}</span>
+      <span class="sc">${p.score}</span><button data-id="${p.id}" data-d="1">+1</button><button data-id="${p.id}" data-d="-1">−1</button><button data-kick="${p.id}" class="red">✕</button></div>`).join('') || '<span class="muted">Vēl neviens nav pievienojies. Atver TV ekrānu un ļauj draugiem noskenēt QR kodu.</span>';
+  if ($('players').dataset.h !== pl) { $('players').innerHTML = pl; $('players').dataset.h = pl; }
+});
+(function tick() { const t = VK.timer(); $('timerTxt').textContent = t ? Math.ceil(t.left / 1000) + ' s' : ''; requestAnimationFrame(tick); })();
+</script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # 🎉 Spēļu vakars
 
-Galvenā adrese (`/`) ir neitrāla sveiciena lapa bez spēļu saraksta, lai viesi iepriekš neuzzina, kādas spēles būs. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`.
+Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`, **🎨 Tonis** `/tonis/`.
 
 **Sākuma lapa `/`:** visas spēles ar pogām „Atvērt uz TV”, „Vadīt” un vadītāja QR kodu, kā arī saraksts „Notiek tagad” (no `/api/status`), kur viesi var pievienoties aktīvajai spēlei. Visām spēlēm ir viens vadītāja PIN.
 
@@ -104,6 +104,16 @@ Aktieris telefonā redz vārdu un rāda to bez vārdiem. TV rāda kategoriju, gr
 - **Duelis:** divu komandu aktieri vienlaikus rāda vienu vārdu, un punktu saņem ātrākā komanda.
 
 Kategorijas: dzīvnieki, darbības, sports, profesijas, filmas, slaveni cilvēki, izteicieni.
+
+## 🎨 Tonis
+
+Krāsu minēšanas spēle. Katrs spēlē par sevi. Adreses: spēlētāji `/tonis/`, TV `/tonis/screen.html`, vadītājs `/tonis/host.html`.
+
+- **Klasiskais:** uz TV ir palete ar 480 toņiem (kolonnas 1–30, rindas A–P). Skaidrotājs telefonā izvēlas vienu no 4 krāsām un dod 1 vārda mājienu. Pārējie telefonā velk pirkstu pa paleti (rādās lupa) un noliek žetonu. Tad seko 2 vārdu mājiens un otrs žetons.
+- **Punkti:** precīzi +3, blakus +2, divu lauciņu attālumā +1 (par katru žetonu). Skaidrotājs saņem +1 par katru žetonu 3×3 rāmī. Krāsu nosaukumi un cipari mājienos nav atļauti (to var izslēgt).
+- **Krāsu atmiņa:** krāsa uz dažām sekundēm piepilda TV ekrānu, un katrs to atjauno telefonā ar krāsu izvēlni. Punkti pēc sakritības procentiem (0–5).
+- **Mikslis:** pēc katrām 2 klasiskajām kārtām seko viena atmiņas kārta.
+- Beigās TV rāda „Vakara paleti” — visas spēles krāsas ar mājieniem.
 
 ## Palaist lokāli
 ```bash

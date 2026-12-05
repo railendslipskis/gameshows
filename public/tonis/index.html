@@ -1,0 +1,436 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#100a26">
+<title>Tonis</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/party.css">
+<style>
+  html, body { height: 100%; }
+  body.phone { padding: 0; overflow: hidden; transition: background-color .8s; }
+  body.flooded { background: var(--flood) !important; }
+  .screen { position: fixed; inset: 0; display: flex; flex-direction: column; padding: max(14px, env(safe-area-inset-top)) 16px max(14px, env(safe-area-inset-bottom)); }
+  .rainbow { background: linear-gradient(90deg, #ff6b8b, #ff9a52, #ffd23f, #8be04e, #2fd6a6, #3fb6ff, #7a7cff, #c76bff, #ff6b8b); background-size: 300% 100%;
+    -webkit-background-clip: text; background-clip: text; color: transparent; animation: flow 9s linear infinite; }
+  @keyframes flow { to { background-position: 300% 0; } }
+
+  /* Augšējā josla */
+  .top { display: flex; align-items: center; gap: 10px; flex: none; }
+  .tok { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 26px; flex: none; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  .top .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 1.05rem; line-height: 1.15; }
+  .top .nm small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; }
+  .top .pts { font: 600 2rem/1 var(--display); }
+  body.flooded .top .nm small { color: inherit; opacity: .7; }
+
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; }
+  .big { font-size: 2.1rem; font-weight: 800; letter-spacing: -.035em; line-height: 1.05; margin: 0; }
+  .hint { color: var(--muted); font-size: .95rem; line-height: 1.5; max-width: 320px; margin: 0; }
+  .eye { font-size: 64px; animation: pulse 1.4s infinite; }
+  .btn-main { width: 100%; padding: 18px; font-size: 1.15rem; border-radius: 16px; }
+
+  /* Pievienošanās */
+  #join h1 { font-size: 3.6rem; margin: 0; letter-spacing: -.06em; font-weight: 800; }
+  #join input { width: 100%; font-size: 1.15rem; padding: 16px; text-align: center; }
+  #err, .err { color: var(--red); min-height: 1.3em; font-size: .92rem; font-weight: 600; }
+  .shimmer { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; width: 220px; }
+  .shimmer i { aspect-ratio: 1; border-radius: 5px; animation: shim 2.4s ease-in-out infinite; animation-delay: calc(var(--k) * 70ms); }
+  @keyframes shim { 50% { transform: scale(.55); opacity: .5; } }
+
+  /* Žetona izvēle */
+  .mytok { width: 112px; height: 112px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 66px; box-shadow: 0 10px 40px rgba(0,0,0,.4); border: 0; padding: 0; animation: bounceIn .5s both; }
+  .emojis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; max-width: 340px; }
+  .emojis button { aspect-ratio: 1; padding: 0; font-size: 28px; border-radius: 14px; background: var(--surface-2); }
+  .emojis button.sel { background: #fff; box-shadow: 0 0 0 3px var(--gold); }
+  .emojis button:disabled { opacity: .25; }
+
+  /* Skaidrotājs */
+  .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
+  .opt { aspect-ratio: 1.25; border-radius: 18px; border: 0; padding: 10px; display: flex; align-items: flex-end; justify-content: space-between; color: #fff; font: 600 1.05rem var(--display);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); transition: transform .2s, box-shadow .2s; text-shadow: 0 1px 4px rgba(0,0,0,.45); }
+  .opt.sel { transform: scale(1.04); box-shadow: 0 0 0 4px #fff, 0 10px 30px rgba(0,0,0,.45); }
+  .opt.sel::after { content: '✓'; font: 800 1.2rem var(--ui); }
+  .opts.picked .opt:not(.sel) { opacity: .35; transform: scale(.94); }
+  .cluebox { width: 100%; display: flex; flex-direction: column; gap: 8px; }
+  .cluebox input { width: 100%; font-size: 1.3rem; padding: 16px; text-align: center; font-weight: 700; }
+  .linkbtn { background: none; border: 0; color: var(--muted); text-decoration: underline; font-size: .9rem; padding: 6px; }
+  .tswatch { width: 100%; border-radius: 22px; padding: 18px; display: flex; justify-content: space-between; align-items: flex-end; min-height: 130px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+  .tswatch b { font-size: 1.3rem; font-weight: 800; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
+  .tswatch span { font: 600 1.6rem var(--display); text-shadow: 0 1px 6px rgba(0,0,0,.4); }
+  .minipal { position: relative; width: 100%; aspect-ratio: 30 / 16; display: grid; grid-template-columns: repeat(30, 1fr); gap: 1px; border-radius: 10px; overflow: hidden; }
+  .minipal i { display: block; }
+  .minipal .mp { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,.5); font-style: normal; }
+  .minipal .mp.t { width: 14px; height: 14px; background: transparent; box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(0,0,0,.4); border-radius: 4px; }
+
+  /* Minētāja palete (vertikāla: kolonnas A–P, rindas 1–30) */
+  .clueline { display: flex; align-items: center; gap: 10px; margin: 10px 0 8px; flex: none; }
+  .clueline .cl { flex: 1; min-width: 0; }
+  .clueline small { display: block; font: 700 .68rem/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+  .clueline b { font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; line-height: 1.1; display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .clueline b .c2 { color: var(--gold); }
+  .ptimer { font: 600 1.9rem/1 var(--display); min-width: 44px; text-align: right; }
+  .ptimer.low { color: var(--red); }
+  .pwrap { flex: 1; min-height: 0; display: flex; justify-content: center; align-items: flex-start; }
+  .pg { display: grid; grid-template-columns: 16px auto; grid-template-rows: 14px auto; gap: 3px; }
+  .pg .lt { display: grid; grid-template-columns: repeat(16, 1fr); font: 600 10px/14px var(--display); color: var(--muted); text-align: center; }
+  .pg .ll { display: grid; grid-template-rows: repeat(30, 1fr); font: 600 9px var(--display); color: var(--muted); align-items: center; text-align: right; }
+  .pgrid { position: relative; display: grid; grid-template-columns: repeat(16, 1fr); grid-template-rows: repeat(30, 1fr); gap: 1.5px; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .pgrid i { border-radius: 3px; }
+  .pgrid .mk { position: absolute; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: #fff; display: grid; place-items: center;
+    font-size: 15px; box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 3px 10px rgba(0,0,0,.5); transition: left .12s, top .12s; font-style: normal; }
+  .pgrid .mk.first { background: var(--gold); opacity: .85; }
+  .loupe { position: fixed; z-index: 20; width: 96px; height: 96px; border-radius: 50%; pointer-events: none; transform: translate(-50%, -100%); border: 4px solid #fff;
+    box-shadow: 0 10px 30px rgba(0,0,0,.55); display: none; align-items: flex-end; justify-content: center; padding-bottom: 8px; font: 600 1.05rem var(--display); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .loupe.on { display: flex; }
+  .loupe::after { content: ''; position: absolute; bottom: -14px; left: 50%; width: 4px; height: 12px; background: #fff; transform: translateX(-50%); border-radius: 2px; }
+  .bottom { flex: none; display: flex; gap: 10px; align-items: center; margin-top: 10px; }
+  .bottom .sw { width: 58px; height: 58px; border-radius: 14px; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); display: grid; place-items: center; font: 600 1rem var(--display); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
+  .bottom .sw.empty { background: repeating-linear-gradient(45deg, rgba(255,255,255,.06) 0 6px, transparent 6px 12px); box-shadow: inset 0 0 0 1px var(--line-2); }
+  .bottom button { flex: 1; padding: 18px; font-size: 1.1rem; border-radius: 16px; }
+
+  /* Atklāšana telefonā */
+  .resbig { font: 600 6rem/1 var(--display); text-shadow: 0 4px 20px rgba(0,0,0,.25); animation: bounceIn .6s both; }
+  .flood-text { color: var(--fg); }
+  .flood-text .hint { color: inherit; opacity: .8; }
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  .chips span { padding: 6px 12px; border-radius: 999px; background: rgba(0,0,0,.18); font-weight: 700; font-size: .9rem; }
+
+  /* Krāsu atmiņas izvēlne */
+  .prev { flex: 1; min-height: 120px; border-radius: 22px; margin: 10px 0; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); position: relative; transition: background .05s; }
+  .prev small { position: absolute; left: 14px; top: 12px; font: 700 .7rem/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.85); text-shadow: 0 1px 4px rgba(0,0,0,.5); }
+  .padwrap { position: relative; flex: none; height: 38vh; max-height: 300px; border-radius: 18px; overflow: hidden; touch-action: none; }
+  .padwrap canvas { width: 100%; height: 100%; display: block; image-rendering: auto; }
+  .hand { position: absolute; width: 30px; height: 30px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px rgba(0,0,0,.4), 0 4px 12px rgba(0,0,0,.4); transform: translate(-50%, -50%); pointer-events: none; }
+  .huewrap { position: relative; flex: none; height: 44px; border-radius: 14px; margin-top: 12px; overflow: hidden; touch-action: none; }
+  .huewrap canvas { width: 100%; height: 100%; display: block; }
+  .huewrap .hand { top: 50%; height: 38px; width: 18px; border-radius: 9px; }
+</style>
+</head>
+<body class="phone">
+  <!-- Pievienošanās -->
+  <form id="join" class="screen hidden">
+    <div class="center">
+      <div class="shimmer" id="shim"></div>
+      <div class="eyebrow">Pievienojies spēlei</div>
+      <h1 class="rainbow">Tonis</h1>
+      <p class="hint">Ievadi vārdu — tas parādīsies uz TV kopā ar tavu žetonu.</p>
+      <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off">
+      <button class="gold btn-main">Pievienoties</button>
+      <div id="err"></div>
+    </div>
+  </form>
+
+  <div id="app" class="screen hidden">
+    <div class="top" id="top"><div class="tok" id="tok"></div><div class="nm" id="nm"></div><div class="pts" id="pts">0</div></div>
+    <div id="view" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+  </div>
+  <div class="loupe" id="loupe"></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/tonis/palette.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = VK.esc;
+const socket = io('/tonis');
+const TK = 'tn_token';
+const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
+const COLS = Pal.COLS, ROWS = Pal.ROWS;
+let me = null, S = null, P = {}, viewKey = null, ui = {};
+['click', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => VK.unlockAudio(), { passive: true }));
+
+// mirgojošā palete sākumā
+$('shim').innerHTML = Array.from({ length: 30 }, (_, k) => { const c = Pal.cells[(5 + Math.floor(k / 10) * 4) * COLS + (k % 10) * 3]; return `<i style="background:${c.hex};--k:${k}"></i>`; }).join('');
+
+// ---------- Pievienošanās ----------
+function tryJoin(name) {
+  let token = null; try { token = localStorage.getItem(TK); } catch (_) {}
+  socket.emit('player:join', { name, token }, (res) => {
+    if (res.error) { if (name) $('err').textContent = res.error; try { localStorage.removeItem(TK); } catch (_) {} $('join').classList.remove('hidden'); return; }
+    me = res; try { localStorage.setItem(TK, res.token); } catch (_) {}
+    $('join').classList.add('hidden'); $('app').classList.remove('hidden'); render();
+  });
+}
+$('join').addEventListener('submit', (e) => { e.preventDefault(); $('err').textContent = ''; tryJoin($('name').value); });
+socket.on('connect', () => { let t; try { t = localStorage.getItem(TK); } catch (_) {} if (t) tryJoin(''); else $('join').classList.remove('hidden'); });
+socket.on('kicked', () => { try { localStorage.removeItem(TK); } catch (_) {} location.reload(); });
+socket.on('state', (s) => { S = s; VK.setTimer(s.timer); render(); });
+socket.on('private', (p) => { P = p || {}; render(); });
+
+// ---------- Palīgi ----------
+const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114); };
+function flood(hex) {
+  if (hex) { document.body.style.setProperty('--flood', hex); document.body.style.setProperty('--fg', lum(hex) > 150 ? '#1a1430' : '#fff'); document.body.classList.add('flooded'); $('app').style.color = 'var(--fg)'; }
+  else { document.body.classList.remove('flooded'); $('app').style.color = ''; }
+}
+const player = (id) => S.players.find((p) => p.id === id);
+function setView(key, html, after) {
+  if (key === viewKey) return false;
+  viewKey = key; ui = {};
+  $('view').innerHTML = html;
+  after && after();
+  return true;
+}
+
+// ---------- Galvenā zīmēšana ----------
+function render() {
+  if (!S || !me) return;
+  const ph = S.phase, R = S.round, mine = player(me.id);
+  if (!mine) return;
+  $('tok').textContent = mine.emoji || '🎨';
+  const role = P.role;
+  $('nm').innerHTML = `${esc(mine.name)}<small>${R && ph !== 'end' ? `Kārta ${R.n}/${R.total}${role === 'giver' ? ' · tu skaidro' : ''}` : S.modes[S.settings.mode].name}</small>`;
+  const rank = 1 + S.players.filter((p) => p.score > mine.score).length;
+  $('pts').textContent = mine.score;
+  flood(null);
+
+  if (ph === 'lobby') return lobby(mine);
+  if (ph === 'end') return endView(mine, rank);
+  if (R.kind === 'memory') return memory(ph, R);
+  if (role === 'giver') return giver(ph, R);
+  return guesser(ph, R);
+}
+
+// ---------- Lobby: žetona izvēle ----------
+function lobby(mine) {
+  const taken = (P.takenEmoji || []).join('');
+  setView('lobby' + mine.emoji + taken + (ui.pickOpen ? 1 : 0), `<div class="center">
+      <button class="mytok" id="mytok">${mine.emoji || '🎨'}</button>
+      <div class="big">Tu esi iekšā!</div>
+      <p class="hint">Šis ir tavs žetons — ar to tu liksi minējumus uz paletes. Pieskaries, lai nomainītu.</p>
+      <div class="emojis" id="emojis" style="display:none">${(P.emojis || []).map((e) => `<button data-e="${e}" class="${e === mine.emoji ? 'sel' : ''}" ${e !== mine.emoji && (P.takenEmoji || []).includes(e) ? 'disabled' : ''}>${e}</button>`).join('')}</div>
+      <p class="hint" style="margin-top:8px">Gaidām, kad vadītājs sāks spēli…</p></div>`, () => {
+    $('mytok').onclick = () => { const el = $('emojis'); el.style.display = el.style.display === 'none' ? 'grid' : 'none'; };
+    $('emojis').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; vib(15); socket.emit('tonis:emoji', b.dataset.e, () => {}); };
+  });
+}
+
+// ---------- Skaidrotājs ----------
+function giver(ph, R) {
+  if (ph === 'pick') {
+    const opts = P.options || [];
+    const changed = setView('g-pick' + opts.join(','), `
+      <div class="center" style="justify-content:flex-start;gap:12px;padding-top:8px">
+        <div class="big">Tava kārta!</div>
+        <p class="hint">Izvēlies krāsu un dod <b>vienu vārdu</b> mājienam. Krāsu nosaukumi un cipari nav atļauti.</p>
+        <div class="opts" id="opts">${opts.map((i) => `<button class="opt" data-i="${i}" style="background:${Pal.cells[i].hex}"><span>${Pal.label(i)}</span></button>`).join('')}</div>
+        ${P.rerolls < 2 ? `<button class="linkbtn" id="reroll" type="button">Citas krāsas (${2 - P.rerolls})</button>` : ''}
+        <form class="cluebox" id="cf"><input id="clue" maxlength="30" placeholder="Mājiens — 1 vārds" autocomplete="off" autocapitalize="sentences"><button class="gold btn-main">Dot mājienu</button><div class="err" id="cerr"></div></form>
+      </div>`, () => {
+      $('opts').onclick = (e) => { const b = e.target.closest('.opt'); if (!b) return; vib(12); ui.sel = +b.dataset.i; document.querySelectorAll('.opt').forEach((o) => o.classList.toggle('sel', o === b)); $('opts').classList.add('picked'); };
+      if ($('reroll')) $('reroll').onclick = () => socket.emit('tonis:reroll', null, () => {});
+      $('cf').onsubmit = (e) => {
+        e.preventDefault();
+        if (ui.sel == null) { $('cerr').textContent = 'Vispirms izvēlies krāsu'; vib([40, 40, 40]); return; }
+        socket.emit('tonis:clue1', { cell: ui.sel, text: $('clue').value }, (r) => { if (r.error) { $('cerr').textContent = r.error; vib([40, 40, 40]); } else vib(30); });
+      };
+    });
+    return;
+  }
+  const t = P.target, tc = t != null ? Pal.cells[t] : null;
+  if (ph !== 'reveal' && !tc) return; // personīgie dati vēl nav pienākuši
+  const live = (P.live || []);
+  const mini = () => `<div class="minipal" id="mini">${Pal.cells.map((c) => `<i style="background:${c.hex}"></i>`).join('')}</div>`;
+  const drawLive = () => {
+    const m = $('mini'); if (!m) return;
+    m.querySelectorAll('.mp').forEach((x) => x.remove());
+    const add = (i, html, cls = '') => { const d = document.createElement('i'); d.className = 'mp ' + cls; d.innerHTML = html; d.style.left = ((i % COLS) + .5) / COLS * 100 + '%'; d.style.top = (Math.floor(i / COLS) + .5) / ROWS * 100 + '%'; m.appendChild(d); };
+    add(t, '', 't');
+    for (const l of live) add(l.cell, player(l.pid)?.emoji || '•');
+  };
+  if (ph === 'clue2') {
+    setView('g-clue2', `<div class="center" style="justify-content:flex-start;gap:12px;padding-top:6px">
+        <div class="tswatch" style="background:${tc.hex}"><b>Tava krāsa</b><span>${Pal.label(t)}</span></div>
+        <p class="hint" style="margin:0">Paskaties, kur viņi nolika žetonus, un dod <b>otro mājienu — līdz 2 vārdiem</b>.</p>
+        ${mini()}
+        <form class="cluebox" id="cf"><input id="clue" maxlength="40" placeholder="Mājiens — 2 vārdi" autocomplete="off" autocapitalize="sentences"><button class="gold btn-main">Dot otro mājienu</button><div class="err" id="cerr"></div></form></div>`, () => {
+      $('cf').onsubmit = (e) => { e.preventDefault(); socket.emit('tonis:clue2', { text: $('clue').value }, (r) => { if (r.error) { $('cerr').textContent = r.error; vib([40, 40, 40]); } else vib(30); }); };
+    });
+    drawLive(); return;
+  }
+  if (ph === 'guess1' || ph === 'guess2') {
+    setView('g-' + ph, `<div class="center" style="justify-content:flex-start;gap:12px;padding-top:6px">
+        <div class="tswatch" style="background:${tc.hex}"><b>„${esc(R.clues.join(' · '))}”</b><span>${Pal.label(t)}</span></div>
+        <p class="hint" style="margin:0">Viņi meklē… Šeit redzi žetonus, kad tie nolikti. <span id="gt"></span></p>${mini()}</div>`);
+    drawLive(); return;
+  }
+  if (ph === 'reveal') return revealView(R, true);
+}
+
+// ---------- Minētājs ----------
+function guesser(ph, R) {
+  const g = player(R.giver);
+  if (ph === 'pick') return setView('w-pick', `<div class="center"><div class="tok" style="width:96px;height:96px;font-size:56px">${g?.emoji || '🎨'}</div><div class="big">${esc(g?.name || '')} izvēlas krāsu</div><p class="hint">Gatavojies — drīz būs mājiens!</p></div>`);
+  if (ph === 'clue2') return setView('w-clue2', `<div class="center"><div class="eye">💭</div><div class="big">Gaidām otro mājienu</div><p class="hint">Pirmie žetoni ir uz TV — skaties, kur citi minēja.</p></div>`);
+  if (ph === 'reveal') return revealView(R, false);
+  if (ph === 'guess1' || ph === 'guess2') {
+    if (P.locked) {
+      const c = P.picks[ph === 'guess2' ? 1 : 0];
+      return setView('w-locked' + ph, `<div class="center"><div class="tok" style="width:120px;height:120px;font-size:64px;box-shadow:0 0 0 8px ${c != null ? Pal.cells[c].hex : '#fff'}, 0 10px 40px rgba(0,0,0,.4)">${player(me.id).emoji}</div>
+        <div class="big">Žetons nolikts!</div><p class="hint">${c != null ? Pal.label(c) : ''} · gaidām pārējos…</p></div>`);
+    }
+    picker(ph, R);
+  }
+}
+
+// Vertikālā palete ar lupu
+function picker(ph, R) {
+  const fresh = setView('pick-' + ph + R.n, `
+    <div class="clueline"><div class="cl"><small>${ph === 'guess2' ? 'Mājieni' : 'Mājiens'}</small><b>${esc(R.clues[0] || '')}${R.clues[1] ? ` · <span class="c2">${esc(R.clues[1])}</span>` : ''}</b></div><div class="ptimer" id="pt"></div></div>
+    <div class="pwrap" id="pwrap"><div class="pg" id="pg">
+      <div></div><div class="lt">${[...Pal.ROW_LABELS].map((l) => `<span>${l}</span>`).join('')}</div>
+      <div class="ll">${Array.from({ length: COLS }, (_, i) => `<span>${i + 1}</span>`).join('')}</div>
+      <div class="pgrid" id="pgrid"></div></div></div>
+    <div class="bottom"><div class="sw empty" id="selSw"></div><button class="gold" id="lockBtn" disabled>Nolikt žetonu</button></div>`);
+  if (!fresh) return;
+  const grid = $('pgrid');
+  // transponēta: ekrāna kolonna = rinda (A–P), ekrāna rinda = kolonna (1–30)
+  let html = '';
+  for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) html += `<i style="background:${Pal.cells[r * COLS + c].hex}"></i>`;
+  grid.innerHTML = html;
+  const size = () => {
+    const wrap = $('pwrap'); if (!wrap) return;
+    const W = wrap.clientWidth - 19, H = wrap.clientHeight - 17;
+    const cell = Math.max(10, Math.min(W / ROWS, H / COLS));
+    grid.style.width = cell * ROWS + 'px'; grid.style.height = cell * COLS + 'px';
+  };
+  size(); requestAnimationFrame(size);
+  ui.resize = size;
+  const first = ph === 'guess2' ? P.picks?.[0] : null;
+  const mark = (i, cls) => { let m = grid.querySelector('.mk.' + cls); if (!m) { m = document.createElement('i'); m.className = 'mk ' + cls; m.textContent = player(me.id).emoji; grid.appendChild(m); } m.style.left = (Math.floor(i / COLS) + .5) / ROWS * 100 + '%'; m.style.top = ((i % COLS) + .5) / COLS * 100 + '%'; };
+  if (first != null) mark(first, 'first');
+  const loupe = $('loupe');
+  let cur = P.aim ?? null, lastSent = 0;
+  const setSel = (i) => {
+    cur = i;
+    const c = Pal.cells[i];
+    $('selSw').className = 'sw'; $('selSw').style.background = c.hex; $('selSw').textContent = Pal.label(i);
+    $('lockBtn').disabled = false; $('lockBtn').textContent = 'Nolikt uz ' + Pal.label(i);
+    mark(i, 'cur');
+  };
+  if (cur != null) setSel(cur);
+  const cellAt = (x, y) => {
+    const b = grid.getBoundingClientRect();
+    const r = Math.min(ROWS - 1, Math.max(0, Math.floor((x - b.left) / b.width * ROWS)));
+    const c = Math.min(COLS - 1, Math.max(0, Math.floor((y - b.top) / b.height * COLS)));
+    return r * COLS + c;
+  };
+  let hover = null;
+  const move = (e) => {
+    const i = cellAt(e.clientX, e.clientY);
+    loupe.classList.add('on');
+    loupe.style.left = e.clientX + 'px'; loupe.style.top = Math.max(110, e.clientY - 34) + 'px';
+    if (i !== hover) {
+      hover = i; vib(4);
+      loupe.style.background = Pal.cells[i].hex; loupe.textContent = Pal.label(i);
+      setSel(i);
+      const now = Date.now(); if (now - lastSent > 120) { lastSent = now; socket.emit('tonis:aim', i); }
+    }
+  };
+  grid.addEventListener('pointerdown', (e) => { grid.setPointerCapture(e.pointerId); hover = null; move(e); });
+  grid.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') move(e); });
+  const up = () => { loupe.classList.remove('on'); if (cur != null) socket.emit('tonis:aim', cur); };
+  grid.addEventListener('pointerup', up); grid.addEventListener('pointercancel', up);
+  $('lockBtn').onclick = () => { if (cur == null) return; vib([20, 30, 50]); socket.emit('tonis:lock', cur, () => {}); };
+}
+
+// Atklāšana — telefons iekrāsojas mērķa krāsā
+function revealView(R, isGiver) {
+  const t = R.target; if (!t) return;
+  flood(t.hex);
+  const res = P.result;
+  let big, sub;
+  if (isGiver) {
+    const g = R.results?.giverPts || 0;
+    big = '+' + g; sub = g ? `Par ${g} ${g === 1 ? 'žetonu' : 'žetoniem'} rāmī ap tavu krāsu` : 'Šoreiz neviens netrāpīja rāmī';
+  } else {
+    const pts = res?.pts || 0;
+    big = '+' + pts;
+    sub = !res || !res.pins.length ? 'Tu nenoliki žetonu' : pts >= 5 ? 'Fantastiski!' : pts >= 3 ? 'Ļoti tuvu!' : pts ? 'Netālu!' : 'Šoreiz garām';
+  }
+  const chips = !isGiver && res ? res.pins.map((p) => `<span>${p.round}. žetons: ${Pal.label(p.cell)} → +${p.pts}</span>`).join('') : '';
+  setView('rev' + R.n + (isGiver ? 'g' + (R.results?.giverPts ?? '') : JSON.stringify(res)), `<div class="center flood-text"><div class="eyebrow" style="color:inherit;opacity:.7">Pareizā krāsa</div><div class="big">${esc(t.name)}</div><div class="resbig">${big}</div><p class="hint">${sub}</p><div class="chips">${chips}<span>${t.label}</span></div></div>`, () => vib(/^\+0/.test(big) ? 60 : [40, 60, 40, 60, 120]));
+}
+
+// ---------- Krāsu atmiņa ----------
+function memory(ph, R) {
+  if (ph === 'mshow') return setView('m-show' + R.n, `<div class="center"><div class="eye">👀</div><div class="big">Skaties uz TV!</div><p class="hint">Krāsa parādīsies tikai uz dažām sekundēm — iegaumē to.</p></div>`, () => vib(80));
+  if (ph === 'mreveal') {
+    const res = P.result, t = R.target;
+    flood(t.hex);
+    return setView('m-rev' + R.n + (res ? res.pct : 'x'), `<div class="center flood-text"><div class="eyebrow" style="color:inherit;opacity:.7">Īstā krāsa · ${esc(t.name)}</div>
+      ${res ? `<div style="width:170px;height:170px;border-radius:50%;overflow:hidden;display:flex;box-shadow:0 0 0 5px rgba(255,255,255,.9),0 12px 40px rgba(0,0,0,.35)"><i style="flex:1;background:${t.hex}"></i><i style="flex:1;background:${res.hex}"></i></div>
+      <div class="resbig">${res.pct}%</div><p class="hint">${res.pts ? '+' + res.pts + ' punkti' : 'Bez punktiem'} · pa kreisi īstā, pa labi tava</p>` : '<div class="big">Tu neiesniedzi krāsu</div>'}</div>`);
+  }
+  if (P.locked) {
+    const c = Pal.freeColor(P.picks?.[0] || {});
+    return setView('m-locked' + R.n, `<div class="center"><div style="width:150px;height:150px;border-radius:50%;background:${c.hex};box-shadow:0 0 0 5px #fff,0 10px 40px rgba(0,0,0,.4)"></div><div class="big">Iesniegts!</div><p class="hint">Gaidām pārējos…</p></div>`);
+  }
+  colorPicker(R);
+}
+function colorPicker(R) {
+  const fresh = setView('m-pick' + R.n, `
+    <div class="clueline"><div class="cl"><small>Krāsu atmiņa</small><b>Atjauno krāsu</b></div><div class="ptimer" id="pt"></div></div>
+    <div class="prev" id="prev"><small>Tava krāsa</small></div>
+    <div class="padwrap" id="pad"><canvas id="padc" width="72" height="72"></canvas><div class="hand" id="ph"></div></div>
+    <div class="huewrap" id="hue"><canvas id="huec" width="240" height="1"></canvas><div class="hand" id="hh"></div></div>
+    <div class="bottom"><button class="gold" id="mlock">Iesniegt krāsu</button></div>`);
+  if (!fresh) return;
+  const st = ui.c = { L: .66, k: .6, h: Math.random() * 360 };
+  const huec = $('huec'), hx = huec.getContext('2d');
+  for (let x = 0; x < 240; x++) { hx.fillStyle = Pal.freeColor({ L: .72, k: 1, h: x / 240 * 360 }).hex; hx.fillRect(x, 0, 1, 1); }
+  const padc = $('padc'), px = padc.getContext('2d');
+  // pad: x = piesātinājums (0..1), y = gaišums (augšā gaišs)
+  const LMIN = .22, LMAX = .97;
+  function drawPad() {
+    const img = px.createImageData(72, 72);
+    for (let y = 0; y < 72; y++) {
+      const L = LMAX - (y / 71) * (LMAX - LMIN), mc = Pal.maxChroma(L, st.h);
+      for (let x = 0; x < 72; x++) {
+        const [r, g, b] = Pal.lchToRgb(L, mc * (x / 71), st.h);
+        const o = (y * 72 + x) * 4; img.data[o] = r; img.data[o + 1] = g; img.data[o + 2] = b; img.data[o + 3] = 255;
+      }
+    }
+    px.putImageData(img, 0, 0);
+  }
+  let lastSend = 0;
+  function upd(send) {
+    const c = Pal.freeColor(st);
+    $('prev').style.background = c.hex;
+    $('ph').style.left = st.k * 100 + '%'; $('ph').style.top = (LMAX - st.L) / (LMAX - LMIN) * 100 + '%'; $('ph').style.background = c.hex;
+    $('hh').style.left = st.h / 360 * 100 + '%'; $('hh').style.background = Pal.freeColor({ L: .72, k: 1, h: st.h }).hex;
+    const now = Date.now(); if (send || now - lastSend > 250) { lastSend = now; socket.emit('tonis:maim', { L: st.L, k: st.k, h: st.h }); }
+  }
+  let padQueued = false;
+  const drag = (el, fn) => {
+    const h = (e) => { const b = el.getBoundingClientRect(); fn(Math.min(1, Math.max(0, (e.clientX - b.left) / b.width)), Math.min(1, Math.max(0, (e.clientY - b.top) / b.height))); upd(); };
+    el.addEventListener('pointerdown', (e) => { el.setPointerCapture(e.pointerId); h(e); });
+    el.addEventListener('pointermove', (e) => { if (e.buttons || e.pointerType === 'touch') h(e); });
+    el.addEventListener('pointerup', () => { upd(true); vib(6); });
+  };
+  drag($('pad'), (x, y) => { st.k = x; st.L = LMAX - y * (LMAX - LMIN); });
+  drag($('hue'), (x) => { st.h = x * 360; if (!padQueued) { padQueued = true; requestAnimationFrame(() => { padQueued = false; drawPad(); }); } });
+  drawPad(); upd(true);
+  $('mlock').onclick = () => { vib([20, 30, 50]); socket.emit('tonis:mlock', { L: st.L, k: st.k, h: st.h }, () => {}); };
+}
+
+// ---------- Beigas ----------
+function endView(mine, rank) {
+  setView('end' + mine.score + rank, `<div class="center"><div class="mytok">${mine.emoji}</div><div class="eyebrow">Spēle beigusies</div><div class="big">${rank === 1 ? 'Tu uzvarēji! 🏆' : rank + '. vieta'}</div>
+    <p class="hint">${mine.score} punkti</p>
+    <div class="chips">${S.history.map((h) => `<span style="background:${h.hex};color:${lum(h.hex) > 150 ? '#1a1430' : '#fff'}">${h.clues[0] ? esc(h.clues[0]) : 'atmiņa'}</span>`).join('')}</div></div>`, () => { if (rank === 1) VK.confetti(80); });
+}
+
+// ---------- Taimeris ----------
+(function tick() {
+  const t = VK.timer(), el = $('pt');
+  if (el) { el.textContent = t ? Math.ceil(t.left / 1000) : ''; el.classList.toggle('low', !!t && t.left < 10000); }
+  const active = S && ['guess1', 'guess2', 'mpick'].includes(S.phase) && P.role !== 'giver' && !P.locked;
+  VK.countdown(active ? t : null, 5, { vibrate: true });
+  requestAnimationFrame(tick);
+})();
+addEventListener('resize', () => ui.resize && ui.resize());
+</script>
+</body>
+</html>
