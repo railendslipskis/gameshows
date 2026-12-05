@@ -50,7 +50,7 @@
         </div>
       </div>
       <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
-        <div class="links"><a href="/">← Visas spēles</a><a href="/turnirs/screen.html" target="_blank">TV ekrāns ↗</a><span class="state" id="state"><span class="dot"></span><span id="stateTxt"></span></span></div>
+        <div class="links"><a href="/">← Visas spēles</a><a href="/turnirs/screen.html" target="_blank">TV ekrāns ↗</a><label class="helpchk" title="Paziņojot čempionu, TV to nolasa latviski (vajag pārlūku ar latviešu balsi — ieteicams Microsoft Edge)."><input type="checkbox" id="voiceChk"> 🔊 Balss diktors</label><span class="state" id="state"><span class="dot"></span><span id="stateTxt"></span></span></div>
       </div>
       <div id="restoreBox" class="hidden"></div>
     </section>
@@ -102,6 +102,7 @@ socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || se
 
 let S = null;
 $('onBtn').onclick = () => { if (S.on && !confirm('Apturēt turnīru? Jaunās spēles vairs netiks pieskaitītas (esošie rezultāti paliek).')) return; emit('host:settings', { on: !S.on }); };
+$('voiceChk').onchange = (e) => emit('host:settings', { voice: e.target.checked });
 $('finaleBtn').onclick = () => emit('host:finale', !S.finale);
 $('resetBtn').onclick = () => confirm('Notīrīt visus turnīra rezultātus? To nevar atsaukt.') && (emit('host:reset'), localStorage.removeItem(BK));
 $('settings').addEventListener('change', (e) => {
@@ -134,6 +135,7 @@ socket.on('state', (s) => {
   show('restoreBox', !!canRestore);
   if (canRestore) $('restoreBox').innerHTML = `<b>Atrasta rezerves kopija</b> — ${bk.results.length} spēles (saglabāta ${new Date(bk.savedAt).toLocaleString('lv-LV')}). Ja serveris pa vidu pārstartējās, vari to atjaunot. <button class="gold" data-act="restore" style="margin-left:8px">Atjaunot</button>`;
 
+  $('voiceChk').checked = !!s.voice;
   $('onBtn').textContent = s.on ? 'Apturēt turnīru' : 'Sākt turnīru';
   $('onBtn').className = s.on ? '' : 'gold';
   $('finaleBtn').textContent = s.finale ? 'Atpakaļ uz tabulu' : '👑 Paziņot čempionu';

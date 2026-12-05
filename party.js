@@ -16,6 +16,7 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
     teamSeq: teams.length,
     locked: false,        // spēles laikā komandas nevar dzēst
     help: true,           // palīdzības josla uz TV (vadītājs var izslēgt)
+    voice: false,         // balss diktors uz TV
     snapshot: () => ({}), // spēle aizvieto
     private: () => null,  // personīga informācija konkrētam spēlētājam (piem., vārds skaidrotājam)
     onConnection: () => {},
@@ -38,13 +39,13 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
 
   room.fx = (type, extra = {}) => io.to('public').to('host').emit('fx', { type, ...extra });
   room.broadcast = () => {
-    io.to('public').emit('state', { ...room.snapshot(false), help: room.help });
-    io.to('host').emit('state', { ...room.snapshot(true), help: room.help });
+    io.to('public').emit('state', { ...room.snapshot(false), help: room.help, voice: room.voice });
+    io.to('host').emit('state', { ...room.snapshot(true), help: room.help, voice: room.voice });
     for (const s of io.sockets.values()) if (s.data.playerId) s.emit('private', room.private(s.data.playerId));
   };
 
   io.on('connection', (socket) => {
-    socket.on('screen:join', () => { socket.join('public'); socket.data.isScreen = true; socket.emit('state', { ...room.snapshot(false), help: room.help }); });
+    socket.on('screen:join', () => { socket.join('public'); socket.data.isScreen = true; socket.emit('state', { ...room.snapshot(false), help: room.help, voice: room.voice }); });
 
     // ----- Spēlētājs -----
     socket.on('player:join', ({ name, token } = {}, cb = () => {}) => {
@@ -82,11 +83,12 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
       if (String(pin) !== HOST_PIN) return cb({ error: 'Nepareizs PIN' });
       socket.data.isHost = true; socket.join('host');
       cb({ ok: true });
-      socket.emit('state', { ...room.snapshot(true), help: room.help });
+      socket.emit('state', { ...room.snapshot(true), help: room.help, voice: room.voice });
     });
     const hostOn = (ev, fn) => socket.on(ev, (...a) => { if (!socket.data.isHost) return; fn(...a); room.broadcast(); });
 
     hostOn('host:help', (on) => { room.help = !!on; });
+    hostOn('host:voice', (on) => { room.voice = !!on; });
     hostOn('host:teamAdd', () => {
       if (room.teams.length >= COLORS.length) return;
       const used = new Set(room.teams.map((t) => t.color));

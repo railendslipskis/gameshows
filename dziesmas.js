@@ -172,7 +172,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
       mode: state.mode,
       attemptsPerFragment: lib.attemptsPerFragment,
       phase: state.phase,
-      help: state.help,
+      help: state.help, voice: !!state.voice,
       ...endInfo(),
       fragments: lib.fragments,
       points: lib.points,
@@ -458,6 +458,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
       R.buzzOpen = R.stage >= 0;
     });
     hostOn('host:help', (on) => { state.help = !!on; });
+    hostOn('host:voice', (on) => { state.voice = !!on; });
     hostOn('host:reveal', reveal);
     hostOn('host:next', nextSong);
     hostOn('host:end', () => { clearTimer(); clearAuto(); state.phase = 'end'; state.round = null; playCmd('stop'); fx('fanfare'); });

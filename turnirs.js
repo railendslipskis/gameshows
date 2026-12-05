@@ -24,7 +24,7 @@ module.exports = function ({ ioServer, HOST_PIN }) {
   const io = ioServer.of('/turnirs');
   const fresh = () => ({ results: [], adjust: {}, alias: {}, removed: [], finale: false, startedAt: Date.now() });
   const T = {
-    on: false, title: 'Vakara turnīrs',
+    on: false, title: 'Vakara turnīrs', voice: false,
     places: [10, 7, 5, 3], rest: 1, awardPts: 2,
     ...fresh(),
   };
@@ -53,7 +53,7 @@ module.exports = function ({ ioServer, HOST_PIN }) {
   }
 
   const snapshot = (forHost) => ({
-    on: T.on, title: T.title, places: T.places, rest: T.rest, awardPts: T.awardPts, finale: T.finale,
+    on: T.on, voice: T.voice, title: T.title, places: T.places, rest: T.rest, awardPts: T.awardPts, finale: T.finale,
     games: GAMES,
     results: T.results.map((r) => ({ id: r.id, game: r.game, at: r.at, rows: r.rows })),
     standings: standings(),
@@ -108,6 +108,7 @@ module.exports = function ({ ioServer, HOST_PIN }) {
 
     hostOn('host:settings', (s = {}) => {
       if (typeof s.on === 'boolean') { if (s.on && !T.on && !T.results.length) Object.assign(T, fresh()); T.on = s.on; }
+      if (typeof s.voice === 'boolean') T.voice = s.voice;
       if (s.title != null && str(s.title)) T.title = str(s.title).slice(0, 40);
       if (Array.isArray(s.places)) T.places = s.places.slice(0, 8).map((n) => Math.max(0, Math.min(100, Math.round(+n) || 0)));
       if (s.rest != null) T.rest = Math.max(0, Math.min(100, Math.round(+s.rest) || 0));

@@ -336,7 +336,8 @@ window.Music = (() => {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return true;
   }
-  const level = () => (on ? volume * duck : 0);
+  let vduck = 1; // diktora runas laikā mūzika klusāka
+  const level = () => (on ? volume * duck * vduck : 0);
   function applyLevel() {
     if (master) master.gain.setTargetAtTime(level() * MAX, ctx.currentTime, 0.4);
     if (fileAudio) fileAudio.volume = Math.min(1, level() * 0.6);
@@ -410,5 +411,6 @@ window.Music = (() => {
   }
 
   const info = () => (song ? { bpm: song.bpm, key: song.key, scale: song.scale, lead: song.lead, bars: song.bars.length } : null);
-  return { setMood, settings, resume, next, info, moods: Object.keys(STYLES) };
+  function voiceDuck(v) { vduck = v ? 0.3 : 1; if (ctx || fileAudio) applyLevel(); }
+  return { setMood, settings, resume, next, info, voiceDuck, moods: Object.keys(STYLES) };
 })();

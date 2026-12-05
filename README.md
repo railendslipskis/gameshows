@@ -145,6 +145,7 @@ Visu vakara spēļu kopvērtējums vienā tabulā. Vadītājs atver `/turnirs/ho
 
 - **Vakara apbalvojumi** — spēles beigās uz TV (un telefonos) parādās apbalvojumi no spēles statistikas: ātrākā poga, labākais skaidrotājs, precizitāte, atgriešanās no mīnusiem u.c. Katrai spēlei savi.
 - **Palīdzība uz TV** — vadītāja panelī ieslēdz „Palīdzība uz TV”, un TV augšējā kreisajā stūrī katrā spēles brīdī redzams īss paskaidrojums, kas notiek un kas jādara. Noderīgi pirmajai spēlei.
+- **🔊 Balss diktors** — vadītāja panelī „Balss diktors”: TV latviski nolasa jautājumus, kurš nospieda pogu, pareizās atbildes, kārtas un uzvarētājus. Vajag pārlūku ar latviešu balsi — ieteicams **Microsoft Edge** (Chrome datorā latviešu balss parasti nav; tad TV parāda brīdinājumu).
 - **Noteikumi** — `/noteikumi.html?spele=<jeopardy|dziesmas|alias|memais|tonis>`; saite ir telefonos un vadītāja panelī.
 
 ## Palaist lokāli

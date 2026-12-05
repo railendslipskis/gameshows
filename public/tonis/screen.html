@@ -297,7 +297,19 @@ socket.on('fx', (f) => {
   if (f.type === 'fanfare') { VK.play('fanfare'); VK.confetti(160); }
 });
 
+// ---------- Balss diktors ----------
+let vPrev = null;
+function narrate(s, p) {
+  if (!p || !s.voice) return;
+  const R = s.round, PR = p.round;
+  const nm = (id) => s.players.find((x) => x.id === id)?.name || '';
+  if (s.phase === 'pick' && R && (p.phase !== 'pick' || !PR || PR.n !== R.n)) VK.say(`Kārta ${R.n}. Mājienu dod ${R.giverName || ''}.`);
+  if (s.phase === 'mshow' && p.phase !== 'mshow') VK.say('Atmiņas kārta! Iegaumējiet šo krāsu.');
+  if (R && R.clues && R.clues.length > ((PR && PR.clues && PR.clues.length) || 0)) VK.say((R.clues.length === 1 ? 'Mājiens: ' : 'Otrais mājiens: ') + R.clues[R.clues.length - 1]);
+  if (s.phase === 'end' && p.phase !== 'end' && s.winner) { const w = s.players.find((x) => x.id === s.winner); if (w) VK.say(`Spēle beigusies! Uzvar ${w.name} ar ${w.score} punktiem!`); }
+}
 socket.on('state', (s) => {
+  narrate(s, vPrev); vPrev = s;
   VK.tourStrip(s.phase === 'end' ? s.tour : null);
   S = s; VK.setTimer(s.timer);
   const ph = s.phase, R = s.round;

@@ -172,7 +172,22 @@ socket.on('media', (action) => {
   if (action === 'pause') m.pause();
 });
 
+// ---------- Balss diktors ----------
+let vPrev = null;
+function narrate(s, p) {
+  if (!p || !s.voice) return;
+  const nm = (id) => s.players.find((x) => x.id === id)?.name || '';
+  const ph = s.phase, was = p.phase;
+  if (ph === 'dd_wager' && was !== 'dd_wager') VK.say(`Divkāršā likme! ${nm(s.dd && s.dd.playerId)}, cik liksi?`);
+  if (ph === 'question' && was !== 'question' && s.current && s.current.text) VK.say(`${s.current.category}, par ${s.current.value}. ${s.current.text}`);
+  if (s.buzzed && s.buzzed !== p.buzzed) VK.say(nm(s.buzzed) + '!', { interrupt: true });
+  if (ph === 'reveal' && was !== 'reveal' && s.current && s.current.answer) VK.say('Pareizā atbilde: ' + s.current.answer);
+  if (ph === 'final_wager' && was !== 'final_wager' && s.final) VK.say(`Fināls! Kategorija: ${s.final.category}. Liec likmi telefonā.`);
+  if (ph === 'final_q' && was !== 'final_q' && s.final && s.final.text) VK.say('Fināla jautājums. ' + s.final.text);
+  if (ph === 'end' && was !== 'end') { const t = VK.sorted(s.players)[0]; if (t) VK.say(`Spēle beigusies! Uzvar ${t.name} ar ${t.score} punktiem. Apsveicam!`); }
+}
 socket.on('state', (s) => {
+  narrate(s, vPrev); vPrev = s;
   S = s;
   VK.setTimer(s.timer);
   VK.applyTheme(s.theme);

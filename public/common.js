@@ -184,5 +184,45 @@ window.VK = (() => {
     if (tourEl.dataset.h !== h) { tourEl.dataset.h = h; tourEl.innerHTML = h; }
   }
 
-  return { awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
+  // ---------- Balss diktors (pārlūka runas sintēze latviski) ----------
+  // Latviešu balsis: Microsoft Edge (Everita/Nils Online), daļa Android/Windows ierīču. Chrome datorā parasti nav.
+  let lvVoice = null;
+  const synth = window.speechSynthesis;
+  function pickVoice() {
+    const vs = synth ? synth.getVoices() : [];
+    lvVoice = vs.find((v) => /^lv/i.test(v.lang) && /natural|online|neural/i.test(v.name)) || vs.find((v) => /^lv/i.test(v.lang)) || null;
+    return lvVoice;
+  }
+  if (synth) { pickVoice(); synth.addEventListener?.('voiceschanged', pickVoice); }
+  let warnEl = null;
+  function voiceWarn() {
+    if (warnEl) return;
+    warnEl = document.createElement('div'); warnEl.className = 'vk-voicewarn';
+    warnEl.innerHTML = '🔇 <b>Balss diktors:</b> šajā pārlūkā nav latviešu balss. Atver TV ekrānu <b>Microsoft Edge</b> pārlūkā.';
+    document.body.appendChild(warnEl);
+    setTimeout(() => warnEl.classList.add('off'), 14000);
+  }
+  let speaking = 0;
+  function say(text, { interrupt = false } = {}) {
+    if (!synth || !text) return false;
+    if (!lvVoice && !pickVoice()) { if (synth.getVoices().length) voiceWarn(); else setTimeout(() => { if (pickVoice()) say(text); else voiceWarn(); }, 1200); return false; }
+    if (interrupt) synth.cancel();
+    const u = new SpeechSynthesisUtterance(String(text).replace(/<[^>]+>/g, ''));
+    u.voice = lvVoice; u.lang = lvVoice.lang; u.rate = 1.03;
+    const done = () => { speaking = Math.max(0, speaking - 1); if (!speaking) window.Music?.voiceDuck?.(false); };
+    u.onstart = () => { speaking++; window.Music?.voiceDuck?.(true); };
+    u.onend = done; u.onerror = done;
+    synth.speak(u);
+    return true;
+  }
+  // Paziņo vienu reizi katram notikumam (key). Pirmajās sekundēs pēc lapas ielādes tikai atceras, nerunā.
+  const said = new Set(), loadedAt = Date.now();
+  function announce(key, text, on, opts) {
+    if (!key || said.has(key)) return;
+    said.add(key); if (said.size > 400) said.clear();
+    if (!on || Date.now() - loadedAt < 2500) return;
+    say(text, opts);
+  }
+
+  return { say, announce, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
 })();

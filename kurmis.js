@@ -21,7 +21,7 @@ const POWERS = {
 
 module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
   const room = createRoom(ioServer, '/kurmis', { HOST_PIN, teams: [] });
-  const settings = { help: true, log: true, discuss: 0, suspicion: true };
+  const settings = { help: true, log: true, discuss: 0, suspicion: true, voice: false };
   const fresh = () => ({
     phase: 'lobby', seats: [], roles: {}, alive: {}, ready: {},
     rot: -1, director: null, deputy: null, lastDir: null, lastDep: null,
@@ -306,6 +306,7 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
 
     hostOn('host:settings', (s = {}) => {
       if (s.help !== undefined) settings.help = !!s.help;
+      if (s.voice !== undefined) settings.voice = !!s.voice;
       if (s.log !== undefined) settings.log = !!s.log;
       if (s.revealHost !== undefined) settings.revealHost = !!s.revealHost;
       if (s.suspicion !== undefined) settings.suspicion = !!s.suspicion;

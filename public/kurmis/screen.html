@@ -259,7 +259,21 @@ function voteOverlay(s) {
 
 const PHASE_ICON = { nominate: 'seal', vote: 'dossier', voted: 'dossier', legislate1: 'dossier', legislate2: 'dossier', veto: 'veto', enacted: 'protocol', failed: 'crisis', power: null };
 let lastPhase = null;
+// ---------- Balss diktors ----------
+let vPrev = null;
+function narrate(s, p) {
+  if (!p || !(s.settings && s.settings.voice)) return;
+  const nm = (id) => (s.seats.find((x) => x.id === id) || {}).name || '';
+  const ph = s.phase, was = p.phase;
+  if (ph === 'nominate' && (was !== 'nominate' || s.director !== p.director)) VK.say(`Direktors ir ${nm(s.director)}. Izvēlies Vietnieku.`);
+  if (ph === 'vote' && was !== 'vote') VK.say(`Balsojums par valdību: ${nm(s.director)} un ${nm(s.deputy)}. Balsojiet telefonā!`);
+  if (ph === 'voted' && was !== 'voted' && s.lastVotes) VK.say(s.lastVotes.passed ? 'Valdība apstiprināta!' : 'Valdība noraidīta!');
+  if (ph === 'enacted' && was !== 'enacted') VK.say((s.chaos ? 'Krīze! ' : '') + (s.lastEnacted === 'N' ? 'Pieņemta Noplūde!' : 'Pieņemts Protokols.'));
+  if (ph === 'power' && was !== 'power' && s.power && s.powers[s.power]) VK.say(`${was === 'enacted' ? '' : (s.chaos ? 'Krīze! ' : '') + 'Pieņemta Noplūde! '}Direktoram ir pilnvara: ${s.powers[s.power].name}.`);
+  if (ph === 'end' && was !== 'end') VK.say(s.winner === 'agent' ? 'Uzvar Aģentūra!' : s.winner === 'network' ? 'Uzvar Tīkls!' : 'Spēle beigusies.');
+}
 socket.on('state', (s) => {
+  narrate(s, vPrev); vPrev = s;
   VK.tourStrip(s.phase === 'end' ? s.tour : null);
   S = s;
   const ph = s.phase, help = s.settings.help;

@@ -90,7 +90,20 @@ socket.on('fx', (f) => {
 });
 
 const stagebar = (s) => s.settings.mode === 'three' ? `<div class="stagebar">${s.stages.map((x, i) => `<span class="${i === s.stage ? 'on' : i < s.stage ? 'done' : ''}">${esc(x.name)}</span>`).join('')}</div>` : '';
+// ---------- Balss diktors ----------
+let vPrev = null;
+function narrate(s, p) {
+  if (!p || !s.voice) return;
+  const tn = (id) => s.teams.find((t) => t.id === id)?.name || '';
+  const R = s.round, PR = p.round;
+  if (s.phase === 'ready' && R && (p.phase !== 'ready' || !PR || PR.actor !== R.actor)) {
+    VK.say(R.vsActor ? `Duelis! ${R.actorName} pret ${R.vsActorName}.` : `Rāda ${R.actorName || ''}, komanda ${tn(R.teamId)}.`);
+  }
+  if (s.phase === 'review' && p.phase === 'round') VK.say('Laiks beidzies!', { interrupt: true });
+  if (s.phase === 'end' && p.phase !== 'end' && s.winner) VK.say(`Spēle beigusies! Uzvar komanda ${tn(s.winner)}!`);
+}
 socket.on('state', (s) => {
+  narrate(s, vPrev); vPrev = s;
   VK.tourStrip(s.phase === 'end' ? s.tour : null);
   S = s; VK.setTimer(s.timer);
   const ph = s.phase, R = s.round;
