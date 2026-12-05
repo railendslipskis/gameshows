@@ -125,6 +125,10 @@ Slēpto lomu spēle 5–10 spēlētājiem. Adreses: spēlētāji `/kurmis/`, TV 
 - **Uzvara:** Aģenti — 5 Protokoli vai arestēts Kurmis. Tīkls — 6 Noplūdes vai Kurmis ievēlēts par Vietnieku pēc 3 Noplūdēm.
 - **Pilnvaras** uz Noplūžu skalas (atkarībā no spēlētāju skaita): Drošības pārbaude, Ārkārtas iecelšana, Pārtverti dati, Arests. Pēc 5 Noplūdēm Vietnieks var pieprasīt veto. Trīs neizdevušās valdības pēc kārtas → Krīze: augšējā kārts tiek pieņemta automātiski.
 - **Palīdzība** (vadītājs var izslēgt): TV un telefonos skaidrojums katrai fāzei un padomi lomai. **Žurnāls** (var izslēgt): balsojumu un valdību vēsture, kā arī Direktora/Vietnieka apgalvojumi par saņemtajām kārtīm.
+- **Aizdomu atzīmes** (var izslēgt): katrs telefonā slepeni atzīmē līdz 2 aizdomīgiem; uz TV pie vārdiem redzams kopējais aizdomu līmenis.
+- **Diskusiju taimeris** (neobligāts, 1–3 min): skaitās pirms Vietnieka izvēles un pēc lēmuma, beigās atskan signāls.
+- Pēc katra lēmuma TV rāda „Aģentūras vēstis” virsrakstu; pilnvaru izmantošana tiek parādīta ar animāciju.
+- **Beigu dosjē:** TV pārmaiņus rāda visu lomas un „Patieso vēsturi” — kādas kārtis katra valdība tiešām saņēma un kurš apgalvojums bija meli — kā arī apbalvojumus (Lielākais melis, Noplūžu kalējs, Protokolu sargs, Lētticīgais, Skeptiķis, Detektīvs, Šerifs).
 - Spēles mehānika iedvesmota no [Secret Hitler](https://www.secrethitler.com/) (Mike Boxleiter, Tommy Maranges, Mac Schubert), kas licencēta ar [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Šī versija ir nekomerciāla, ar citu tēmu, tekstiem un grafiku, un tiek izplatīta ar to pašu licenci.
 
 ## Palaist lokāli

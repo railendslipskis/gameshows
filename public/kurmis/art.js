@@ -128,5 +128,33 @@
     return items.slice(limit ? -limit : 0).reverse().map(([e, f]) => `<li class="lg ${f.k}"><span class="li">${I[f.ico]}</span><span><span class="lt">${f.t}</span>${f.sub ? `<small>${f.sub}</small>` : ''}</span><em>${e.round}</em></li>`).join('');
   }
 
-  window.KM = { fmtLog, logHtml, cardsTxt, I, ROLE, POWER_ICON, POWER_TEXT, card, roleCard, tracks, crisis, phaseHelp };
+  // Avīžu virsraksti pēc katra lēmuma
+  const HEAD = {
+    P: ['Aģentūra pastiprina drošību', 'Jauns protokols: paroles mainīs katru stundu', 'Arhīvs aizslēgts uz trim atslēgām', 'Kafijas automātam uzstādīta biometrija',
+      'Darbinieki nosūtīti uz konspirācijas kursiem', 'Seifs iegūst otru seifu', 'Gaiteņos ieviesti slepeni rokasspiedieni', 'Direktors: „Situācija ir kontrolē”'],
+    N: ['Slepeni dati parādās internetā', 'Noplūde! Kurš atstāja printeri ieslēgtu?', 'Operācijas plāni atrasti tramvajā', 'Aģentu vārdi nonākuši preses rokās',
+      'Seifa kods uzrakstīts uz līmlapiņas', 'Tīkls svin: vēl viens dokuments rokā', 'Ārvalstu radio nolasa iekšējo apkārtrakstu', 'Aizdomas pieaug: kāds runā par daudz'],
+    chaos: ['Haoss Aģentūrā: lēmums pieņemts bez valdības', 'Valdības krīze! Birokrātija rīkojas pati'],
+  };
+  const headline = (card, chaos, n) => { const a = chaos ? HEAD.chaos : HEAD[card]; return a[(n * 7 + (card === 'P' ? 3 : 0)) % a.length]; };
+
+  // Beigu dosjē: patiesā vēsture (ko valdības tiešām saņēma) un apgalvojumi
+  const mini = (h) => (h || []).map((c) => `<i class="mc ${c}"></i>`).join('');
+  function truthHtml(s, nm) {
+    const claims = {};
+    for (const e of s.log) if (e.type === 'claim') claims[e.round + e.role] = e.n;
+    const nN = (h) => (h || []).filter((c) => c === 'N').length;
+    return s.truth.map((t) => {
+      const cl = (role, hand) => { const c = claims[t.round + role]; if (c === undefined) return ''; const lie = c !== nN(hand); return `<span class="cl ${lie ? 'lie' : 'ok'}">teica ${c}N ${lie ? '· MELI' : '✓'}</span>`; };
+      return `<div class="tr ${t.enacted || 'v'}"><em>${t.round}</em>
+        <span class="tw"><b>${nm(t.dir)}</b><span class="mh">${mini(t.dirHand)}</span>${cl('dir', t.dirHand)}</span><span class="ar">→</span>
+        <span class="tw"><b>${nm(t.dep)}</b><span class="mh">${mini(t.depHand)}</span>${cl('dep', t.depHand)}</span><span class="ar">→</span>
+        <span class="res">${t.veto ? 'VETO' : t.enacted === 'P' ? 'Protokols' : t.enacted === 'N' ? 'Noplūde' : '—'}</span></div>`;
+    }).join('') || '<p class="none">Neviena valdība netika līdz slepenajai sēdei.</p>';
+  }
+  function awardsHtml(s, nm) {
+    return (s.awards || []).map((a) => `<div class="aw"><span class="ai">${I[a.icon]}</span><small>${a.title}</small><b>${a.ids.map(nm).join(', ')}</b><span>${a.n} ${a.unit}</span></div>`).join('');
+  }
+
+  window.KM = { headline, truthHtml, awardsHtml, fmtLog, logHtml, cardsTxt, I, ROLE, POWER_ICON, POWER_TEXT, card, roleCard, tracks, crisis, phaseHelp };
 })();

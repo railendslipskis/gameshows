@@ -16,6 +16,17 @@
   .av { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font: 400 1.3rem var(--type); background: var(--paper); color: var(--paper-ink); flex: none; }
   .top .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 1.05rem; line-height: 1.15; }
   .top .nm small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; }
+  .sus { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .sus button { padding: 8px 12px; border-radius: 99px; font-size: .9rem; }
+  .sus button.on { background: var(--nred); color: #fff; box-shadow: 0 0 12px rgba(239,90,99,.5); }
+  .ptime { font: 600 1.3rem var(--display); color: var(--gold); } .ptime.low { color: var(--red); animation: pulse 1s infinite; }
+  .endsec { width: 100%; text-align: left; font-size: 13px; display: flex; flex-direction: column; gap: 10px; }
+  .endsec h3 { margin: 6px 0 0; font: 400 1.1rem var(--type); text-transform: uppercase; }
+  .endsec .truth .tr { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+  .endsec .truth .tw { flex: 1 1 100%; }
+  .endsec .truth .ar { display: none; }
+  .endsec .truth em { order: -1; }
+  .endsec .truth .res { margin-left: auto; order: -1; }
   .tbtn { padding: 9px 12px; border-radius: 12px; font-size: .85rem; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
   .tbtn .ico { width: 18px; height: 18px; }
   #view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 12px; }
@@ -107,15 +118,15 @@
   </form>
 
   <div id="app" class="screen hidden">
-    <div class="top"><div class="av" id="av"></div><div class="nm" id="nm"></div>
+    <div class="top"><div class="av" id="av"></div><div class="nm" id="nm"></div><span class="ptime" id="ptime" style="display:none"></span>
       <button class="tbtn hidden" id="roleBtn"><span class="ico" id="roleBtnIco"></span>Loma</button>
-      <button class="tbtn hidden" id="logBtn">Žurnāls</button>
+      <button class="tbtn hidden" id="logBtn">Lieta</button>
       <a class="tbtn" href="/kurmis/noteikumi.html" target="_blank" style="text-decoration:none;color:inherit;background:var(--surface-2)">?</a></div>
     <div id="view"></div>
   </div>
 
   <div class="sheet hidden" id="roleSheet"><div class="sh"><b>Mana loma</b><button id="roleClose">Aizvērt</button></div><div id="roleBody" class="center" style="justify-content:flex-start"></div></div>
-  <div class="sheet hidden" id="logSheet"><div class="sh"><b>Žurnāls</b><button id="logClose">Aizvērt</button></div><div class="mytrack" id="logTracks"></div><ul class="klog" id="logBody" style="margin-top:14px"></ul></div>
+  <div class="sheet hidden" id="logSheet"><div class="sh"><b>Lietas materiāli</b><button id="logClose">Aizvērt</button></div><div id="susBox"></div><div class="mytrack" id="logTracks"></div><ul class="klog" id="logBody" style="margin-top:14px"></ul></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/common.js"></script>
@@ -142,7 +153,8 @@ function tryJoin(name) {
 $('join').addEventListener('submit', (e) => { e.preventDefault(); $('err').textContent = ''; tryJoin($('name').value); });
 socket.on('connect', () => { let t; try { t = localStorage.getItem(TK); } catch (_) {} if (t) tryJoin(''); else $('join').classList.remove('hidden'); });
 socket.on('kicked', () => { try { localStorage.removeItem(TK); } catch (_) {} location.reload(); });
-socket.on('state', (s) => { S = s; render(); });
+socket.on('state', (s) => { S = s; VK.setTimer(s.timer); render(); });
+(function tick() { const el = $('ptime'), t = VK.timer(); if (t && t.total) { const sec = Math.ceil(t.left / 1000); el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; el.classList.toggle('low', sec <= 10); el.style.display = ''; } else el.style.display = 'none'; requestAnimationFrame(tick); })();
 socket.on('private', (p) => { P = p || {}; render(); });
 socket.on('fx', (f) => { if (f.type === 'enact') vib(f.card === 'N' ? [80, 60, 80] : 60); if (f.type === 'arrest' && f.id === me?.id) vib([200, 100, 200]); });
 
@@ -166,7 +178,11 @@ $('roleBtn').onclick = () => { $('roleBody').innerHTML = `<div class="rcwrap">${
 $('roleClose').onclick = () => { $('roleSheet').classList.add('hidden'); $('roleBody').innerHTML = ''; };
 $('logBtn').onclick = () => { $('logSheet').classList.remove('hidden'); fillLog(); };
 $('logClose').onclick = () => $('logSheet').classList.add('hidden');
-function fillLog() { if ($('logSheet').classList.contains('hidden')) return; $('logTracks').innerHTML = KM.tracks(S) + KM.crisis(S.tracker); $('logBody').innerHTML = KM.logHtml(S.log, nm) || '<li class="hint">Vēl nekas nav noticis.</li>'; }
+$('susBox').onclick = (e) => { const b = e.target.closest('[data-sus]'); if (b) { vib(15); emit('km:sus', b.dataset.sus); } };
+function fillLog() { if ($('logSheet').classList.contains('hidden')) return;
+  const sh = S.settings.suspicion && P.alive ? `<div class="helpbox" style="margin-bottom:14px"><b>Manas aizdomas (slepeni, līdz 2)</b>Uz TV redzams tikai kopējais aizdomu skaits, ne tas, kurš atzīmēja.
+    <div class="sus">${S.seats.filter((x) => x.alive && x.id !== me.id).map((x) => `<button data-sus="${x.id}" class="${(P.mySus || []).includes(x.id) ? 'on' : ''}">${esc(x.name)}</button>`).join('')}</div></div>` : '';
+  if ($('susBox').dataset.h !== sh) { $('susBox').innerHTML = sh; $('susBox').dataset.h = sh; } $('logTracks').innerHTML = KM.tracks(S) + KM.crisis(S.tracker); $('logBody').innerHTML = KM.logHtml(S.log, nm) || '<li class="hint">Vēl nekas nav noticis.</li>'; }
 
 // ---------- Galvenā zīmēšana ----------
 function render() {
@@ -179,7 +195,7 @@ function render() {
   $('nm').innerHTML = `${esc(mine.name)}<small>${sub}${S.round ? ' · kārta ' + S.round : ''}</small>`;
   $('roleBtn').classList.toggle('hidden', !inGame || ph === 'roles');
   if (inGame) $('roleBtnIco').innerHTML = KM.I.dossier;
-  $('logBtn').classList.toggle('hidden', !inGame || !S.settings.log || ph === 'roles');
+  $('logBtn').classList.toggle('hidden', !inGame || (!S.settings.log && !S.settings.suspicion) || ph === 'roles' || ph === 'end');
   fillLog();
 
   if (ph === 'lobby') return lobby();
@@ -315,10 +331,18 @@ function power() {
   });
 }
 
+function mineAwards() {
+  const mine = (S.awards || []).filter((a) => a.ids.includes(me.id));
+  if (!mine.length) return '';
+  return `<div class="endsec"><h3>Tavi apbalvojumi</h3><div class="awards">${KM.awardsHtml({ awards: mine.map((a) => ({ ...a, ids: [me.id] })) }, nm)}</div></div>`;
+}
 function endView() {
   const won = S.winner && (S.winner === 'agent') === (P.role === 'agent');
   setView('end', `<div class="center"><div class="result ${S.winner || ''}">${S.winner ? (won ? 'Jūs uzvarējāt!' : 'Jūs zaudējāt') : 'Spēle beigta'}</div>
-    <p class="hint">${esc(S.reason)}</p><div class="rcwrap" style="font-size:13px">${KM.roleCard(P.role, '')}</div><p class="hint">Visu lomas redzamas uz TV.</p></div>`, () => { if (won) VK.confetti(90); });
+    <p class="hint">${esc(S.reason)}</p><div class="rcwrap" style="font-size:13px">${KM.roleCard(P.role, '')}</div>
+    ${mineAwards()}
+    <div class="endsec"><h3>Visi spēlētāji</h3><div class="klog">${S.seats.map((x) => `<div class="lg ${x.role === 'agent' ? 'ok' : 'bad'}"><span class="li">${KM.I[KM.ROLE[x.role].icon]}</span><span class="lt"><b>${esc(x.name)}</b> — ${KM.ROLE[x.role].name}</span><em></em></div>`).join('')}</div>
+    ${S.truth && S.truth.length ? `<h3>Patiesā vēsture</h3><div class="truth">${KM.truthHtml(S, nm)}</div>` : ''}</div></div>`, () => { if (won) VK.confetti(90); });
 }
 </script>
 </body>

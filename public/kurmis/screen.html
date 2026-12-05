@@ -63,6 +63,7 @@
   .seat .vote.y { background: var(--pblue); } .seat .vote.n { background: var(--nred); }
   .seat .vote.w { background: var(--surface-2); color: var(--muted); }
   .seat.rev-agent .av { background: var(--pblue); color: #fff; } .seat.rev-network .av, .seat.rev-mole .av { background: var(--nred); color: #fff; }
+  .heat { display: inline-flex; gap: .3vh; } .heat i { width: 1vh; height: 1.6vh; border-radius: .3vh; background: var(--nred-hi); box-shadow: 0 0 .8vh rgba(239,90,99,.6); animation: pop .4s both; }
   .logbox { flex: 1; min-height: 0; overflow: hidden; font-size: 1.85vh; -webkit-mask: linear-gradient(#000 70%, transparent); mask: linear-gradient(#000 70%, transparent); }
 
   /* ---------- Pārklājumi ---------- */
@@ -85,7 +86,7 @@
   .verdict { font: 400 5.5vh var(--type); text-transform: uppercase; padding: 1vh 3vh; border: .6vh solid currentColor; border-radius: 1vh; transform: rotate(-4deg); animation: stampIn .5s cubic-bezier(.2,1.6,.4,1) both; }
   .verdict.y { color: var(--pblue-hi); } .verdict.n { color: var(--nred-hi); }
   @keyframes stampIn { 0% { transform: scale(2.4) rotate(-12deg); opacity: 0; } 100% { transform: scale(1) rotate(-4deg); opacity: 1; } }
-  .bigcard { font-size: 5.2vh; animation: dealIn .9s cubic-bezier(.2,1.3,.4,1) both; }
+  .bigcard { font-size: 4.2vh; animation: dealIn .9s cubic-bezier(.2,1.3,.4,1) both; }
   @keyframes dealIn { 0% { transform: translateY(60vh) rotate(25deg) scale(.6); } 100% { transform: none; } }
   .cuffs { width: 24vh; height: 24vh; color: var(--nred-hi); animation: stampIn .6s both; }
 
@@ -100,6 +101,19 @@
   .readybar span.ok { background: var(--green); color: #0a2a1c; }
   #endView .win { font: 400 9vh/1 var(--type); text-transform: uppercase; margin: 0; }
   #endView .win.agent { color: var(--pblue-hi); } #endView .win.network { color: var(--nred-hi); }
+  .ptimer { position: absolute; right: 2.6vh; top: 1.8vh; font: 600 4.4vh/1 var(--display); color: var(--paper-ink); padding: .6vh 1.4vh; border-radius: 1vh; background: rgba(43,34,25,.08); }
+  .ptimer.low { color: var(--nred); animation: pulse 1s infinite; }
+  .endpanes { position: relative; width: 92vw; height: 56vh; }
+  .pane { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; opacity: 0; transform: translateY(2vh); transition: opacity .6s, transform .6s; pointer-events: none; }
+  .pane.on { opacity: 1; transform: none; }
+  #endB { flex-direction: row; align-items: stretch; gap: 3vw; text-align: left; }
+  #endB .dcol { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1.6vh; overflow: hidden; padding-top: 1vh; }
+  #endB .dcol:first-child { flex: 1.35; }
+  #endB h3 { margin: 0; font: 400 3vh var(--type); text-transform: uppercase; }
+  #endB h3 small { font: 400 1.7vh var(--mono); color: var(--muted); text-transform: none; margin-left: 1vh; }
+  #endB .truth { font-size: 1.9vh; overflow: hidden; }
+  #endB .awards { font-size: 1.9vh; }
+  .dots { display: flex; gap: 1vh; } .dots i { width: 1vh; height: 1vh; border-radius: 50%; background: var(--line-2); } .dots i.on { background: var(--gold); }
   .reveal { display: flex; flex-wrap: wrap; gap: 2vh; justify-content: center; max-width: 90vw; font-size: 1.15vh; }
   .reveal .rp { display: flex; flex-direction: column; align-items: center; gap: .8vh; width: 15vh; animation: bounceIn .5s both; }
   .reveal .rp .ri { width: 12vh; height: 12vh; border-radius: 2vh; display: grid; place-items: center; background: var(--paper); box-shadow: 0 1vh 2vh rgba(0,0,0,.4); position: relative; }
@@ -139,7 +153,7 @@
         <div class="meta" id="meta"></div>
       </div>
       <div class="side">
-        <h3><span>Aģenti</span><span id="aliveCount"></span></h3>
+        <h3><span>Aģenti <small id="susHint" style="letter-spacing:0;text-transform:none;font-weight:500"></small></span><span id="aliveCount"></span></h3>
         <div class="seats" id="seats"></div>
         <h3 id="logH"><span>Žurnāls</span></h3>
         <div class="logbox"><ul class="klog" id="log"></ul></div>
@@ -204,13 +218,22 @@ socket.on('connect', () => socket.emit('screen:join'));
 socket.on('fx', (f) => {
   if (f.type === 'enact') queue.push(async () => {
     await wait(f.chaos ? 2200 : 300);
-    overlay(`<p class="ov-sub">${f.chaos ? 'Krīzes skala pārpildīta — automātiski pieņemts' : 'Valdība pieņēma'}</p><div class="bigcard">${KM.card(f.card)}</div><h2 class="ov-title" style="color:${f.card === 'P' ? 'var(--pblue-hi)' : 'var(--nred-hi)'}">${f.card === 'P' ? 'Protokols' : 'Noplūde'}</h2>`, 3600);
-    setTimeout(SND.stamp, 500); setTimeout(f.card === 'P' ? SND.good : SND.bad, 800);
-    await wait(3700);
+    overlay(`<p class="ov-sub">${f.chaos ? 'Krīzes skala pārpildīta — automātiski pieņemts' : 'Valdība pieņēma'}</p><div class="bigcard">${KM.card(f.card)}</div><h2 class="ov-title" style="color:${f.card === 'P' ? 'var(--pblue-hi)' : 'var(--nred-hi)'}">${f.card === 'P' ? 'Protokols' : 'Noplūde'}</h2>
+      <div class="headline" style="font-size:4vh;animation-delay:1.1s"><small>AĢENTŪRAS VĒSTIS · NR. ${S.round || 1}</small>${KM.headline(f.card, f.chaos, (S.P || 0) + (S.N || 0))}</div>`, 5200);
+    setTimeout(SND.stamp, 500); setTimeout(f.card === 'P' ? SND.good : SND.bad, 800); setTimeout(SND.type, 1300);
+    await wait(5300);
   });
   if (f.type === 'chaos') queue.push(async () => { SND.alarm(); overlay(`<div class="cuffs" style="color:var(--gold)">${KM.I.crisis}</div><h2 class="ov-title" style="color:var(--gold)">Krīze!</h2><p class="ov-sub">Trīs valdības pēc kārtas neizdevās. Aģentūra rīkojas pati.</p>`, 2200); await wait(100); });
   if (f.type === 'arrest') queue.push(async () => { SND.stamp(); overlay(`<div class="cuffs">${KM.I.cuffs}</div><h2 class="ov-title">${nm(f.id)} arestēts</h2>${f.mole ? '<div class="verdict n">KURMIS!</div>' : ''}<p class="ov-sub">Arestētais vairs nebalso un nevar kļūt par Direktoru vai Vietnieku.${f.mole ? '' : ' Tas nebija Kurmis.'}</p>`, 4200); await wait(4300); });
   if (f.type === 'veto') queue.push(async () => { SND.stamp(); overlay(`<div class="cuffs">${KM.I.veto}</div><h2 class="ov-title">Veto</h2><p class="ov-sub">Abas kārtis iznīcinātas. Krīzes skala pieaug.</p>`, 3000); await wait(3100); });
+  if (f.type === 'power') queue.push(async () => {
+    const t = f.target ? nm(f.target) : '';
+    const txt = f.power === 'investigate' ? [`${nm(f.dir)} pārbauda ${t}`, 'Rezultātu redz tikai Direktors. Vai viņš teiks patiesību?']
+      : f.power === 'special' ? [`${t} — nākamais Direktors`, `${nm(f.dir)} izmantoja Ārkārtas iecelšanu. Pēc tam rotācija turpināsies kā parasti.`]
+      : [`${nm(f.dir)} apskatīja kavu`, 'Tikai viņš zina, kādas 3 kārtis nāk tālāk.'];
+    SND.type(); overlay(`<div class="cuffs" style="color:var(--gold)">${KM.I[KM.POWER_ICON[f.power]]}</div><h2 class="ov-title">${txt[0]}</h2><p class="ov-sub">${txt[1]}</p>`, 3400); await wait(3500);
+  });
+  if (f.type === 'timeup') { SND.alarm(); const el = $('ptimer'); if (el) VK.restart(el, 'bump'); }
   if (f.type === 'reshuffle') queue.push(async () => { SND.type(); });
   runQueue();
 });
@@ -240,7 +263,8 @@ socket.on('state', (s) => {
   S = s;
   const ph = s.phase, help = s.settings.help;
   show('lobbyView', ph === 'lobby'); show('rolesView', ph === 'roles'); show('gameView', !['lobby', 'roles', 'end'].includes(ph)); show('endView', ph === 'end');
-  Music.setMood?.(ph === 'lobby' ? 'lobby' : ph === 'end' ? 'end' : null);
+  VK.setTimer(s.timer);
+  Music.setMood?.(ph === 'lobby' ? 'lobby' : ph === 'end' ? 'end' : ph === 'roles' ? null : ['legislate1', 'legislate2', 'veto', 'vote', 'voted'].includes(ph) ? 'question' : 'board');
   $('tag').textContent = ph === 'lobby' ? '' : ph === 'end' ? 'Operācija pabeigta' : `Kārta ${s.round || '—'}`;
 
   if (ph === 'lobby') {
@@ -260,11 +284,12 @@ socket.on('state', (s) => {
     const gov = s.director ? `<div class="gov"><span class="badge-d">Direktors</span><span>${nm(s.director)}</span>${s.deputy ? `<span class="badge-v">Vietnieks</span><span>${nm(s.deputy)}</span>` : ''}</div>` : '';
     const stampTxt = ph === 'legislate1' || ph === 'legislate2' ? 'SLEPENĀ SĒDE' : ph === 'veto' ? 'VETO?' : ph === 'power' ? 'PILNVARAS' : '';
     set('phase', `<span class="pico" style="color:${ph === 'enacted' ? (s.lastEnacted === 'P' ? 'var(--pblue)' : 'var(--nred)') : 'var(--paper-ink)'}">${KM.I[icn]}</span>
-      <div><h2>${hp[0]}</h2>${help ? `<p>${hp[1]}</p>` : ''}${gov}</div>${stampTxt ? `<span class="pstamp">${stampTxt}</span>` : ''}`);
+      <div><h2>${hp[0]}</h2>${help ? `<p>${hp[1]}</p>` : ''}${gov}</div>${stampTxt ? `<span class="pstamp">${stampTxt}</span>` : ''}<span class="ptimer" id="ptimer"></span>`);
     set('boards', KM.tracks(s));
     set('meta', `${KM.crisis(s.tracker)}<div class="pile">${KM.card(null)}<span>Kava<br><b>${s.deckCount}</b></span></div><div class="pile" style="opacity:.7">${KM.card(null)}<span>Iznīcinātas<br><b>${s.discardCount}</b></span></div>`);
     // Spēlētāji
     const alive = s.seats.filter((x) => x.alive);
+    $('susHint').innerHTML = s.settings.suspicion ? '· <i style="display:inline-block;width:.8vh;height:1.3vh;background:var(--nred-hi);border-radius:.2vh"></i> = aizdomas' : '';
     $('aliveCount').textContent = `${alive.length}/${s.seats.length}`;
     set('seats', s.seats.map((x) => {
       const isD = x.id === s.director, isV = x.id === s.deputy;
@@ -275,7 +300,8 @@ socket.on('state', (s) => {
       else if (isV) st = '<span class="badge-v">Vietnieks</span>';
       else if (x.termLimited) st = 'nevar būt Vietnieks';
       if (s.investigated.includes(x.id) && x.alive) st += ico('magnifier');
-      return `<div class="seat ${isD ? 'dir' : ''} ${isV ? 'dep' : ''} ${x.termLimited ? 'limited' : ''} ${x.alive ? '' : 'dead'} ${x.connected ? '' : 'off'}"><span class="av">${esc(x.name[0] || '?').toUpperCase()}</span><span class="nm">${esc(x.name)}</span><span class="st">${st}</span></div>`;
+      const heat = s.settings.suspicion && x.alive && x.sus ? `<span class="heat" title="Aizdomas">${'<i></i>'.repeat(Math.min(x.sus, 6))}</span>` : '';
+      return `<div class="seat ${isD ? 'dir' : ''} ${isV ? 'dep' : ''} ${x.termLimited ? 'limited' : ''} ${x.alive ? '' : 'dead'} ${x.connected ? '' : 'off'}"><span class="av">${esc(x.name[0] || '?').toUpperCase()}</span><span class="nm">${esc(x.name)}</span>${heat}<span class="st">${st}</span></div>`;
     }).join(''));
     show('logH', s.settings.log);
     set('log', s.settings.log ? KM.logHtml(s.log, nm, 12) : '');
@@ -285,13 +311,24 @@ socket.on('state', (s) => {
     const w = s.winner;
     set('endBody', `<div class="eyebrow" style="font-size:2.2vh;color:var(--gold)">${w ? "Uzvar" : "Spēle beigta"}</div><h2 class="win ${w || ''}">${w === 'agent' ? 'Aģentūra' : w === 'network' ? 'Tīkls un Kurmis' : 'Operācija pārtraukta'}</h2>
       <p class="ov-sub">${esc(s.reason)}</p>
-      <div class="reveal">${s.seats.map((x, i) => `<div class="rp ${x.role} ${x.alive ? '' : 'dead'}" style="animation-delay:${0.6 + i * 0.15}s"><div class="ri">${ico(KM.ROLE[x.role].icon)}</div><b>${esc(x.name)}</b><small>${KM.ROLE[x.role].name}</small></div>`).join('')}</div>
-      <p class="ov-sub" style="font-size:2vh">Protokoli ${s.P}/5 · Noplūdes ${s.N}/6</p>`);
+      <div class="endpanes"><div class="pane on" id="endA"><div class="reveal">${s.seats.map((x, i) => `<div class="rp ${x.role} ${x.alive ? '' : 'dead'}" style="animation-delay:${0.6 + i * 0.15}s"><div class="ri">${ico(KM.ROLE[x.role].icon)}</div><b>${esc(x.name)}</b><small>${KM.ROLE[x.role].name}</small></div>`).join('')}</div>
+      <p class="ov-sub" style="font-size:2vh">Protokoli ${s.P}/5 · Noplūdes ${s.N}/6</p></div>
+      <div class="pane" id="endB"><div class="dcol"><h3>Patiesā vēsture <small>ko valdības tiešām saņēma</small></h3><div class="truth">${KM.truthHtml(s, nm)}</div></div>
+        <div class="dcol"><h3>Apbalvojumi</h3><div class="awards">${KM.awardsHtml(s, nm)}</div></div></div></div>
+      <div class="dots"><i class="on"></i><i></i></div>`);
+    clearInterval(window.endCycle); let pane = 0;
+    window.endCycle = setInterval(() => { if (!$('endA')) return; pane = 1 - pane; $('endA').classList.toggle('on', !pane); $('endB').classList.toggle('on', !!pane);
+      document.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i === pane)); if (pane) SND.type(); }, 12000);
     setTimeout(() => { VK.play('fanfare'); if (w) VK.confetti(150); }, 600);
   }
   if (ph !== lastPhase && ['nominate', 'legislate1', 'power'].includes(ph)) SND.type();
   lastPhase = ph;
 });
+(function tick() {
+  const el = $('ptimer'), t = VK.timer();
+  if (el) { if (t && t.total) { const sec = Math.ceil(t.left / 1000); el.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}`; el.classList.toggle('low', sec <= 10); el.style.display = ''; } else el.style.display = 'none'; }
+  requestAnimationFrame(tick);
+})();
 </script>
 </body>
 </html>

@@ -64,6 +64,8 @@
       <div class="grid" id="settings">
         <label class="opt"><input type="checkbox" data-s="help"><div><b>Spēle ar palīdzību</b><span>TV un telefonos rāda, kas notiek katrā fāzē, ko drīkst darīt un padomus katrai lomai. Ieteicams pirmajām spēlēm.</span></div></label>
         <label class="opt"><input type="checkbox" data-s="log"><div><b>Notikumu žurnāls</b><span>Uz TV un telefonos redzama valdību, balsojumu un pilnvaru vēsture. Direktors un Vietnieks var paziņot, kādas kārtis saņēma (drīkst melot).</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="suspicion"><div><b>Aizdomu atzīmes</b><span>Katrs telefonā (poga „Lieta”) slepeni atzīmē līdz 2 aizdomīgiem. Uz TV pie vārdiem redzams kopējais aizdomu līmenis.</span></div></label>
+        <label class="opt"><select data-n="discuss" style="width:auto;flex:none"><option value="0">Izslēgts</option><option value="60">1 min</option><option value="90">1,5 min</option><option value="120">2 min</option><option value="180">3 min</option></select><div><b>Diskusiju taimeris</b><span>Uz TV un telefoniem skaitās laiks apspriedei pirms Vietnieka izvēles un pēc lēmuma. Kad laiks beidzas, atskan signāls (spēle neapstājas).</span></div></label>
         <label class="opt"><input type="checkbox" data-s="revealHost"><div><b>Rādīt lomas vadītājam</b><span>Tikai tad, ja vadītājs pats nespēlē! Lomas redzamas šajā panelī.</span></div></label>
       </div>
     </section>
@@ -105,7 +107,7 @@ socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || se
 $('startBtn').onclick = () => emit('host:start');
 $('endBtn').onclick = () => confirm('Beigt spēli un atklāt visas lomas?') && emit('host:end');
 $('resetBtn').onclick = () => confirm('Sākt jaunu spēli? Pašreizējā tiks dzēsta.') && emit('host:reset');
-$('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.checked }); });
+$('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.checked }); if (el.dataset.n) emit('host:settings', { [el.dataset.n]: +el.value }); });
 $('acts').onclick = (e) => { const b = e.target.closest('[data-act]'); if (b) { if (b.dataset.confirm && !confirm(b.dataset.confirm)) return; emit(b.dataset.act); } };
 $('players').onclick = (e) => { const b = e.target.closest('[data-kick]'); if (b && confirm('Izmest spēlētāju?')) emit('host:kick', b.dataset.kick); };
 
@@ -118,6 +120,7 @@ socket.on('state', (s) => {
   show('startBtn', idle); show('endBtn', !idle);
   $('notice').textContent = s.notice || '';
   document.querySelectorAll('[data-s]').forEach((el) => { el.checked = !!s.settings[el.dataset.s]; });
+  document.querySelectorAll('[data-n]').forEach((el) => { if (el !== document.activeElement) el.value = String(s.settings[el.dataset.n] || 0); });
 
   show('turnSec', ph !== 'lobby');
   if (ph !== 'lobby') {
