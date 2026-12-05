@@ -12,6 +12,19 @@ function powerTrack(n) {
   if (n <= 8) return [null, 'investigate', 'special', 'arrest', 'arrest', null];
   return ['investigate', 'investigate', 'special', 'arrest', 'arrest', null];
 }
+// Slepenie uzdevumi (papildopcija): katrs saņem vienu personīgu izaicinājumu; izpildi pārbauda pēc žurnāla
+const MISSIONS = {
+  dep2: { text: 'Esi Vietnieks apstiprinātā valdībā vismaz 2 reizes.', check: (L, id) => L.filter((e) => e.type === 'vote' && e.passed && e.dep === id).length >= 2 },
+  dir2: { text: 'Kā Direktors panāc, ka tava valdība tiek apstiprināta 2 reizes.', check: (L, id) => L.filter((e) => e.type === 'vote' && e.passed && e.dir === id).length >= 2 },
+  no3: { text: 'Nobalso „Pret” vismaz 3 reizes.', check: (L, id) => L.filter((e) => e.type === 'vote' && e.votes[id] === false).length >= 3 },
+  yesAll: { text: 'Nekad nebalso „Pret” (vismaz 4 balsojumos).', check: (L, id) => { const v = L.filter((e) => e.type === 'vote' && e.votes[id] !== undefined); return v.length >= 4 && v.every((e) => e.votes[id]); } },
+  enactP: { text: 'Esi valdībā (Direktors vai Vietnieks), kas pieņem Protokolu.', check: (L, id) => L.some((e) => e.type === 'enact' && e.card === 'P' && (e.dir === id || e.dep === id)) },
+  enactN: { text: 'Esi valdībā (Direktors vai Vietnieks), kas pieņem Noplūdi.', check: (L, id) => L.some((e) => e.type === 'enact' && e.card === 'N' && (e.dir === id || e.dep === id)) },
+  sameDep: { text: 'Kā Direktors izvēlies vienu un to pašu Vietnieku divas reizes.', check: (L, id) => { const c = {}; for (const e of L) if (e.type === 'nominate' && e.dir === id) c[e.dep] = (c[e.dep] || 0) + 1; return Object.values(c).some((n) => n >= 2); } },
+  rebel: { text: 'Nobalso pretēji vairākumam vismaz 2 reizes.', check: (L, id) => L.filter((e) => e.type === 'vote' && e.votes[id] !== undefined && e.votes[id] !== e.passed).length >= 2 },
+  power: { text: 'Izmanto kādu Direktora pilnvaru.', check: (L, id) => L.some((e) => e.type === 'power' && e.dir === id) },
+  claim: { text: 'Paziņo žurnālā, kādas kārtis saņēmi, vismaz 2 reizes.', check: (L, id) => L.filter((e) => e.type === 'claim' && e.id === id).length >= 2 },
+};
 const POWERS = {
   investigate: { name: 'Drošības pārbaude', desc: 'Direktors slepeni uzzina viena spēlētāja piederību (Aģentūra vai Tīkls).' },
   special: { name: 'Ārkārtas iecelšana', desc: 'Direktors izvēlas, kurš būs nākamais Direktora kandidāts.' },
@@ -21,13 +34,15 @@ const POWERS = {
 
 module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
   const room = createRoom(ioServer, '/kurmis', { HOST_PIN, teams: [] });
-  const settings = { help: true, log: true, discuss: 0, suspicion: true, voice: false };
+  const settings = { help: true, log: true, discuss: 0, suspicion: true, voice: false,
+    double: false, missions: false, quick: false, lastWords: false }; // papildopcijas
   const fresh = () => ({
     phase: 'lobby', seats: [], roles: {}, alive: {}, ready: {},
     rot: -1, director: null, deputy: null, lastDir: null, lastDep: null,
     votes: {}, lastVotes: null, tracker: 0, deck: [], discard: [], P: 0, N: 0, track: [],
     hand: [], hand2: [], special: null, veto: null, vetoDenied: false, power: null, investigated: [], peek: null, inv: null,
     lastEnacted: null, chaos: false, log: [], winner: null, reason: '', round: 0, claims: {}, truth: [], sus: {},
+    need: { P: 5, N: 6, mole: 3, veto: 5 }, missions: {}, lw: null, opts: {},
   });
   let G = fresh();
   const P = (id) => room.players[id];
@@ -46,8 +61,17 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
     G = fresh();
     G.seats = shuffle([...ids]); // sēdvietu secība = Direktora rotācija
     const roles = shuffle([...Array(cfg[0]).fill('agent'), ...Array(cfg[1]).fill('network'), 'mole']);
+    // Dubultaģents: viens Tīkla aģents, kurš Drošības pārbaudē izskatās pēc Aģenta
+    if (settings.double) roles[roles.indexOf('network')] = 'double';
     G.seats.forEach((id, i) => { G.roles[id] = roles[i]; G.alive[id] = true; });
-    G.track = powerTrack(ids.length);
+    G.opts = { double: settings.double, missions: settings.missions, quick: settings.quick, lastWords: settings.lastWords };
+    // Ātrā spēle: 4 Protokoli / 5 Noplūdes, Kurmja draudi jau pēc 2 Noplūdēm
+    G.need = settings.quick ? { P: 4, N: 5, mole: 2, veto: 4 } : { P: 5, N: 6, mole: 3, veto: 5 };
+    G.track = settings.quick ? powerTrack(ids.length).slice(1) : powerTrack(ids.length);
+    if (settings.missions) {
+      let pool = [];
+      for (const id of G.seats) { if (!pool.length) pool = shuffle(Object.keys(MISSIONS)); G.missions[id] = pool.pop(); }
+    }
     newDeck();
     G.rot = Math.floor(Math.random() * G.seats.length) - 1;
     G.phase = 'roles';
@@ -80,8 +104,8 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
     G.tracker = 0;
     log('enact', { card, chaos: !!byChaos, dir: byChaos ? null : G.director, dep: byChaos ? null : G.deputy });
     room.fx('enact', { card, chaos: !!byChaos });
-    if (G.P >= 5) return win('agent', 'Pieci Protokoli pieņemti — Aģentūra ir drošībā.');
-    if (G.N >= 6) return win('network', 'Sešas Noplūdes — Tīkls pārņēmis Aģentūru.');
+    if (G.P >= G.need.P) return win('agent', `${G.need.P} Protokoli pieņemti — Aģentūra ir drošībā.`);
+    if (G.N >= G.need.N) return win('network', `${G.need.N} Noplūdes — Tīkls pārņēmis Aģentūru.`);
     ensureDeck();
     const pw = card === 'N' && !byChaos ? G.track[G.N - 1] : null;
     if (pw) { G.power = pw; G.phase = 'power'; G.peek = pw === 'peek' ? G.deck.slice(0, 3) : null; G.inv = null; return; }
@@ -89,7 +113,7 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
     discuss();
   }
   function afterRound() { // pāriet uz nākamo Direktoru
-    G.power = null; G.peek = null; G.inv = null;
+    G.power = null; G.peek = null; G.inv = null; G.lw = null;
     if (G.special) { const s = G.special; G.special = null; return beginElection(s); }
     beginElection(nextDirector());
   }
@@ -116,8 +140,8 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
     if (!G.lastVotes.passed) { room.fx('voteFail'); return failElection('vote'); }
     room.fx('votePass');
     G.lastDir = G.director; G.lastDep = G.deputy;
-    if (G.N >= 3 && G.roles[G.deputy] === 'mole') return win('network', `Kurmis (${name(G.deputy)}) iecelts par Vietnieku pēc 3 Noplūdēm.`);
-    if (G.N >= 3) log('notmole', { id: G.deputy });
+    if (G.N >= G.need.mole && G.roles[G.deputy] === 'mole') return win('network', `Kurmis (${name(G.deputy)}) iecelts par Vietnieku pēc ${G.need.mole} Noplūdēm.`);
+    if (G.N >= G.need.mole) log('notmole', { id: G.deputy, n: G.need.mole });
     ensureDeck();
     G.hand = G.deck.splice(0, 3);
     G.truth.push({ round: G.round, dir: G.director, dep: G.deputy, dirHand: [...G.hand], depHand: null, enacted: null, veto: false });
@@ -151,11 +175,12 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
       ['detective', 'Detektīvs', 'magnifier', 'pārbaudēs atklāja Tīklu'],
       ['sheriff', 'Šerifs', 'cuffs', 'arestēja Tīkla cilvēku'],
     ];
-    return DEF.map(([k, title, icon, unit]) => {
+    const list = DEF.map(([k, title, icon, unit]) => {
       const c = cnt[k]; if (!c) return null;
       const best = Math.max(...Object.values(c)); const ids = Object.keys(c).filter((id) => c[id] === best);
       return { k, title, icon, unit, n: best, ids };
     }).filter(Boolean);
+    return list;
   }
 
   // Turnīra punkti: uzvarētāju puse — 1. vieta, zaudētāji skaitās kā 4. vieta; apbalvojumi dod bonusu
@@ -164,8 +189,12 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
     if (!G.tourKey) G.tourKey = Date.now();
     const win = G.seats.filter((id) => team(id) === G.winner), lose = G.seats.filter((id) => team(id) !== G.winner);
     const groups = [{ names: win.map(name), place: 1 }, { names: lose.map(name), place: 2, as: 4 }];
-    return tour.report('kurmis', G.tourKey, { groups, awards: awards().map((a) => ({ names: a.ids.map(name) })) });
+    // Izpildīts slepenais uzdevums turnīrā skaitās kā apbalvojums (bonusa punkti)
+    const aw = awards().map((a) => ({ names: a.ids.map(name) })).concat(missionList().filter((m) => m.done).map((m) => ({ names: [name(m.id)] })));
+    return tour.report('kurmis', G.tourKey, { groups, awards: aw });
   }
+
+  const missionList = () => G.seats.filter((id) => G.missions[id]).map((id) => ({ id, text: MISSIONS[G.missions[id]].text, done: !!MISSIONS[G.missions[id]].check(G.log, id) }));
 
   // ---------- Stāvoklis ----------
   room.snapshot = (forHost) => {
@@ -185,7 +214,7 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
       lastDir: G.lastDir, lastDep: G.lastDep,
       lastVotes: G.phase === 'voted' ? { ...G.votes, dir: G.director, dep: G.deputy, passed: alive().filter((id) => G.votes[id]).length > alive().length / 2 } : ['legislate1', 'legislate2', 'veto', 'enacted', 'power', 'failed', 'end'].includes(G.phase) ? G.lastVotes : null,
       tracker: G.tracker, P: G.P, N: G.N, track: G.track, deckCount: G.deck.length, discardCount: G.discard.length,
-      vetoUnlocked: G.N >= 5, veto: G.veto, vetoDenied: G.vetoDenied,
+      vetoUnlocked: G.N >= G.need.veto, veto: G.veto, vetoDenied: G.vetoDenied,
       power: G.power, investigated: G.investigated,
       lastEnacted: G.lastEnacted, chaos: G.chaos, round: G.round,
       roleCounts: G.seats.length ? { agents: ROLES[G.seats.length][0], network: ROLES[G.seats.length][1] } : null,
@@ -195,6 +224,8 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
       timer: room.timer(),
       truth: ended ? G.truth : undefined, awards: ended ? awards() : undefined, tour: ended ? tourInfo() : undefined,
       notice: forHost ? G.notice : undefined,
+      need: G.need, opts: G.opts, lw: G.lw,
+      missions: ended ? missionList() : undefined,
     };
   };
   room.private = (pid) => {
@@ -211,6 +242,7 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
     if (G.phase === 'power' && pid === G.director) { out.peek = G.peek; out.inv = G.inv; }
     if (G.phase === 'vote') out.myVote = G.votes[pid];
     out.mySus = G.sus[pid] || [];
+    if (G.missions[pid]) out.mission = MISSIONS[G.missions[pid]].text;
     return out;
   };
 
@@ -250,7 +282,7 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
       enact(card, false);
     });
     act('km:veto', () => {
-      if (G.phase !== 'legislate2' || me() !== G.deputy || G.N < 5 || G.vetoDenied) return;
+      if (G.phase !== 'legislate2' || me() !== G.deputy || G.N < G.need.veto || G.vetoDenied) return;
       G.phase = 'veto'; log('vetoAsk', { dep: G.deputy });
     });
     act('km:vetoAnswer', (yes) => {
@@ -272,7 +304,7 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
       if (pw === 'investigate') {
         if (G.inv) return afterRound(); // jau apskatīts → turpinām
         if (G.investigated.includes(target)) return { error: 'Šis spēlētājs jau pārbaudīts' };
-        G.investigated.push(target); G.inv = { id: target, name: name(target), team: team(target) };
+        G.investigated.push(target); G.inv = { id: target, name: name(target), team: G.roles[target] === 'double' ? 'agent' : team(target) };
         room.fx('power', { power: pw, dir: G.director, target });
         log('power', { power: pw, dir: G.director, target });
         return;
@@ -283,6 +315,11 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
         log('power', { power: pw, dir: G.director, target });
         room.fx('arrest', { id: target, mole: G.roles[target] === 'mole' });
         if (G.roles[target] === 'mole') return win('agent', `Kurmis (${name(target)}) arestēts!`);
+        if (settings.lastWords) { // Arestētā pēdējie vārdi: 45 s, lai uzrakstītu vai pateiktu atvadas
+          G.lw = { id: target, name: name(target), text: null }; G.phase = 'lastwords';
+          room.startTimer(45, () => { if (G.phase === 'lastwords') afterRound(); });
+          return;
+        }
         return afterRound();
       }
     });
@@ -291,6 +328,14 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
       const a = G.sus[p] = G.sus[p] || [];
       if (a.includes(id)) a.splice(a.indexOf(id), 1); else { if (a.length >= 2) a.shift(); a.push(id); }
     });
+    act('km:lastWords', (text) => {
+      if (G.phase !== 'lastwords' || !G.lw || me() !== G.lw.id || G.lw.text) return;
+      const t = String(text || '').trim().replace(/\s+/g, ' ').slice(0, 160);
+      if (!t) return;
+      G.lw.text = t; log('lastwords', { id: me(), text: t });
+      room.startTimer(15, () => { if (G.phase === 'lastwords') afterRound(); }); // vēl 15 s, lai visi izlasa
+    });
+    act('km:lwDone', () => { if (G.phase === 'lastwords' && (isDir() || socket.data.isHost)) afterRound(); });
     act('km:invDone', () => { if (G.phase === 'power' && isDir() && G.power === 'investigate' && G.inv) afterRound(); });
     act('km:next', () => { if ((G.phase === 'enacted' || G.phase === 'failed') && (isDir() || socket.data.isHost)) afterRound(); });
     // Neobligāts apgalvojums žurnālam: cik Noplūžu saņēmi (var melot!)
@@ -307,13 +352,14 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
     hostOn('host:settings', (s = {}) => {
       if (s.help !== undefined) settings.help = !!s.help;
       if (s.voice !== undefined) settings.voice = !!s.voice;
+      for (const k of ['double', 'missions', 'quick', 'lastWords']) if (s[k] !== undefined) settings[k] = !!s[k];
       if (s.log !== undefined) settings.log = !!s.log;
       if (s.revealHost !== undefined) settings.revealHost = !!s.revealHost;
       if (s.suspicion !== undefined) settings.suspicion = !!s.suspicion;
       if (s.discuss !== undefined) settings.discuss = Math.max(0, Math.min(600, Math.round(+s.discuss || 0)));
     });
     hostOn('host:start', () => { G.notice = start(); });
-    hostOn('host:next', () => { if (G.phase === 'enacted' || G.phase === 'failed') afterRound(); });
+    hostOn('host:next', () => { if (G.phase === 'enacted' || G.phase === 'failed' || G.phase === 'lastwords') afterRound(); });
     hostOn('host:skipDir', () => { if (['nominate', 'vote'].includes(G.phase)) { log('skip', { dir: G.director }); beginElection(nextDirector()); } });
     hostOn('host:skipReady', () => { if (G.phase === 'roles') beginElection(nextDirector()); });
     hostOn('host:end', () => { if (G.phase !== 'lobby') win(null, 'Vadītājs beidza spēli.'); });

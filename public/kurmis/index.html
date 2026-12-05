@@ -170,11 +170,11 @@ function setView(key, html, after) {
 const helpBox = () => { if (!S.settings.help) return ''; const h = KM.phaseHelp(S, nm); return h ? `<div class="helpbox"><b>Kas notiek?</b>${h[1]}</div>` : ''; };
 function alliesHtml() {
   if (!P.allies) return P.role === 'mole' ? 'Tu nezini, kas ir Tīkla aģenti. Viņi zina tevi.' : '';
-  return P.allies.map((a) => `<b>${esc(a.name)}</b> — ${a.role === 'mole' ? 'Kurmis' : 'Tīkla aģents'}`).join('<br>');
+  return P.allies.map((a) => `<b>${esc(a.name)}</b> — ${a.role === 'mole' ? 'Kurmis' : a.role === 'double' ? 'Dubultaģents (pārbaudē izskatās pēc Aģenta)' : 'Tīkla aģents'}`).join('<br>');
 }
 
 // ---------- Lomas un žurnāla lapas ----------
-$('roleBtn').onclick = () => { $('roleBody').innerHTML = `<div class="rcwrap">${KM.roleCard(P.role, alliesHtml())}</div>${S.settings.help ? `<div class="helpbox"><b>Padoms</b>${KM.ROLE[P.role].tip}</div>` : ''}`; $('roleSheet').classList.remove('hidden'); };
+$('roleBtn').onclick = () => { $('roleBody').innerHTML = `<div class="rcwrap">${KM.roleCard(P.role, alliesHtml(), S.need, P.mission)}</div>${S.settings.help ? `<div class="helpbox"><b>Padoms</b>${KM.ROLE[P.role].tip}</div>` : ''}`; $('roleSheet').classList.remove('hidden'); };
 $('roleClose').onclick = () => { $('roleSheet').classList.add('hidden'); $('roleBody').innerHTML = ''; };
 $('logBtn').onclick = () => { $('logSheet').classList.remove('hidden'); fillLog(); };
 $('logClose').onclick = () => $('logSheet').classList.add('hidden');
@@ -202,9 +202,28 @@ function render() {
   if (!P.inGame) return setView('spect', `<div class="center">${ico('eye', 'hero')}<div class="big">Spēle jau notiek</div><p class="hint">Tu pievienojies pēc sākuma. Vēro TV — nākamajā spēlē būsi iekšā!</p></div>`);
   if (ph === 'end') return endView();
   if (ph === 'roles') return rolesView();
+  if (ph === 'lastwords') return lastWords();
   if (!P.alive) return setView('dead', `<div class="center">${ico('cuffs', 'hero')}<div class="big">Tu esi arestēts</div><p class="hint">Tu vairs nebalso un nerunā par savu lomu. Bet vari vērot un smaidīt noslēpumaini.</p></div>`);
   const fn = { nominate, vote, voted, legislate1, legislate2, veto, enacted: after, failed: after, power }[ph];
   if (fn) fn();
+}
+
+// Arestētā pēdējie vārdi
+function lastWords() {
+  const L = S.lw || {};
+  if (me.id === L.id) {
+    if (L.text) return setView('lwsent', `<div class="center">${ico('cuffs', 'hero')}<div class="big">Tavi pēdējie vārdi</div><div class="paperbox paper">„${esc(L.text)}”</div><p class="hint">Tie ir redzami uz TV. Lomu atklāt nedrīkst!</p></div>`);
+    return setView('lwform', `<div class="center">${ico('cuffs', 'hero')}<div class="big">Tu esi arestēts</div>
+      <p class="hint">Tev ir 45 sekundes pēdējiem vārdiem. Uzraksti tos šeit (parādīsies uz TV) vai pasaki skaļi. Savu lomu atklāt nedrīkst!</p>
+      <textarea id="lwText" maxlength="160" rows="3" placeholder="Piem., „Es biju lojāls līdz galam…”" style="width:100%;box-sizing:border-box;font:inherit;padding:12px;border-radius:14px"></textarea>
+      <button class="gold btn-main" id="lwSend">Nosūtīt uz TV</button></div>`, () => {
+      $('lwSend').onclick = () => { const t = $('lwText').value.trim(); if (!t) return; vib(30); emit('km:lastWords', t); };
+    });
+  }
+  const isDir = me.id === S.director;
+  setView('lw' + (L.text ? 1 : 0) + isDir, `<div class="center">${ico('cuffs', 'hero sm')}<div class="big">${esc(L.name || '')} ir arestēts</div>
+    ${L.text ? `<div class="paperbox paper">„${esc(L.text)}”</div>` : '<p class="hint wait">Gaidām pēdējos vārdus…</p>'}
+    ${isDir ? '<button class="btn-main" id="lwDone">Turpināt spēli →</button>' : ''}</div>`, () => { if ($('lwDone')) $('lwDone').onclick = () => emit('km:lwDone'); });
 }
 
 function lobby() {
@@ -216,12 +235,12 @@ function lobby() {
 }
 
 function rolesView() {
-  if (P.ready) return setView('rready', `<div class="center"><div class="rcwrap">${KM.roleCard(P.role, alliesHtml())}</div><p class="hint wait">Gaidām pārējos (${S.seats.filter((x) => x.ready).length}/${S.seats.length})…</p></div>`);
+  if (P.ready) return setView('rready', `<div class="center"><div class="rcwrap">${KM.roleCard(P.role, alliesHtml(), S.need, P.mission)}</div><p class="hint wait">Gaidām pārējos (${S.seats.filter((x) => x.ready).length}/${S.seats.length})…</p></div>`);
   setView('rsealed', `<div class="center"><button class="sealed paper" id="seal"><span class="flap">${ico('dossier')}Personas lieta<small>Pieskaries, lai atvērtu. Neļauj citiem redzēt!</small></span><span class="stamp">SLEPENI</span></button></div>`, () => {
     $('seal').onclick = () => {
       vib(40);
       viewKey = 'ropen';
-      $('view').innerHTML = `<div class="center"><div class="rcwrap">${KM.roleCard(P.role, alliesHtml())}</div>${S.settings.help ? `<div class="helpbox"><b>Kā uzvarēt</b>${KM.ROLE[P.role].tip}</div>` : ''}
+      $('view').innerHTML = `<div class="center"><div class="rcwrap">${KM.roleCard(P.role, alliesHtml(), S.need, P.mission)}</div>${S.settings.help ? `<div class="helpbox"><b>Kā uzvarēt</b>${KM.ROLE[P.role].tip}</div>` : ''}
         <button class="gold btn-main" id="ready">Esmu gatavs</button><p class="hint">Lomu vēlāk var apskatīt ar pogu „Loma” augšā.</p></div>`;
       $('ready').onclick = () => emit('km:ready');
     };
@@ -339,8 +358,9 @@ function mineAwards() {
 function endView() {
   const won = S.winner && (S.winner === 'agent') === (P.role === 'agent');
   setView('end', `<div class="center"><div class="result ${S.winner || ''}">${S.winner ? (won ? 'Jūs uzvarējāt!' : 'Jūs zaudējāt') : 'Spēle beigta'}</div>
-    <p class="hint">${esc(S.reason)}</p><div class="rcwrap" style="font-size:13px">${KM.roleCard(P.role, '')}</div>
+    <p class="hint">${esc(S.reason)}</p><div class="rcwrap" style="font-size:13px">${KM.roleCard(P.role, '', S.need, P.mission)}</div>
     ${mineAwards()}
+    ${S.missions && S.missions.length ? `<div class="endsec"><h3>Slepenie uzdevumi</h3>${KM.missionsHtml(S, nm)}</div>` : ''}
     <div class="endsec"><h3>Visi spēlētāji</h3><div class="klog">${S.seats.map((x) => `<div class="lg ${x.role === 'agent' ? 'ok' : 'bad'}"><span class="li">${KM.I[KM.ROLE[x.role].icon]}</span><span class="lt"><b>${esc(x.name)}</b> — ${KM.ROLE[x.role].name}</span><em></em></div>`).join('')}</div>
     ${S.truth && S.truth.length ? `<h3>Patiesā vēsture</h3><div class="truth">${KM.truthHtml(S, nm)}</div>` : ''}</div></div>`, () => { if (won) VK.confetti(90); });
 }

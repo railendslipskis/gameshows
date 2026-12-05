@@ -131,6 +131,8 @@ Slēpto lomu spēle 5–10 spēlētājiem. Adreses: spēlētāji `/kurmis/`, TV 
 - **Beigu dosjē:** TV pārmaiņus rāda visu lomas un „Patieso vēsturi” — kādas kārtis katra valdība tiešām saņēma un kurš apgalvojums bija meli — kā arī apbalvojumus (Lielākais melis, Noplūžu kalējs, Protokolu sargs, Lētticīgais, Skeptiķis, Detektīvs, Šerifs).
 - Spēles mehānika iedvesmota no [Secret Hitler](https://www.secrethitler.com/) (Mike Boxleiter, Tommy Maranges, Mac Schubert), kas licencēta ar [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). Šī versija ir nekomerciāla, ar citu tēmu, tekstiem un grafiku, un tiek izplatīta ar to pašu licenci.
 
+**Papildopcijas** (vadītāja panelī; var spēlēt arī klasiski): ⚡ ātrā spēle (4 Protokoli / 5 Noplūdes), 🎭 Dubultaģents (pārbaudē izskatās pēc Aģenta), 🎯 slepenie uzdevumi katram spēlētājam, 💬 arestētā pēdējie vārdi uz TV.
+
 ## 🏆 Vakara turnīrs
 
 Visu vakara spēļu kopvērtējums vienā tabulā. Vadītājs atver `/turnirs/host.html` un spiež **Sākt turnīru**; tabula uz TV — `/turnirs/screen.html` (telefonā — `/turnirs/`).

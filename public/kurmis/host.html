@@ -23,7 +23,7 @@
   .pr .n { flex: 1; min-width: 120px; font-weight: 700; }
   .pr .n small { color: var(--muted); font-weight: 500; }
   .pr .rl { font: 400 .95rem var(--type); text-transform: uppercase; }
-  .pr .rl.agent { color: var(--pblue-hi); } .pr .rl.network, .pr .rl.mole { color: var(--nred-hi); }
+  .pr .rl.agent { color: var(--pblue-hi); } .pr .rl.network, .pr .rl.double, .pr .rl.mole { color: var(--nred-hi); }
   .pr.off { opacity: .5; } .pr.dead .n { text-decoration: line-through; }
   .notice { color: var(--red); font-weight: 600; }
   .klog { max-height: 420px; overflow-y: auto; }
@@ -72,6 +72,17 @@
     </section>
 
     <section>
+      <h2>Papildopcijas</h2>
+      <p class="hint" style="margin:0 0 10px">Spēli var spēlēt klasiski (visas izslēgtas) vai ar jebkuru papildopciju kombināciju. Izmaiņas stājas spēkā nākamajā spēlē (pēdējie vārdi — uzreiz).</p>
+      <div class="grid" id="extras">
+        <label class="opt"><input type="checkbox" data-s="quick"><div><b>⚡ Ātrā spēle</b><span>Uzvarai pietiek ar 4 Protokoliem vai 5 Noplūdēm, un Kurmis kļūst bīstams jau pēc 2 Noplūdēm. Spēle ilgst ~20 min.</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="double"><div><b>🎭 Dubultaģents</b><span>Viens Tīkla aģents Drošības pārbaudē izskatās pēc Aģenta. Pārbaude vairs nav 100% droša!</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="missions"><div><b>🎯 Slepenie uzdevumi</b><span>Katrs saņem personīgu izaicinājumu (piem., „Nobalso Pret 3 reizes”). Beigās redzams, kurš izpildīja; turnīrā tas dod bonusu.</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="lastWords"><div><b>💬 Arestētā pēdējie vārdi</b><span>Arestētajam ir 45 sekundes atvadām — tās var uzrakstīt telefonā, un tās parādās uz TV.</span></div></label>
+      </div>
+    </section>
+
+    <section>
       <h2>Spēlētāji</h2>
       <p class="hint" style="margin:0 0 10px">5–10 spēlētāji. Sēdvietu (Direktora) secību nosaka nejauši.</p>
       <div class="plist" id="players"></div>
@@ -108,11 +119,12 @@ socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || se
 $('startBtn').onclick = () => emit('host:start');
 $('endBtn').onclick = () => confirm('Beigt spēli un atklāt visas lomas?') && emit('host:end');
 $('resetBtn').onclick = () => confirm('Sākt jaunu spēli? Pašreizējā tiks dzēsta.') && emit('host:reset');
+$('extras').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.checked }); });
 $('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.checked }); if (el.dataset.n) emit('host:settings', { [el.dataset.n]: +el.value }); });
 $('acts').onclick = (e) => { const b = e.target.closest('[data-act]'); if (b) { if (b.dataset.confirm && !confirm(b.dataset.confirm)) return; emit(b.dataset.act); } };
 $('players').onclick = (e) => { const b = e.target.closest('[data-kick]'); if (b && confirm('Izmest spēlētāju?')) emit('host:kick', b.dataset.kick); };
 
-const ROLE_NAME = { agent: 'Aģents', network: 'Tīkls', mole: 'Kurmis' };
+const ROLE_NAME = { agent: 'Aģents', network: 'Tīkls', double: 'Dubultaģents', mole: 'Kurmis' };
 let S = null;
 socket.on('state', (s) => {
   S = s;
@@ -132,7 +144,7 @@ socket.on('state', (s) => {
     let a = '';
     if (ph === 'roles') a = '<button data-act="host:skipReady" data-confirm="Sākt, negaidot visus?">Sākt, negaidot visus</button>';
     if (ph === 'nominate' || ph === 'vote') a = '<button data-act="host:skipDir" data-confirm="Izlaist šo Direktoru (piem., ja viņš nav pie telefona)? Krīzes skala nemainīsies.">Izlaist Direktoru</button>';
-    if (ph === 'enacted' || ph === 'failed') a = '<button class="gold" data-act="host:next">Turpināt — nākamais Direktors →</button>';
+    if (ph === 'enacted' || ph === 'failed' || ph === 'lastwords') a = '<button class="gold" data-act="host:next">Turpināt — nākamais Direktors →</button>';
     set('acts', a);
     set('boards', ph === 'roles' ? '' : `<div>${KM.tracks(s).replace('<div class="track ntrack"', '</div><div><div class="track ntrack"')}</div><div style="grid-column:1/-1">${KM.crisis(s.tracker)} <span class="muted">Kavā ${s.deckCount} · iznīcinātas ${s.discardCount}</span></div>`);
   }

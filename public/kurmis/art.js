@@ -42,6 +42,8 @@
       tip: 'Tu nezini, kam uzticēties. Vēro, kā balso citi, un salīdzini, ko Direktors un Vietnieks stāsta par saņemtajām kārtīm. Katra Noplūde ir pierādījums — bet ne vienmēr pret to, ko visi domā: kava ir pilna ar Noplūdēm (11 pret 6).' },
     network: { name: 'Tīkla aģents', team: 'Tīkls', icon: 'network', goal: 'Pieņem 6 Noplūdes vai panāc, ka Kurmis kļūst par Vietnieku pēc 3 Noplūdēm.',
       tip: 'Tu zini, kas ir Kurmis. Izliecies par lojālu aģentu: dažreiz pieņem Protokolu, lai iegūtu uzticību, un sēj šaubas pret godīgajiem. Sargā Kurmi — bet ne pārāk acīmredzami.' },
+    double: { name: 'Dubultaģents', team: 'Tīkls', icon: 'network', goal: 'Pieņem 6 Noplūdes vai panāc, ka Kurmis kļūst par Vietnieku pēc 3 Noplūdēm.',
+      tip: 'Tu esi Tīkla cilvēks, bet Drošības pārbaudē izskatīsies pēc Aģenta. Izmanto to: piedāvā, lai tevi pārbauda, un kļūsti par „pārbaudīto” uzticības personu. Tad vari vest Aģentus maldu ceļos.' },
     mole: { name: 'Kurmis', team: 'Tīkls', icon: 'mole', goal: 'Pieņem 6 Noplūdes vai tiec iecelts par Vietnieku pēc 3 Noplūdēm.',
       tip: 'Uzvedies kā priekšzīmīgs aģents. Pieņem Protokolus, kad vari, un neaizstāvi savus sabiedrotos pārāk dedzīgi. Kad uz skalas ir 3 Noplūdes, tavs ievēlēšanas mirklis var nest uzvaru.' },
   };
@@ -59,23 +61,31 @@
     return `<div class="kcard ${P ? 'p' : 'n'} ${extra}"><div class="kc-in"><div class="kc-top">${P ? 'AĢENTŪRA' : 'TĪKLS'}</div>
       <div class="kc-ico">${P ? I.protocol : I.leak}</div><b>${P ? 'Protokols' : 'Noplūde'}</b><div class="kc-no">${P ? 'Forma P-5' : 'Forma N-6'}</div></div></div>`;
   }
-  function roleCard(role, allies) {
+  // Mērķa teksts atbilstoši spēles garumam (ātrajā spēlē 4/5/2)
+  const goal = (role, need) => {
+    const n = need || { P: 5, N: 6, mole: 3 };
+    return role === 'agent' ? `Pieņem ${n.P} Protokolus vai arestē Kurmi.`
+      : role === 'mole' ? `Pieņem ${n.N} Noplūdes vai tiec iecelts par Vietnieku pēc ${n.mole} Noplūdēm.`
+        : `Pieņem ${n.N} Noplūdes vai panāc, ka Kurmis kļūst par Vietnieku pēc ${n.mole} Noplūdēm.`;
+  };
+  function roleCard(role, allies, need, mission) {
     const R = ROLE[role];
     return `<div class="rcard ${role}"><div class="rc-head"><span>PERSONAS LIETA</span><span>${role === 'mole' ? 'Nr. 000' : role === 'agent' ? 'Nr. 117' : 'Nr. 404'}</span></div>
-      <div class="rc-ico">${I[R.icon]}</div><div class="rc-team">${R.team}</div><h2>${R.name}</h2><p>${R.goal}</p>
-      ${allies ? `<div class="rc-allies">${allies}</div>` : ''}<div class="stamp">${role === 'agent' ? 'LOJĀLS' : 'SLEPENI'}</div></div>`;
+      <div class="rc-ico">${I[R.icon]}</div><div class="rc-team">${R.team}</div><h2>${R.name}</h2><p>${goal(role, need)}</p>
+      ${allies ? `<div class="rc-allies">${allies}</div>` : ''}${mission ? `<div class="rc-allies rc-mission"><b>Slepenais uzdevums:</b> ${mission}</div>` : ''}<div class="stamp">${role === 'agent' ? 'LOJĀLS' : 'SLEPENI'}</div></div>`;
   }
   // Skalas: P (5 lauciņi) un N (6 lauciņi ar spējām)
   function tracks(s) {
-    const pSlots = Array.from({ length: 5 }, (_, i) => `<div class="slot ${i < s.P ? 'on' : ''}">${i < s.P ? card('P', 'mini') : `<span class="sn">${i + 1}</span>`}${i === 4 ? '<em>UZVARA</em>' : ''}</div>`).join('');
-    const nSlots = Array.from({ length: 6 }, (_, i) => {
+    const n = s.need || { P: 5, N: 6, mole: 3, veto: 5 };
+    const pSlots = Array.from({ length: n.P }, (_, i) => `<div class="slot ${i < s.P ? 'on' : ''}">${i < s.P ? card('P', 'mini') : `<span class="sn">${i + 1}</span>`}${i === n.P - 1 ? '<em>UZVARA</em>' : ''}</div>`).join('');
+    const nSlots = Array.from({ length: n.N }, (_, i) => {
       const pw = s.track[i];
       const inner = i < s.N ? card('N', 'mini') : pw ? `<span class="pw">${I[POWER_ICON[pw]]}<small>${POWER_TEXT[pw][0]}</small></span>` : `<span class="sn">${i + 1}</span>`;
-      return `<div class="slot ${i < s.N ? 'on' : ''} ${i >= 2 ? 'danger' : ''}">${inner}${i === 5 ? '<em>UZVARA</em>' : ''}${i === 4 ? '<i class="vt">VETO</i>' : ''}</div>`;
+      return `<div class="slot ${i < s.N ? 'on' : ''} ${i >= n.mole - 1 ? 'danger' : ''}">${inner}${i === n.N - 1 ? '<em>UZVARA</em>' : ''}${i === n.veto - 1 ? '<i class="vt">VETO</i>' : ''}</div>`;
     }).join('');
     return `<div class="track ptrack"><div class="tlab"><span class="ti">${I.protocol}</span>Protokoli</div><div class="slots">${pSlots}</div></div>
       <div class="track ntrack"><div class="tlab"><span class="ti">${I.leak}</span>Noplūdes</div><div class="slots">${nSlots}</div>
-      <div class="tnote">Pēc 3. Noplūdes: ja Kurmi ievēl par Vietnieku — Tīkls uzvar.</div></div>`;
+      <div class="tnote">Pēc ${n.mole}. Noplūdes: ja Kurmi ievēl par Vietnieku — Tīkls uzvar.</div></div>`;
   }
   function crisis(n) {
     return `<div class="crisis"><span class="ci">${I.crisis}</span><span>Krīzes skala</span>${[1, 2, 3].map((i) => `<i class="${i <= n ? 'on' : ''}">${i}</i>`).join('')}<small>3 → augšējā kārts tiek pieņemta automātiski</small></div>`;
@@ -96,6 +106,7 @@
         : ['Lēmums pieņemts', 'Direktors un Vietnieks var paziņot, ko saņēma. Bet viņi var melot! Apspriediet, tad Direktors turpina.'];
       case 'failed': return ['Valdība neizveidojās', 'Krīzes skala pieaug. Ja tā sasniegs 3, augšējā kārts tiks pieņemta automātiski. Direktora loma pāriet nākamajam.'];
       case 'power': return [POWER_TEXT[s.power][0], POWER_TEXT[s.power][1] + ' Direktors drīkst melot par redzēto.'];
+      case 'lastwords': return [`${s.lw ? s.lw.name : ''} — pēdējie vārdi`, s.lw && s.lw.text ? `„${s.lw.text}”` : 'Arestētajam ir 45 sekundes atvadām — telefonā vai skaļi. Lomu atklāt nedrīkst!'];
       default: return null;
     }
   }
@@ -113,7 +124,8 @@
       case 'enact': return e.chaos ? { k: e.card, ico: 'crisis', t: `Krīze! Automātiski pieņemta ${e.card === 'P' ? 'Protokols' : 'Noplūde'}` }
         : { k: e.card, ico: e.card === 'P' ? 'protocol' : 'leak', t: `${b(e.dir)} → ${b(e.dep)} pieņēma <u>${e.card === 'P' ? 'Protokolu' : 'Noplūdi'}</u>` };
       case 'claim': return { k: 'claim', ico: 'dossier', t: `${b(e.id)} (${e.role === 'dir' ? 'Direktors' : 'Vietnieks'}) apgalvo: saņēma ${cardsTxt(e.n, e.max)}` };
-      case 'notmole': return { k: 'ok', ico: 'agent', t: `${b(e.id)} nav Kurmis — ievēlēts pēc 3 Noplūdēm` };
+      case 'notmole': return { k: 'ok', ico: 'agent', t: `${b(e.id)} nav Kurmis — ievēlēts pēc ${e.n || 3} Noplūdēm` };
+      case 'lastwords': return { k: 'claim', ico: 'cuffs', t: `${b(e.id)} pēdējie vārdi: „${String(e.text).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))}”` };
       case 'power': return { k: 'pw', ico: POWER_ICON[e.power], t: e.power === 'peek' ? `${b(e.dir)} apskatīja 3 augšējās kārtis` : e.power === 'investigate' ? `${b(e.dir)} pārbaudīja ${b(e.target)}`
         : e.power === 'special' ? `${b(e.dir)} iecēla ${b(e.target)} par nākamo Direktoru` : `${b(e.dir)} arestēja ${b(e.target)}` };
       case 'vetoAsk': return { k: 'pw', ico: 'veto', t: `${b(e.dep)} pieprasa veto` };
@@ -156,5 +168,13 @@
     return (s.awards || []).map((a) => `<div class="aw"><span class="ai">${I[a.icon]}</span><small>${a.title}</small><b>${a.ids.map(nm).join(', ')}</b><span>${a.n} ${a.unit}</span></div>`).join('');
   }
 
-  window.KM = { headline, truthHtml, awardsHtml, fmtLog, logHtml, cardsTxt, I, ROLE, POWER_ICON, POWER_TEXT, card, roleCard, tracks, crisis, phaseHelp };
+  // Slepenie uzdevumi beigās
+  function missionsHtml(s, nm) {
+    if (!s.missions || !s.missions.length) return '';
+    return `<ul class="klog missions">${s.missions.map((m) => `<li class="lg ${m.done ? 'ok' : 'bad'}"><span class="li">${m.done ? I.yes : I.no}</span><span><span class="lt"><b>${nm(m.id)}</b> ${m.done ? 'izpildīja' : 'neizpildīja'}</span><small>${m.text}</small></span><em></em></li>`).join('')}</ul>`;
+  }
+  const OPTS = { quick: '⚡ Ātrā spēle', double: '🎭 Dubultaģents', missions: '🎯 Slepenie uzdevumi', lastWords: '💬 Pēdējie vārdi' };
+  const optsTxt = (o) => Object.keys(OPTS).filter((k) => o && o[k]).map((k) => OPTS[k]);
+
+  window.KM = { goal, missionsHtml, OPTS, optsTxt, headline, truthHtml, awardsHtml, fmtLog, logHtml, cardsTxt, I, ROLE, POWER_ICON, POWER_TEXT, card, roleCard, tracks, crisis, phaseHelp };
 })();

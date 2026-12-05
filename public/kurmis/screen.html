@@ -120,7 +120,14 @@
   .reveal .rp .ri .ico { width: 9vh; height: 9vh; }
   .reveal .rp.dead .ri::after { content: 'ARESTĒTS'; position: absolute; font: 400 1.6vh var(--type); color: var(--nred); border: .3vh solid; padding: .3vh .8vh; transform: rotate(-14deg); background: rgba(239,229,207,.8); }
   .reveal .rp b { font: 700 2.2vh var(--ui); } .reveal .rp small { font: 400 1.8vh var(--type); text-transform: uppercase; }
-  .reveal .rp.agent small { color: var(--pblue-hi); } .reveal .rp.network small, .reveal .rp.mole small { color: var(--nred-hi); }
+  .reveal .rp.agent small { color: var(--pblue-hi); } .reveal .rp.network small, .reveal .rp.double small, .reveal .rp.mole small { color: var(--nred-hi); }
+  #endC { flex-direction: column; align-items: center; gap: 2vh; }
+  #endC .mh { margin: 0; font: 400 3vh var(--type); text-transform: uppercase; }
+  #endC .mh small { font: 400 1.8vh var(--mono); color: var(--muted); text-transform: none; margin-left: 1vh; }
+  #endC .mlist { width: 74vw; font-size: 2.1vh; columns: 2; column-gap: 2vw; }
+  #endC .mlist li { break-inside: avoid; margin-bottom: 1vh; text-align: left; }
+  .lopts { display: flex; gap: 1vh; flex-wrap: wrap; margin-top: 1.4vh; } .lopts span { padding: .7vh 1.4vh; border-radius: 99px; background: rgba(255,255,255,.08); font-size: 1.9vh; font-weight: 700; }
+  .phase p.lwq { font: 400 3.2vh var(--type); color: var(--paper-ink); }
   .reveal .rp.mole .ri { box-shadow: 0 0 0 .5vh var(--nred-hi), 0 1vh 3vh rgba(200,50,60,.6); }
 </style>
 </head>
@@ -134,6 +141,7 @@
         <div class="brief paper">Aģentūrā ir iefiltrējies <b>Tīkls</b>. Tā vadonis — <b>Kurmis</b> — slēpjas starp jums. Aģenti cenšas pieņemt drošības Protokolus, Tīkls — nopludināt slepenus datus. Neviens nezina, kam uzticēties.<span class="stamp">SLEPENI</span></div>
         <div class="l-join">Atver telefonā <b id="url"></b> vai noskenē QR kodu</div>
         <div class="need" id="need"></div>
+        <div class="lopts" id="lobbyOpts"></div>
         <div class="l-players"><div class="names2" id="lobbyPlayers"></div></div>
       </div>
       <div class="l-qr"><img src="/qr.svg?path=/kurmis/" alt="QR kods"></div>
@@ -257,7 +265,7 @@ function voteOverlay(s) {
   setTimeout(() => { if (ovKey === key) hideOv(); }, 5200);
 }
 
-const PHASE_ICON = { nominate: 'seal', vote: 'dossier', voted: 'dossier', legislate1: 'dossier', legislate2: 'dossier', veto: 'veto', enacted: 'protocol', failed: 'crisis', power: null };
+const PHASE_ICON = { lastwords: 'cuffs', nominate: 'seal', vote: 'dossier', voted: 'dossier', legislate1: 'dossier', legislate2: 'dossier', veto: 'veto', enacted: 'protocol', failed: 'crisis', power: null };
 let lastPhase = null;
 // ---------- Balss diktors ----------
 let vPrev = null;
@@ -270,6 +278,8 @@ function narrate(s, p) {
   if (ph === 'voted' && was !== 'voted' && s.lastVotes) VK.say(s.lastVotes.passed ? 'Valdība apstiprināta!' : 'Valdība noraidīta!');
   if (ph === 'enacted' && was !== 'enacted') VK.say((s.chaos ? 'Krīze! ' : '') + (s.lastEnacted === 'N' ? 'Pieņemta Noplūde!' : 'Pieņemts Protokols.'));
   if (ph === 'power' && was !== 'power' && s.power && s.powers[s.power]) VK.say(`${was === 'enacted' ? '' : (s.chaos ? 'Krīze! ' : '') + 'Pieņemta Noplūde! '}Direktoram ir pilnvara: ${s.powers[s.power].name}.`);
+  if (ph === 'lastwords' && was !== 'lastwords' && s.lw) VK.say(`${s.lw.name} ir arestēts! Pēdējie vārdi.`);
+  if (ph === 'lastwords' && s.lw && s.lw.text && !(p.lw && p.lw.text)) VK.say(s.lw.text);
   if (ph === 'end' && was !== 'end') VK.say(s.winner === 'agent' ? 'Uzvar Aģentūra!' : s.winner === 'network' ? 'Uzvar Tīkls!' : 'Spēle beigusies.');
 }
 socket.on('state', (s) => {
@@ -285,11 +295,12 @@ socket.on('state', (s) => {
   if (ph === 'lobby') {
     const n = s.players.filter((p) => p.connected).length;
     set('lobbyPlayers', s.players.map((p) => `<span class="${p.connected ? '' : 'off'}">${esc(p.name)}</span>`).join(''));
+    set('lobbyOpts', KM.optsTxt(s.settings).map((t) => `<span>${t}</span>`).join(''));
     $('need').textContent = n < 5 ? `Vajag vēl ${5 - n} spēlētāj${5 - n === 1 ? 'u' : 'us'} (min. 5)` : n > 10 ? 'Par daudz spēlētāju (max. 10)' : `${n} spēlētāji — gatavi sākt!`;
   }
   if (ph === 'roles') {
     const rc = s.roleCounts;
-    set('roleCount', `<div>${ico('agent')}<b>${rc.agents}</b>Aģenti</div><div>${ico('network')}<b>${rc.network}</b>Tīkls</div><div>${ico('mole')}<b>1</b>Kurmis</div>`);
+    set('roleCount', `<div>${ico('agent')}<b>${rc.agents}</b>Aģenti</div><div>${ico('network')}<b>${rc.network}</b>Tīkls${s.opts && s.opts.double ? '<small style="display:block;font-size:.6em;opacity:.8">t. sk. Dubultaģents</small>' : ''}</div><div>${ico('mole')}<b>1</b>Kurmis</div>`);
     set('readyBar', s.seats.map((x) => `<span class="${x.ready ? 'ok' : ''}">${x.ready ? '✓ ' : ''}${esc(x.name)}</span>`).join(''));
   }
   if (!['lobby', 'roles', 'end'].includes(ph)) {
@@ -297,9 +308,9 @@ socket.on('state', (s) => {
     const hp = KM.phaseHelp(s, nm) || ['', ''];
     const icn = ph === 'power' ? KM.POWER_ICON[s.power] : ph === 'enacted' ? (s.lastEnacted === 'P' ? 'protocol' : 'leak') : PHASE_ICON[ph] || 'dossier';
     const gov = s.director ? `<div class="gov"><span class="badge-d">Direktors</span><span>${nm(s.director)}</span>${s.deputy ? `<span class="badge-v">Vietnieks</span><span>${nm(s.deputy)}</span>` : ''}</div>` : '';
-    const stampTxt = ph === 'legislate1' || ph === 'legislate2' ? 'SLEPENĀ SĒDE' : ph === 'veto' ? 'VETO?' : ph === 'power' ? 'PILNVARAS' : '';
+    const stampTxt = ph === 'legislate1' || ph === 'legislate2' ? 'SLEPENĀ SĒDE' : ph === 'veto' ? 'VETO?' : ph === 'power' ? 'PILNVARAS' : ph === 'lastwords' ? 'ARESTS' : '';
     set('phase', `<span class="pico" style="color:${ph === 'enacted' ? (s.lastEnacted === 'P' ? 'var(--pblue)' : 'var(--nred)') : 'var(--paper-ink)'}">${KM.I[icn]}</span>
-      <div><h2>${hp[0]}</h2>${help ? `<p>${hp[1]}</p>` : ''}${gov}</div>${stampTxt ? `<span class="pstamp">${stampTxt}</span>` : ''}<span class="ptimer" id="ptimer"></span>`);
+      <div><h2>${hp[0]}</h2>${help || ph === 'lastwords' ? `<p class="${ph === 'lastwords' && s.lw && s.lw.text ? 'lwq' : ''}">${hp[1]}</p>` : ''}${ph === 'lastwords' ? '' : gov}</div>${stampTxt ? `<span class="pstamp">${stampTxt}</span>` : ''}<span class="ptimer" id="ptimer"></span>`);
     set('boards', KM.tracks(s));
     set('meta', `${KM.crisis(s.tracker)}<div class="pile">${KM.card(null)}<span>Kava<br><b>${s.deckCount}</b></span></div><div class="pile" style="opacity:.7">${KM.card(null)}<span>Iznīcinātas<br><b>${s.discardCount}</b></span></div>`);
     // Spēlētāji
@@ -327,12 +338,14 @@ socket.on('state', (s) => {
     set('endBody', `<div class="eyebrow" style="font-size:2.2vh;color:var(--gold)">${w ? "Uzvar" : "Spēle beigta"}</div><h2 class="win ${w || ''}">${w === 'agent' ? 'Aģentūra' : w === 'network' ? 'Tīkls un Kurmis' : 'Operācija pārtraukta'}</h2>
       <p class="ov-sub">${esc(s.reason)}</p>
       <div class="endpanes"><div class="pane on" id="endA"><div class="reveal">${s.seats.map((x, i) => `<div class="rp ${x.role} ${x.alive ? '' : 'dead'}" style="animation-delay:${0.6 + i * 0.15}s"><div class="ri">${ico(KM.ROLE[x.role].icon)}</div><b>${esc(x.name)}</b><small>${KM.ROLE[x.role].name}</small></div>`).join('')}</div>
-      <p class="ov-sub" style="font-size:2vh">Protokoli ${s.P}/5 · Noplūdes ${s.N}/6</p></div>
+      <p class="ov-sub" style="font-size:2vh">Protokoli ${s.P}/${s.need.P} · Noplūdes ${s.N}/${s.need.N}${KM.optsTxt(s.opts).length ? ' · ' + KM.optsTxt(s.opts).join(' · ') : ''}</p></div>
       <div class="pane" id="endB"><div class="dcol"><h3>Patiesā vēsture <small>ko valdības tiešām saņēma</small></h3><div class="truth">${KM.truthHtml(s, nm)}</div></div>
-        <div class="dcol"><h3>Apbalvojumi</h3><div class="awards">${KM.awardsHtml(s, nm)}</div></div></div></div>
-      <div class="dots"><i class="on"></i><i></i></div>`);
+        <div class="dcol"><h3>Apbalvojumi</h3><div class="awards">${KM.awardsHtml(s, nm)}</div></div></div>
+      ${s.missions && s.missions.length ? `<div class="pane" id="endC"><h3 class="mh">Slepenie uzdevumi <small>${s.missions.filter((m) => m.done).length}/${s.missions.length} izpildīti</small></h3><div class="mlist">${KM.missionsHtml(s, nm)}</div></div>` : ''}</div>
+      <div class="dots"><i class="on"></i><i></i>${s.missions && s.missions.length ? '<i></i>' : ''}</div>`);
     clearInterval(window.endCycle); let pane = 0;
-    window.endCycle = setInterval(() => { if (!$('endA')) return; pane = 1 - pane; $('endA').classList.toggle('on', !pane); $('endB').classList.toggle('on', !!pane);
+    window.endCycle = setInterval(() => { if (!$('endA')) return; const panes = ['endA', 'endB', 'endC'].filter((id) => $(id)); pane = (pane + 1) % panes.length;
+      panes.forEach((id, i) => $(id).classList.toggle('on', i === pane));
       document.querySelectorAll('.dots i').forEach((d, i) => d.classList.toggle('on', i === pane)); if (pane) SND.type(); }, 12000);
     setTimeout(() => { VK.play('fanfare'); if (w) VK.confetti(150); }, 600);
   }
