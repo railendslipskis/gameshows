@@ -43,6 +43,12 @@
   .dd-rays { position: absolute; inset: -50%; background: repeating-conic-gradient(color-mix(in srgb, var(--gold), transparent 93%) 0 8deg, transparent 8deg 16deg);
     animation: spinRays 30s linear infinite; z-index: -1; }
   #dd { overflow: hidden; isolation: isolate; }
+  #r2 { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh;
+        background: radial-gradient(circle, rgba(60,20,110,.92), rgba(15,5,35,.96)); animation: r2 3.6s ease forwards; pointer-events: none; }
+  #r2 .big { font-size: 14vh; font-weight: 900; color: var(--gold, #ffd34d); text-shadow: 0 0 40px rgba(255,211,77,.6); animation: r2pop .7s cubic-bezier(.3,1.6,.5,1); }
+  #r2 .sub { font-size: 5vh; font-weight: 700; color: #fff; }
+  @keyframes r2 { 0%, 85% { opacity: 1 } 100% { opacity: 0 } }
+  @keyframes r2pop { from { transform: scale(.2) rotate(-8deg); opacity: 0 } to { transform: none; opacity: 1 } }
   @keyframes spinRays { to { transform: rotate(360deg); } }
 
   .chips { display: flex; flex-wrap: wrap; gap: 1vh; justify-content: center; font-size: 2.6vh; }
@@ -153,6 +159,7 @@ socket.on('fx', (f) => {
   if (f.type === 'correct') setTimeout(() => VK.confetti(70), 150);
   if (f.type === 'wrong') VK.restart(document.querySelector('#q:not(.hidden), #final:not(.hidden)'), 'shake');
   if (f.type === 'timeup') VK.restart($('q'), 'shake');
+  if (f.type === 'round2') round2Splash();
   if (f.type === 'open') VK.restart($('qExtra'), 'pop');
   if (f.type === 'correct' || f.type === 'wrong') {
     const fl = $('flash'); fl.className = ''; void fl.offsetWidth; fl.className = f.type === 'correct' ? 'ok' : 'bad';
@@ -174,10 +181,17 @@ socket.on('media', (action) => {
 
 // ---------- Balss diktors ----------
 let vPrev = null;
+function round2Splash() {
+  VK.play('dd'); setTimeout(() => VK.confetti(90), 200);
+  const el = document.createElement('div'); el.id = 'r2';
+  el.innerHTML = '<div class="big">2. raunds</div><div class="sub">Vērtības dubultā!</div>';
+  document.body.appendChild(el); setTimeout(() => el.remove(), 3600);
+}
 function narrate(s, p) {
   if (!p || !s.voice) return;
   const nm = (id) => s.players.find((x) => x.id === id)?.name || '';
   const ph = s.phase, was = p.phase;
+  if ((s.boardRound || 1) === 2 && (p.boardRound || 1) !== 2) VK.say('Otrais raunds! Visas vērtības tagad ir dubultā.');
   if (ph === 'dd_wager' && was !== 'dd_wager') VK.say(`Divkāršā likme! ${nm(s.dd && s.dd.playerId)}, cik liksi?`);
   if (ph === 'question' && was !== 'question' && s.current && s.current.text) VK.say(`${s.current.category}, par ${s.current.value}. ${s.current.text}`);
   if (s.buzzed && s.buzzed !== p.buzzed) VK.say(nm(s.buzzed) + '!', { interrupt: true });
@@ -203,7 +217,7 @@ socket.on('state', (s) => {
     const cell = $('boardWrap').querySelector(`.cell[data-c="${s.current.c}"][data-q="${s.current.q}"]`);
     if (cell) fromRect = cell.getBoundingClientRect();
   }
-  $('head').textContent = s.title;
+  $('head').textContent = s.title + (s.hasRound2 && !['lobby', 'end'].includes(ph) && !ph.startsWith('final_') ? ` · ${s.boardRound || 1}. raunds` : '');
   $('lobbyTitle').textContent = s.title;
   document.title = s.title;
 

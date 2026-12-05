@@ -55,6 +55,7 @@
         <div><div class="eyebrow">Vadītāja panelis</div><h1>Viktorīna</h1></div>
         <div class="row">
           <button id="startBtn" class="gold">Sākt spēli</button>
+          <button id="round2Btn" class="gold">Sākt 2. raundu</button>
           <button id="finalBtn" class="gold">Sākt finālu</button>
           <button id="endBtn">Apbalvošana</button>
           <button id="backBtn" class="hidden">Atpakaļ uz laukumu</button>
@@ -166,6 +167,7 @@ $('startBtn').onclick = () => emit('host:start');
 $('musicBtn').onclick = () => emit('host:music', { on: !S.musicOn });
 $('musicNext').onclick = () => emit('host:musicNext');
 $('musicVol').oninput = (e) => emit('host:music', { volume: Number(e.target.value) });
+$('round2Btn').onclick = () => confirm('Sākt 2. raundu ar dubultām vērtībām? Atlikušie 1. raunda jautājumi vairs netiks spēlēti.') && emit('host:round2');
 $('finalBtn').onclick = () => confirm('Sākt finālu? Piedalās spēlētāji ar vairāk par 0 punktiem.') && emit('host:finalStart');
 $('endBtn').onclick = () => confirm('Beigt spēli un rādīt uzvarētājus?') && emit('host:end');
 $('backBtn').onclick = () => emit('host:backToBoard');
@@ -247,6 +249,7 @@ socket.on('state', (s) => {
   show('startBtn', ph === 'lobby');
   $('musicBtn').textContent = S.musicOn ? 'Mūzika: ieslēgta' : 'Mūzika: izslēgta';
   if (document.activeElement !== $('musicVol')) $('musicVol').value = S.musicVolume;
+  show('round2Btn', S.hasRound2 && S.boardRound !== 2 && ['board', 'reveal'].includes(ph));
   show('finalBtn', S.hasFinal && ['board', 'reveal'].includes(ph));
   show('endBtn', ph !== 'lobby' && ph !== 'end');
   show('backBtn', inFinal || ph === 'end');

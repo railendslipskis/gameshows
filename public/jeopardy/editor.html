@@ -12,6 +12,9 @@
   section { margin-bottom: 16px; }
   .grid2 { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px; }
   textarea { resize: vertical; min-height: 60px; }
+  .rtabs { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 6px 0 12px; }
+  .rtabs button.on { background: var(--accent, #7c4dff); color: #fff; border-color: transparent; }
+  .rtabs .hint { margin: 0; }
   .cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; align-items: start; }
   .cat-card { background: rgba(0,0,0,.18); border: 1px solid var(--line); border-radius: 16px; padding: 12px; display: flex; flex-direction: column; gap: 10px; transition: border-color .2s; }
   .cat-head { display: flex; gap: 6px; align-items: center; }
@@ -86,6 +89,7 @@
     <section>
       <h2 style="margin-bottom:4px">Kategorijas un jautājumi</h2>
       <p class="hint">★ — divkāršā likme (spēlētājs pats liek likmi, atbild tikai viņš). „Pielikums” — bilde, dziesma vai video, ko rādīt TV ekrānā. Sarkans rāmis — tukšs lauks.</p>
+      <div class="rtabs" id="rtabs"></div>
       <div class="cats" id="cats"></div>
     </section>
 
@@ -237,19 +241,30 @@ function mediaHtml(obj, path, imgOnly) {
   return h;
 }
 
+let R = 1; // kuru raundu rāda redaktors
+const cur = () => (R === 2 && B.round2 ? B.round2 : B.categories);
+const stepV = () => (R === 2 ? 200 : 100);
+function renderTabs() {
+  if (!B.round2) R = 1;
+  $('rtabs').innerHTML = B.round2
+    ? `<button data-act="tab" data-r="1" class="${R === 1 ? 'on' : ''}">1. raunds</button><button data-act="tab" data-r="2" class="${R === 2 ? 'on' : ''}">2. raunds (dubultas vērtības)</button>`
+      + (R === 2 ? '<button class="red" data-act="r2Del">Dzēst 2. raundu</button>' : '')
+    : '<button data-act="r2Add">+ Izveidot 2. raundu</button><span class="hint">Otrais raunds ar jaunām kategorijām un dubultām vērtībām (200–1000). Vadītājs to sāk ar pogu „Sākt 2. raundu”.</span>';
+}
 function renderCats() {
-  $('cats').innerHTML = B.categories.map((c, ci) => `
+  renderTabs();
+  $('cats').innerHTML = cur().map((c, ci) => `
     <div class="cat-card">
       <div class="cat-head">
         <input data-cat="${ci}" value="${esc(c.name)}" placeholder="Kategorijas nosaukums">
         <button class="icon" data-act="catLeft" data-c="${ci}" title="Pārvietot pa kreisi" ${ci === 0 ? 'disabled' : ''}>◀</button>
-        <button class="icon" data-act="catRight" data-c="${ci}" title="Pārvietot pa labi" ${ci === B.categories.length - 1 ? 'disabled' : ''}>▶</button>
+        <button class="icon" data-act="catRight" data-c="${ci}" title="Pārvietot pa labi" ${ci === cur().length - 1 ? 'disabled' : ''}>▶</button>
         <button class="icon" data-act="catDel" data-c="${ci}" title="Dzēst kategoriju">✕</button>
       </div>
       ${c.questions.map((q, qi) => `
         <div class="q ${q.dd ? 'dd' : ''}">
           <div class="q-head">
-            <input class="val" type="number" step="100" data-c="${ci}" data-q="${qi}" data-k="value" value="${q.value}">
+            <input class="val" type="number" step="${stepV()}" data-c="${ci}" data-q="${qi}" data-k="value" value="${q.value}">
             <button class="icon ${q.dd ? 'on' : ''}" data-act="dd" data-c="${ci}" data-q="${qi}" title="Divkāršā likme">★${q.dd ? ' Divkāršā' : ''}</button>
             <span class="sp"></span>
             <button class="icon" data-act="qUp" data-c="${ci}" data-q="${qi}" title="Uz augšu" ${qi === 0 ? 'disabled' : ''}>↑</button>
@@ -275,9 +290,9 @@ document.addEventListener('input', (e) => {
   if (el.dataset.f) B[el.dataset.f] = el.type === 'number' ? Number(el.value) : el.value;
   else if (el.dataset.theme) B.theme[el.dataset.theme] = el.value;
   else if (el.dataset.final) B.final[el.dataset.final] = el.value;
-  else if (el.dataset.cat !== undefined) B.categories[+el.dataset.cat].name = el.value;
+  else if (el.dataset.cat !== undefined) cur()[+el.dataset.cat].name = el.value;
   else if (el.dataset.k) {
-    const q = B.categories[+el.dataset.c].questions[+el.dataset.q];
+    const q = cur()[+el.dataset.c].questions[+el.dataset.q];
     q[el.dataset.k] = el.dataset.k === 'value' ? Number(el.value) || 0 : el.value;
   } else return;
   el.classList.toggle('empty', el.matches('[data-k="q"], [data-k="a"], [data-cat]') && !el.value.trim());
@@ -293,14 +308,14 @@ $('finalOn').onchange = (e) => {
 };
 
 const swap = (arr, i, j) => { [arr[i], arr[j]] = [arr[j], arr[i]]; };
-const getObj = (path) => (path === 'final' ? B.final : (([c, q]) => B.categories[c].questions[q])(path.split('.').map(Number)));
+const getObj = (path) => (path === 'final' ? B.final : (([c, q]) => cur()[c].questions[q])(path.split('.').map(Number)));
 let mediaTarget = null;
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-act]');
   if (!b || !B) return;
   const c = +b.dataset.c, q = +b.dataset.q;
-  const cats = B.categories;
+  const cats = cur();
   // Dzēšana ar animāciju
   if ((b.dataset.act === 'catDel' || b.dataset.act === 'qDel') && !b.dataset.confirmed) {
     const isCat = b.dataset.act === 'catDel';
@@ -317,15 +332,23 @@ document.addEventListener('click', (e) => {
   let added = null;
   switch (b.dataset.act) {
     case 'catAdd':
-      cats.push({ name: 'Jauna kategorija', questions: [100, 200, 300, 400, 500].map((v) => ({ value: v, q: '', a: '' })) });
+      cats.push({ name: 'Jauna kategorija', questions: [1, 2, 3, 4, 5].map((i) => i * stepV()).map((v) => ({ value: v, q: '', a: '' })) });
       added = () => { const el = document.querySelectorAll('.cat-card'); const last = el[el.length - 1]; last.classList.add('new-item'); last.scrollIntoView({ behavior: 'smooth', block: 'center' }); last.querySelector('input').select(); };
       break;
 
+    case 'tab': R = +b.dataset.r; renderCats(); markEmpty(); return;
+    case 'r2Add':
+      B.round2 = B.categories.map((_, i) => ({ name: `Kategorija ${i + 1}`, questions: [200, 400, 600, 800, 1000].map((v) => ({ value: v, q: '', a: '' })) }));
+      if (!B.round2.length) B.round2 = [{ name: 'Kategorija 1', questions: [200, 400, 600, 800, 1000].map((v) => ({ value: v, q: '', a: '' })) }];
+      R = 2; break;
+    case 'r2Del':
+      if (!confirm('Dzēst visu 2. raundu ar jautājumiem?')) return;
+      delete B.round2; R = 1; break;
     case 'catLeft': swap(cats, c, c - 1); break;
     case 'catRight': swap(cats, c, c + 1); break;
     case 'qAdd': {
       const qs = cats[c].questions;
-      qs.push({ value: (qs.at(-1)?.value || 0) + 100, q: '', a: '' });
+      qs.push({ value: (qs.at(-1)?.value || 0) + stepV(), q: '', a: '' });
       added = () => { const qq = document.querySelectorAll('.cat-card')[c].querySelectorAll('.q'); const last = qq[qq.length - 1]; last.classList.add('new-item'); last.querySelector('textarea').focus(); };
       break;
     }

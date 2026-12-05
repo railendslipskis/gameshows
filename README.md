@@ -20,7 +20,8 @@ Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Tā ir aiz paroles, ko
 4. Pogas atveras automātiski 1,5 s pēc jautājuma parādīšanas (laiku var mainīt vai izslēgt redaktorā). Pirmais, kurš nospiež, atbild, un pārējiem poga bloķējas. Sāk skaitīt taimeris.
 5. **✔ Pareizi**: spēlētājs saņem punktus un izvēlas nākamo jautājumu. **✘ Nepareizi**: punkti tiek atņemti, un pogas atveras pārējiem.
 6. **⭐ Divkāršā likme**: spēlētājs, kurš izvēlas, telefonā ievada likmi, un atbild tikai viņš.
-7. **🏁 Fināls**: spēlētāji ar vairāk par 0 punktiem telefonā liek likmi un ieraksta atbildi. Vadītājs pēc tam katru atbildi parāda ekrānā un novērtē.
+7. **2️⃣ 2. raunds** (neobligāts): redaktorā „+ Izveidot 2. raundu” — jaunas kategorijas ar dubultām vērtībām; vadītājs to sāk ar pogu „Sākt 2. raundu”, pirmā izvēle — spēlētājam ar vismazāk punktiem.
+8. **🏁 Fināls**: spēlētāji ar vairāk par 0 punktiem telefonā liek likmi un ieraksta atbildi. Vadītājs pēc tam katru atbildi parāda ekrānā un novērtē.
 8. **🏆 Apbalvošana**: goda pjedestāls ar konfeti.
 
 Fonā TV ekrānā klusām skan mūzika, kas mainās līdz ar spēles brīdi: pievienošanās, laukums, jautājums, fināls un apbalvošana. Mūziku sacer pats dators, tāpēc tā katru reizi ir jauna: katrai dziesmai ir cita tonalitāte, temps, akordi, melodija, instrumenti un ritms, un tā ir veidota kā īsta dziesma ar ievadu, pantu, piedziedājumu un nobeigumu. Pēc ~1,5 min automātiski sākas nākamā dziesma. Vadītāja panelī ir ⏭ Nākamā dziesma, ieslēgšana/izslēgšana un skaļums. Redaktorā katram brīdim var ielikt vienu vai vairākus savus mp3.

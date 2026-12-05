@@ -14,6 +14,10 @@ window.RULES = {
         'Daži lauciņi slēpj <b>divkāršo likmi</b>. Uz to atbild tikai izvēlētājs, bet vispirms viņš izvēlas, cik punktu likt uz spēles.',
         'Drīkst likt līdz savam punktu skaitam (vai līdz lielākajai laukuma vērtībai, ja punktu ir mazāk).',
       ]],
+      ['2. raunds (ja ir)', [
+        'Ja jautājumu komplektā ir otrais raunds, vadītājs to sāk ar pogu — uz laukuma parādās jaunas kategorijas ar <b>dubultām vērtībām</b> (200–1000).',
+        'Pirmo izvēli 2. raundā iegūst spēlētājs ar vismazāk punktiem — iespēja panākt pārējos!',
+      ]],
       ['Fināls', [
         'Finālā piedalās visi ar pozitīvu punktu skaitu. Vispirms redzama tikai kategorija — katrs slepeni telefonā ievada likmi.',
         'Tad parādās jautājums, un katrs ieraksta atbildi telefonā. Pareizi → +likme, nepareizi → −likme.',

@@ -123,6 +123,29 @@ const MOODS = ['lobby', 'board', 'question', 'final', 'end']; // fona mūzikas b
 const str = (v) => (v == null ? '' : String(v).trim());
 const HEX = /^#[0-9a-f]{3,8}$/i;
 
+// Kategoriju saraksts (1. vai 2. raunda laukums)
+function vCats(list) {
+  return list.map((c, ci) => {
+    if (!Array.isArray(c.questions)) throw new Error(`Kategorijai #${ci + 1} trūkst "questions"`);
+    return {
+      name: str(c.name) || `Kategorija ${ci + 1}`,
+      questions: c.questions.map((q) => ({
+        value: Number(q.value) || 0,
+        q: str(q.q),
+        a: str(q.a),
+        dd: !!q.dd,
+        img: str(q.img),
+        audio: str(q.audio),
+        video: str(q.video),
+        imgUrl: mediaUrl(str(q.img)),
+        audioUrl: mediaUrl(str(q.audio)),
+        videoUrl: mediaUrl(str(q.video)),
+        used: false,
+      })),
+    };
+  });
+}
+
 function validateBoard(b) {
   if (!b || !Array.isArray(b.categories)) throw new Error('Trūkst "categories" saraksta');
   const theme = {};
@@ -137,25 +160,8 @@ function validateBoard(b) {
     // katram brīdim — saraksts ar saviem mp3 (vecais formāts ar vienu saiti arī der)
     music: Object.fromEntries(MOODS.map((k) => [k, [].concat(b.music?.[k] || []).map(str).filter(Boolean)]).filter(([, v]) => v.length)),
     finalSeconds: num(b.finalSeconds, 30),
-    categories: b.categories.map((c, ci) => {
-      if (!Array.isArray(c.questions)) throw new Error(`Kategorijai #${ci + 1} trūkst "questions"`);
-      return {
-        name: str(c.name) || `Kategorija ${ci + 1}`,
-        questions: c.questions.map((q) => ({
-          value: Number(q.value) || 0,
-          q: str(q.q),
-          a: str(q.a),
-          dd: !!q.dd,
-          img: str(q.img),
-          audio: str(q.audio),
-          video: str(q.video),
-          imgUrl: mediaUrl(str(q.img)),
-          audioUrl: mediaUrl(str(q.audio)),
-          videoUrl: mediaUrl(str(q.video)),
-          used: false,
-        })),
-      };
-    }),
+    categories: vCats(b.categories),
+    round2: Array.isArray(b.round2) && b.round2.length ? vCats(b.round2) : null,
     final: b.final && str(b.final.q)
       ? { category: str(b.final.category) || 'Fināls', q: str(b.final.q), a: str(b.final.a), img: str(b.final.img), imgUrl: mediaUrl(str(b.final.img)) }
       : null,
@@ -170,7 +176,7 @@ function cleanBoard(b) {
   out.buzzDelay = b.buzzDelay;
   if (Object.keys(b.music).length) out.music = b.music;
   out.finalSeconds = b.finalSeconds;
-  out.categories = b.categories.map((c) => ({
+  const cleanCats = (list) => list.map((c) => ({
     name: c.name,
     questions: c.questions.map((q) => {
       const o = { value: q.value, q: q.q, a: q.a };
@@ -179,6 +185,8 @@ function cleanBoard(b) {
       return o;
     }),
   }));
+  out.categories = cleanCats(b.categories);
+  if (b.round2) out.round2 = cleanCats(b.round2);
   if (b.final) {
     out.final = { category: b.final.category, q: b.final.q, a: b.final.a };
     if (b.final.img) out.final.img = b.final.img;
@@ -269,7 +277,10 @@ function fx(type, extra = {}) {
 }
 
 const currentQuestion = () =>
-  state.current ? state.board.categories[state.current.c]?.questions[state.current.q] || null : null;
+  state.current ? cats()[state.current.c]?.questions[state.current.q] || null : null;
+
+// Pašreizējā raunda laukums (2. raunds — atsevišķs laukums ar lielākām vērtībām)
+const cats = () => (state.boardRound === 2 && state.board.round2 ? state.board.round2 : state.board.categories);
 
 function currentValue() {
   const cq = currentQuestion();
@@ -277,7 +288,7 @@ function currentValue() {
   return state.dd && state.dd.wager != null ? state.dd.wager : cq.value;
 }
 
-const maxBoardValue = () => Math.max(0, ...state.board.categories.flatMap((c) => c.questions.map((q) => q.value)));
+const maxBoardValue = () => Math.max(0, ...cats().flatMap((c) => c.questions.map((q) => q.value)));
 
 function markUsed() {
   const cq = currentQuestion();
@@ -317,7 +328,9 @@ function snapshot(forHost) {
     ...endInfo(),
     hasFinal: !!B.final,
     maxBoardValue: maxBoardValue(),
-    categories: B.categories.map((c) => ({
+    boardRound: state.boardRound || 1,
+    hasRound2: !!B.round2,
+    categories: cats().map((c) => ({
       name: c.name,
       questions: c.questions.map((q) => ({ value: q.value, used: q.used, dd: forHost ? q.dd : undefined })),
     })),
@@ -329,7 +342,7 @@ function snapshot(forHost) {
     current: cq && {
       c: state.current.c,
       q: state.current.q,
-      category: B.categories[state.current.c].name,
+      category: cats()[state.current.c].name,
       value: currentValue(),
       baseValue: cq.value,
       dd: cq.dd,
@@ -475,8 +488,18 @@ io.on('connection', (socket) => {
     if (state.phase === 'lobby') { state.phase = 'board'; state.tourKey = Date.now(); }
   });
 
+  // 2. raunds: jauns laukums ar dubultām vērtībām; sāk spēlētājs ar mazāko punktu skaitu
+  hostOn('host:round2', () => {
+    if (!state.board.round2 || state.boardRound === 2 || !['board', 'reveal'].includes(state.phase)) return;
+    resetRound();
+    state.boardRound = 2; state.phase = 'board';
+    const low = [...state.order].filter((id) => state.players[id].connected).sort((a, b) => state.players[a].score - state.players[b].score)[0];
+    if (low) state.controller = low;
+    fx('round2');
+  });
+
   hostOn('host:select', ({ c, q }) => {
-    const cq = state.board.categories[c]?.questions[q];
+    const cq = cats()[c]?.questions[q];
     if (!cq) return;
     resetRound();
     state.current = { c, q };
@@ -565,7 +588,7 @@ io.on('connection', (socket) => {
   });
 
   hostOn('host:toggleUsed', ({ c, q }) => {
-    const cq = state.board.categories[c]?.questions[q];
+    const cq = cats()[c]?.questions[q];
     if (cq) cq.used = !cq.used;
   });
 
@@ -668,7 +691,8 @@ io.on('connection', (socket) => {
     state.tourKey = null;
     for (const p of Object.values(state.players)) p.score = 0;
     state.stats = {};
-    for (const c of state.board.categories) for (const q of c.questions) q.used = false;
+    for (const c of [...state.board.categories, ...(state.board.round2 || [])]) for (const q of c.questions) q.used = false;
+    state.boardRound = 1;
     resetRound();
     state.final = null;
     state.phase = 'lobby';
@@ -681,10 +705,12 @@ io.on('connection', (socket) => {
       const board = validateBoard(typeof json === 'string' ? JSON.parse(json) : json);
       // saglabā "izmantots" atzīmes tiem jautājumiem, kas nav mainījušies
       const old = state.board;
-      board.categories.forEach((c, ci) => c.questions.forEach((q, qi) => {
-        const o = old.categories[ci]?.questions[qi];
+      const keepUsed = (nw, ol) => (nw || []).forEach((c, ci) => c.questions.forEach((q, qi) => {
+        const o = ol?.[ci]?.questions[qi];
         if (o && o.used && o.q === q.q) q.used = true;
       }));
+      keepUsed(board.categories, old.categories); keepUsed(board.round2, old.round2);
+      if (!board.round2) state.boardRound = 1;
       state.board = board;
       if (['dd_wager', 'question', 'reveal'].includes(state.phase)) { resetRound(); state.phase = 'board'; }
       if (state.phase.startsWith('final_') && !board.final) { resetRound(); state.final = null; state.phase = 'board'; }
