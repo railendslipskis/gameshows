@@ -199,13 +199,34 @@ function renderBoard() {
   if (!animating) for (const t of S.teams) placePiece(t.id, S.pos[t.id] || 0);
   S.teams.forEach((t) => document.getElementById('pc-' + t.id)?.classList.toggle('active', t.id === S.turnTeam));
 }
+// Figūriņu izvietojums lauciņā atkarībā no to skaita: 1 — centrā, 2 — blakus, 3 — trijstūrī, 4+ — režģī
+const SLOTS = {
+  1: [[.5, .55]],
+  2: [[.3, .55], [.7, .55]],
+  3: [[.3, .42], [.7, .42], [.5, .75]],
+  4: [[.3, .42], [.7, .42], [.3, .75], [.7, .75]],
+};
+function slotsFor(n) {
+  if (SLOTS[n]) return SLOTS[n];
+  const cols = 3, rows = Math.ceil(n / cols);
+  return Array.from({ length: n }, (_, i) => [.2 + (i % cols) * .3, .35 + Math.floor(i / cols) * (.5 / Math.max(1, rows - 1 || 1))]);
+}
+function layoutPieces() {
+  const groups = {};
+  for (const t of S.teams) { const p = shownPos[t.id]; if (p === undefined) continue; (groups[p] = groups[p] || []).push(t.id); }
+  for (const [pos, ids] of Object.entries(groups)) {
+    const c = cellXY(Math.min(+pos, S.board.length - 1)), slots = slotsFor(ids.length);
+    ids.forEach((id, k) => {
+      const el = document.getElementById('pc-' + id); if (!el) return;
+      let [ox, oy] = slots[k];
+      if (+pos === 0 || +pos === S.board.length - 1) oy *= 0.72; // starta/finiša uzraksts ir apakšā
+      el.style.left = `calc(${c.x + c.w * ox}% - 1.8vh)`; el.style.top = `calc(${c.y + c.h * oy}% - 1.8vh)`;
+    });
+  }
+}
 function placePiece(id, pos) {
-  const el = document.getElementById('pc-' + id); if (!el) return;
-  const p = cellXY(Math.min(pos, S.board.length - 1));
-  const idx = S.teams.findIndex((t) => t.id === id);
-  const ox = [.25, .65, .25, .65, .45, .45][idx % 6], oy = [.4, .4, .75, .75, .55, .2][idx % 6];
-  el.style.left = `calc(${p.x + p.w * ox}% - 1.8vh)`; el.style.top = `calc(${p.y + p.h * oy}% - 1.8vh)`;
   shownPos[id] = pos;
+  layoutPieces();
 }
 function renderSide() {
   const R = S.round, T = S.teams.find((t) => t.id === R.teamId);
