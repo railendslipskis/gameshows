@@ -111,6 +111,7 @@ Krāsu minēšanas spēle. Katrs spēlē par sevi. Adreses: spēlētāji `/tonis
 
 - **Klasiskais:** uz TV ir palete ar 480 toņiem (kolonnas 1–30, rindas A–P). Skaidrotājs telefonā izvēlas vienu no 4 krāsām un dod 1 vārda mājienu. Pārējie telefonā velk pirkstu pa paleti (rādās lupa) un noliek žetonu. Tad seko 2 vārdu mājiens un otrs žetons.
 - **Punkti:** precīzi +3, blakus +2, divu lauciņu attālumā +1 (par katru žetonu). Skaidrotājs saņem +1 par katru žetonu 3×3 rāmī. Krāsu nosaukumi un cipari mājienos nav atļauti (to var izslēgt).
+- **Ideju palīgs** (var izslēgt): skaidrotājs redz asociācijas, kuru krāsa ir vistuvāk izvēlētajam tonim (~270 vārdi un frāzes), un pie otrā mājiena — padomu, kur citi minēja (par gaišu/tumšu, uz kuru toni aizgāja).
 - **Krāsu atmiņa:** krāsa uz dažām sekundēm piepilda TV ekrānu, un katrs to atjauno telefonā ar krāsu izvēlni. Punkti pēc sakritības procentiem (0–5).
 - **Mikslis:** pēc katrām 2 klasiskajām kārtām seko viena atmiņas kārta.
 - Beigās TV rāda „Vakara paleti” — visas spēles krāsas ar mājieniem.

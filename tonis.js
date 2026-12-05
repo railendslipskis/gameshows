@@ -32,7 +32,7 @@ function checkClue(text, maxWords, ban) {
 
 module.exports = function setupTonis({ ioServer, HOST_PIN }) {
   const room = createRoom(ioServer, '/tonis', { HOST_PIN, teams: [] });
-  const settings = { mode: 'classic', cluesEach: 1, memoryRounds: 6, guessSeconds: 45, showSeconds: 4, pickSeconds: 30, banColors: true };
+  const settings = { mode: 'classic', cluesEach: 1, memoryRounds: 6, guessSeconds: 45, showSeconds: 4, pickSeconds: 30, banColors: true, ideas: true };
   const G = { phase: 'lobby', plan: [], idx: 0, round: null, history: [], winner: null, notice: '' };
   // phase: lobby | pick | guess1 | clue2 | guess2 | reveal | mshow | mpick | mreveal | end
 
@@ -268,6 +268,7 @@ module.exports = function setupTonis({ ioServer, HOST_PIN }) {
       const num = (k, lo, hi) => { if (s[k] !== undefined && Number(s[k]) >= lo) settings[k] = Math.min(hi, Math.round(Number(s[k]))); };
       num('cluesEach', 1, 5); num('memoryRounds', 1, 30); num('guessSeconds', 10, 180); num('showSeconds', 1, 15); num('pickSeconds', 10, 120);
       if (s.banColors !== undefined) settings.banColors = !!s.banColors;
+      if (s.ideas !== undefined) settings.ideas = !!s.ideas;
     });
     hostOn('host:start', () => {
       G.notice = '';
@@ -297,3 +298,4 @@ module.exports = function setupTonis({ ioServer, HOST_PIN }) {
   room.status = () => ({ players: connected().length, phase: G.phase });
   return room;
 };
+module.exports.checkClue = checkClue;

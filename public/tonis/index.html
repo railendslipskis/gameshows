@@ -63,6 +63,18 @@
   .minipal .mp { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,.5); font-style: normal; }
   .minipal .mp.t { width: 14px; height: 14px; background: transparent; box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(0,0,0,.4); border-radius: 4px; }
 
+  /* Ideju palīgs */
+  .opt { position: relative; }
+  .opt small { position: absolute; left: 10px; right: 10px; top: 9px; text-align: left; font: 700 .78rem/1.25 var(--ui); opacity: .95; }
+  .ideas { width: 100%; text-align: left; padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); animation: fadeUp .35s both; }
+  .ideas .ih { display: flex; justify-content: space-between; align-items: center; font: 700 .72rem/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+  .ideas .ih b { color: var(--text); letter-spacing: 0; text-transform: none; font-size: .85rem; }
+  .ideas .more { background: none; border: 0; padding: 4px 6px; color: var(--gold); font-weight: 700; font-size: .85rem; letter-spacing: 0; text-transform: none; }
+  .chips2 { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chips2 button { display: inline-flex; align-items: center; gap: 7px; padding: 8px 12px 8px 8px; border-radius: 999px; font-size: .92rem; font-weight: 700; background: var(--surface-2); }
+  .chips2 button i { width: 18px; height: 18px; border-radius: 50%; flex: none; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  .advice { margin-top: 10px; padding: 10px 12px; border-radius: 12px; background: color-mix(in srgb, var(--gold), transparent 88%); border: 1px solid color-mix(in srgb, var(--gold), transparent 65%); font-size: .9rem; line-height: 1.45; }
+
   /* Minētāja palete (vertikāla: kolonnas A–P, rindas 1–30) */
   .clueline { display: flex; align-items: center; gap: 10px; margin: 10px 0 8px; flex: none; }
   .clueline .cl { flex: 1; min-width: 0; }
@@ -123,13 +135,14 @@
 
   <div id="app" class="screen hidden">
     <div class="top" id="top"><div class="tok" id="tok"></div><div class="nm" id="nm"></div><div class="pts" id="pts">0</div></div>
-    <div id="view" style="flex:1;min-height:0;display:flex;flex-direction:column"></div>
+    <div id="view" style="flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;-webkit-overflow-scrolling:touch"></div>
   </div>
   <div class="loupe" id="loupe"></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/common.js"></script>
 <script src="/tonis/palette.js"></script>
+<script src="/tonis/ideas.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = VK.esc;
@@ -206,6 +219,48 @@ function lobby(mine) {
   });
 }
 
+// ---------- Ideju palīgs ----------
+const IDL = Ideas.IDEAS.map(([w, h]) => ({ w, h, lab: Pal.hexLab(h), one: !w.includes(' ') }));
+function ideasFor(cell, { one = false, two = false, exclude = [], n = 6, offset = 0 } = {}) {
+  if (S && S.settings.ideas === false) return [];
+  const lab = Pal.cells[cell].lab, ex = exclude.map((x) => x.toLowerCase());
+  const list = IDL.filter((x) => (!one || x.one) && !ex.includes(x.w.toLowerCase()))
+    .map((x) => ({ ...x, d: Pal.labDist(lab, x.lab) - (two && !x.one ? 0.012 : 0) })).sort((a, b) => a.d - b.d).slice(0, 24);
+  const k = offset % Math.max(1, Math.ceil(list.length / n));
+  return list.slice(k * n, k * n + n);
+}
+function ideasBox(cell, opts, title) {
+  const list = ideasFor(cell, opts);
+  if (!list.length) return '';
+  return `<div class="ih"><span>💡 Idejas · <b>${esc(title)}</b></span><button type="button" class="more" id="more">Citas ↻</button></div>
+    <div class="chips2">${list.map((x) => `<button type="button" data-w="${esc(x.w)}"><i style="background:${x.h}"></i>${esc(x.w)}</button>`).join('')}</div>`;
+}
+function wireIdeas(box, render) {
+  box.onclick = (e) => {
+    if (e.target.closest('#more')) { ui.ideaOff = (ui.ideaOff || 0) + 1; render(); vib(8); return; }
+    const b = e.target.closest('[data-w]'); if (!b) return;
+    $('clue').value = b.dataset.w; vib(10); $('cerr').textContent = '';
+  };
+}
+// Padoms otrajam mājienam: kur citi nolika žetonus attiecībā pret mērķi
+function adviceFor(t, pins) {
+  if (!pins.length) return '';
+  const tr = Math.floor(t / COLS), tcol = t % COLS;
+  const close = pins.filter((p) => Pal.dist(p.cell, t) <= 1).length;
+  if (close === pins.length) return '🎯 Visi jau ir rāmī! Otrais mājiens var palīdzēt trāpīt precīzi.';
+  const dr = pins.reduce((s, p) => s + Math.floor(p.cell / COLS), 0) / pins.length - tr;
+  const dc = pins.reduce((s, p) => s + (p.cell % COLS), 0) / pins.length - tcol;
+  const out = [];
+  if (dr >= 1.5) out.push('minēja <b>par tumšu</b> — norādi uz kaut ko gaišāku');
+  else if (dr <= -1.5) out.push('minēja <b>par gaišu</b> — norādi uz kaut ko tumšāku, piesātinātāku');
+  if (Math.abs(dc) >= 2) {
+    const toward = Pal.cellName(6 * COLS + Math.round(tcol + dc)).replace(/^(Gaiši|Tumši|Dziļi|Bāli)\s/i, '').toLowerCase();
+    out.push(`aizgāja uz <b>„${esc(toward)}”</b> pusi`);
+  }
+  if (!out.length) return `Vairums ir tuvu, bet ne rāmī (${close}/${pins.length} rāmī). Precizē!`;
+  return 'Vairums ' + out.join(' un ') + (close ? ` (${close}/${pins.length} jau rāmī)` : '') + '.';
+}
+
 // ---------- Skaidrotājs ----------
 function giver(ph, R) {
   if (ph === 'pick') {
@@ -214,11 +269,14 @@ function giver(ph, R) {
       <div class="center" style="justify-content:flex-start;gap:12px;padding-top:8px">
         <div class="big">Tava kārta!</div>
         <p class="hint">Izvēlies krāsu un dod <b>vienu vārdu</b> mājienam. Krāsu nosaukumi un cipari nav atļauti.</p>
-        <div class="opts" id="opts">${opts.map((i) => `<button class="opt" data-i="${i}" style="background:${Pal.cells[i].hex}"><span>${Pal.label(i)}</span></button>`).join('')}</div>
+        <div class="opts" id="opts">${opts.map((i) => `<button class="opt" data-i="${i}" style="background:${Pal.cells[i].hex};color:${lum(Pal.cells[i].hex) > 160 ? '#1a1430' : '#fff'};text-shadow:none"><small>${ideasFor(i, { one: true, n: 2 }).map((x) => esc(x.w)).join(' · ')}</small><span>${Pal.label(i)}</span></button>`).join('')}</div>
+        <div class="ideas hidden" id="ideas"></div>
         ${P.rerolls < 2 ? `<button class="linkbtn" id="reroll" type="button">Citas krāsas (${2 - P.rerolls})</button>` : ''}
         <form class="cluebox" id="cf"><input id="clue" maxlength="30" placeholder="Mājiens — 1 vārds" autocomplete="off" autocapitalize="sentences"><button class="gold btn-main">Dot mājienu</button><div class="err" id="cerr"></div></form>
       </div>`, () => {
-      $('opts').onclick = (e) => { const b = e.target.closest('.opt'); if (!b) return; vib(12); ui.sel = +b.dataset.i; document.querySelectorAll('.opt').forEach((o) => o.classList.toggle('sel', o === b)); $('opts').classList.add('picked'); };
+      const drawIdeas = () => { if (ui.sel == null || S.settings.ideas === false) return; $('ideas').classList.remove('hidden'); $('ideas').innerHTML = ideasBox(ui.sel, { one: true, n: 6, offset: ui.ideaOff || 0 }, Pal.cellName(ui.sel)); };
+      wireIdeas($('ideas'), drawIdeas);
+      $('opts').onclick = (e) => { const b = e.target.closest('.opt'); if (!b) return; vib(12); ui.sel = +b.dataset.i; ui.ideaOff = 0; document.querySelectorAll('.opt').forEach((o) => o.classList.toggle('sel', o === b)); $('opts').classList.add('picked'); drawIdeas(); };
       if ($('reroll')) $('reroll').onclick = () => socket.emit('tonis:reroll', null, () => {});
       $('cf').onsubmit = (e) => {
         e.preventDefault();
@@ -241,10 +299,17 @@ function giver(ph, R) {
   };
   if (ph === 'clue2') {
     setView('g-clue2', `<div class="center" style="justify-content:flex-start;gap:12px;padding-top:6px">
-        <div class="tswatch" style="background:${tc.hex}"><b>Tava krāsa</b><span>${Pal.label(t)}</span></div>
+        <div class="tswatch" style="background:${tc.hex}"><b>${esc(Pal.cellName(t))}</b><span>${Pal.label(t)}</span></div>
         <p class="hint" style="margin:0">Paskaties, kur viņi nolika žetonus, un dod <b>otro mājienu — līdz 2 vārdiem</b>.</p>
         ${mini()}
+        <div class="ideas" id="ideas"></div>
         <form class="cluebox" id="cf"><input id="clue" maxlength="40" placeholder="Mājiens — 2 vārdi" autocomplete="off" autocapitalize="sentences"><button class="gold btn-main">Dot otro mājienu</button><div class="err" id="cerr"></div></form></div>`, () => {
+      const drawIdeas = () => {
+        const adv = adviceFor(t, live.filter((l) => l.round === 1));
+        if (S.settings.ideas === false) { $('ideas').style.display = 'none'; return; }
+        $('ideas').innerHTML = ideasBox(t, { two: true, n: 6, offset: ui.ideaOff || 0, exclude: R.clues }, 'divi vārdi') + (adv ? `<div class="advice">${adv}</div>` : '');
+      };
+      wireIdeas($('ideas'), drawIdeas); drawIdeas();
       $('cf').onsubmit = (e) => { e.preventDefault(); socket.emit('tonis:clue2', { text: $('clue').value }, (r) => { if (r.error) { $('cerr').textContent = r.error; vib([40, 40, 40]); } else vib(30); }); };
     });
     drawLive(); return;
