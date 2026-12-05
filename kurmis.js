@@ -232,8 +232,8 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
     const role = G.roles[pid];
     if (!role) return { inGame: false };
     const out = { inGame: true, role, team: team(pid), alive: !!G.alive[pid], ready: !!G.ready[pid] };
-    // Kurš ko zina: Tīkls zina visus savējos un Kurmi; Kurmis zina savējos tikai 5–6 spēlētāju spēlē
-    if (role === 'network' || (role === 'mole' && G.seats.length <= 6)) {
+    // Kurš ko zina: Tīkls (arī Dubultaģents) zina visus savējos un Kurmi; Kurmis zina savējos tikai 5–6 spēlētāju spēlē
+    if (role === 'network' || role === 'double' || (role === 'mole' && G.seats.length <= 6)) {
       out.allies = G.seats.filter((id) => id !== pid && G.roles[id] !== 'agent').map((id) => ({ id, name: name(id), role: G.roles[id] }));
     }
     if (G.phase === 'legislate1' && pid === G.director) out.hand = G.hand;
