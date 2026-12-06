@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#070a1c">
+<title>Pilsētas noslēpums — noteikumi</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/pilseta/pilseta.css">
+<style>
+  body { padding: 0 16px 60px; background: radial-gradient(120% 50% at 70% 0%, #1b2160, #0b0e2c 45%, #05061a); color: var(--ink); min-height: 100vh; }
+  .wrap { max-width: 800px; margin: 0 auto; position: relative; z-index: 2; }
+  .hero { text-align: center; padding: 50px 0 10px; position: relative; }
+  .hero .hmoon { position: absolute; right: 2%; top: 6px; width: 52px; height: 52px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #fff, #e6e2ff 45%, #b9b3e6 75%); box-shadow: 0 0 40px rgba(220,215,255,.5); }
+  .hero h1 { margin: 0; font: 900 clamp(2.4rem, 10vw, 4.6rem)/1 var(--deco); color: var(--moon); text-shadow: 0 0 30px rgba(190,180,255,.45); }
+  .hero p { margin: 16px auto 0; max-width: 580px; font: italic 600 1.3rem/1.45 var(--prose); color: rgba(233,230,255,.85); }
+  .skyband { height: 110px; position: relative; margin: 10px -16px 0; overflow: hidden; }
+  .skyband .skyline { height: 110px; color: #03040f; }
+  .skyband .win { opacity: .8 !important; }
+  .sec { border: 1px solid rgba(233,230,255,.16); border-radius: 16px; padding: 22px 22px 24px; margin: 22px 0; background: linear-gradient(170deg, rgba(40,44,100,.45), rgba(12,14,40,.8)); }
+  .sec h2 { margin: 0 0 14px; font: 700 1.35rem/1.1 var(--cap); letter-spacing: .14em; text-transform: uppercase; color: var(--amber); }
+  .sec p, .sec li { font: 500 1.15rem/1.55 var(--prose); color: rgba(233,230,255,.92); }
+  .sec ul, .sec ol { padding-left: 1.2em; margin: 8px 0; }
+  .sec b { color: #fff; }
+  .grp { margin: 18px 0 8px; font: 700 .85rem var(--cap); letter-spacing: .3em; text-transform: uppercase; }
+  .roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 10px; }
+  .role { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; padding: 10px; border-radius: 12px; background: rgba(255,255,255,.04); font-size: 12px; }
+  .role h3 { margin: 0 0 2px; font: 700 1.05rem var(--cap); letter-spacing: .04em; }
+  .role p { margin: 0; font: 500 1.05rem/1.35 var(--prose); }
+  .tip { border-left: 3px solid var(--amber); padding: 10px 14px; background: rgba(255,181,71,.07); border-radius: 0 12px 12px 0; margin: 12px 0; font: 500 1.1rem/1.5 var(--prose); }
+  .flow { display: grid; gap: 12px; counter-reset: s; }
+  .flow > div { display: grid; grid-template-columns: 42px 1fr; gap: 12px; align-items: start; }
+  .flow > div::before { counter-increment: s; content: counter(s); width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 900 1rem var(--deco); color: var(--moon); background: #171a40; box-shadow: 0 0 0 2px #c9b98a; }
+  .flow p { margin: 4px 0 0; }
+  table { width: 100%; border-collapse: collapse; font: 500 1rem var(--ui); }
+  th, td { padding: 7px 6px; text-align: center; border-bottom: 1px solid rgba(233,230,255,.1); }
+  th:first-child, td:first-child { text-align: left; }
+  .tbl { overflow-x: auto; }
+  .back { display: inline-block; margin-top: 20px; color: var(--amber); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><div class="hmoon"></div><h1>Pilsētas<br>noslēpums</h1>
+    <p>Starp jums slēpjas Vilkacis un viņa palīgi. Labajiem ir informācija — bet dažkārt tā ir saindēta vai sapņota. Ļaunajiem ir meli. Kurš kuru pārliecinās?</p></div>
+  <div class="skyband" id="sky"></div>
+
+  <div class="sec"><h2>Mērķis</h2>
+    <ul>
+      <li><b>Labie</b> (Pilsētnieki un Savādnieki) uzvar, ja <b>Vilkacis mirst</b>.</li>
+      <li><b>Ļaunie</b> (Vilkacis un Ļaundari) uzvar, ja dzīvi paliek <b>tikai divi</b> spēlētāji.</li>
+    </ul>
+    <div class="tip">Mirušie neizkrīt! Viņi turpina runāt, apspriest un līdz spēles beigām var vienreiz nobalsot PAR. Spēle beidzas visiem kopā.</div>
+  </div>
+
+  <div class="sec"><h2>Kā notiek spēle</h2>
+    <div class="flow">
+      <div><p><b>Nakts.</b> Visi skatās telefonā un kaut ko izvēlas — arī tie, kam nav darba (lai neviens nenojaustu, kam ir spēja). Ragana saindē, Ārsts sargā, Vilkacis nogalina. Pirmajā naktī neviens nemirst — ļaunie tikai iepazīstas.</p></div>
+      <div><p><b>Rīts.</b> TV paziņo, kurš naktī miris. Telefonā katrs redz, ko uzzinājis.</p></div>
+      <div><p><b>Diena.</b> Runājiet! Sakiet patiesību vai melojiet par savu lomu. Katrs dzīvais var <b>vienreiz dienā nominēt</b> kādu nāvessodam, un katru spēlētāju var nominēt vienreiz dienā.</p></div>
+      <div><p><b>Balsojums.</b> Pēc nominācijas visi telefonā balso PAR vai PRET. TV rādītājs iet pa apli un atklāj balsis. Ja PAR ir vismaz puse dzīvo — nominētais nonāk <b>uz ešafota</b>. Ja kāds vēlāk saņem vairāk balsu, viņš ieņem vietu; ja vienādi — ešafots iztukšojas.</p></div>
+      <div><p><b>Vakars.</b> Kad stāstnieks beidz dienu, tas, kurš ir uz ešafota, tiek sodīts. Viņa loma <b>netiek</b> atklāta. Tad atkal nakts.</p></div>
+    </div>
+  </div>
+
+  <div class="sec"><h2>Lomas</h2>
+    <div id="roles"></div>
+  </div>
+
+  <div class="sec"><h2>Inde un sapņi</h2>
+    <ul>
+      <li><b>Saindēts</b> spēlētājs (Raganas izvēle) līdz nākamajai naktij zaudē spēju: Ārsts nesargā, Mednieks netrāpa, Tiesneses lūgums nedarbojas, informācija var būt nepatiesa. Viņš pats to nezina!</li>
+      <li><b>Sapņotājs</b> domā, ka ir pilsētnieks, un telefonā redz šo lomu. Viņa ziņas var būt melīgas. Tikai spēles beigās viņš uzzina patiesību.</li>
+      <li><b>Spiegs</b> un <b>Dīvainis</b> var “izskatīties” citādi, nekā ir: Spiegs parasti šķiet labs, Dīvainis dažreiz — ļauns.</li>
+    </ul>
+    <div class="tip">Tāpēc neviena informācija nav simtprocentīga. Salīdziniet ziņas, meklējiet pretrunas un pievērsiet uzmanību tam, kurš ko apgalvo.</div>
+  </div>
+
+  <div class="sec"><h2>Lomu skaits</h2>
+    <div class="tbl"><table id="dist"></table></div>
+    <p class="hint" style="font: 500 1rem var(--prose); opacity:.7">Skaits redzams arī uz TV. Vilkacis zina 3 labās lomas, kuru spēlē nav, — tās viņš var droši “spēlēt”.</p>
+  </div>
+
+  <div class="sec"><h2>Padomi</h2>
+    <ul>
+      <li>Sēdiet aplī tādā secībā kā uz TV — Kaimiņiene skaita tieši kaimiņus.</li>
+      <li>Labajiem: dalieties ar informāciju, bet ne pārāk ātri — Vilkacis klausās, kuru nogalināt.</li>
+      <li>Ļaunajiem: izvēlieties ticamu lomu (Vilkacim ir blefi) un sakiet tās “ziņas” konsekventi.</li>
+      <li>Mirušo balss ir vērtīga — izlietojiet to izšķirošajā brīdī.</li>
+    </ul>
+  </div>
+  <a class="back" href="/">← Visas spēles</a>
+</div>
+<script src="/pilseta/art.js"></script>
+<script>
+  document.getElementById('sky').innerHTML = PN.skyline({ h: 220 });
+  document.getElementById('roles').innerHTML = ['town', 'out', 'minion', 'demon'].map((t) => `<div class="grp" style="color:${PN.TYPE[t].c}">${PN.TYPE[t].many} · ${PN.TYPE[t].team === 'good' ? 'labie' : 'ļaunie'}</div><div class="roles">` +
+    Object.keys(PN.ROLE).filter((r) => PN.ROLE[r].type === t).map((r) => `<div class="role">${PN.medal(r)}<div><h3 style="color:${PN.color(r)}">${PN.esc(PN.ROLE[r].name)}</h3><p>${PN.esc(PN.ROLE[r].text)}</p></div></div>`).join('') + '</div>').join('');
+  const D = { 5: [3, 0, 1, 1], 6: [3, 1, 1, 1], 7: [5, 0, 1, 1], 8: [5, 1, 1, 1], 9: [5, 2, 1, 1], 10: [7, 0, 2, 1], 11: [7, 1, 2, 1], 12: [7, 2, 2, 1], 13: [9, 0, 3, 1], 14: [9, 1, 3, 1], 15: [9, 2, 3, 1] };
+  const ks = Object.keys(D);
+  document.getElementById('dist').innerHTML = `<tr><th>Spēlētāji</th>${ks.map((k) => `<th>${k}</th>`).join('')}</tr>` + ['town', 'out', 'minion', 'demon'].map((t, i) => `<tr><td style="color:${PN.TYPE[t].c}">${PN.TYPE[t].many}</td>${ks.map((k) => `<td>${D[k][i]}</td>`).join('')}</tr>`).join('');
+</script>
+</body>
+</html>

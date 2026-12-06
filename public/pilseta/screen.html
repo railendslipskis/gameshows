@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilsētas noslēpums — ekrāns</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/party.css">
+<link rel="stylesheet" href="/pilseta/pilseta.css">
+<style>
+  body.tv { overflow: hidden; background: var(--night); }
+  .tv header { position: relative; z-index: 5; }
+  .tv header h1 { font: 900 3.4vh/1 var(--deco); letter-spacing: .08em; color: var(--moon); text-shadow: 0 0 2vh rgba(200,190,255,.4); }
+  .tv header .tag { border-color: rgba(233,230,255,.3); color: var(--moon); font-family: var(--cap); letter-spacing: .15em; }
+  main { position: relative; z-index: 2; }
+
+  /* ---------- Lobby ---------- */
+  .lobby2 .l-eyebrow { font: 700 2.2vh/1 var(--cap); letter-spacing: .5em; color: var(--amber); }
+  .lobby2 .l-title { font: 900 11vh/.95 var(--deco); color: var(--moon); text-shadow: 0 0 4vh rgba(190,180,255,.45), 0 .6vh 0 rgba(0,0,0,.6); }
+  .lobby2 .l-sub { font: italic 600 3.2vh/1.3 var(--prose); color: rgba(233,230,255,.85); max-width: 52vw; }
+  .lobby2 .l-qr { background: #efeaff; box-shadow: 0 0 0 .6vh #3b3570, 0 0 6vh rgba(180,170,255,.35); border-radius: 1vh; }
+  .names span { border-color: rgba(233,230,255,.25) !important; font-family: var(--cap) !important; letter-spacing: .05em; }
+  .names span.off { opacity: .4; }
+  .need { font: 700 2.2vh var(--cap); color: var(--amber); letter-spacing: .08em; }
+  .script { display: flex; gap: 2.2vh; flex-wrap: wrap; font-size: 1.05vh; margin: 1vh 0; }
+  .script .grp { display: flex; flex-direction: column; gap: .8vh; }
+  .script .grp b { font: 700 1.5vh var(--cap); letter-spacing: .2em; text-transform: uppercase; }
+  .script .row { display: flex; gap: .9vh; }
+
+  /* ---------- Laukums ---------- */
+  #square { position: absolute; inset: 8vh 0 0; }
+  .ring { position: absolute; left: 50%; top: 46%; width: 70vw; height: 66vh; transform: translate(-50%, -50%); border-radius: 50%;
+    border: .2vh solid rgba(233,230,255,.12); box-shadow: inset 0 0 10vh rgba(0,0,0,.35); background: radial-gradient(closest-side, rgba(10,12,35,.55), rgba(10,12,35,.15) 70%, transparent); }
+  .ring::after { content: ''; position: absolute; inset: 3vh; border-radius: 50%; border: .15vh dashed rgba(233,230,255,.12); }
+  .tok { position: absolute; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: .6vh; transition: left .8s, top .8s, filter 1s, opacity 1s; z-index: 3; }
+  .tok .disc { position: relative; width: 9.5vh; height: 9.5vh; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #3a3f7a, #171a40 60%, #0b0d24); box-shadow: 0 0 0 .35vh #c9b98a, 0 0 0 .7vh rgba(10,12,30,.9), 0 1vh 2.5vh rgba(0,0,0,.6); transition: box-shadow .4s, transform .4s; }
+  .tok .ini { font: 900 4.4vh/1 var(--deco); color: var(--moon); }
+  .tok .nm { font: 700 2vh/1 var(--cap); letter-spacing: .06em; color: #fff; background: rgba(8,10,28,.78); padding: .55vh 1.2vh; border-radius: 99px; white-space: nowrap; border: .1vh solid rgba(233,230,255,.2); }
+  .tok .bdg { position: absolute; top: -1vh; right: -1.4vh; display: flex; gap: .3vh; font-size: 2.2vh; }
+  .tok .bdg span { width: 3.3vh; height: 3.3vh; border-radius: 50%; display: grid; place-items: center; background: #0b0d24; box-shadow: 0 0 0 .2vh rgba(233,230,255,.4); }
+  .tok.off .nm { opacity: .5; }
+  .tok.dead .disc { filter: grayscale(1) brightness(.55); box-shadow: 0 0 0 .35vh #555, 0 1vh 2.5vh rgba(0,0,0,.6); }
+  .tok.dead .disc::after { content: '👻'; position: absolute; font-size: 4.6vh; opacity: .85; animation: haunt 4s ease-in-out infinite; }
+  .tok.dead .ini { opacity: .25; }
+  .tok.dead .nm { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4); color: rgba(255,255,255,.6); }
+  @keyframes haunt { 50% { transform: translateY(-.8vh); } }
+  .tok.sleep .disc::before { content: 'z'; position: absolute; right: .4vh; top: -.4vh; font: 700 2.2vh var(--cap); color: rgba(233,230,255,.6); animation: zz 2s infinite; }
+  @keyframes zz { from { transform: translate(0, 0); opacity: 0; } 40% { opacity: 1; } to { transform: translate(1vh, -2.5vh); opacity: 0; } }
+  .tok.woke .disc { box-shadow: 0 0 0 .35vh #c9b98a, 0 0 0 .7vh rgba(10,12,30,.9), 0 0 3vh rgba(255,199,102,.35); }
+  .tok.block .disc { box-shadow: 0 0 0 .45vh var(--blood-hi), 0 0 0 .9vh rgba(80,0,10,.8), 0 0 5vh rgba(255,60,80,.6); animation: thr 1.4s ease-in-out infinite; }
+  @keyframes thr { 50% { transform: scale(1.06); } }
+  .tok.target .disc { box-shadow: 0 0 0 .45vh var(--amber), 0 0 0 .9vh rgba(60,30,0,.8), 0 0 5vh rgba(255,181,71,.7); transform: scale(1.12); }
+  .tok.yes .disc { box-shadow: 0 0 0 .45vh #ffe08a, 0 0 4vh rgba(255,224,138,.9); }
+  .tok.yes .disc::before { content: '✋'; position: absolute; top: -3.4vh; font-size: 3.6vh; animation: pop .35s cubic-bezier(.2,1.8,.4,1) both; }
+  .tok.passed .disc { opacity: .55; }
+  @keyframes pop { from { transform: scale(0); } }
+
+  .center { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 40vw; display: flex; flex-direction: column; align-items: center; gap: 1.3vh; text-align: center; z-index: 2; }
+  .phase { font: 900 6vh/1 var(--deco); color: var(--moon); text-shadow: 0 0 3vh rgba(190,180,255,.5); }
+  .sub { font: italic 600 2.8vh/1.3 var(--prose); color: rgba(233,230,255,.88); max-width: 36vw; }
+  .sub b { font-style: normal; font-family: var(--cap); color: #fff; letter-spacing: .04em; }
+  .chip { display: inline-flex; gap: 1vh; align-items: center; padding: .9vh 2vh; border-radius: 99px; background: rgba(8,10,28,.75); border: .15vh solid rgba(233,230,255,.25); font: 700 2vh var(--cap); letter-spacing: .08em; }
+  .chip.red { border-color: var(--blood-hi); color: #ffd3d9; box-shadow: 0 0 3vh rgba(255,60,80,.35); }
+  .bar { width: 26vw; height: 1vh; border-radius: 99px; background: rgba(233,230,255,.15); overflow: hidden; }
+  .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), #ffe08a); border-radius: 99px; transition: width .6s; }
+  .tring { width: 9vh; height: 9vh; position: relative; }
+  .tring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .tring circle { fill: none; stroke-width: 2.6; } .tring .bg { stroke: rgba(233,230,255,.15); } .tring .fg { stroke: var(--amber); stroke-dasharray: 97.4; stroke-linecap: round; }
+  .tring b { position: absolute; inset: 0; display: grid; place-items: center; font: 700 3.2vh var(--cap); }
+  .tring.low .fg { stroke: var(--blood-hi); }
+  .vs { display: flex; align-items: center; gap: 2vh; font: 700 2.4vh var(--cap); }
+  .vs .a { width: 7vh; height: 7vh; border-radius: 50%; display: grid; place-items: center; font: 900 3.2vh var(--deco); background: #171a40; box-shadow: 0 0 0 .3vh #c9b98a; }
+  .vs .a.t { box-shadow: 0 0 0 .35vh var(--blood-hi), 0 0 3vh rgba(255,60,80,.6); }
+  .count { font: 900 9vh/1 var(--deco); color: #ffe08a; text-shadow: 0 0 3vh rgba(255,224,138,.6); }
+  .count small { font: 700 3vh var(--cap); color: rgba(233,230,255,.7); }
+  .hand { position: absolute; height: .5vh; left: 50%; top: 46%; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(255,224,138,.1), #ffe08a); border-radius: 99px; box-shadow: 0 0 2vh rgba(255,224,138,.8); z-index: 1; transition: transform .3s ease-out, width .3s; opacity: 0; }
+  .hand.on { opacity: 1; }
+  .hand::after { content: ''; position: absolute; right: -1vh; top: 50%; width: 2vh; height: 2vh; border-radius: 50%; background: #ffe08a; transform: translateY(-50%); box-shadow: 0 0 2vh #ffe08a; }
+  .logbox { position: absolute; left: 1.6vw; bottom: 2vh; width: 26vw; padding: 1vh 1.4vh; border-radius: 1.2vh; background: rgba(8,10,28,.6); font: 500 1.75vh/1.5 var(--ui); color: rgba(233,230,255,.82); z-index: 3; text-shadow: 0 .2vh .5vh #000; }
+  .logbox div:not(:last-child) { opacity: .55; }
+  .counts { position: absolute; right: 1.6vw; bottom: 2vh; display: flex; gap: 1.4vh; z-index: 3; }
+  .counts span { display: flex; flex-direction: column; align-items: center; gap: .4vh; padding: 1vh 1.2vh; font-size: 1.15vh !important; border-radius: 1.2vh; background: rgba(8,10,28,.7); border: .1vh solid rgba(233,230,255,.15); font: 700 1.4vh var(--cap); letter-spacing: .1em; }
+  .counts b { font: 900 3vh/1 var(--deco); }
+
+  /* ---------- Pārklājumi ---------- */
+  .ov { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: radial-gradient(circle, rgba(7,8,26,.72), rgba(3,3,12,.94)); backdrop-filter: blur(5px); animation: fadeUp .4s both; }
+  .ov.gone { display: none; }
+  .ov-in { display: flex; flex-direction: column; align-items: center; gap: 2.4vh; text-align: center; }
+  .ov h2 { margin: 0; font: 900 8vh/1 var(--deco); color: var(--moon); text-shadow: 0 0 4vh rgba(190,180,255,.5); }
+  .ov h2.red { color: var(--blood-hi); text-shadow: 0 0 5vh rgba(255,60,80,.7); }
+  .ov h2.gold { color: #ffe08a; text-shadow: 0 0 5vh rgba(255,224,138,.6); }
+  .ov p { margin: 0; font: italic 600 3.4vh/1.35 var(--prose); color: rgba(233,230,255,.9); max-width: 64vw; }
+  .ov .eyebrow { font: 700 2.2vh var(--cap); letter-spacing: .5em; color: var(--amber); }
+  .graves { display: flex; gap: 6vh; justify-content: center; margin-top: 2vh; }
+  .grave { width: 22vh; height: 28vh; position: relative; animation: rise 1.6s cubic-bezier(.2,1,.3,1) both; }
+  .grave svg { width: 100%; height: 100%; }
+  .grave b { position: absolute; left: 0; right: 0; top: 42%; font: 900 3vh/1.1 var(--cap); color: #1b1d2c; letter-spacing: .04em; padding: 0 1.4vh; overflow-wrap: anywhere; }
+  .grave small { position: absolute; left: 0; right: 0; top: 30%; font: 700 1.6vh var(--cap); color: #3b3d50; letter-spacing: .3em; }
+  @keyframes rise { from { transform: translateY(18vh); opacity: 0; } }
+  .bigicon { font-size: 16vh; line-height: 1; filter: drop-shadow(0 0 4vh rgba(255,255,255,.3)); animation: pop .6s cubic-bezier(.2,1.6,.4,1) both; }
+  .arrow { font-size: 10vh; animation: fly 1.2s cubic-bezier(.5,0,.2,1) both; }
+  @keyframes fly { from { transform: translateX(-60vw) rotate(45deg); } to { transform: translateX(0) rotate(45deg); } }
+  .shake { animation: shake .5s; } @keyframes shake { 20%, 60% { transform: translateX(-1.5vh); } 40%, 80% { transform: translateX(1.5vh); } }
+
+  /* ---------- Beigas ---------- */
+  #endView:not(.hidden) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 2vh 4vw 6vh; overflow: hidden; min-height: 86vh; }
+  #endView .bigicon { font-size: 12vh; }
+  #endView h2 { margin: 0; font: 900 9vh/1 var(--deco); text-align: center; }
+  #endView .why { font: italic 600 3vh var(--prose); color: rgba(233,230,255,.9); }
+  .reveal { display: flex; flex-wrap: wrap; gap: 1.6vh 2.2vh; justify-content: center; max-width: 92vw; font-size: 1.25vh; }
+  .rv { display: flex; flex-direction: column; align-items: center; gap: .6vh; width: 13vh; animation: fadeUp .6s both; }
+  .rv b { font: 700 1.8vh var(--cap); text-align: center; }
+  .rv small { font: 600 1.5vh var(--ui); color: rgba(233,230,255,.7); text-align: center; line-height: 1.2; }
+  .rv.evil .medal { box-shadow: 0 0 0 .14em #6e0f1d, 0 0 0 .3em rgba(255,59,85,.5), 0 0 2em rgba(255,59,85,.6); }
+  .rv.dead { opacity: .6; }
+  .rv.win b { color: #ffe08a; }
+</style>
+</head>
+<body class="tv ph-lobby lit">
+  <div class="sky" id="sky">
+    <div class="layer l-night"></div><div class="layer l-dusk"></div><div class="layer l-dawn"></div><div class="layer l-day"></div><div class="layer l-blood"></div>
+    <div class="stars" id="stars"></div>
+    <div class="orb moon"></div><div class="orb sun"></div>
+    <div id="skyline"></div>
+    <div class="fog"></div><div class="fog f2"></div>
+  </div>
+  <header><h1>Pilsētas noslēpums</h1><span class="tag" id="tag"></span></header>
+  <main>
+    <div id="lobbyView" class="view lobby2">
+      <div class="l-main">
+        <div class="l-eyebrow">Vecpilsēta · nakts</div>
+        <h2 class="l-title">Pilsētas<br>noslēpums</h2>
+        <div class="l-sub">Starp jums slēpjas Vilkacis. Naktīs viņš medī, dienās — smaida. Atrodiet viņu, pirms pilsēta iztukšojas.</div>
+        <div class="script" id="script"></div>
+        <div class="l-join">Atver telefonā <b id="url"></b> vai noskenē QR kodu · <span class="need" id="need"></span></div>
+        <div class="l-players"><div class="names" id="lobbyPlayers"></div></div>
+      </div>
+      <div class="l-qr"><img src="/qr.svg?path=/pilseta/" alt="QR kods"></div>
+    </div>
+    <div id="gameView" class="view hidden">
+      <div id="square">
+        <div class="ring"></div>
+        <div class="hand" id="hand"></div>
+        <div class="center" id="center"></div>
+        <div id="toks"></div>
+      </div>
+      <div class="logbox" id="log"></div>
+      <div class="counts" id="counts"></div>
+    </div>
+    <div id="endView" class="view hidden"></div>
+  </main>
+  <div class="ov gone" id="ov"><div class="ov-in" id="ovIn"></div></div>
+  <div id="sound"><button id="soundBtn" class="need">Ieslēgt skaņu</button><button id="fs">Pilnekrāns</button></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/music.js"></script>
+<script src="/pilseta/art.js"></script>
+<script>
+const socket = io('/pilseta');
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+const set = (id, h) => { const el = $(id); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } };
+$('url').textContent = location.host + '/pilseta';
+$('skyline').innerHTML = PN.skyline();
+$('stars').innerHTML = Array.from({ length: 140 }, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${Math.random() * 3}s;transform:scale(${.5 + Math.random() * 1.2})"></i>`).join('');
+let audioOn = false;
+function unlock() { VK.unlockAudio(); audioOn = true; $('soundBtn').classList.remove('need'); $('soundBtn').textContent = 'Skaņa'; AMB.phase(S ? S.phase : 'lobby'); }
+document.addEventListener('click', unlock, { once: true });
+$('soundBtn').onclick = unlock; $('fs').onclick = () => { unlock(); document.documentElement.requestFullscreen?.(); };
+// Lomu saraksts lobby
+const byT = (t) => Object.keys(PN.ROLE).filter((r) => PN.ROLE[r].type === t);
+$('script').innerHTML = ['town', 'out', 'minion', 'demon'].map((t) => `<div class="grp"><b style="color:${PN.TYPE[t].c}">${PN.TYPE[t].many}</b><div class="row">${byT(t).map((r) => PN.medal(r)).join('')}</div></div>`).join('');
+
+// ---------- Skaņas un fona atmosfēra ----------
+const AMB = (() => {
+  let wind = null, wg = null, drone = null, dg = null;
+  const ctx = () => { const c = VK.audioCtx(); return c && c.state === 'running' ? c : null; };
+  function tone(f, t, d, type = 'sine', v = .2, f2) {
+    const c = ctx(); if (!c) return;
+    const t0 = c.currentTime + t, o = c.createOscillator(), g = c.createGain();
+    o.type = type; o.frequency.setValueAtTime(f, t0); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t0 + d);
+    g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0 + .03); g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
+    o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + d + .05);
+  }
+  function ensure() {
+    const c = ctx(); if (!c || wind) return c;
+    const buf = c.createBuffer(1, c.sampleRate * 4, c.sampleRate), d = buf.getChannelData(0);
+    let last = 0; for (let i = 0; i < d.length; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+    wind = c.createBufferSource(); wind.buffer = buf; wind.loop = true;
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500;
+    const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = .08; lg.gain.value = 300; lfo.connect(lg).connect(lp.frequency); lfo.start();
+    wg = c.createGain(); wg.gain.value = 0; wind.connect(lp).connect(wg).connect(c.destination); wind.start();
+    drone = [55, 82.4, 110.2].map((f) => { const o = c.createOscillator(); o.type = 'triangle'; o.frequency.value = f; o.start(); return o; });
+    dg = c.createGain(); dg.gain.value = 0; const dl = c.createBiquadFilter(); dl.type = 'lowpass'; dl.frequency.value = 260;
+    drone.forEach((o) => o.connect(dl)); dl.connect(dg).connect(c.destination);
+    return c;
+  }
+  const lvl = (g, v) => { const c = ctx(); if (c && g) g.gain.setTargetAtTime(v, c.currentTime, 1.5); };
+  return {
+    phase(ph) {
+      if (!audioOn || !ensure()) return;
+      const night = ['night', 'resolving', 'lobby'].includes(ph);
+      lvl(wg, night ? .1 : ph === 'execution' ? .08 : .035);
+      lvl(dg, ph === 'vote' ? .07 : night ? .05 : ph === 'execution' ? .08 : .02);
+    },
+    bell(n = 3) { for (let i = 0; i < n; i++) { tone(196, i * 1.6, 3.2, 'sine', .22); tone(392.5, i * 1.6, 2.4, 'sine', .08); tone(587, i * 1.6, 1.6, 'triangle', .04); } },
+    howl() { tone(380, 0, 2.6, 'sawtooth', .05, 700); tone(390, .02, 2.6, 'sine', .12, 720); setTimeout(() => tone(700, 0, 1.4, 'sine', .1, 420), 2400); },
+    owl() { tone(420, 0, .35, 'sine', .08, 380); tone(420, .5, .5, 'sine', .08, 360); },
+    heart() { for (let i = 0; i < 4; i++) { tone(60, i * .9, .18, 'sine', .4, 40); tone(55, i * .9 + .22, .2, 'sine', .3, 38); } },
+    tick() { tone(1800, 0, .05, 'square', .05); },
+    yes() { tone(660, 0, .25, 'triangle', .12, 880); },
+    gong() { tone(70, 0, 4, 'sine', .4, 50); tone(140, 0, 3, 'triangle', .12); },
+    arrow() { tone(2000, 0, .4, 'sawtooth', .05, 300); },
+    hit() { tone(90, 0, .6, 'square', .2, 40); },
+    gavel() { tone(220, 0, .12, 'square', .2, 110); tone(220, .3, .12, 'square', .2, 110); },
+    win() { [392, 494, 587, 784].forEach((f, i) => tone(f, i * .18, 1.2, 'triangle', .13)); },
+    lose() { [440, 349, 294, 220].forEach((f, i) => tone(f, i * .3, 1.4, 'sawtooth', .06)); },
+  };
+})();
+
+// ---------- Pārklājumi ----------
+let ovT = null;
+function overlay(html, ms) { clearTimeout(ovT); $('ovIn').innerHTML = html; $('ov').classList.remove('gone'); if (ms) ovT = setTimeout(hideOv, ms); }
+function hideOv() { clearTimeout(ovT); $('ov').classList.add('gone'); }
+let S = null;
+const nmRaw = (id) => (S && (S.seats.find((x) => x.id === id) || S.players.find((x) => x.id === id)) || {}).name || '';
+const nm = (id) => esc(nmRaw(id) || '—');
+const ini = (id) => esc((nmRaw(id) || '?')[0].toUpperCase());
+const grave = (id, i) => `<div class="grave" style="animation-delay:${.6 + i * .5}s"><svg viewBox="0 0 100 130"><path d="M10 130V45C10 18 30 5 50 5s40 13 40 40v85z" fill="#9a9cb3"/><path d="M10 130V45C10 18 30 5 50 5s40 13 40 40v85z" fill="url(#gs)" opacity=".6"/><defs><linearGradient id="gs" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient></defs><path d="M0 130h100" stroke="#2a2b3a" stroke-width="8"/></svg><small>R.I.P.</small><b>${nm(id)}</b></div>`;
+
+socket.on('connect', () => socket.emit('screen:join'));
+socket.on('fx', (f) => {
+  if (!S) return;
+  if (f.type === 'dawn') {
+    const d = f.deaths || [];
+    overlay(d.length ? `<div class="eyebrow">Rīts ataust</div><h2 class="red">Šonakt mira</h2><div class="graves">${d.map(grave).join('')}</div>`
+      : `<div class="eyebrow">Rīts ataust</div><div class="bigicon">🕊️</div><h2 class="gold">Neviens nemira</h2><p>Šī nakts pagāja mierīgi… vai arī kāds tika paglābts.</p>`, d.length ? 8500 : 5500);
+    d.length ? AMB.bell(d.length) : AMB.owl();
+  }
+  if (f.type === 'nominate') { AMB.heart(); }
+  if (f.type === 'tally') sweep(f.yes || []);
+  if (f.type === 'execution') {
+    if (f.pid && f.pardoned) { overlay(`<div class="bigicon">🕊️</div><h2 class="gold">Apžēlots!</h2><p>Tiesnese izmanto savu tiesību — <b>${nm(f.pid)}</b> paliek dzīvs.</p>`, 5000); AMB.gavel(); }
+    else if (f.pid) { overlay(`<div class="eyebrow">Pilsēta sprieda</div><h2 class="red">${nm(f.pid)}</h2><div class="graves">${grave(f.pid, 0)}</div><p>Vai tas bija Vilkacis? Pilsēta to neuzzinās… vēl.</p>`, 8500); AMB.gong(); }
+    else { overlay(`<div class="bigicon">🔔</div><h2>Bez soda</h2><p>${f.tie ? 'Balsis dalījās vienādi — šodien neviens netiek sodīts.' : 'Šodien neviens netiek sodīts.'}</p>`, 4500); AMB.bell(1); }
+  }
+  if (f.type === 'shot') {
+    overlay(`<div class="eyebrow">Mednieks šauj</div><div class="vs"><span class="a">${ini(f.id)}</span><span class="arrow">🏹</span><span class="a t">${ini(f.target)}</span></div><h2 id="shotH">${nm(f.id)} ➝ ${nm(f.target)}</h2>`, 6000);
+    AMB.arrow();
+    setTimeout(() => { const h = $('shotH'); if (!h) return; if (f.hit) { h.className = 'red'; h.textContent = 'Trāpīts! Vilkacis krīt!'; AMB.hit(); AMB.howl(); VK.flash('bad'); } else { h.textContent = 'Garām…'; $('ovIn').insertAdjacentHTML('beforeend', '<p>Bulta trāpīja — bet nekas nenotika.</p>'); } }, 1600);
+  }
+  if (f.type === 'judge') { overlay(`<div class="bigicon">⚖️</div><h2 class="gold">Tiesnese runā</h2><p><b>${nm(f.id)}</b> lūdz apžēlot <b>${nm(f.target)}</b>. Vai tas stāsies spēkā — redzēsim vakarā.</p>`, 5000); AMB.gavel(); }
+  if (f.type === 'win') { f.team === 'good' ? AMB.win() : (AMB.howl(), AMB.lose()); }
+});
+
+// Balsošanas “pulksteņa rādītājs”: iet pa apli no nominētā, iedegot PAR balsis
+let sweepT = [];
+function sweep(yes) {
+  sweepT.forEach(clearTimeout); sweepT = [];
+  const s = S; if (!s || !s.nom) return;
+  const order = s.seats.map((x) => x.id), i0 = order.indexOf(s.nom.target);
+  const voters = []; for (let k = 1; k <= order.length; k++) { const id = order[(i0 + k) % order.length]; const x = s.seats.find((y) => y.id === id); if (x.alive || x.ghost || yes.includes(id)) voters.push(id); }
+  const hand = $('hand'); hand.classList.add('on');
+  let cnt = 0;
+  document.querySelectorAll('.tok').forEach((t) => t.classList.remove('yes', 'passed'));
+  voters.forEach((id, k) => sweepT.push(setTimeout(() => {
+    const t = document.querySelector(`.tok[data-id="${id}"]`); if (!t) return;
+    const sq = $('square').getBoundingClientRect(), r = t.getBoundingClientRect(), c = hand.getBoundingClientRect ? null : null;
+    const cx = sq.width / 2, cy = sq.height * .46, x = r.left - sq.left + r.width / 2, y = r.top - sq.top + r.height / 2;
+    hand.style.width = Math.max(0, Math.hypot(x - cx, y - cy) - r.width * .55) + 'px';
+    hand.style.transform = `rotate(${Math.atan2(y - cy, x - cx)}rad)`;
+    if (yes.includes(id)) { t.classList.add('yes'); cnt++; AMB.yes(); const c2 = $('cnt'); if (c2) c2.firstChild.textContent = cnt; } else { t.classList.add('passed'); AMB.tick(); }
+  }, 700 + k * 350)));
+  sweepT.push(setTimeout(() => { hand.classList.remove('on'); const r = $('res'); if (r) r.style.visibility = 'visible'; }, 900 + voters.length * 350));
+}
+
+// ---------- Diktors ----------
+function narrate(s, p) {
+  if (!p || !s.settings.voice) return;
+  const n = (id) => (s.seats.find((x) => x.id === id) || {}).name || '';
+  if (s.phase === 'night' && p.phase !== 'night') VK.say(s.nightNo === 1 ? 'Pilsēta aizmieg. Paņemiet telefonus, bet neviens nedrīkst redzēt citu ekrānu.' : `Iestājas ${s.nightNo}. nakts. Pilsēta aizmieg.`);
+  if (s.phase === 'dawn' && p.phase !== 'dawn') VK.say(s.deaths.length ? `Rīts. Šonakt mira ${s.deaths.map(n).join(' un ')}.` : 'Rīts. Šonakt neviens nemira.');
+  if (s.phase === 'day' && p.phase === 'dawn') VK.say(`${s.dayNo}. diena. Apspriedieties. Lai kādu sodītu, vajag vismaz ${s.need} balsis.`);
+  if (s.phase === 'vote' && p.phase !== 'vote' && s.nom) VK.say(`Nominēts: ${n(s.nom.target)}. Nominēja ${n(s.nom.by)}. Balsojiet!`);
+  if (s.nom && s.nom.stage === 'tally' && p.nom && p.nom.stage === 'voting') setTimeout(() => VK.say(s.nom.res === 'block' ? `${s.nom.count} balsis. ${n(s.nom.target)} nonāk uz ešafota.` : s.nom.res === 'tie' ? 'Neizšķirts. Ešafots paliek tukšs.' : `${s.nom.count} balsis. Nepietiek.`), 900 + s.nom.yes.length * 0 + (s.seats.filter((x) => x.alive || x.ghost).length) * 350);
+  if (s.phase === 'execution' && p.phase !== 'execution' && s.execd) VK.say(s.execd.pardoned ? `${n(s.execd.pid)} tiek apžēlots.` : s.execd.pid ? `Pilsēta sprieda. ${n(s.execd.pid)} tiek sodīts.` : 'Šodien neviens netiek sodīts.');
+  if (s.phase === 'end' && p.phase !== 'end' && s.winner) VK.say(s.winner === 'good' ? 'Vilkacis ir miris. Uzvar labie!' : 'Vilkacis pārņem pilsētu. Uzvar ļaunie!');
+}
+
+let prev = null, lastPhase = null;
+socket.on('state', (s) => {
+  narrate(s, prev); prev = s; S = s;
+  VK.setTimer(s.timer);
+  VK.tourStrip(s.phase === 'end' ? s.tour : null);
+  const ph = s.phase, inGame = !['lobby', 'end'].includes(ph);
+  document.body.className = `tv ph-${ph}${ph === 'end' ? (s.winner === 'evil' ? ' evilwin' : ' goodwin') : ''}${['night', 'resolving', 'lobby', 'dawn'].includes(ph) ? ' lit' : ''}`;
+  if (ph !== lastPhase) { AMB.phase(ph); if (ph === 'night') { hideOv(); AMB.howl(); } if (ph === 'day') hideOv(); }
+  show('lobbyView', ph === 'lobby'); show('gameView', inGame); show('endView', ph === 'end');
+  Music.setMood?.(null);
+  $('tag').textContent = ph === 'night' || ph === 'resolving' ? `${PN.roman(s.nightNo)}. nakts` : inGame ? `${PN.roman(s.dayNo)}. diena` : '';
+  VK.help({
+    lobby: 'Noskenē QR kodu un ievadi vārdu. 5–15 spēlētāji. Ieteicams sēdēt aplī.',
+    night: 'Visi skatās telefonā un kaut ko izvēlas — arī tie, kam nav darba. Neviens nerunā un neskatās kaimiņa ekrānā!',
+    resolving: 'Nakts noslēpumi tiek atrisināti…',
+    dawn: 'Pilsēta mostas. Telefonā skaties, ko uzzināji naktī.',
+    day: 'Runājiet, blefojiet, apsūdziet! Katrs dzīvais var vienreiz dienā nominēt. Mirušajiem ir viena balss līdz spēles beigām.',
+    vote: 'Balsojiet telefonā: PAR vai PRET nāvessodu. Mirušie var balsot PAR tikai vienu reizi visā spēlē.',
+    execution: 'Pilsētas spriedums.',
+  }[ph] || '', s.help);
+  if (ph === 'lobby') {
+    const n = s.players.filter((p) => p.connected).length;
+    set('lobbyPlayers', s.players.map((p) => `<span class="${p.connected ? '' : 'off'}">${esc(p.name)}</span>`).join(''));
+    $('need').textContent = n < 5 ? `vajag vismaz 5 (tagad ${n})` : n > 15 ? 'par daudz (max. 15)' : `${n} iedzīvotāji — gatavi!`;
+  }
+  if (inGame) render(s);
+  if (ph === 'end' && lastPhase !== 'end') renderEnd(s);
+  lastPhase = ph;
+});
+
+function render(s) {
+  // Žetoni pa elipsi
+  const n = s.seats.length, sq = $('square').getBoundingClientRect(), W = sq.width, H = sq.height;
+  const cx = W / 2, cy = H * .46, rx = W * .35, ry = H * .37;
+  const nom = s.nom, voting = s.phase === 'vote' && nom && nom.stage === 'voting';
+  const tally = nom && nom.stage === 'tally';
+  const html = s.seats.map((x, i) => {
+    const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+    const left = cx + Math.cos(a) * rx, top = cy + Math.sin(a) * ry;
+    const cls = ['tok', x.alive ? '' : 'dead', x.connected ? '' : 'off'];
+    if ((s.phase === 'night' || s.phase === 'resolving') && x.alive) cls.push('sleep');
+    if (s.block && s.block.pid === x.id && !['night', 'resolving', 'dawn'].includes(s.phase)) cls.push('block');
+    if (nom && nom.target === x.id && s.phase === 'vote') cls.push('target');
+    const b = [];
+    if (s.phase === 'day' || s.phase === 'vote') { if (x.nominator) b.push('<span title="jau nominēja">☝️</span>'); if (x.nominated) b.push('<span title="jau nominēts">⚖️</span>'); }
+    if (!x.alive) b.push(x.ghost ? '<span title="spoka balss">🕯️</span>' : '<span title="balss izlietota" style="opacity:.4">🕯️</span>');
+    if (voting && nom.voted.includes(x.id)) b.push('<span>✔️</span>');
+    return `<div class="${cls.join(' ')}" data-id="${x.id}" style="left:${left}px;top:${top}px"><div class="disc"><span class="ini">${esc((x.name || '?')[0].toUpperCase())}</span></div><div class="nm">${esc(x.name)}</div><div class="bdg">${b.join('')}</div></div>`;
+  }).join('');
+  // Taluma laikā nepārzīmē (lai neizdzēstu ✋)
+  if (!tally) set('toks', html);
+
+  let c = '';
+  const ring = (lbl = '') => `<div class="tring" id="ring"><svg viewBox="0 0 36 36"><circle class="bg" cx="18" cy="18" r="15.5"/><circle class="fg" cx="18" cy="18" r="15.5"/></svg><b></b></div>${lbl}`;
+  if (s.phase === 'night' || s.phase === 'resolving') {
+    const d = s.nightDone || { done: 0, total: 1 };
+    c = `<div class="phase">${PN.roman(s.nightNo)}. nakts</div><div class="sub">${s.nightNo === 1 ? 'Katrs uzzina savu lomu. Ļaunie iepazīstas. Neviens šonakt nemirst… vēl.' : 'Pilsēta guļ. Kaut kur pa ielām klīst Vilkacis…'}</div>
+      <div class="bar"><i style="width:${(d.done / d.total) * 100}%"></i></div><div class="chip">🌙 ${d.done} / ${d.total} izdarījuši izvēli</div>${s.phase === 'night' ? ring() : ''}`;
+  } else if (s.phase === 'dawn') {
+    c = `<div class="phase">Rīts</div><div class="sub">Pilsēta mostas…</div>`;
+  } else if (s.phase === 'day' || (s.phase === 'vote' && nom && nom.stage === 'done')) {
+    const bl = s.block && s.block.pid ? `<div class="chip red">⚖️ Uz ešafota: ${nm(s.block.pid)} · ${s.block.votes} balsis</div>` : s.block && s.block.tie ? `<div class="chip">⚖️ Neizšķirts (${s.block.votes}) — ešafots tukšs</div>` : '';
+    const dead = s.deaths && s.deaths.length ? `<div class="sub" style="font-size:2.2vh">Šonakt mira: ${s.deaths.map((id) => `<b>${nm(id)}</b>`).join(', ')}</div>` : '';
+    c = `<div class="phase">${PN.roman(s.dayNo)}. diena</div>${dead}<div class="sub">Runājiet un nominējiet telefonā. ${s.block && s.block.pid ? `Lai uz ešafota nonāktu kāds cits, vajag vismaz <b>${s.block.votes + 1}</b> balsis.` : s.block && s.block.tie ? `Lai kādu sodītu, vajag vismaz <b>${s.block.votes + 1}</b> balsis.` : `Sodam vajag vismaz <b>${s.need}</b> balsis.`}</div>${bl}${s.timer ? ring() : ''}`;
+  } else if (s.phase === 'vote' && nom) {
+    const voters = s.seats.filter((x) => x.alive || x.ghost).length;
+    if (nom.stage === 'voting') c = `<div class="vs"><span class="a">${ini(nom.by)}</span>➝<span class="a t">${ini(nom.target)}</span></div><div class="sub">Nominēts: <b>${nm(nom.target)}</b><br><span style="font-size:2.1vh">(nominēja: ${nm(nom.by)})</span></div><div class="chip">🗳️ Nobalsojuši ${nom.voted.length} / ${voters}</div>${ring()}<div class="sub" style="font-size:2.2vh">Vajag ${nom.need}${s.block && s.block.pid ? ` (uz ešafota jau ${nm(s.block.pid)} ar ${s.block.votes})` : ''}</div>`;
+    else c = `<div class="sub">Balsis par: <b>${nm(nom.target)}</b></div><div class="count" id="cnt">0<small> / ${nom.need}</small></div><div id="res" style="visibility:hidden">${nom.res === 'block' ? '<div class="chip red">⚖️ Uz ešafota!</div>' : nom.res === 'tie' ? '<div class="chip">Neizšķirts — ešafots tukšs</div>' : '<div class="chip">Nepietiek balsu</div>'}</div>`;
+  } else if (s.phase === 'execution') {
+    c = `<div class="phase">Vakars</div><div class="sub">${s.execd && s.execd.pid ? (s.execd.pardoned ? `<b>${nm(s.execd.pid)}</b> apžēlots` : `<b>${nm(s.execd.pid)}</b> sodīts`) : 'Šodien bez soda'}</div>`;
+  }
+  if (!(tally && $('cnt'))) set('center', c);
+  set('log', s.log.slice(-5).map((e) => PN.logLine(e, nmRaw)).filter(Boolean).map((t) => `<div>${esc(t)}</div>`).join(''));
+  const alive = s.seats.filter((x) => x.alive).length;
+  const dst = s.dist || [0, 0, 0, 1];
+  set('counts', `<span>Dzīvi<b>${alive}</b></span>${['town', 'out', 'minion', 'demon'].map((t, i) => `<span style="color:${PN.TYPE[t].c}">${PN.TYPE[t].many}<b>${dst[i]}</b></span>`).join('')}`);
+}
+
+function renderEnd(s) {
+  hideOv();
+  const good = s.winner === 'good';
+  $('endView').innerHTML = `<div class="bigicon">${s.winner ? (good ? '🌞' : '🐺') : '🌘'}</div><h2 style="color:${good ? '#ffe08a' : 'var(--blood-hi)'}">${s.winner ? (good ? 'Uzvar labie' : 'Uzvar ļaunie') : 'Spēle beigta'}</h2><div class="why">${esc(s.winReason || '')}</div>
+    <div class="reveal">${s.seats.map((x, i) => { const r = PN.ROLE[x.role] || {}; const win = s.winner && (s.winner === 'evil') === !!x.evil;
+      return `<div class="rv ${x.evil ? 'evil' : ''} ${x.alive ? '' : 'dead'} ${win ? 'win' : ''}" style="animation-delay:${.5 + i * .12}s">${PN.medal(x.role)}<b>${esc(x.name)}</b><small style="color:${PN.color(x.role)}">${esc(r.name || '')}${x.fake ? `<br>(domāja: ${esc(PN.ROLE[x.fake].name)})` : ''}${s.promoted === x.id ? '<br>(kļuva par Vilkaci)' : ''}</small></div>`; }).join('')}</div>
+    <div id="endAwards">${VK.awardsHtml(s.awards, { delay: 2.5 })}</div>`;
+  setTimeout(() => { if (good) { VK.play('fanfare'); VK.confetti(160); } }, 700);
+}
+
+(function tick() {
+  const r = $('ring'), t = VK.timer();
+  if (r && t && t.total) {
+    const k = t.left / t.total; r.querySelector('.fg').style.strokeDashoffset = String(97.4 * (1 - k));
+    const sec = Math.ceil(t.left / 1000); r.querySelector('b').textContent = sec >= 60 ? `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, '0')}` : sec; r.classList.toggle('low', t.left < 5000);
+  }
+  requestAnimationFrame(tick);
+})();
+addEventListener('resize', () => { if (S && !['lobby', 'end'].includes(S.phase)) { $('toks').dataset.h = ''; render(S); } });
+</script>
+</body>
+</html>

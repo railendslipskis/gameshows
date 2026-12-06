@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilsētas noslēpums — stāstnieks</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+<link rel="stylesheet" href="/pilseta/pilseta.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
+  .opt { display: flex; gap: 12px; align-items: flex-start; padding: 14px; border-radius: 14px; background: rgba(0,0,0,.2); border: 1px solid var(--line); cursor: pointer; }
+  .opt input[type=checkbox] { width: 20px; height: 20px; margin-top: 2px; flex: none; }
+  .opt b { display: block; margin-bottom: 4px; } .opt span { color: var(--muted); font-size: .85rem; line-height: 1.45; }
+  .opt select { width: auto; flex: none; }
+  .plist { display: flex; flex-direction: column; gap: 6px; }
+  .pr { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid var(--line); flex-wrap: wrap; font-size: 9px; }
+  .pr .n { flex: 1; min-width: 140px; font: 700 15px var(--ui); } .pr .n small { color: var(--muted); font-weight: 500; display: block; font-size: 12px; }
+  .pr.off { opacity: .5; } .pr.dead .n b { text-decoration: line-through; } .pr.evil { border-color: rgba(255,59,85,.5); background: rgba(255,59,85,.07); }
+  .pr .tg { font: 700 11px var(--ui); padding: 3px 8px; border-radius: 99px; background: rgba(255,255,255,.08); }
+  .pr .tg.p { background: rgba(140,255,120,.15); color: #b9ff9e; } .pr .tg.s { background: rgba(143,184,255,.18); color: #cfe0ff; } .pr .tg.d { background: rgba(255,181,71,.18); color: #ffd79c; }
+  .status { font-size: 1.15rem; font-weight: 700; } .status small { display: block; color: var(--muted); font-weight: 500; font-size: .9rem; margin-top: 4px; }
+  .klog { max-height: 320px; overflow-y: auto; font-size: .9rem; line-height: 1.6; color: var(--muted); }
+  h1 { font-family: var(--deco); color: var(--moon); }
+  .bl { display: flex; gap: 14px; align-items: center; font-size: 8px; flex-wrap: wrap; } .bl span { font: 600 13px var(--ui); }
+</style>
+</head>
+<body>
+  <form id="login"><h2>Pilsētas noslēpums — stāstnieks</h2><input id="pin" type="password" placeholder="PIN" autofocus><button class="gold">Ieiet</button><div id="loginErr" class="err"></div></form>
+  <div id="app" class="hidden">
+    <section>
+      <div class="topbar">
+        <div><div class="eyebrow">Stāstnieka panelis</div><h1>Pilsētas noslēpums</h1></div>
+        <div class="row"><button id="startBtn" class="gold">Sākt spēli</button><button id="endBtn">Beigt spēli</button><button id="resetBtn" class="red">Jauna spēle</button></div>
+      </div>
+      <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="links"><a href="/">← Visas spēles</a><a href="/pilseta/screen.html" target="_blank">TV ekrāns ↗</a><a href="/pilseta/noteikumi.html" target="_blank">Noteikumi ↗</a><span>Spēlētāji: <a href="/pilseta/" target="_blank" id="pUrl"></a></span></div>
+      </div>
+      <div class="err" id="notice" style="margin-top:8px"></div>
+    </section>
+    <section id="ctlSec" class="sticky hidden">
+      <div class="status" id="status"></div>
+      <div class="row" style="margin-top:12px" id="ctl"></div>
+    </section>
+    <section>
+      <h2>Iestatījumi</h2>
+      <div class="grid" id="settings">
+        <label class="opt"><select data-n="night"><option value="30">30 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option><option value="120">2 min</option></select><div><b>Nakts laiks</b><span>Cik ilgi telefonos var izvēlēties. Kad visi izvēlējušies, nakts beidzas ātrāk.</span></div></label>
+        <label class="opt"><select data-n="vote"><option value="8">8 s</option><option value="12">12 s</option><option value="20">20 s</option><option value="30">30 s</option></select><div><b>Balsošanas laiks</b><span>Cik ilgi var balsot par nominēto.</span></div></label>
+        <label class="opt"><select data-n="day"><option value="0">Bez limita</option><option value="3">3 min</option><option value="5">5 min</option><option value="8">8 min</option><option value="12">12 min</option></select><div><b>Dienas ilgums</b><span>Ja ir limits, diena beidzas automātiski. Citādi stāstnieks spiež „Beigt dienu”.</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="help"><div><b>Palīdzība</b><span>Uz TV īsi paskaidrojumi par katru fāzi.</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="voice"><div><b>🔊 Balss diktors</b><span>TV latviski paziņo nakts sākumu, nāves, nominācijas un spriedumus. Ieteicams Microsoft Edge.</span></div></label>
+        <label class="opt"><input type="checkbox" data-s="grim"><div><b>📖 Grimuārs vadītājam</b><span>Rādīt šeit visu lomas, indi, aizsardzību un nakts izvēles. Izslēdz, ja vadītājs pats spēlē!</span></div></label>
+      </div>
+    </section>
+    <section id="grimSec" class="hidden"><h2>📖 Grimuārs</h2><div id="grimTop" style="margin-bottom:10px"></div><div class="plist" id="grim"></div></section>
+    <section><h2>Spēlētāji</h2><p class="hint" style="margin:0 0 10px">5–15 spēlētāji. Sēdvietu secību nosaka nejauši — palūdz visus apsēsties tādā secībā kā uz TV.</p><div class="plist" id="players"></div></section>
+    <section id="logSec" class="hidden"><h2>Žurnāls</h2><div class="klog" id="log"></div></section>
+  </div>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/pilseta/art.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+const socket = io('/pilseta');
+const emit = (e, d) => socket.emit(e, d);
+const set = (id, h) => { const el = $(id); if (el.dataset.h !== h) { el.innerHTML = h; el.dataset.h = h; } };
+$('pUrl').textContent = location.host + '/pilseta';
+function auth(pin, silent) {
+  socket.emit('host:auth', pin, (r) => {
+    if (r.error) { sessionStorage.removeItem('party_pin'); if (!silent) $('loginErr').textContent = r.error; return; }
+    sessionStorage.setItem('party_pin', pin); show('login', false); show('app', true);
+  });
+}
+$('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
+socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || sessionStorage.getItem('vk_pin'); if (p) auth(p, true); });
+$('startBtn').onclick = () => emit('host:start');
+$('endBtn').onclick = () => confirm('Beigt spēli? Visas lomas tiks atklātas.') && emit('host:end');
+$('resetBtn').onclick = () => confirm('Sākt jaunu spēli? Pašreizējā tiks dzēsta.') && emit('host:reset');
+$('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.checked }); if (el.dataset.n) emit('host:settings', { [el.dataset.n]: +el.value }); });
+$('players').onclick = (e) => { const b = e.target.closest('[data-kick]'); if (b && confirm('Izmest spēlētāju?')) emit('host:kick', b.dataset.kick); };
+$('ctl').onclick = (e) => { const b = e.target.closest('[data-ev]'); if (b && (!b.dataset.q || confirm(b.dataset.q))) emit(b.dataset.ev); };
+let S = null;
+socket.on('state', (s) => {
+  S = s;
+  const ph = s.phase, idle = ph === 'lobby' || ph === 'end';
+  const nmRaw = (id) => (s.seats.find((x) => x.id === id) || s.players.find((x) => x.id === id) || {}).name || '—';
+  const nm = (id) => esc(nmRaw(id));
+  show('startBtn', idle); show('endBtn', !idle); $('startBtn').textContent = ph === 'end' ? 'Spēlēt vēlreiz' : 'Sākt spēli';
+  $('notice').textContent = s.notice || '';
+  document.querySelectorAll('[data-s]').forEach((el) => { el.checked = !!s.settings[el.dataset.s]; });
+  document.querySelectorAll('[data-n]').forEach((el) => { if (el !== document.activeElement) el.value = String(s.settings[el.dataset.n]); });
+  show('ctlSec', !idle);
+  if (!idle) {
+    const d = s.nightDone;
+    const st = {
+      night: [`${PN.roman(s.nightNo)}. nakts`, `Izvēlējušies ${d ? d.done : 0} no ${d ? d.total : 0}`, '<button class="gold" data-ev="host:nightEnd" data-q="Beigt nakti tagad? Kas nav izvēlējies — paliek bez darbības.">Beigt nakti</button>'],
+      resolving: ['Nakts tiek atrisināta…', '', ''],
+      dawn: ['Rīts', s.deaths.length ? 'Mira: ' + s.deaths.map(nm).join(', ') : 'Neviens nemira', '<button class="gold" data-ev="host:dawnEnd">Sākt dienu</button>'],
+      day: [`${PN.roman(s.dayNo)}. diena`, s.block && s.block.pid ? `Uz ešafota: ${nm(s.block.pid)} (${s.block.votes} balsis)` : `Ešafots tukšs · sodam vajag ${s.need} balsis`, `<button class="red" data-ev="host:dayEnd" data-q="Beigt dienu? ${s.block && s.block.pid ? nmRaw(s.block.pid) + ' tiks sodīts.' : 'Neviens netiks sodīts.'}">Beigt dienu → ${s.block && s.block.pid ? 'sodīt ' + nm(s.block.pid) : 'bez soda'}</button>`],
+      vote: [s.nom ? `Nominēts: ${nm(s.nom.target)} (nominēja: ${nm(s.nom.by)})` : 'Balsojums', s.nom && s.nom.stage === 'voting' ? `Nobalsojuši ${s.nom.voted.length}` : s.nom ? `${s.nom.count} balsis no ${s.nom.need}` : '', s.nom && s.nom.stage === 'voting' ? '<button data-ev="host:closeVote">Slēgt balsošanu</button>' : ''],
+      execution: ['Vakars', s.execd && s.execd.pid ? (s.execd.pardoned ? nm(s.execd.pid) + ' apžēlots' : nm(s.execd.pid) + ' sodīts') : 'Bez soda', ''],
+    }[ph] || ['', '', ''];
+    set('status', `${st[0]}<small>${st[1]}</small>`);
+    set('ctl', st[2]);
+  }
+  const g = s.grim;
+  show('grimSec', !!g && !idle);
+  if (g && !idle) {
+    set('grimTop', `<div class="bl"><span>Vilkača blefi:</span>${g.bluffs.map((b) => PN.medal(b) + `<span>${esc(PN.ROLE[b].name)}</span>`).join('')}${g.rage ? '<span>💐 Mīluļa dusmas: šonakt 2 upuri</span>' : ''}</div>`);
+    set('grim', s.seats.map((x) => {
+      const r = g.seats[x.id], role = PN.ROLE[r.role], evil = ['minion', 'demon'].includes(role.type);
+      const tags = [];
+      if (g.poison === x.id) tags.push('<span class="tg p">🧪 saindēts</span>');
+      if (g.protect === x.id) tags.push('<span class="tg s">🩺 sargāts</span>');
+      if (ph === 'night') tags.push(r.done ? `<span class="tg d">✔ ${r.real ? esc(r.choice.join(', ')) : 'pieskāries'}</span>` : '<span class="tg">gaida…</span>');
+      return `<div class="pr ${x.alive ? '' : 'dead'} ${evil ? 'evil' : ''}">${PN.medal(r.role)}<span class="n"><b>${esc(x.name)}</b><small style="color:${PN.color(r.role)}">${esc(role.name)}${r.fake ? ` — domā, ka ir ${esc(PN.ROLE[r.fake].name)}` : ''}${x.alive ? '' : ' · miris' + (x.ghost ? ' (spoka balss ir)' : '')}</small></span>${tags.join('')}</div>`;
+    }).join(''));
+  }
+  const rows = (s.seats.length ? s.seats : s.players).map((x) => {
+    const p = s.players.find((y) => y.id === x.id) || x;
+    return `<div class="pr ${p.connected ? '' : 'off'} ${x.alive === false ? 'dead' : ''}"><span class="n"><b>${esc(p.name)}</b>${p.connected ? '' : ' <small>atvienojies</small>'}</span><button data-kick="${x.id}" class="red" ${idle ? '' : 'disabled'}>✕</button></div>`;
+  });
+  set('players', rows.join('') || '<span class="muted">Vēl neviens nav pievienojies. Atver TV ekrānu un ļauj draugiem noskenēt QR kodu.</span>');
+  show('logSec', s.log.length > 0);
+  set('log', s.log.slice().reverse().map((e) => PN.logLine(e, nmRaw)).filter(Boolean).map((t) => `<div>${esc(t)}</div>`).join(''));
+});
+</script>
+</body>
+</html>

@@ -106,6 +106,15 @@
   .bfa .co { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e9c46a 50%, #a8761f); box-shadow: 0 0 0 2px #7a5514, 0 3px 6px rgba(0,0,0,.5); }
   .bfa .q { position: absolute; right: 18px; top: 12px; font: 900 italic 34px/1 Georgia, serif; color: #e9c46a; text-shadow: 0 3px 10px rgba(0,0,0,.6); }
   @media (hover: hover) { .game:hover .bfa i { transform: rotate(calc((var(--k) - 1) * 20deg)) translateY(calc(abs(var(--k) - 1) * 10px - 6px)); } }
+  .pna { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 100%, rgba(120,90,200,.35), transparent 70%), linear-gradient(180deg, #0b0e2c, #1b1d55); overflow: hidden; }
+  .pna .mo { position: absolute; right: 16%; top: 14px; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #fff, #e6e2ff 45%, #b9b3e6 75%); box-shadow: 0 0 22px rgba(220,215,255,.6); transition: transform .6s; }
+  .pna .st { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; opacity: .8; }
+  .pna .sk { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; display: flex; align-items: flex-end; gap: 2px; padding: 0 4px; }
+  .pna .sk i { flex: 1; background: #05061a; position: relative; clip-path: polygon(0 18%, 20% 18%, 20% 8%, 40% 8%, 40% 0, 60% 0, 60% 8%, 80% 8%, 80% 18%, 100% 18%, 100% 100%, 0 100%); }
+  .pna .sk i.sp { clip-path: polygon(45% 0, 55% 0, 70% 35%, 70% 100%, 30% 100%, 30% 35%); flex: .6; }
+  .pna .sk i b { position: absolute; width: 4px; height: 6px; background: #ffc766; border-radius: 1px; box-shadow: 0 0 6px #ffb547; }
+  .pna .wolf { position: absolute; left: 18%; top: 22px; font-size: 30px; filter: drop-shadow(0 0 8px rgba(255,59,85,.6)); opacity: .0; transition: opacity .5s; }
+  @media (hover: hover) { .game:hover .pna .wolf { opacity: .9; } .game:hover .pna .mo { transform: scale(1.15); } }
   .kstamp { position: absolute; right: 16px; bottom: 14px; transform: rotate(-10deg); font: 800 13px/1 'Courier New', monospace; letter-spacing: .15em; color: #ef5a63; border: 3px solid; border-radius: 5px; padding: 4px 8px; }
   @media (hover: hover) { .game:hover .kd i { transform: rotate(calc((var(--k) - 2) * 14deg)) translateY(calc(abs(var(--k) - 2) * 9px - 6px)); } }
   .hpin { position: absolute; width: 26px; height: 26px; margin: -26px 0 0 -13px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; display: grid; place-items: center; font-size: 14px; box-shadow: 2px 3px 8px rgba(0,0,0,.4); animation: pinBob 2.6s ease-in-out infinite; }
@@ -206,6 +215,8 @@ const GAMES = [
     meta: ['5–10 spēlētāji', 'Slēptās lomas', '30–45 min'], art: 'dossier' },
   { id: 'blefs', name: 'Blefs', desc: 'Divas slēptas kārtis, nauda un meli. Apgalvo jebkuru lomu — bet, ja kāds apšauba un tevi pieķer, zaudē ietekmi.',
     meta: ['2–8 spēlētāji', 'Blefošana', '15–30 min'], art: 'felt', isNew: true },
+  { id: 'pilseta', name: 'Pilsētas noslēpums', desc: 'Dziļa slēpto lomu spēle ar 16 lomām. Naktīs Vilkacis medī, dienās pilsēta balso par nāvessodu. Informācija var būt saindēta.',
+    meta: ['5–15 spēlētāji', 'Slēptās lomas', '45–90 min'], art: 'night', isNew: true },
 ];
 const art = {
   board: () => `<div class="mini-board">${Array.from({ length: 20 }, (_, i) => `<i class="${[2, 6, 13, 19].includes(i) ? 'u' : ''}" style="animation-delay:${(i % 5) * 50 + Math.floor(i / 5) * 60}ms">${(Math.floor(i / 5) + 1) * 100}</i>`).join('')}</div>`,
@@ -214,6 +225,7 @@ const art = {
   hues: () => `<div class="hues">${Array.from({ length: 8 * 20 }, (_, i) => { const r = Math.floor(i / 20), c = i % 20; return `<i style="background:oklch(${0.9 - r * 0.075} ${0.06 + Math.sin(r / 7 * Math.PI) * 0.15} ${c * 18 + 15})"></i>`; }).join('')}</div><span class="hpin" style="left:31%;top:38%"><b>🦊</b></span><span class="hpin" style="left:58%;top:62%"><b>🐸</b></span><span class="hring" style="left:56%;top:57%"></span>`,
   dossier: () => `<div class="kd">${['p', 'n', 'n', 'p', 'n'].map((t, i) => `<i class="${t}" style="--k:${i}"><b>${t === 'p' ? 'PROTOKOLS' : 'NOPLŪDE'}</b></i>`).join('')}</div><div class="kstamp">SLEPENI</div>`,
   felt: () => `<div class="bfa">${[['#e46a5e', '#3a1418', '†'], ['#e8c36a', '#1d3b2f', 'B'], ['#ff9fc8', '#3a1830', '?']].map(([c, b, t], k) => `<i style="--c:${c};--bg2:${b};--k:${k}"><b>${t}</b></i>`).join('')}<span class="co" style="left:18%;top:62%"></span><span class="co" style="left:23%;top:52%"></span><span class="co" style="left:76%;top:66%"></span><span class="q">?!</span></div>`,
+  night: () => { const h = [52, 70, 44, 100, 60, 48, 76, 40, 64, 56, 84, 46]; return `<div class="pna">${Array.from({ length: 22 }, (_, i) => `<span class="st" style="left:${(i * 37) % 100}%;top:${(i * 23) % 55}%"></span>`).join('')}<span class="mo"></span><span class="wolf">🐺</span><div class="sk">${h.map((v, i) => `<i class="${i === 3 ? 'sp' : ''}" style="height:${v}%">${i % 3 !== 1 && i !== 3 ? `<b style="left:30%;top:45%"></b>` : ''}${i % 2 ? '<b style="left:62%;top:65%"></b>' : ''}</i>`).join('')}</div></div>`; },
   cards: () => `<div class="wcard c1"><small>Darbības</small><b>Cept pankūkas</b></div><div class="wcard c2"><small>Filmas</small><b>Titāniks</b></div>`,
 };
 document.getElementById('games').innerHTML = GAMES.map((g, i) => `

@@ -1,6 +1,6 @@
 # 🎉 Spēļu vakars
 
-Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Tā ir aiz paroles, ko iestata Render vides mainīgajā `HUB_PASSWORD` (kodā paroles nav; ja mainīgais nav iestatīts, lapu nevar atvērt neviens). Pēc pareizas paroles pārlūks to atceras 60 dienas. Minēšana ir ierobežota: 5 kļūdas no vienas IP → 15 min bloķēts, kopā ne vairāk kā 20 kļūdas 15 minūtēs. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`, **🎨 Tonis** `/tonis/`, **🕵️ Kurmis** `/kurmis/`, **🃏 Blefs** `/blefs/`.
+Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Tā ir aiz paroles, ko iestata Render vides mainīgajā `HUB_PASSWORD` (kodā paroles nav; ja mainīgais nav iestatīts, lapu nevar atvērt neviens). Pēc pareizas paroles pārlūks to atceras 60 dienas. Minēšana ir ierobežota: 5 kļūdas no vienas IP → 15 min bloķēts, kopā ne vairāk kā 20 kļūdas 15 minūtēs. Katra spēle ir savā saitē: **🧠 Viktorīna** `/jeopardy/`, **🎵 Uzmini dziesmu** `/dziesmas/`, **🗣️ Alias** `/alias/`, **🎭 Mēmais šovs** `/memais/`, **🎨 Tonis** `/tonis/`, **🕵️ Kurmis** `/kurmis/`, **🃏 Blefs** `/blefs/`, **🌘 Pilsētas noslēpums** `/pilseta/`.
 
 **Sākuma lapa `/`:** visas spēles ar pogām „Atvērt uz TV”, „Vadīt” un vadītāja QR kodu, kā arī saraksts „Notiek tagad” (no `/api/status`), kur viesi var pievienoties aktīvajai spēlei. Visām spēlēm ir viens vadītāja PIN.
 
@@ -150,6 +150,19 @@ Blefošanas kāršu spēle 2–8 spēlētājiem art deco kazino stilā. Adreses:
 - Jebkuru lomas darbību var izmantot arī bez kārts. Ikviens var **apšaubīt** — TV kārts dramatiski apgriežas; kurš kļūdījies, zaudē ietekmi. Arī blokus var apšaubīt. Ar 10+ Ls obligāta Izrēķināšanās (7 Ls).
 - Vadītāja iestatījumi: reakcijas laiks, sākuma nauda, +1 Ls balva par atmaskotiem meliem, palīdzība, diktors, lomu rādīšana vadītājam.
 - Beigās vietas pēc izkrišanas secības un apbalvojumi (Lielākais blefotājs, Melu detektors, Pārāk aizdomīgs, Turīgākais, Bīstamākais, Mūris, Pieķerts); rezultāti nonāk turnīrā.
+
+## 🌘 Pilsētas noslēpums
+
+Dziļa slēpto lomu spēle 5–15 spēlētājiem ar automātisku stāstnieku. Adreses: spēlētāji `/pilseta/`, TV `/pilseta/screen.html`, stāstnieks `/pilseta/host.html`, noteikumi `/pilseta/noteikumi.html`.
+
+- **Komandas:** labie (Pilsētnieki un Savādnieki) pret ļaunajiem (Ļaundari un Vilkacis). Labie uzvar, ja Vilkacis mirst; ļaunie — ja dzīvi paliek tikai divi.
+- **16 lomas:** Zīlniece, Pastnieks, Arhivāre, Kaimiņiene, Kapracis, Ārsts, Atraitne, Mednieks, Tiesnese; Sapņotājs (domā, ka ir pilsētnieks, saņem sapņotas ziņas), Dīvainis (var izskatīties ļauns), Pilsētas mīlulis (ja sodīts — nākamajā naktī divi upuri); Ragana (saindē), Spiegs (redz lomas, izskatās labs), Sekotāja (kļūst par Vilkaci); Vilkacis. Lomu skaits atkarīgs no spēlētāju skaita.
+- **Nakts:** visi telefoni vienlaikus prasa izvēli — arī tiem, kam nav darba, lai neviens nenojaustu lomas. Serveris pats atrisina indi, aizsardzību, nāves un nepatiesu informāciju. Pirmajā naktī ļaunie iepazīstas, Vilkacis saņem 3 drošus blefus.
+- **Diena:** nominācijas (katrs dzīvais vienreiz dienā, katru var nominēt vienreiz dienā), slepena balsošana telefonos un balsu atklāšana uz TV ar rādītāju, kas iet pa apli. Mirušie turpina spēlēt un var vienreiz nobalsot. Mednieka šāviens un Tiesneses apžēlošana — publiski telefonā.
+- **TV:** vecpilsētas siluets, debesis mainās (nakts ar mēnesi, rītausma, diena, saulriets balsojumā, asinssarkans vakars), kapakmeņi rītā, diktors, nakts atmosfēras skaņas.
+- **Telefonā:** slēpjama lomas kārts, visu nakšu ziņu vēsture, privātas piezīmes par citiem (✓/✗/?).
+- **Stāstnieka panelis:** grimuārs (visas lomas, inde, aizsardzība, nakts izvēles; var izslēgt, ja vadītājs spēlē), pogas nakts/dienas/balsojuma beigšanai, nakts/balsojuma/dienas laiki.
+- Beigās visas lomas un apbalvojumi; uzvarētāju puse turnīrā saņem 1. vietas punktus.
 
 ## 🏆 Vakara turnīrs
 

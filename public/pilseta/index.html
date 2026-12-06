@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#070a1c">
+<title>Pilsētas noslēpums</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/party.css">
+<link rel="stylesheet" href="/pilseta/pilseta.css">
+<style>
+  body.phone { background: radial-gradient(120% 60% at 70% 0%, #1b2160, #0b0e2c 50%, #05061a); min-height: 100dvh; padding: 0 14px calc(18px + env(safe-area-inset-bottom)); color: var(--ink); }
+  body.day { background: linear-gradient(180deg, #2b3a62, #1a2140 60%, #10142c); }
+  body.vote { background: linear-gradient(180deg, #2a1240, #3d1530 60%, #160716); }
+  .screen { max-width: 460px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; min-height: 100dvh; }
+  .hidden { display: none !important; }
+  .top { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 10px; padding: 12px 0 10px; background: linear-gradient(#0b0e2c, rgba(11,14,44,.85) 70%, transparent); }
+  .avt { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 900 1.2rem var(--deco); background: #171a40; box-shadow: 0 0 0 2px #c9b98a; }
+  .top .nm { flex: 1; font: 700 1rem var(--cap); letter-spacing: .05em; line-height: 1.15; }
+  .top .nm small { display: block; font: 500 .78rem var(--ui); letter-spacing: 0; opacity: .7; }
+  .tbtn { padding: 8px 11px; border-radius: 10px; background: rgba(255,255,255,.07); border: 1px solid rgba(233,230,255,.2); color: var(--ink); font: 700 .8rem var(--ui); }
+  h1.t { font: 900 2.4rem/1 var(--deco); text-align: center; margin: 0; color: var(--moon); text-shadow: 0 0 20px rgba(190,180,255,.45); }
+  h2.t { font: 700 1.35rem/1.15 var(--cap); letter-spacing: .06em; text-align: center; margin: 0; }
+  .lead { font: italic 600 1.2rem/1.35 var(--prose); text-align: center; color: rgba(233,230,255,.88); margin: 0; }
+  .hint { font-size: .86rem; color: rgba(233,230,255,.65); text-align: center; margin: 0; line-height: 1.45; }
+  .card { position: relative; border-radius: 18px; padding: 18px 16px; background: linear-gradient(170deg, rgba(40,44,100,.55), rgba(12,14,40,.85)); border: 1px solid rgba(233,230,255,.16); box-shadow: 0 14px 30px rgba(0,0,0,.4); }
+  .rolecard { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; font-size: 17px; cursor: pointer; }
+  .rolecard .medal { font-size: 22px; }
+  .rolecard .rn { font: 900 1.7rem/1 var(--deco); }
+  .rolecard .rt { font: 700 .75rem var(--cap); letter-spacing: .3em; text-transform: uppercase; }
+  .rolecard .rx { font: 500 1.12rem/1.4 var(--prose); color: rgba(233,230,255,.92); }
+  .rolecard.hid > :not(.cover) { visibility: hidden; }
+  .rolecard .cover { position: absolute; inset: 0; border-radius: 18px; display: none; place-items: center; align-content: center; gap: 8px; background: repeating-linear-gradient(135deg, #12153a 0 10px, #0e1030 10px 20px); font: 700 1rem var(--cap); letter-spacing: .1em; color: rgba(233,230,255,.75); }
+  .rolecard.hid .cover { display: grid; }
+  .rolecard.evil { border-color: rgba(255,59,85,.45); background: linear-gradient(170deg, rgba(90,18,36,.6), rgba(20,6,14,.9)); }
+  .mates { font-size: .95rem; line-height: 1.5; text-align: left; width: 100%; padding: 10px 12px; border-radius: 12px; background: rgba(255,59,85,.1); border: 1px solid rgba(255,59,85,.3); }
+  .bluffs { display: flex; gap: 10px; justify-content: center; font-size: 11px; margin-top: 6px; }
+  .bluffs div { display: flex; flex-direction: column; align-items: center; gap: 4px; font: 700 .72rem var(--ui); }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .grid button { padding: 12px 6px; border-radius: 14px; background: rgba(255,255,255,.06); border: 1.5px solid rgba(233,230,255,.18); color: var(--ink); font: 700 .95rem var(--cap); letter-spacing: .02em; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 64px; justify-content: center; overflow-wrap: anywhere; }
+  .grid button .i { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font: 900 .95rem var(--deco); background: #171a40; box-shadow: 0 0 0 1.5px #c9b98a; }
+  .grid button.sel { background: rgba(255,181,71,.18); border-color: var(--amber); box-shadow: 0 0 18px rgba(255,181,71,.35); }
+  .grid button.dead { opacity: .45; }
+  .grid button:disabled { opacity: .3; }
+  .grid button small { font: 600 .7rem var(--ui); opacity: .75; }
+  .big { width: 100%; padding: 17px; border-radius: 16px; font: 700 1.1rem var(--cap); letter-spacing: .06em; border: 0; }
+  .big.gold { background: linear-gradient(160deg, #ffd27a, var(--amber)); color: #2a1600; box-shadow: 0 8px 24px rgba(255,181,71,.3); }
+  .big.red { background: linear-gradient(160deg, #ff6b7d, var(--blood)); color: #fff; box-shadow: 0 8px 24px rgba(215,38,61,.35); }
+  .big.ghost { background: rgba(255,255,255,.07); color: var(--ink); border: 1px solid rgba(233,230,255,.25); }
+  .big:disabled { opacity: .4; }
+  .votes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .votes button { padding: 30px 10px; border-radius: 20px; font: 900 1.5rem var(--deco); border: 2px solid transparent; }
+  .votes .y { background: linear-gradient(160deg, #ff6b7d, var(--blood)); color: #fff; }
+  .votes .n { background: rgba(255,255,255,.08); color: var(--ink); border-color: rgba(233,230,255,.25); }
+  .votes button.on { outline: 4px solid #ffe08a; outline-offset: 3px; }
+  .votes button.dim { opacity: .4; }
+  .info { display: flex; flex-direction: column; gap: 8px; }
+  .info div { padding: 11px 13px; border-radius: 12px; background: rgba(255,255,255,.06); border-left: 3px solid var(--amber); font: 600 1.06rem/1.4 var(--prose); }
+  .info div.evil { border-left-color: var(--evil); background: rgba(255,59,85,.08); }
+  .info div.new { animation: glow 2s ease-out 2; }
+  @keyframes glow { 0% { box-shadow: 0 0 0 rgba(255,181,71,0); } 30% { box-shadow: 0 0 24px rgba(255,181,71,.55); } }
+  .info small { display: block; font: 700 .68rem var(--cap); letter-spacing: .2em; opacity: .55; margin-bottom: 2px; }
+  .sec { font: 700 .78rem var(--cap); letter-spacing: .3em; text-transform: uppercase; color: var(--amber); margin: 6px 0 -4px; }
+  .notes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .notes button { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid rgba(233,230,255,.14); color: var(--ink); font: 600 .9rem var(--ui); text-align: left; }
+  .notes button.dead { text-decoration: line-through; opacity: .55; }
+  .notes button b { font-size: 1.1rem; min-width: 1.4em; text-align: center; }
+  .notes button.m1 { border-color: #5fe08a; } .notes button.m2 { border-color: var(--evil); } .notes button.m3 { border-color: var(--amber); }
+  .moon-big { width: 110px; height: 110px; border-radius: 50%; margin: 10px auto; background: radial-gradient(circle at 38% 35%, #fff, #e6e2ff 45%, #b9b3e6 75%); box-shadow: 0 0 40px rgba(220,215,255,.5); animation: float 5s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  .ghostbar { padding: 10px 12px; border-radius: 12px; background: rgba(160,160,200,.12); border: 1px dashed rgba(233,230,255,.3); font-size: .9rem; text-align: center; }
+  .tbar { height: 6px; border-radius: 99px; background: rgba(255,255,255,.1); overflow: hidden; } .tbar i { display: block; height: 100%; background: var(--amber); border-radius: 99px; }
+  .sheet { position: fixed; inset: 0; z-index: 40; background: rgba(5,6,20,.96); overflow: auto; padding: 16px; }
+  .sheet .sh { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .rl { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(233,230,255,.08); font-size: 11px; }
+  .rl b { font: 700 1rem var(--cap); } .rl p { margin: 2px 0 0; font: 500 1rem/1.35 var(--prose); color: rgba(233,230,255,.85); }
+  #join input { width: 100%; font-size: 1.15rem; padding: 16px; text-align: center; }
+  #err { color: var(--blood-hi); min-height: 1.3em; font-size: .92rem; font-weight: 600; text-align: center; }
+  .wait { animation: pulse 1.8s infinite; }
+</style>
+</head>
+<body class="phone">
+  <form id="join" class="screen hidden" style="justify-content:center">
+    <div class="moon-big"></div>
+    <h1 class="t">Pilsētas<br>noslēpums</h1>
+    <p class="lead">Ievadi vārdu — tas būs redzams uz TV.</p>
+    <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off">
+    <button class="big gold">Ieiet pilsētā</button>
+    <div id="err"></div>
+  </form>
+  <div id="app" class="screen hidden">
+    <div class="top"><div class="avt" id="avt"></div><div class="nm" id="nm"></div><button class="tbtn" id="rolesBtn">Lomas</button></div>
+    <div id="view" class="screen" style="min-height:0"></div>
+  </div>
+  <div class="sheet hidden" id="sheet"><div class="sh"><b class="cap" style="font-size:1.1rem">Visas lomas</b><button class="tbtn" id="sheetClose">Aizvērt</button></div><div id="sheetBody"></div></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/pilseta/art.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = VK.esc;
+const socket = io('/pilseta');
+const TK = 'pn_token';
+const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (_) {} };
+let me = null, S = null, P = {}, viewKey = null, hid = true, sel = [], seenInfo = 0;
+['click', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => VK.unlockAudio(), { passive: true }));
+socket.on('kicked', () => { try { localStorage.removeItem(TK); } catch (_) {} location.reload(); });
+socket.on('state', (s) => { const was = S && S.phase; S = s; VK.setTimer(s.timer); if (was && was !== s.phase) { sel = []; if (s.phase === 'night' || s.phase === 'vote') vib([80, 60, 80]); } render(); });
+socket.on('private', (p) => { P = p || {}; render(); });
+const emit = (ev, d, ok) => socket.emit(ev, d, (r) => { if (r && r.error) { alert(r.error); return; } ok && ok(r); });
+const nmRaw = (id) => (S && (S.seats.find((x) => x.id === id) || S.players.find((x) => x.id === id)) || {}).name || '';
+const nm = (id) => esc(nmRaw(id) || '—');
+
+function tryJoin(name) {
+  let token = null; try { token = localStorage.getItem(TK); } catch (_) {}
+  socket.emit('player:join', { name, token }, (res) => {
+    if (res.error) { if (name) $('err').textContent = res.error; try { localStorage.removeItem(TK); } catch (_) {} $('join').classList.remove('hidden'); return; }
+    me = res; try { localStorage.setItem(TK, res.token); } catch (_) {}
+    $('join').classList.add('hidden'); $('app').classList.remove('hidden'); render();
+  });
+}
+$('join').addEventListener('submit', (e) => { e.preventDefault(); $('err').textContent = ''; tryJoin($('name').value); });
+socket.on('connect', () => { let t; try { t = localStorage.getItem(TK); } catch (_) {} if (t) tryJoin(''); else $('join').classList.remove('hidden'); });
+$('rolesBtn').onclick = () => {
+  $('sheetBody').innerHTML = ['town', 'out', 'minion', 'demon'].map((t) => `<div class="sec" style="color:${PN.TYPE[t].c};margin:14px 0 4px">${PN.TYPE[t].many}</div>` + Object.keys(PN.ROLE).filter((r) => PN.ROLE[r].type === t).map((r) => `<div class="rl">${PN.medal(r)}<div><b style="color:${PN.color(r)}">${esc(PN.ROLE[r].name)}</b><p>${esc(PN.ROLE[r].text)}</p></div></div>`).join('')).join('')
+    + '<p class="hint" style="margin-top:16px">Labie uzvar, ja Vilkacis mirst. Ļaunie — ja dzīvi paliek tikai divi.</p>';
+  $('sheet').classList.remove('hidden');
+};
+$('sheetClose').onclick = () => $('sheet').classList.add('hidden');
+
+// ---------- Piezīmes (tikai šajā telefonā) ----------
+const MARKS = ['·', '✓', '✗', '?'];
+const notesKey = () => 'pn_notes_' + (S ? S.seats.map((x) => x.id).join('').slice(0, 40) : '');
+const getNotes = () => { try { return JSON.parse(localStorage.getItem(notesKey()) || '{}'); } catch (_) { return {}; } };
+const setNote = (id) => { const n = getNotes(); n[id] = ((n[id] || 0) + 1) % MARKS.length; try { localStorage.setItem(notesKey(), JSON.stringify(n)); } catch (_) {} viewKey = null; render(); };
+
+function setView(key, html, after) { if (key === viewKey) return; viewKey = key; $('view').innerHTML = html; after && after(); }
+function roleCard() {
+  if (!P.role) return '';
+  const r = PN.ROLE[P.role], t = PN.TYPE[r.type];
+  let mates = '';
+  if (P.mates) {
+    const m = P.mates;
+    mates = `<div class="mates">🐺 Vilkacis: <b>${nm(m.demon)}</b>${m.minions && m.minions.length ? `<br>😈 Ļaundari: ${m.minions.map((x) => `<b>${nm(x)}</b>`).join(', ')}` : ''}</div>`;
+    if (m.bluffs && m.bluffs.length) mates += `<div class="hint">Šo lomu spēlē nav — droši vari teikt, ka esi kāda no tām:</div><div class="bluffs">${m.bluffs.map((b) => `<div>${PN.medal(b)}${esc(PN.ROLE[b].name)}</div>`).join('')}</div>`;
+  }
+  return `<div class="card rolecard ${P.evil ? 'evil' : ''} ${hid ? 'hid' : ''}" id="rc">
+    ${PN.medal(P.role)}<div class="rt" style="color:${t.c}">${t.name} · ${P.evil ? 'ļaunais' : 'labais'}</div><div class="rn" style="color:${t.c}">${esc(r.name)}</div><div class="rx">${esc(r.text)}</div>${mates}
+    <div class="cover"><span style="font-size:2rem">🂠</span>Pieskaries, lai redzētu savu lomu</div></div>`;
+}
+const bindRole = () => { const c = $('rc'); if (c) c.onclick = () => { hid = !hid; viewKey = null; render(); }; };
+function infoHtml(latestOnly) {
+  const list = (P.info || []).slice().reverse();
+  if (!list.length) return '';
+  const top = latestOnly ? list.filter((x) => x.night === S.nightNo) : list;
+  if (!top.length) return '';
+  return `<div class="info">${top.map((x, i) => `<div class="${x.kind === 'evil' ? 'evil' : ''} ${i < (P.info.length - seenInfo) ? 'new' : ''}"><small>${PN.roman(x.night)}. nakts</small>${esc(x.text)}</div>`).join('')}</div>`;
+}
+function notesHtml() {
+  const n = getNotes();
+  return `<div class="sec">Manas piezīmes</div><p class="hint" style="text-align:left">Pieskaries vārdam: ✓ labs · ✗ ļauns · ? neskaidrs. Redzi tikai tu.</p>
+    <div class="notes">${S.seats.filter((x) => x.id !== me.id).map((x) => `<button data-note="${x.id}" class="${x.alive ? '' : 'dead'} m${n[x.id] || 0}">${esc(x.name)}<b>${MARKS[n[x.id] || 0]}</b></button>`).join('')}</div>`;
+}
+const bindNotes = () => document.querySelectorAll('[data-note]').forEach((b) => (b.onclick = () => setNote(b.dataset.note)));
+function playerGrid(ids, { selected = [], disabled = () => false, sub = () => '' } = {}) {
+  return `<div class="grid">${ids.map((id) => { const x = S.seats.find((y) => y.id === id) || {}; return `<button data-p="${id}" class="${selected.includes(id) ? 'sel' : ''} ${x.alive === false ? 'dead' : ''}" ${disabled(id) ? 'disabled' : ''}><span class="i">${esc((x.name || '?')[0].toUpperCase())}</span>${esc(x.name || '')}${sub(id) ? `<small>${sub(id)}</small>` : ''}</button>`; }).join('')}</div>`;
+}
+const tbar = () => { const t = VK.timer(); return t ? `<div class="tbar"><i id="tb" style="width:${(t.left / t.total) * 100}%"></i></div>` : ''; };
+
+function render() {
+  if (!me || !S) return;
+  const my = S.seats.find((x) => x.id === me.id);
+  $('avt').textContent = (me.name || '?')[0].toUpperCase();
+  $('nm').innerHTML = `${esc(me.name)}<small>${S.phase === 'lobby' ? 'Gaidām spēles sākumu' : my ? (my.alive ? 'Dzīvs' : '👻 Spoks') : 'Skatītājs'}</small>`;
+  document.body.className = 'phone ' + (['day', 'dawn', 'execution'].includes(S.phase) ? 'day' : S.phase === 'vote' ? 'vote' : '');
+  const ph = S.phase;
+  if (ph === 'lobby') {
+    hid = true;
+    return setView('lobby' + S.players.length, `<div style="height:20px"></div><div class="moon-big"></div><h2 class="t">Tu esi pilsētā</h2><p class="lead">Gaidām, kamēr sanāks visi (${S.players.filter((p) => p.connected).length}). Kad spēle sāksies, šeit parādīsies tava slepenā loma.</p><p class="hint">Padoms: sēdiet aplī tādā secībā, kā vārdi redzami uz TV — kaimiņi ir svarīgi!</p>`);
+  }
+  if (ph === 'end') {
+    const win = S.winner && (S.winner === 'evil') === !!(my && my.evil);
+    const real = my && my.role;
+    return setView('end' + S.winner, `<div style="height:16px"></div><div style="font-size:4rem;text-align:center">${S.winner ? (win ? '🏆' : '🥀') : '🌘'}</div><h1 class="t">${S.winner ? (win ? 'Uzvara!' : 'Zaudējums') : 'Spēle beigta'}</h1><p class="lead">${esc(S.winReason || '')}</p>
+      ${real ? `<div class="card rolecard">${PN.medal(real)}<div class="rn" style="color:${PN.color(real)}">${esc(PN.ROLE[real].name)}</div>${my.fake ? `<div class="rx">Tu biji Sapņotājs — domāji, ka esi ${esc(PN.ROLE[my.fake].name)}. Tava informācija bija sapnis!</div>` : ''}</div>` : ''}
+      <div class="phone-aw">${VK.awardsHtml(S.awards)}</div>`);
+  }
+  if (!P.inGame) return setView('spect' + ph, `<h2 class="t" style="margin-top:30px">Spēle jau notiek</h2><p class="lead">Tu vari vērot TV. Nākamajā spēlē tiksi iekšā!</p>`);
+  const dead = !P.alive;
+  const ghost = dead ? `<div class="ghostbar">👻 Tu esi miris — vari runāt, bet naktī negulēsi līdzi. ${P.ghost ? 'Tev ir <b>viena spoka balss</b> līdz spēles beigām.' : 'Spoka balss jau izlietota.'}</div>` : '';
+
+  if (ph === 'night' || ph === 'resolving') {
+    const pr = P.prompt;
+    if (dead || !pr) return setView('nd' + S.nightNo, `${ghost}<div class="moon-big"></div><h2 class="t">${PN.roman(S.nightNo)}. nakts</h2><p class="lead wait">Pilsēta guļ…</p>${roleCard()}`, bindRole);
+    if (pr.done) return setView('ndone' + S.nightNo + hid, `<div class="moon-big"></div><h2 class="t">Izvēle pieņemta</h2><p class="lead wait">Noliec telefonu un gaidi rītu…</p><p class="hint">Rītā šeit parādīsies tas, ko uzzināji.</p>${roleCard()}`, bindRole);
+    const ids = pr.options;
+    return setView('n' + S.nightNo + sel.join() + hid, `<h2 class="t">${PN.roman(S.nightNo)}. nakts</h2>${tbar()}
+      <div class="card" style="padding:14px"><p class="lead" style="font-size:1.15rem">${pr.real ? PN.ROLE[P.role].icon + ' ' : ''}${esc(pr.label)}</p></div>
+      ${playerGrid(ids, { selected: sel })}
+      <button class="big gold" id="ok" ${sel.length === pr.n ? '' : 'disabled'}>${pr.n > 1 ? `Apstiprināt (${sel.length}/${pr.n})` : 'Apstiprināt'}</button>
+      ${roleCard()}`, () => {
+      bindRole();
+      document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { const id = b.dataset.p; if (sel.includes(id)) sel = sel.filter((x) => x !== id); else { sel.push(id); if (sel.length > pr.n) sel.shift(); } viewKey = null; render(); }));
+      $('ok').onclick = () => { emit('pn:choose', sel, () => { sel = []; vib(40); }); };
+    });
+  }
+  if (ph === 'vote' && S.nom && S.nom.stage === 'voting') {
+    const v = P.vote;
+    if (!v) return setView('vw' + S.nom.target, `${ghost}<h2 class="t">Balsojums</h2><p class="lead">Nominēts: <b>${nm(S.nom.target)}</b> <span style="opacity:.7">(nominēja: ${nm(S.nom.by)})</span></p><p class="hint">${dead ? 'Tava spoka balss jau izlietota — vari tikai vērot.' : ''}</p>`);
+    return setView('v' + S.nom.target + v.mine, `<h2 class="t">Nāvessods?</h2><p class="lead">Nominēts: <b>${nm(S.nom.target)}</b> <span style="opacity:.7">(nominēja: ${nm(S.nom.by)})</span>${S.nom.target === me.id ? ' — tevi!' : ''}</p>${tbar()}
+      ${v.ghostOnly ? '<div class="ghostbar">👻 Balsojot PAR, tu izlieto savu vienīgo spoka balsi.</div>' : ''}
+      <div class="votes"><button class="y ${v.mine === true ? 'on' : v.mine === false ? 'dim' : ''}" id="vy">PAR</button><button class="n ${v.mine === false ? 'on' : v.mine === true ? 'dim' : ''}" id="vn">PRET</button></div>
+      <p class="hint">Vajag ${S.nom.need} balsis. Balsis atklās uz TV visas reizē. Vari pārdomāt, kamēr laiks nav beidzies.</p>`, () => {
+      $('vy').onclick = () => { vib(40); emit('pn:vote', true); };
+      $('vn').onclick = () => { vib(20); emit('pn:vote', false); };
+    });
+  }
+  // Rīts, diena, vakars
+  const infoNew = (P.info || []).length;
+  let acts = '';
+  if (ph === 'day' && !dead) {
+    acts += P.canNominate ? '<button class="big red" id="nomBtn">☝️ Nominēt uz nāvessodu</button>' : '<p class="hint">Šodien tu jau nominēji.</p>';
+    if (P.hunter && P.hunter.can) acts += '<button class="big ghost" id="shootBtn">🏹 Šaut (Mednieks, vienreiz)</button>';
+    if (P.judge && P.judge.can) acts += `<button class="big ghost" id="pardonBtn">⚖️ Apžēlot ${nm(S.block.pid)} (vienreiz)</button>`;
+  }
+  const mode = ui.mode;
+  if (ph === 'day' && mode) {
+    const ids = S.seats.filter((x) => x.alive && x.id !== me.id).map((x) => x.id);
+    const isNom = mode === 'nom';
+    return setView('pick' + mode + sel.join(), `<h2 class="t">${isNom ? 'Kuru nominēt?' : 'Uz kuru šaut?'}</h2><p class="hint">${isNom ? 'Nominēt vari vienreiz dienā; katru spēlētāju var nominēt vienreiz dienā.' : 'Šāviens ir publisks. Ja trāpi Vilkacim — viņš mirst.'}</p>
+      ${playerGrid(ids, { selected: sel, disabled: (id) => isNom && S.seats.find((x) => x.id === id).nominated, sub: (id) => (isNom && S.seats.find((x) => x.id === id).nominated ? 'jau nominēts' : '') })}
+      <button class="big ${isNom ? 'red' : 'gold'}" id="ok" ${sel.length ? '' : 'disabled'}>${isNom ? 'Nominēt' : 'Šaut!'}</button><button class="big ghost" id="cancel">Atcelt</button>`, () => {
+      document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { sel = [b.dataset.p]; viewKey = null; render(); }));
+      $('cancel').onclick = () => { ui.mode = null; sel = []; viewKey = null; render(); };
+      $('ok').onclick = () => { const t = sel[0]; emit(isNom ? 'pn:nominate' : 'pn:shoot', t, () => { ui.mode = null; sel = []; viewKey = null; render(); }); };
+    });
+  }
+  const head = { dawn: `<h2 class="t">Rīts</h2><p class="lead">${S.deaths && S.deaths.length ? 'Šonakt mira: ' + S.deaths.map((id) => `<b>${nm(id)}</b>`).join(', ') : 'Šonakt neviens nemira.'}</p>`,
+    day: `<h2 class="t">${PN.roman(S.dayNo)}. diena</h2>${S.block && S.block.pid ? `<p class="lead">Uz ešafota: <b>${nm(S.block.pid)}</b> (${S.block.votes} balsis)</p>` : ''}`,
+    vote: `<h2 class="t">Balsis tiek skaitītas…</h2>`,
+    execution: `<h2 class="t">Vakars</h2><p class="lead">${S.execd && S.execd.pid ? (S.execd.pardoned ? `${nm(S.execd.pid)} apžēlots.` : `${nm(S.execd.pid)} sodīts.`) : 'Šodien neviens netika sodīts.'}</p>` }[ph] || '';
+  const key = 'd' + ph + S.dayNo + infoNew + hid + JSON.stringify(getNotes()) + acts + S.seats.map((x) => x.alive + '' + x.nominated).join() + (S.block ? S.block.pid : '');
+  setView(key, `${ghost}${head}${infoHtml(false) ? `<div class="sec">Ko tu zini</div>${infoHtml(false)}` : ''}${acts}${roleCard()}${notesHtml()}`, () => {
+    bindRole(); bindNotes();
+    if ($('nomBtn')) $('nomBtn').onclick = () => { ui.mode = 'nom'; sel = []; viewKey = null; render(); };
+    if ($('shootBtn')) $('shootBtn').onclick = () => { ui.mode = 'shoot'; sel = []; viewKey = null; render(); };
+    if ($('pardonBtn')) $('pardonBtn').onclick = () => { if (confirm('Apžēlot? To var izdarīt tikai vienreiz spēlē, un visi to redzēs.')) emit('pn:pardon'); };
+    if (infoNew > seenInfo) { vib([60, 40, 60]); setTimeout(() => { seenInfo = infoNew; }, 4000); }
+  });
+}
+const ui = {};
+setInterval(() => { const b = $('tb'), t = VK.timer(); if (b && t) b.style.width = (t.left / t.total) * 100 + '%'; }, 250);
+</script>
+</body>
+</html>
