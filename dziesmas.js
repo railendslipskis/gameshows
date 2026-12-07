@@ -259,12 +259,18 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     fx('yearResult', { best: R.year.result[0]?.pts > 0 ? R.year.result[0].teamId : null });
   }
 
+  // Jau atskaņotās dziesmas (id -> laiks): jaunā spēlē vispirms ņem neskanējušās, tad senāk skanējušās
+  const PLAYED_FILE = require('path').join(__dirname, '.played.json');
+  let played = new Map();
+  try { played = new Map(Object.entries(JSON.parse(require('fs').readFileSync(PLAYED_FILE, 'utf8')))); } catch (_) { /* vēl nav */ }
+  const savePlayed = () => { try { require('fs').writeFileSync(PLAYED_FILE, JSON.stringify(Object.fromEntries(played))); } catch (_) { /* nav kritiski */ } };
   function nextSong() {
     if (state.round && state.round.year && state.round.year.open) closeYear();
     clearTimer(); clearAuto();
     const id = state.deck.shift();
     if (!id) { state.phase = 'end'; state.round = null; playCmd('stop'); fx('fanfare'); return; }
     state.roundNo++;
+    played.set(id, Date.now()); savePlayed();
     state.phase = 'round';
     state.round = { songId: id, stage: -1, playing: false, buzzOpen: false, buzzed: null, locked: [], attempts: 0, exhausted: false, answer: null, draft: null, judged: null, titleBy: null, artistBy: null, log: [] };
     playCmd('load');
@@ -487,7 +493,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
       syncSolo();
       for (const t of state.teams) t.score = 0;
       state.stats = {}; state.missed = []; state.tourKey = Date.now();
-      state.deck = shuffle(pool().map((s) => s.id)).slice(0, lib.songsPerGame);
+      state.deck = shuffle(pool().map((s) => s.id)).sort((a, b) => (played.get(a) || 0) - (played.get(b) || 0)).slice(0, lib.songsPerGame);
       state.roundNo = 0;
       nextSong();
     });
