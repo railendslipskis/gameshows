@@ -96,7 +96,7 @@
           <button id="clearAll" class="red">Dzēst visas</button></div>
       </div>
       <div class="progress hidden" id="resProg"><div></div></div>
-      <p class="hint">„Kategorija” — brīvs nosaukums (piem. „Latviešu”, „Rokmūzika”, „Eirovīzija”), pēc kā vadītājs var atlasīt dziesmas spēlei. „Sāk no” — no kuras sekundes atskaņot (ja dziesmai ir garš ievads). Dziesmām ar <span class="badge b-auto">meklēs</span> Spotify ierakstu TV ekrāns atradīs automātiski spēles laikā.</p>
+      <p class="hint">„Kategorija” — viena vai vairākas, atdalītas ar komatu (piem. „Latviešu, Eirovīzija”). Vadītājs pirms spēles izvēlas, kuras kategorijas spēlēt. „Sāk no” — no kuras sekundes atskaņot (ja dziesmai ir garš ievads). Dziesmām ar <span class="badge b-auto">meklēs</span> Spotify ierakstu TV ekrāns atradīs automātiski spēles laikā.</p>
       <div class="tscroll"><table><thead><tr><th></th><th>Nosaukums</th><th>Izpildītājs</th><th>Gads</th><th>Kategorija</th><th>Sāk no (s)</th><th>Avots</th><th></th></tr></thead><tbody id="songs"></tbody></table></div><datalist id="tagList"></datalist>
     </section>
   </div>
@@ -134,7 +134,9 @@ socket.on('connect', () => { const p = sessionStorage.getItem('dz_pin') || sessi
 
 function load(lib) { L = lib; setDirty(false); renderAll(); }
 function setDirty(d, msg) { dirty = d; $('status').className = d ? 'dirty' : 'saved'; $('status').textContent = msg || (d ? '● Nesaglabātas izmaiņas' : '✔ Viss saglabāts'); }
-const changed = () => setDirty(true);
+// Automātiska saglabāšana: pēc katras izmaiņas (importa, labojuma) serverī saglabājas pēc ~1,5 s
+let autoT = null;
+const changed = () => { setDirty(true, '● Saglabā automātiski…'); clearTimeout(autoT); autoT = setTimeout(() => { if (dirty) save(); }, 1500); };
 window.addEventListener('beforeunload', (e) => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
 let toastT; function toast(t) { $('toast').textContent = t; $('toast').classList.remove('hidden'); VK.restart($('toast'), 'pop'); clearTimeout(toastT); toastT = setTimeout(() => $('toast').classList.add('hidden'), 3500); }
 
@@ -144,7 +146,7 @@ function save() {
   socket.emit('host:saveLibrary', L, async (r) => {
     $('saveBtn').disabled = false;
     if (r.error) { $('status').className = 'err'; $('status').textContent = 'Kļūda: ' + r.error; return; }
-    await VK.backupSave(L, 'songs'); setDirty(false); toast('Saglabāts ✔'); SP.setClientId(L.spotifyClientId); renderSp();
+    await VK.backupSave(L, 'songs'); setDirty(false, `✔ Saglabāts · ${L.songs.length} dziesmas`); toast(`Saglabāts ✔ — vadītājs tagad redz ${L.songs.length} dziesmas`); SP.setClientId(L.spotifyClientId); renderSp();
   });
 }
 $('saveBtn').onclick = save;
@@ -183,7 +185,7 @@ function renderSongs() {
   const all = L.songs.map((s, i) => [s, i]).filter(([s]) => !f || (s.title + ' ' + s.artist + ' ' + (s.year || '') + ' ' + (s.tag || '')).toLowerCase().includes(f));
   const list = all.slice(0, showLimit);
   $('count').textContent = `Dziesmas (${L.songs.length})`;
-  $('tagList').innerHTML = [...new Set(L.songs.map((x) => x.tag).filter(Boolean))].map((t) => `<option value="${esc(t)}">`).join('');
+  $('tagList').innerHTML = [...new Set(L.songs.flatMap((x) => String(x.tag || '').split(',').map((t) => t.trim())).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'lv')).map((t) => `<option value="${esc(t)}">`).join('');
   $('songs').innerHTML = list.map(([s, i]) => `
     <tr data-i="${i}" class="${newIds.has(s.id) ? 'new' : ''}">
       <td>${s.cover ? `<img src="${esc(s.cover)}" alt="" loading="lazy">` : ''}</td>

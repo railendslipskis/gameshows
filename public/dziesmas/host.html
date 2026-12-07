@@ -27,6 +27,9 @@
   .seg button.gold { background: var(--gold); color: var(--ink); }
   .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
   .chips button { padding: .4em .8em; font-size: .9rem; }
+  .tgroup { display: grid; grid-template-columns: 110px 1fr; gap: 10px; align-items: start; margin-top: 8px; }
+  .tgroup > span { color: var(--muted); font-size: .85rem; font-weight: 600; padding-top: 12px; }
+  @media (max-width: 600px) { .tgroup { grid-template-columns: 1fr; gap: 0; } .tgroup > span { padding-top: 4px; } }
   .chips button.on { background: var(--gold); color: var(--ink); border-color: transparent; }
   .chips button small { opacity: .7; font-weight: 500; }
   #yearBox { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid var(--line); }
@@ -67,8 +70,8 @@
       <h2 style="margin:0 0 4px">Režīmi</h2>
       <p class="muted" style="margin:0 0 10px">Izvēlies pirms spēles. Nekas nav atzīmēts — klasiskā spēle ar visām dziesmām.</p>
       <label class="helpchk" style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="yearChk"> 🗓️ <b>Uzmini gadu</b> — pēc katras dziesmas visi telefonā min izdošanas gadu (precīzi +300, ±2 gadi +150, ±5 gadi +50)</label>
-      <div style="margin-top:12px"><b>Desmitgades</b> <span class="muted" id="decHint"></span><div class="chips" id="decChips"></div></div>
-      <div style="margin-top:12px" id="tagWrap"><b>Kategorijas</b> <span class="muted">(dziesmu sarakstā kolonna „Kategorija”)</span><div class="chips" id="tagChips"></div></div>
+      <div style="margin-top:12px" id="tagWrap"><b>Kategorijas</b> <span class="muted">— kā Alias paketes: izvēlies vienu vai vairākas, spēlē būs dziesmas no jebkuras izvēlētās</span><div id="tagChips"></div></div>
+      <details style="margin-top:12px" id="decWrap"><summary class="muted" style="cursor:pointer">Pēc precīza izdošanas gada <span id="decHint"></span></summary><div class="chips" id="decChips"></div></details>
       <div style="margin-top:10px;font-weight:600" id="poolTxt"></div>
     </section>
 
@@ -199,13 +202,29 @@ function renderOpts() {
   $('yearChk').checked = o.yearBonus;
   const decs = Object.keys(P.decades).map(Number).sort((a, b) => a - b);
   $('decChips').innerHTML = `<button data-v="all" class="${o.decades.length ? '' : 'on'}">Visas</button>` + decs.map((d) => `<button data-v="${d}" class="${o.decades.includes(d) ? 'on' : ''}">${d >= 2000 ? d : String(d).slice(2)}. gadi <small>${P.decades[d]}</small></button>`).join('');
-  $('decHint').textContent = P.noYear ? `(${P.noYear} dziesmām gads nav zināms — tās desmitgažu atlasē neiekļūst; gadus var aizpildīt dziesmu sarakstā ar „Atrast visas Spotify”)` : '';
-  const tags = Object.keys(P.tags).sort((a, b) => a.localeCompare(b, 'lv'));
+  $('decHint').textContent = P.noYear ? `(${P.noYear} dziesmām gads vēl nav zināms — tās šeit neiekļūst; gadus aizpilda dziesmu sarakstā ar „Atrast Spotify + gadus”)` : '';
+  if (o.decades.length) $('decWrap').open = true;
+  const tags = Object.keys(P.tags);
   show('tagWrap', tags.length > 0);
-  $('tagChips').innerHTML = `<button data-v="" class="${o.tags.length ? '' : 'on'}">Visas</button>` + tags.map((t) => `<button data-v="${esc(t)}" class="${o.tags.includes(t) ? 'on' : ''}">${esc(t)} <small>${P.tags[t]}</small></button>`).join('');
+  const chip = (t) => `<button data-v="${esc(t)}" class="${o.tags.includes(t) ? 'on' : ''}">${esc(t)} <small>${P.tags[t]}</small></button>`;
+  const used = new Set();
+  let h = `<div class="chips"><button data-v="" class="${o.tags.length ? '' : 'on'}">🎲 Visas dziesmas</button></div>`;
+  for (const [title, list] of TAG_GROUPS) {
+    const have = list.filter((t) => P.tags[t]); have.forEach((t) => used.add(t));
+    if (have.length) h += `<div class="tgroup"><span>${title}</span><div class="chips">${have.map(chip).join('')}</div></div>`;
+  }
+  const rest = tags.filter((t) => !used.has(t)).sort((a, b) => a.localeCompare(b, 'lv'));
+  if (rest.length) h += `<div class="tgroup"><span>Tavas kategorijas</span><div class="chips">${rest.map(chip).join('')}</div></div>`;
+  $('tagChips').innerHTML = h;
   $('poolTxt').innerHTML = P.size ? `Spēlē būs ${Math.min(P.size, S.songsPerGame || P.size)} dziesmas no ${P.size} atlasītajām` : '<span class="err">Atlasei neatbilst neviena dziesma</span>';
 }
 
+const TAG_GROUPS = [
+  ['⭐ Tēmas', ['Visi zina', 'Jaunākie hiti', 'Latviešu', 'Eirovīzija', 'Filmu mūzika']],
+  ['🕰️ Laikmeti', ['50.–60. gadi', '70. gadi', '80. gadi', '90. gadi', '2000. gadi', '2010. gadi', '2020. gadi']],
+  ['🎸 Žanri', ['Roks', 'Disko un deju', 'Hiphops un R&B', 'K-pop']],
+  ['🌍 Valodas', ['Franču', 'Itāļu', 'Spāņu un latīņu', 'Vācu', 'Krievu un ukraiņu']],
+];
 function renderRound() {
   const R = S.round, ph = S.phase;
   show('roundSec', !!R && (ph === 'round' || ph === 'reveal'));

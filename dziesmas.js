@@ -71,10 +71,12 @@ function validate(b) {
       cover: /^https:\/\//.test(str(s.cover)) ? str(s.cover) : '',
       audio: str(s.audio),
       start: num(s.start, 0, 0, 3600),
-      tag: str(s.tag).slice(0, 30),
+      // vairākas kategorijas, atdalītas ar komatu (piem., „Latviešu, Eirovīzija”)
+      tag: tagsOf(s.tag).join(', ').slice(0, 160),
     })),
   };
 }
+function tagsOf(v) { return [...new Set(String(v == null ? '' : v).split(',').map((t) => t.trim().slice(0, 30)).filter(Boolean))]; }
 function clean(b) {
   return {
     title: b.title, updatedAt: b.updatedAt, spotifyClientId: b.spotifyClientId,
@@ -93,6 +95,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
   const io = ioServer.of('/dziesmas');
   let lib;
   try { lib = validate(JSON.parse(fs.readFileSync(SONGS_FILE, 'utf8'))); } catch (e) { console.error('songs.json:', e.message); lib = validate({ songs: [] }); }
+  const BUILTIN_TAGS = new Map(lib.songs.filter((x) => x.tag).map((x) => [x.id, x.tag]));
   const save = () => { try { fs.writeFileSync(SONGS_FILE, JSON.stringify(clean(lib), null, 1)); } catch (_) {} };
 
   const state = {
@@ -119,11 +122,11 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
   // Dziesmas, kas atbilst izvēlētajām desmitgadēm/kategorijām (tukšs saraksts = visas)
   function pool() {
     const { decades, tags } = state.opts;
-    return lib.songs.filter((s) => (!decades.length || decades.includes(decadeOf(s.year))) && (!tags.length || tags.includes(s.tag)));
+    return lib.songs.filter((s) => (!decades.length || decades.includes(decadeOf(s.year))) && (!tags.length || tagsOf(s.tag).some((t) => tags.includes(t))));
   }
   function poolInfo() {
     const dec = {}, tag = {};
-    for (const s of lib.songs) { const d = decadeOf(s.year); if (d) dec[d] = (dec[d] || 0) + 1; if (s.tag) tag[s.tag] = (tag[s.tag] || 0) + 1; }
+    for (const s of lib.songs) { const d = decadeOf(s.year); if (d) dec[d] = (dec[d] || 0) + 1; for (const t of tagsOf(s.tag)) tag[t] = (tag[t] || 0) + 1; }
     return { decades: dec, tags: tag, size: pool().length, noYear: lib.songs.filter((s) => !s.year).length };
   }
   const AWARD_DEFS = [
@@ -543,6 +546,8 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
       if (!socket.data.isHost) return;
       try {
         lib = validate(typeof data === 'string' ? JSON.parse(data) : data);
+        // Sena kopija bez kategorijām (piem., atjaunota no pārlūka pēc atjauninājuma) → pieliekam iebūvētās kategorijas
+        if (!lib.songs.some((x) => x.tag)) for (const x of lib.songs) if (BUILTIN_TAGS.has(x.id)) x.tag = BUILTIN_TAGS.get(x.id);
         save();
         cb({ ok: true, updatedAt: lib.updatedAt });
         broadcast();
