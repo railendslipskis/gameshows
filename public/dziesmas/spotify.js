@@ -223,7 +223,11 @@ window.SP = (() => {
   async function publicPlaylist(id, onProgress, status) {
     let d = null;
     try { const r = await fetch('/api/spotify-playlist/' + encodeURIComponent(id)); d = await r.json(); } catch (_) {}
-    if (d && Array.isArray(d.tracks) && d.tracks.length) { if (onProgress) onProgress(d.tracks.length, d.tracks.length); return d.tracks; }
+    if (d && Array.isArray(d.tracks) && d.tracks.length) {
+      if (onProgress) onProgress(d.tracks.length, d.tracks.length);
+      d.tracks.viaPublic = true; // publiskā lapa rāda tikai ~100 pirmās dziesmas
+      return d.tracks;
+    }
     throw new Error(status === 404
       ? 'Plašsaraksts nav atrasts vai nav publisks.'
       : 'Spotify neļauj nolasīt svešus plašsarakstus. Risinājums: Spotify lietotnē atver plašsarakstu → „…” → „Pievienot citam plašsarakstam” → „Jauns plašsaraksts” (tā tas kļūst par TAVU), un importē jaunā plašsaraksta saiti.');

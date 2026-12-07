@@ -251,6 +251,7 @@ $('plBtn').onclick = async () => {
     const tracks = await SP.playlist($('pl').value.trim(), (n, total) => { prog.firstElementChild.style.width = (n / (total || n)) * 100 + '%'; });
     let added = 0; for (const t of tracks.reverse()) if (addSong(t)) added++;
     renderSongs(); changed(); toast(`Pievienotas ${added} dziesmas (${tracks.length - added} jau bija sarakstā)`);
+    if (tracks.viaPublic) alert(`Pievienotas ${added} dziesmas no publiskās Spotify lapas — tā rāda tikai ~100 pirmās dziesmas, un bez gadiem.\n\nLai importētu VISAS: Spotify lietotnē atver plašsarakstu → „…” → „Pievienot citam plašsarakstam” → „Jauns plašsaraksts” un importē jaunā (tava) plašsaraksta saiti. Dublikāti netiks pievienoti otrreiz.`);
     $('pl').value = '';
   } catch (e) { alert(e.message); }
   setTimeout(() => prog.classList.add('hidden'), 800);
