@@ -169,14 +169,22 @@ window.SP = (() => {
     if (!usingSdk() || !player) return;
     try {
       await player.setVolume(0);
-      await playReliable(uri, positionMs);
-      await player.pause();
-      await player.seek(Math.round(positionMs));
+      try { await playReliable(uri, positionMs); } catch (_) { /* pat ja neizdevās — zemāk noteikti apturam */ }
     } finally {
-      await sleep(150);
+      // VIENMĒR apturam, pirms atjaunojam skaļumu: Spotify mēdz sākt skanēt novēloti,
+      // un tad nākamā dziesma skanētu uzreiz un pilnā garumā
+      for (let i = 0; i < 4; i++) {
+        await player.pause().catch(() => {});
+        await sleep(200);
+        const st = await sdkState();
+        if (!st || st.paused) break;
+      }
+      await player.seek(Math.round(positionMs)).catch(() => {});
       await player.setVolume(0.9).catch(() => {});
     }
   }
+  // Vai pārlūka atskaņotājs šobrīd skan (citām ierīcēm — null, lai nepārsniegtu API limitu)
+  async function playingNow() { const st = await sdkState(); return st ? !st.paused : null; }
 
   async function waitPlaying(uri, maxMs = 6000) {
     const t0 = Date.now();
@@ -212,6 +220,14 @@ window.SP = (() => {
     return r[0] || null;
   }
   const playlistId = (s) => (String(s).match(/playlist[/:]([A-Za-z0-9]+)/) || [null, /^[A-Za-z0-9]{10,}$/.test(s) ? s : null])[1];
+  async function publicPlaylist(id, onProgress, status) {
+    let d = null;
+    try { const r = await fetch('/api/spotify-playlist/' + encodeURIComponent(id)); d = await r.json(); } catch (_) {}
+    if (d && Array.isArray(d.tracks) && d.tracks.length) { if (onProgress) onProgress(d.tracks.length, d.tracks.length); return d.tracks; }
+    throw new Error(status === 404
+      ? 'Plašsaraksts nav atrasts vai nav publisks.'
+      : 'Spotify neļauj nolasīt svešus plašsarakstus. Risinājums: Spotify lietotnē atver plašsarakstu → „…” → „Pievienot citam plašsarakstam” → „Jauns plašsaraksts” (tā tas kļūst par TAVU), un importē jaunā plašsaraksta saiti.');
+  }
   async function playlist(idOrUrl, onProgress) {
     const id = playlistId(idOrUrl);
     if (!id) throw new Error('Neatpazīstama plašsaraksta saite');
@@ -222,7 +238,10 @@ window.SP = (() => {
       let d;
       try { d = await api(url); } catch (e) {
         if (!triedOld && (e.status === 404 || e.status === 400)) { triedOld = true; url = `/playlists/${id}/tracks?limit=50`; continue; }
-        throw e.status === 404 ? new Error('Plašsaraksts nav atrasts vai nav pieejams (Spotify paša veidotie plašsaraksti nav pieejami — izmanto savu vai kāda lietotāja publisku)') : e;
+        // Kopš 2026. gada Spotify izstrādes režīma lietotnēm dziesmas atdod tikai TAVIEM plašsarakstiem (citiem — 403).
+        // Tad mēģinām caur serveri nolasīt publisko plašsaraksta "embed" lapu.
+        if (e.status === 403 || e.status === 404) return publicPlaylist(id, onProgress, e.status);
+        throw e;
       }
       for (const it of d.items || []) { const t = trackInfo(it.track || it.item); if (t) out.push(t); }
       if (onProgress) onProgress(out.length, d.total);
@@ -235,6 +254,6 @@ window.SP = (() => {
     setClientId: (id) => { clientId = id || ''; }, clientId: () => clientId, redirectUri,
     login, finishLogin, logout, loggedIn, token, api,
     initPlayer, activate, devices, setDevice, device: () => deviceId, sdkDevice: () => sdkDeviceId, usingSdk, sdkError: () => sdkError,
-    play, pause, resume, waitPlaying, playReliable, prewarm, transfer, search, resolve, playlist, playlistId,
+    play, pause, resume, waitPlaying, playReliable, prewarm, playingNow, transfer, search, resolve, playlist, playlistId,
   };
 })();

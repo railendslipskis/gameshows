@@ -265,8 +265,9 @@ const pausePlayback = () => { if (current?.audio) audio.pause(); else SP.pause()
 const resumePlayback = () => { if (current?.audio) audio.play().catch(() => {}); else SP.resume().catch(() => {}); };
 
 // Iepriekšēja dziesmas sagatavošana (meklēšana + klusa ielāde), kamēr vadītājs vēl nav spiedis fragmentu
-let warming = Promise.resolve();
+let warming = Promise.resolve(), warmingNow = false;
 function prepare(song) {
+  warmingNow = true;
   warming = (async () => {
     if (song.audio) { audio.src = song.audio; audio.load(); return; }
     if (!SP.loggedIn()) return;
@@ -275,11 +276,11 @@ function prepare(song) {
   })().catch((e) => {
     if (/^Spotify neatrada/.test(e.message)) socket.emit('screen:notFound', song.id);
     else setSp(spStatus, 'Sagatavošana: ' + e.message);
-  });
+  }).finally(() => { warmingNow = false; });
 }
 
 // Komandas izpilda pēc kārtas; ja kamēr gaidām pienāk jaunāka komanda, vecā tiek pamesta
-let latestSeq = 0, latestAction = null;
+let latestSeq = 0, latestAction = null, starting = false;
 socket.on('play', async (cmd) => {
   latestSeq = cmd.seq; latestAction = cmd.action;
   const stale = () => cmd.seq !== latestSeq;
@@ -290,7 +291,8 @@ socket.on('play', async (cmd) => {
       stopFragTimer();
       await warming;
       if (stale()) return;
-      await startPlayback(current);
+      starting = true;
+      try { await startPlayback(current); } finally { starting = false; }
       // kamēr startējām, pienāca pauze (kāds nospieda pogu) — mūzikai jāklusē
       if (stale()) { if (['pause', 'stop', 'load'].includes(latestAction)) pausePlayback(); return; }
       if (cmd.action === 'fragment') {
@@ -305,9 +307,20 @@ socket.on('play', async (cmd) => {
   } catch (e) {
     if (/^Spotify neatrada/.test(e.message) && current) socket.emit('screen:notFound', current.id);
     else if (cmd.action === 'fragment' && !stale()) socket.emit('screen:playFailed', { seq: cmd.seq, error: e.message });
+    if (cmd.action === 'fragment') pausePlayback(); // ja Spotify tomēr sāk skanēt novēloti — lai neskan bez fragmenta taimera
     setSp(spStatus === 'gatavs' ? 'gatavs' : 'kļūda', 'Atskaņošana: ' + e.message);
   }
 });
+
+// Sargs: mūzika drīkst skanēt tikai fragmenta laikā, atklājot atbildi vai pēc "turpināt".
+// Ja tā skan citā brīdī (piem., Spotify novēloti izpildīja vecu komandu) — apturam.
+setInterval(async () => {
+  if (warmingNow || starting) return;
+  const allowed = latestAction === 'reveal' || latestAction === 'resume' || (latestAction === 'fragment' && progress);
+  if (allowed) return;
+  if (current?.audio) { if (!audio.paused) audio.pause(); return; }
+  try { if (SP.playingNow && (await SP.playingNow())) await SP.pause(); } catch (_) {}
+}, 1500);
 
 // ---------- Efekti ----------
 socket.on('fx', (f) => {
