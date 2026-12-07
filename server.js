@@ -413,15 +413,18 @@ function snapshot(forHost) {
 
 function broadcast() {
   io.to('public').emit('state', snapshot(false));
-  io.to('host').emit('state', snapshot(true));
+  io.to('host').emit('state', { ...snapshot(true), screens: [...io.sockets.values()].filter((x) => x.data.isScreen).length });
 }
 
 // ---------- Socket.IO ----------
 io.on('connection', (socket) => {
   socket.on('screen:join', () => {
     socket.join('public');
+    socket.data.isScreen = true;
     socket.emit('state', snapshot(false));
+    broadcast();
   });
+  socket.on('disconnect', () => { if (socket.data.isScreen) setTimeout(broadcast, 50); });
 
   // ===== Spēlētājs =====
   const myPlayer = () => state.players[socket.data.playerId];
@@ -508,7 +511,7 @@ io.on('connection', (socket) => {
     socket.data.isHost = true;
     socket.join('host');
     cb({ ok: true, updatedAt: state.board.updatedAt });
-    socket.emit('state', snapshot(true));
+    socket.emit('state', { ...snapshot(true), screens: [...io.sockets.values()].filter((x) => x.data.isScreen).length });
   });
 
   const hostOn = (event, fn) =>

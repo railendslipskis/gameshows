@@ -303,6 +303,37 @@ $('unassigned').addEventListener('change', (e) => { if (e.target.matches('select
 })();
 document.getElementById('helpChk').onchange = (e) => emit('host:help', e.target.checked);
 document.getElementById('voiceChk').onchange = (e) => emit('host:voice', e.target.checked);
+// ---- Ko darīt tagad (vadītāja josla) ----
+function guide(s) {
+  const tname = (id) => (s.teams.find((t) => t.id === id) || {}).name || '—';
+  const n = s.teams.reduce((a, t) => a + t.members.filter((m) => m.connected).length, 0) + (s.unassigned || []).length;
+  if (s.phase === 'lobby') {
+    const sp = s.screen || {};
+    const extra = [{ ok: sp.spotify === 'gatavs', text: sp.spotify === 'gatavs' ? 'Spotify TV ekrānā gatavs' : 'TV ekrānā pieslēdz <b>Spotify</b> un uzspied ekrānu (pārlūks citādi neļauj skanēt)' }];
+    if (s.mode !== 'solo' && (s.unassigned || []).length) extra.push({ ok: false, text: `${s.unassigned.length} spēlētāji vēl bez komandas — spied „Sadalīt nejauši” vai lai izvēlas telefonā` });
+    extra.push({ ok: (s.pool?.size || 0) > 0, text: `Dziesmas atlasē: <b>${s.pool?.size || 0}</b> (kategorijas vari izvēlēties augšā)` });
+    const g = VK.lobbyGuide({ screens: s.screens, n, min: 1, max: 20, game: 'dziesmas', extra });
+    g.actions[0].off = g.actions[0].off || !(s.pool?.size);
+    return g;
+  }
+  const R = s.round;
+  if (s.phase === 'round' && R) {
+    if (R.stage < 0) return { step: `Dziesma ${s.roundNo}`, text: 'Kad visi gatavi — atskaņo pirmo fragmentu.', actions: [{ label: '▶ Atskaņot fragmentu', ev: 'host:play', arg: 0, gold: true }] };
+    if (R.answer && !R.judged) return { step: 'Atbilde', text: `<b>${VK.esc(tname(R.buzzed))}</b> atbildēja — novērtē panelī (nosaukums / izpildītājs).`, actions: [{ label: '✓ Abi pareizi', ev: 'host:judge', arg: { title: true, artist: true }, gold: true }, { label: '✗ Nepareizi', ev: 'host:judge', arg: { title: false, artist: false }, red: true }] };
+    if (R.buzzed) return { step: 'Atbilde', text: `<b>${VK.esc(tname(R.buzzed))}</b> raksta atbildi telefonā…` };
+    if (R.exhausted) return { step: `Dziesma ${s.roundNo}`, text: 'Mēģinājumi beigušies — tūlīt skanēs garāks fragments.' };
+    const last = R.stage >= (s.fragments || []).length - 1;
+    return { step: `Dziesma ${s.roundNo} · fragments ${R.stage + 1}`, text: R.playing ? 'Skan fragments — gaidām pogu.' : 'Neviens nenospieda? Atskaņo garāku fragmentu vai atklāj atbildi.', actions: [last ? null : { label: '▶ Garāks fragments', ev: 'host:play', arg: R.stage + 1, gold: !R.playing }, { label: 'Atklāt atbildi', ev: 'host:reveal' }].filter(Boolean) };
+  }
+  if (s.phase === 'reveal' && R) {
+    if (R.year?.open) return { step: 'Gada bonuss', text: 'Komandas min izdošanas gadu telefonā.', actions: [{ label: 'Noslēgt minēšanu', ev: 'host:yearClose', gold: true }] };
+    return { step: 'Atbilde', text: 'Dziesma atklāta.', actions: [{ label: 'Nākamā dziesma ▶', ev: 'host:next', gold: true }] };
+  }
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Spēle beigusies — uzvarētāji uz TV.', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
+  return null;
+}
+socket.on('state', (s) => VK.guide(guide(s), emit));
+// ---- /Ko darīt tagad ----
 </script>
 </body>
 </html>

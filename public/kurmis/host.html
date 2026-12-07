@@ -160,6 +160,24 @@ socket.on('state', (s) => {
   show('logSec', s.log.length > 0);
   set('log', KM.logHtml(s.log, nm));
 });
+// ---- Ko darīt tagad (vadītāja josla) ----
+function guide(s) {
+  const n = s.players.filter((p) => p.connected).length;
+  const nm = (id) => (s.seats.find((x) => x.id === id) || {}).name || '—';
+  const alive = s.seats.filter((x) => x.alive);
+  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: 5, max: 10, game: 'kurmis' });
+  if (s.phase === 'roles') return { step: 'Lomas', text: `Spēlētāji slepus apskata lomas telefonā (gatavi ${s.seats.filter((x) => x.ready).length}/${s.seats.length}).`, actions: [{ label: 'Sākt bez gaidīšanas', ev: 'host:skipReady' }] };
+  if (s.phase === 'nominate') return { step: `${s.round}. kārta`, text: `Direktors <b>${VK.esc(nm(s.director))}</b> izvēlas Vietnieku telefonā. Ļaujiet apspriesties!`, actions: [{ label: 'Izlaist Direktoru', ev: 'host:skipDir', confirm: 'Izlaist šo Direktoru (piem., nav pie telefona)?' }] };
+  if (s.phase === 'vote') return { step: 'Balsošana', text: `Visi balso par valdību telefonā (nobalsojuši ${alive.filter((x) => x.voted).length}/${alive.length}).` };
+  if (s.phase === 'voted') return { step: 'Balsis', text: 'Balsis atklātas uz TV…' };
+  if (['legislate1', 'legislate2', 'veto'].includes(s.phase)) return { step: 'Valdība strādā', text: `${VK.esc(nm(s.director))} un ${VK.esc(nm(s.deputy))} izvēlas kārtis telefonā. Pārējie — vērojiet sejas!` };
+  if (s.phase === 'power') return { step: 'Īpašais spēks', text: `Direktors ${VK.esc(nm(s.director))} izmanto spēku telefonā.` };
+  if (['enacted', 'failed', 'lastwords'].includes(s.phase)) return { step: 'Rezultāts', text: s.phase === 'lastwords' ? 'Arestētā pēdējie vārdi.' : 'Rezultāts uz TV. Apspriediet!', actions: [{ label: 'Tālāk ▶', ev: 'host:next', gold: true }] };
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Visas lomas atklātas uz TV.', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
+  return null;
+}
+socket.on('state', (s) => VK.guide(guide(s), emit));
+// ---- /Ko darīt tagad ----
 </script>
 </body>
 </html>

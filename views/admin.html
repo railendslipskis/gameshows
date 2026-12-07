@@ -15,6 +15,10 @@
   .top h1 small { font-size: .8rem; font-weight: 700; color: var(--gold); border: 1px solid rgba(255,210,154,.35); border-radius: 999px; padding: 3px 10px; letter-spacing: .04em; }
   .top .acts { display: flex; gap: 8px; flex-wrap: wrap; }
   .lead { color: var(--muted); margin: 4px 0 18px; line-height: 1.5; max-width: 820px; }
+  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 0 0 16px; }
+  .steps > div { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: .9rem; line-height: 1.45; color: var(--muted); }
+  .steps > div > b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--tile); color: #fff; font-size: .85rem; }
+  .steps span b { color: var(--text); }
   .warn { background: rgba(255,210,154,.08); border: 1px solid rgba(255,210,154,.3); color: var(--gold); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: .92rem; }
   .conn { font-size: .85rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
   .conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
@@ -96,6 +100,11 @@
     </div>
   </div>
   <p class="lead">Pievieno botus jebkurai spēlei un spēlē kopā ar tiem — vai ļauj tiem nospēlēt visu pašiem. <b>Autopilots</b> aizstāj vadītāju (sāk spēli, spiež „Tālāk”, vērtē atbildes). Boti ir parasti spēlētāji ar vārdu „Bots …”, tāpēc vari atvērt TV vai telefona skatu un pievienoties arī pats.</p>
+  <div class="steps">
+    <div><b>1</b><span>Spēles kartītē izvēlies spēlētāju skaitu un spied <b>🧪 Testa spēle</b> — boti pievienosies, un spēle sāksies pati.</span></div>
+    <div><b>2</b><span>Spied <b>👁 TV priekšskatījums</b>, lai redzētu, kā spēle izskatās uz televizora.</span></div>
+    <div><b>3</b><span>Gribi spēlēt pats? Atver <b>📱 Spēlēt</b> telefonā vai jaunā cilnē — boti spēlēs kopā ar tevi. Vadīt vari pats (<b>🎙️ Vadītājs</b>) vai ar autopilotu.</span></div>
+  </div>
   <div class="warn" id="tourWarn" hidden>🏆 Notiek vakara turnīrs. Spēles, kurās piedalās boti, turnīrā <b>netiek ieskaitītas</b> — bet testējot tu pārtrauksi īsto spēli, ja tā šobrīd notiek.</div>
   <div class="grid" id="grid"></div>
 </div>

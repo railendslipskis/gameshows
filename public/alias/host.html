@@ -102,6 +102,7 @@ $('turnBody').addEventListener('click', (e) => {
 });
 
 function render(s) {
+  VK.guide(guide(s), emit);
   { const hc = document.getElementById('helpChk'); if (hc) hc.checked = !!s.help; const vc = document.getElementById('voiceChk'); if (vc) vc.checked = !!s.voice; }
   S = s;
   const ph = s.phase, R = s.round;
@@ -146,6 +147,31 @@ function render(s) {
 (function tick() { const t = VK.timer(); $('timerTxt').textContent = t ? Math.ceil(t.left / 1000) + ' s' : ''; requestAnimationFrame(tick); })();
 document.getElementById('helpChk').onchange = (e) => emit('host:help', e.target.checked);
 document.getElementById('voiceChk').onchange = (e) => emit('host:voice', e.target.checked);
+// ---- Ko darīt tagad (vadītāja josla) ----
+function guide(s) {
+  const tname = (id) => (s.teams.find((t) => t.id === id) || {}).name || '—';
+  const R = s.round;
+  if (s.phase === 'lobby') {
+  const n = s.teams.reduce((a, t) => a + t.members.filter((m) => m.connected).length, 0) + (s.unassigned || []).length;
+  const withPlayers = s.teams.filter((t) => t.members.length).length;
+  const extra = [];
+  if ((s.unassigned || []).length) extra.push({ ok: false, text: `${s.unassigned.length} spēlētāji vēl bez komandas` });
+  else extra.push({ ok: withPlayers >= 2, text: withPlayers >= 2 ? 'Komandas sadalītas' : 'Vajag vismaz 2 komandas ar spēlētājiem' });
+  const g = VK.lobbyGuide({ screens: s.screens, n, min: 4, max: 20, game: 'alias', extra });
+  if ((s.unassigned || []).length || withPlayers < 2) g.actions.unshift({ label: 'Sadalīt komandas nejauši', ev: 'host:autoTeams', gold: n >= 2 });
+  if (withPlayers < 2) g.actions[g.actions.length - 1].off = true;
+  if (n >= 2 && n < 4) g.actions[g.actions.length - 1].off = withPlayers < 2;
+  return g;
+  }
+  if (s.phase === 'ready' && R) return { step: `${tname(R.teamId)} gājiens`, text: R.explainerName ? `Skaidro <b>${VK.esc(R.explainerName)}</b>. Kārtu sāk skaidrotājs telefonā — vai tu šeit.` : 'Komandai nav skaidrotāja.', actions: [{ label: 'Sākt kārtu ▶', ev: 'host:startRound', gold: true }, { label: 'Cits skaidrotājs', ev: 'host:nextExplainer' }] };
+  if (s.phase === 'round') return { step: 'Kārta notiek', text: 'Skaidrotājs atzīmē vārdus telefonā. Tev nekas nav jādara.', actions: [{ label: 'Beigt kārtu agrāk', ev: 'host:endRound', confirm: 'Beigt kārtu tagad?' }] };
+  if (s.phase === 'last') return { step: 'Pēdējais vārds', text: 'Kura komanda uzminēja pēdējo vārdu?', actions: [...s.teams.map((t) => ({ label: t.name, ev: 'alias:last', arg: t.id })), { label: 'Neviena', ev: 'alias:last', arg: null }] };
+  if (s.phase === 'review') return { step: 'Pārskats', text: 'Pārbaudi vārdus panelī (vari labot), tad apstiprini.', actions: [{ label: 'Apstiprināt ▶', ev: 'host:confirmReview', gold: true }] };
+  if (s.phase === 'move') return { step: 'Figūriņas virzās', text: 'Rezultāts redzams uz TV.', actions: [{ label: 'Nākamā komanda ▶', ev: 'host:next', gold: true }] };
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Uzvarētāji uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
+  return null;
+}
+// ---- /Ko darīt tagad ----
 </script>
 </body>
 </html>

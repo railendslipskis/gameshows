@@ -127,6 +127,25 @@ socket.on('state', (s) => {
   show('logSec', s.log.length > 0);
   set('log', s.log.slice().reverse().map((e) => PN.logLine(e, nmRaw)).filter(Boolean).map((t) => `<div>${esc(t)}</div>`).join(''));
 });
+// ---- Ko darīt tagad (vadītāja josla) ----
+function guide(s) {
+  const n = s.players.filter((p) => p.connected).length;
+  const nm = (id) => (s.seats.find((x) => x.id === id) || {}).name || '—';
+  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: 5, max: 15, game: 'pilseta' });
+  if (s.phase === 'night') {
+    const g = s.grim?.seats ? Object.values(s.grim.seats) : null, alive = s.seats.filter((x) => x.alive).length;
+    return { step: `${s.nightNo}. nakts`, text: `Visi aizver acis — spēlētāji izvēlas telefonā${g ? ` (gatavi ${g.filter((x) => x.done).length}/${alive})` : ''}.`, actions: [{ label: 'Beigt nakti tagad', ev: 'host:nightEnd', confirm: 'Beigt nakti? Kas nav izvēlējies — izlaidīs.' }] };
+  }
+  if (s.phase === 'resolving') return { step: 'Rītausma', text: 'Nakts notikumi tiek atklāti…' };
+  if (s.phase === 'dawn') return { step: 'Rītausma', text: 'Paziņojiet, kas notika naktī (redzams uz TV).', actions: [{ label: 'Sākt dienu ▶', ev: 'host:dawnEnd', gold: true }] };
+  if (s.phase === 'day') return { step: `${s.dayNo}. diena`, text: 'Apspriešanās. Spēlētāji nominē telefonā. Kad apspriests — beidz dienu.', actions: [{ label: 'Beigt dienu → nakts', ev: 'host:dayEnd', confirm: 'Beigt dienu un sākt nakti?' }] };
+  if (s.phase === 'vote') return { step: 'Balsošana', text: s.nom ? `Balsojums par <b>${VK.esc(nm(s.nom.target))}</b>.` : 'Balsojums.', actions: [{ label: 'Noslēgt balsošanu', ev: 'host:closeVote' }] };
+  if (s.phase === 'execution') return { step: 'Sods', text: 'Rezultāts uz TV…' };
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Visas lomas atklātas uz TV.', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
+  return null;
+}
+socket.on('state', (s) => VK.guide(guide(s), emit));
+// ---- /Ko darīt tagad ----
 </script>
 </body>
 </html>

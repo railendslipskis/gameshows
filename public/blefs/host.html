@@ -107,6 +107,17 @@ socket.on('state', (s) => {
   show('logSec', s.log.length > 0);
   set('log', s.log.slice().reverse().map((e) => `<div>${esc(BF.logLine(e, nmRaw))}</div>`).join(''));
 });
+// ---- Ko darīt tagad (vadītāja josla) ----
+function guide(s) {
+  const n = s.players.filter((p) => p.connected).length;
+  const nm = (id) => (s.seats.find((x) => x.id === id) || {}).name || '—';
+  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: 2, max: 8, game: 'blefs' });
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Uzvarētājs uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
+  const t = s.phase === 'turn' ? `Gājiens: <b>${VK.esc(nm(s.turn))}</b> izvēlas darbību telefonā.` : 'Spēlētāji reaģē telefonā — tev nekas nav jādara.';
+  return { step: `${s.turnNo}. gājiens`, text: t + ' Ja kāds nav pie telefona — izlaid.', actions: [{ label: 'Izlaist (nav pie telefona)', ev: 'host:skip', confirm: 'Izlaist gaidāmo spēlētāju?' }] };
+}
+socket.on('state', (s) => VK.guide(guide(s), emit));
+// ---- /Ko darīt tagad ----
 </script>
 </body>
 </html>

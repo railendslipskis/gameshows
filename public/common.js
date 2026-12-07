@@ -224,5 +224,44 @@ window.VK = (() => {
     say(text, opts);
   }
 
-  return { say, announce, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
+
+  // --- Vadītāja josla „Ko darīt tagad” (visiem vadītāja paneļiem) ---
+  // g: { step, text, checks: [{ ok, text }], actions: [{ label, ev, arg, gold, red, confirm, off }] } vai null
+  let guideEmit = null;
+  function guide(g, emit) {
+    guideEmit = emit || guideEmit;
+    let el = document.getElementById('vkGuide');
+    if (!g) { if (el) el.remove(); document.body.classList.remove('has-guide'); return; }
+    if (!el) {
+      el = document.createElement('div'); el.id = 'vkGuide'; el.className = 'vk-guide';
+      el.addEventListener('click', (e) => {
+        const b = e.target.closest('button[data-i]'); if (!b || !el._acts) return;
+        const a = el._acts[+b.dataset.i]; if (!a || a.off) return;
+        if (a.confirm && !confirm(a.confirm)) return;
+        if (a.fn) a.fn(); else if (guideEmit) guideEmit(a.ev, a.arg);
+      });
+      document.body.appendChild(el);
+    }
+    document.body.classList.add('has-guide');
+    el._acts = g.actions || [];
+    const checks = (g.checks || []).map((c) => `<li class="${c.ok ? 'ok' : 'todo'}"><i>${c.ok ? '✓' : '!'}</i><span>${c.text}</span></li>`).join('');
+    const acts = el._acts.map((a, i) => `<button data-i="${i}" class="${a.gold ? 'gold' : ''} ${a.red ? 'red' : ''}" ${a.off ? 'disabled' : ''}>${esc(a.label)}</button>`).join('');
+    const html = `<div class="vg-in"><div class="vg-txt"><span class="vg-step">${esc(g.step || 'Tagad')}</span><b>${g.text || ''}</b>${checks ? `<ul>${checks}</ul>` : ''}</div>${acts ? `<div class="vg-acts">${acts}</div>` : ''}</div>`;
+    if (el._html !== html) { el._html = html; el.innerHTML = html; }
+  }
+  // Kopīgs „sagatavošanās” kontrolsaraksts: TV ekrāns + spēlētāju skaits
+  function lobbyGuide({ screens, n, min, max, game, extra = [], start = 'host:start', startLabel = 'Sākt spēli ▶' }) {
+    const enough = n >= min;
+    return {
+      step: 'Sagatavošanās',
+      text: !enough ? `Gaidām spēlētājus — vajag vismaz ${min}.` : screens === 0 ? 'Gandrīz gatavs — atver TV ekrānu un sāc spēli.' : 'Viss gatavs — spied „Sākt spēli”.',
+      checks: [
+        screens == null ? null : { ok: screens > 0, text: screens > 0 ? 'TV ekrāns atvērts' : 'Atver <b>TV ekrānu</b> (saite augšā) uz televizora vai projektora' },
+        { ok: enough && n <= (max || 99), text: `Spēlētāji: <b>${n}</b> (${min}–${max}) — lai telefonā atver <b>${location.host}/${game}</b> vai skenē QR kodu uz TV` },
+        ...extra,
+      ].filter(Boolean),
+      actions: [{ label: startLabel, ev: start, gold: true, off: !enough }],
+    };
+  }
+  return { guide, lobbyGuide, say, announce, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
 })();

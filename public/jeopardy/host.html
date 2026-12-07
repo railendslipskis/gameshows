@@ -363,6 +363,42 @@ function renderPlayers() {
 })();
 document.getElementById('helpChk').onchange = (e) => emit('host:help', e.target.checked);
 document.getElementById('voiceChk').onchange = (e) => emit('host:voice', e.target.checked);
+// ---- Ko darīt tagad (vadītāja josla) ----
+function guide(s) {
+  const nm = (id) => (s.players.find((p) => p.id === id) || {}).name || '—';
+  const n = s.players.filter((p) => p.connected).length;
+  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: 1, max: 12, game: 'jeopardy' });
+  if (s.phase === 'board') {
+    const free = s.categories.reduce((a, c) => a + c.questions.filter((q) => !q.used).length, 0);
+    if (!free) {
+      const acts = [];
+      if (s.hasRound2 && s.boardRound !== 2) acts.push({ label: '2. raunds ▶', ev: 'host:round2', gold: true });
+      if (s.hasFinal) acts.push({ label: 'Fināls ▶', ev: 'host:finalStart', gold: !acts.length });
+      acts.push({ label: 'Beigt spēli', ev: 'host:end', gold: !acts.length });
+      return { step: 'Laukums tukšs', text: 'Visi jautājumi izspēlēti!', actions: acts };
+    }
+    return { step: 'Laukums', text: `<b>${VK.esc(nm(s.controller))}</b> izvēlas jautājumu — uzspied to laukumā augšā (atlikuši ${free}).` };
+  }
+  if (s.phase === 'dd_wager') return { step: 'Divkāršā likme', text: `${VK.esc(nm(s.dd?.playerId))} liek likmi telefonā (vai ievadi to panelī).` };
+  if (s.phase === 'question') {
+    if (s.buzzed) return { step: 'Atbilde', text: `Atbild <b>${VK.esc(nm(s.buzzed))}</b>. Pareiza atbilde ir redzama panelī.`, actions: [{ label: '✓ Pareizi', ev: 'host:correct', gold: true }, { label: '✗ Nepareizi', ev: 'host:wrong', red: true }] };
+    if (!s.buzzOpen) return { step: 'Jautājums', text: 'Nolasi jautājumu skaļi, tad atver pogas.', actions: [{ label: 'Atvērt pogas ▶', ev: 'host:openBuzz', gold: true }, { label: 'Rādīt atbildi', ev: 'host:reveal' }] };
+    return { step: 'Jautājums', text: 'Pogas atvērtas — gaidām, kurš nospiedīs pirmais.', actions: [{ label: 'Neviens nezina → atbilde', ev: 'host:reveal' }] };
+  }
+  if (s.phase === 'reveal') return { step: 'Atbilde', text: 'Pareizā atbilde redzama uz TV.', actions: [{ label: 'Uz laukumu ▶', ev: 'host:toBoard', gold: true }] };
+  if (s.phase === 'final_wager') return { step: 'Fināls', text: 'Spēlētāji liek likmes telefonā.', actions: [{ label: 'Rādīt fināla jautājumu ▶', ev: 'host:finalQuestion', gold: true }] };
+  if (s.phase === 'final_q') return { step: 'Fināls', text: 'Spēlētāji raksta atbildes telefonā.', actions: [{ label: 'Apturēt laiku', ev: 'host:finalStopTime', gold: true }] };
+  if (s.phase === 'final_judge') {
+    const F = s.final || {}, left = (F.results || []).filter((r) => r.judged == null).length;
+    if (left) return { step: 'Fināls', text: `Novērtē atbildes panelī (atlikušas ${left}) — ✓ vai ✗ pie katra spēlētāja.` };
+    if (!F.answerShown) return { step: 'Fināls', text: 'Visi novērtēti.', actions: [{ label: 'Rādīt pareizo atbildi', ev: 'host:finalShowAnswer', gold: true }] };
+    return { step: 'Fināls', text: 'Paziņo uzvarētāju!', actions: [{ label: 'Beigt spēli 🏆', ev: 'host:end', gold: true }] };
+  }
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Spēle beigusies — uzvarētāji uz TV.', actions: [{ label: 'Jauna spēle', ev: 'host:resetGame', confirm: 'Sākt jaunu spēli ar tiem pašiem spēlētājiem?' }] };
+  return null;
+}
+socket.on('state', (s) => VK.guide(guide(s), emit));
+// ---- /Ko darīt tagad ----
 </script>
 </body>
 </html>

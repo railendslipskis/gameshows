@@ -37,15 +37,16 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
   };
   room.timer = () => timer && { remaining: Math.max(0, timer.end - Date.now()), total: timer.total };
 
+  room.screens = () => [...io.sockets.values()].filter((s) => s.data.isScreen).length;
   room.fx = (type, extra = {}) => io.to('public').to('host').emit('fx', { type, ...extra });
   room.broadcast = () => {
     io.to('public').emit('state', { ...room.snapshot(false), help: room.help, voice: room.voice });
-    io.to('host').emit('state', { ...room.snapshot(true), help: room.help, voice: room.voice });
+    io.to('host').emit('state', { ...room.snapshot(true), help: room.help, voice: room.voice, screens: room.screens() });
     for (const s of io.sockets.values()) if (s.data.playerId) s.emit('private', room.private(s.data.playerId));
   };
 
   io.on('connection', (socket) => {
-    socket.on('screen:join', () => { socket.join('public'); socket.data.isScreen = true; socket.emit('state', { ...room.snapshot(false), help: room.help, voice: room.voice }); });
+    socket.on('screen:join', () => { socket.join('public'); socket.data.isScreen = true; socket.emit('state', { ...room.snapshot(false), help: room.help, voice: room.voice }); room.broadcast(); });
 
     // ----- Spēlētājs -----
     socket.on('player:join', ({ name, token } = {}, cb = () => {}) => {
@@ -72,6 +73,7 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
       room.broadcast();
     });
     socket.on('disconnect', () => {
+      if (socket.data.isScreen) setTimeout(room.broadcast, 50);
       const id = socket.data.playerId;
       if (id && room.players[id] && ![...io.sockets.values()].some((s) => s !== socket && s.data.playerId === id)) {
         room.players[id].connected = false; room.broadcast();
@@ -83,7 +85,7 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
       if (String(pin) !== HOST_PIN) return cb({ error: 'Nepareizs PIN' });
       socket.data.isHost = true; socket.join('host');
       cb({ ok: true });
-      socket.emit('state', { ...room.snapshot(true), help: room.help, voice: room.voice });
+      socket.emit('state', { ...room.snapshot(true), help: room.help, voice: room.voice, screens: room.screens() });
     });
     const hostOn = (ev, fn) => socket.on(ev, (...a) => { if (!socket.data.isHost) return; fn(...a); room.broadcast(); });
 

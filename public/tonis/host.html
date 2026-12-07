@@ -159,6 +159,24 @@ socket.on('state', (s) => {
 (function tick() { const t = VK.timer(); $('timerTxt').textContent = t ? Math.ceil(t.left / 1000) + ' s' : ''; requestAnimationFrame(tick); })();
 document.getElementById('helpChk').onchange = (e) => emit('host:help', e.target.checked);
 document.getElementById('voiceChk').onchange = (e) => emit('host:voice', e.target.checked);
+// ---- Ko darīt tagad (vadītāja josla) ----
+function guide(s) {
+  const n = s.players.filter((p) => p.connected).length, R = s.round;
+  const memory = s.settings?.mode === 'memory';
+  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: memory ? 1 : 2, max: 20, game: 'tonis' });
+  const step = R ? `Kārta ${R.n}/${R.total}` : 'Spēle';
+  const locked = R ? `${(R.locked || []).length}/${(R.guessers || []).length}` : '';
+  if (s.phase === 'pick') return { step, text: `<b>${VK.esc(R.giverName || '')}</b> izvēlas krāsu un raksta mājienu telefonā.`, actions: [{ label: 'Izlaist kārtu', ev: 'host:skip', confirm: 'Izlaist šo kārtu?' }] };
+  if (s.phase === 'guess1' || s.phase === 'guess2') return { step, text: `Minētāji liek žetonus (gatavi ${locked}). Kad visi gatavi — turpinās pats.`, actions: [{ label: 'Beigt minēšanu', ev: 'host:endGuess' }] };
+  if (s.phase === 'clue2') return { step, text: `<b>${VK.esc(R.giverName || '')}</b> raksta otro mājienu.`, actions: [{ label: 'Izlaist kārtu', ev: 'host:skip', confirm: 'Izlaist šo kārtu?' }] };
+  if (s.phase === 'mshow') return { step, text: 'Visi skatās krāsu uz TV — atcerieties!' };
+  if (s.phase === 'mpick') return { step, text: `Spēlētāji atjauno krāsu telefonā (gatavi ${locked}).`, actions: [{ label: 'Beigt', ev: 'host:endGuess' }] };
+  if (s.phase === 'reveal' || s.phase === 'mreveal') return { step, text: 'Rezultāti uz TV.', actions: [{ label: 'Nākamā kārta ▶', ev: 'host:next', gold: true }] };
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Uzvarētāji uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
+  return null;
+}
+socket.on('state', (s) => VK.guide(guide(s), emit));
+// ---- /Ko darīt tagad ----
 </script>
 </body>
 </html>
