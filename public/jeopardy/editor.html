@@ -54,7 +54,7 @@
       <h1>Jautājumu redaktors</h1>
       <span id="status"></span>
       <span class="sp"></span>
-      <a href="/jeopardy/host.html">← Vadītāja panelis</a>
+      <a id="backLink" href="/jeopardy/host.html">← Vadītāja panelis</a>
       <button id="importBtn" title="Ielādēt questions.json failu">Importēt</button>
       <button id="exportBtn" title="Lejupielādēt visu kā questions.json">Eksportēt</button>
       <button id="saveBtn" class="gold">Saglabāt</button>
@@ -119,9 +119,12 @@ let dirty = false;
 
 // ---------- Pieteikšanās ----------
 function auth(pin, silent) {
-  socket.emit('host:auth', pin, async (res) => {
-    if (res.error) { sessionStorage.removeItem('vk_pin'); if (!silent) $('loginErr').textContent = res.error; return; }
-    sessionStorage.setItem('vk_pin', pin);
+  const asAdmin = pin === null; // admin (sākuma lapas parole) — bez PIN
+  const go = (cb) => asAdmin ? socket.emit('host:adminAuth', cb) : socket.emit('host:auth', pin, cb);
+  go(async (res) => {
+    if (res.error) { if (!asAdmin) sessionStorage.removeItem('vk_pin'); if (!silent) $('loginErr').textContent = res.error; return; }
+    if (!asAdmin) sessionStorage.setItem('vk_pin', pin);
+    else $('backLink').innerHTML = '← Admin panelis', $('backLink').href = '/admin';
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     if (B) return; // pēc atkārtota savienojuma nepārraksta nesaglabātās izmaiņas
     const restored = await VK.syncBoard(socket, res.updatedAt);
@@ -132,7 +135,7 @@ function auth(pin, silent) {
   });
 }
 $('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
-socket.on('connect', () => { const p = sessionStorage.getItem('vk_pin'); if (p) auth(p, true); });
+socket.on('connect', () => { const p = sessionStorage.getItem('vk_pin'); auth(p || null, true); });
 
 function load(board) {
   B = board;

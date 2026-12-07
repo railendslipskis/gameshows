@@ -78,6 +78,14 @@
   .log time { color: var(--muted); margin-right: 6px; }
   .links { display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
 
+  .qpanel { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
+  .qpanel .info { flex: 1 1 320px; min-width: 0; }
+  .qpanel h2 { margin: 0 0 4px; font-size: 1.1rem; letter-spacing: -.02em; }
+  .qstats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+  .qstats span { font-size: .8rem; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid var(--line); }
+  .qstats span.bad { color: #ffd0d0; background: rgba(248,113,113,.14); border-color: rgba(248,113,113,.3); }
+  .qstats span.ok { color: var(--green); background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.3); }
+  .qcats { font-size: .82rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
   /* TV priekšskatījums */
   .tvwrap { position: fixed; inset: 0; background: rgba(6,3,18,.82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
   .tvwrap.on { display: flex; }
@@ -104,6 +112,19 @@
     <div><b>1</b><span>Spēles kartītē izvēlies spēlētāju skaitu un spied <b>🧪 Testa spēle</b> — boti pievienosies, un spēle sāksies pati.</span></div>
     <div><b>2</b><span>Spied <b>👁 TV priekšskatījums</b>, lai redzētu, kā spēle izskatās uz televizora.</span></div>
     <div><b>3</b><span>Gribi spēlēt pats? Atver <b>📱 Spēlēt</b> telefonā vai jaunā cilnē — boti spēlēs kopā ar tevi. Vadīt vari pats (<b>🎙️ Vadītājs</b>) vai ar autopilotu.</span></div>
+  </div>
+  <div class="qpanel" id="qpanel">
+    <div class="ico">📝</div>
+    <div class="info">
+      <h2>Viktorīnas jautājumi</h2>
+      <div class="note">Sagatavo kategorijas, jautājumus, bildes un fināla jautājumu. Kā admin tu redaktorā tiec iekšā <b>bez PIN</b>. Izmaiņas spēlē parādās uzreiz pēc „Saglabāt”.</div>
+      <div class="qstats" id="qstats"><span>ielādē…</span></div>
+      <div class="qcats" id="qcats"></div>
+    </div>
+    <div class="row">
+      <a class="b pri" href="/jeopardy/editor.html">✏️ Gatavot jautājumus</a>
+      <a class="b" href="/admin/questions.json" download="questions.json" title="Rezerves kopija — vēlāk var ielādēt redaktorā ar „Importēt”">⬇ Rezerves kopija</a>
+    </div>
   </div>
   <div class="warn" id="tourWarn" hidden>🏆 Notiek vakara turnīrs. Spēles, kurās piedalās boti, turnīrā <b>netiek ieskaitītas</b> — bet testējot tu pārtrauksi īsto spēli, ja tā šobrīd notiek.</div>
   <div class="grid" id="grid"></div>
@@ -239,6 +260,30 @@ $('tv').addEventListener('click', (e) => { if (e.target === $('tv')) closeTv(); 
 addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTv(); });
 addEventListener('resize', fitTv);
 $('stopAll').onclick = () => { if (confirm('Noņemt visus botus visās spēlēs un izslēgt autopilotus?')) emit('admin:stopAll'); };
+
+// ---------- Viktorīnas jautājumu kopsavilkums ----------
+async function loadQuestions() {
+  try {
+    const b = await (await fetch('/admin/questions.json', { cache: 'no-store' })).json();
+    const rounds = [b.categories || [], b.round2 || []].filter((r) => r.length);
+    let qs = 0, empty = 0, media = 0;
+    for (const r of rounds) for (const c of r) for (const q of c.questions) {
+      qs++; if (!String(q.q || '').trim() || !String(q.a || '').trim()) empty++; if (q.img || q.audio || q.video) media++;
+    }
+    const cats = rounds.flat().length;
+    const fin = b.final && String(b.final.q || '').trim();
+    const when = b.updatedAt ? new Date(b.updatedAt).toLocaleString('lv-LV', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'nav (sākotnējie jautājumi)';
+    $('qstats').innerHTML = `<span>„${esc(b.title || 'Viktorīna')}”</span><span>${rounds.length} raund${rounds.length === 1 ? 's' : 'i'}</span><span>${cats} kategorijas</span><span>${qs} jautājumi</span>`
+      + (media ? `<span>🖼 ${media} ar pielikumu</span>` : '')
+      + `<span class="${fin ? 'ok' : ''}">${fin ? '✔ Fināls' : 'Bez fināla'}</span>`
+      + (empty ? `<span class="bad">⚠ ${empty} tukši</span>` : `<span class="ok">✔ Viss aizpildīts</span>`)
+      + `<span>Saglabāts: ${esc(when)}</span>`;
+    $('qcats').textContent = rounds.map((r, i) => (rounds.length > 1 ? `${i + 1}. raunds: ` : '') + r.map((c) => c.name || '(bez nosaukuma)').join(' · ')).join('   |   ');
+  } catch { $('qstats').innerHTML = '<span class="bad">Neizdevās ielādēt</span>'; }
+}
+loadQuestions();
+setInterval(loadQuestions, 20000);
+addEventListener('focus', loadQuestions);
 </script>
 </body>
 </html>

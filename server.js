@@ -514,6 +514,16 @@ io.on('connection', (socket) => {
     socket.emit('state', { ...snapshot(true), screens: [...io.sockets.values()].filter((x) => x.data.isScreen).length });
   });
 
+  // Admin (pieslēdzies sākuma lapai ar paroli) drīkst vadīt/rediģēt bez PIN
+  socket.on('host:adminAuth', (cb = () => {}) => {
+    if (typeof cb !== 'function') return;
+    if (!hubOk({ headers: socket.handshake.headers })) return cb({ error: 'Nav admin piekļuves' });
+    socket.data.isHost = true;
+    socket.join('host');
+    cb({ ok: true, updatedAt: state.board.updatedAt });
+    socket.emit('state', { ...snapshot(true), screens: [...io.sockets.values()].filter((x) => x.data.isScreen).length });
+  });
+
   const hostOn = (event, fn) =>
     socket.on(event, (...args) => {
       if (!socket.data.isHost) return;
@@ -805,6 +815,10 @@ const blefs = require('./blefs')({ ioServer, HOST_PIN, tour });
 const pilseta = require('./pilseta')({ ioServer, HOST_PIN, tour });
 // 🛠️ Admin panelis (testa režīms ar botiem) — tikai ar sākuma lapas paroli
 require('./admin')({ ioServer, PORT, HOST_PIN, tour, hubOkHeaders: (headers) => hubOk({ headers }) });
+app.get('/admin/questions.json', (req, res) => {
+  if (!hubOk(req)) return res.status(403).json({ error: 'forbidden' });
+  res.set('Cache-Control', 'no-store').json(cleanBoard(state.board));
+});
 app.get(['/admin', '/admin/'], (req, res) => {
   res.set('Cache-Control', 'no-store');
   if (!hubOk(req)) return res.redirect('/');

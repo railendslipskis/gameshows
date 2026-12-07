@@ -166,7 +166,11 @@ Dziļa slēpto lomu spēle 5–15 spēlētājiem ar automātisku stāstnieku. Ad
 
 ## 🛠️ Admin panelis (testa režīms ar botiem)
 
-`/admin` (atveras tikai ar sākuma lapas paroli). Katrai spēlei:
+`/admin` (atveras tikai ar sākuma lapas paroli).
+
+**📝 Viktorīnas jautājumi** — admin panelī redzams jautājumu kopsavilkums (kategorijas, tukšie lauki, fināls) un poga „Gatavot jautājumus”, kas atver redaktoru **bez PIN** (admin sīkdatne aizstāj PIN; tāpat arī Viktorīnas vadītāja panelī). „Rezerves kopija” lejupielādē `questions.json` (`/admin/questions.json`), ko vēlāk var ielādēt redaktorā ar „Importēt”.
+
+Katrai spēlei:
 - **🧪 Testa spēle** — atiestata spēli, ieslēdz ātros iestatījumus, papildina ar botiem līdz izvēlētajam skaitam un ieslēdz autopilotu;
 - **+1 / +3 boti**, noņemt botus vai izmest jebkuru spēlētāju;
 - **Autopilots** spēlē vadītāja lomu (sāk spēli, spiež „Tālāk”, vērtē atbildes); ātrums: Ātri / Normāli / Lēni;

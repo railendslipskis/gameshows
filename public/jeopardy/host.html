@@ -149,19 +149,21 @@ $('playerUrl').textContent = location.host + '/jeopardy';
 
 
 function auth(pin, silent) {
-  socket.emit('host:auth', pin, (res) => {
+  const asAdmin = pin === null; // admin (sākuma lapas parole) — bez PIN
+  const go = (cb) => asAdmin ? socket.emit('host:adminAuth', cb) : socket.emit('host:auth', pin, cb);
+  go((res) => {
     if (res.error) {
-      sessionStorage.removeItem('vk_pin');
+      if (!asAdmin) sessionStorage.removeItem('vk_pin');
       if (!silent) $('loginErr').textContent = res.error;
       return;
     }
-    sessionStorage.setItem('vk_pin', pin);
+    if (!asAdmin) sessionStorage.setItem('vk_pin', pin);
     show('login', false); show('app', true);
     VK.syncBoard(socket, res.updatedAt).then((did) => show('syncMsg', did));
   });
 }
 $('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
-socket.on('connect', () => { const p = sessionStorage.getItem('vk_pin'); if (p) auth(p, true); });
+socket.on('connect', () => { const p = sessionStorage.getItem('vk_pin'); auth(p || null, true); });
 
 $('startBtn').onclick = () => emit('host:start');
 $('musicBtn').onclick = () => emit('host:music', { on: !S.musicOn });
