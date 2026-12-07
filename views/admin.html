@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Admin · Testa režīms</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/style.css">
+<style>
+  html, body { height: auto; }
+  body { min-height: 100dvh; background-attachment: fixed; padding: 0 max(16px, env(safe-area-inset-left)) 60px; }
+  .wrap { max-width: 1280px; margin: 0 auto; }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0 8px; flex-wrap: wrap; }
+  .top h1 { margin: 0; font-size: 1.6rem; letter-spacing: -.03em; display: flex; align-items: center; gap: 10px; }
+  .top h1 small { font-size: .8rem; font-weight: 700; color: var(--gold); border: 1px solid rgba(255,210,154,.35); border-radius: 999px; padding: 3px 10px; letter-spacing: .04em; }
+  .top .acts { display: flex; gap: 8px; flex-wrap: wrap; }
+  .lead { color: var(--muted); margin: 4px 0 18px; line-height: 1.5; max-width: 820px; }
+  .warn { background: rgba(255,210,154,.08); border: 1px solid rgba(255,210,154,.3); color: var(--gold); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: .92rem; }
+  .conn { font-size: .85rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  .conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
+  .conn.on i { background: var(--green); }
+
+  .b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; padding: .55em .9em; font: 600 .88rem var(--ui); color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--line); cursor: pointer; text-decoration: none; white-space: nowrap; transition: filter .15s, transform .1s; }
+  .b:active { transform: scale(.97); }
+  @media (hover: hover) { .b:hover { filter: brightness(1.2); } }
+  .b.pri { background: linear-gradient(180deg, var(--tile-hi), var(--tile)); border-color: transparent; }
+  .b.red { color: #ffd0d0; background: rgba(248,113,113,.14); border-color: rgba(248,113,113,.3); }
+  .b.sm { padding: .4em .7em; font-size: .8rem; }
+  .b:disabled { opacity: .4; pointer-events: none; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; animation: fadeUp .4s both; }
+  .card.live { border-color: rgba(141,92,255,.55); box-shadow: 0 0 0 1px rgba(141,92,255,.25), var(--shadow); }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem; background: var(--surface-2); flex: none; }
+  .head h2 { margin: 0; font-size: 1.1rem; letter-spacing: -.02em; }
+  .head .sub { color: var(--muted); font-size: .82rem; margin-top: 2px; }
+  .phase { margin-left: auto; font: 700 .72rem var(--ui); letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.07); color: var(--muted); white-space: nowrap; }
+  .phase.play { background: rgba(52,211,153,.14); color: var(--green); }
+  .phase.end { background: rgba(255,210,154,.14); color: var(--gold); }
+
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .test { display: flex; gap: 8px; align-items: stretch; }
+  .test label { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.22); border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; color: var(--muted); font-size: .82rem; }
+  .test input { width: 46px; padding: 6px 4px; text-align: center; font: 700 1rem var(--ui); background: transparent; border: 0; color: var(--text); }
+  .test .b.pri { flex: 1; }
+  .opts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid var(--line); }
+  .sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: .86rem; font-weight: 600; user-select: none; }
+  .sw input { display: none; }
+  .sw span { width: 36px; height: 20px; border-radius: 999px; background: rgba(255,255,255,.15); position: relative; transition: background .2s; }
+  .sw span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .sw input:checked + span { background: var(--green); }
+  .sw input:checked + span::after { transform: translateX(16px); }
+  .sw.off { opacity: .45; pointer-events: none; }
+  .seg { display: inline-flex; border-radius: 9px; overflow: hidden; border: 1px solid var(--line); }
+  .seg button { font: 600 .78rem var(--ui); padding: 5px 9px; background: transparent; color: var(--muted); border: 0; cursor: pointer; }
+  .seg button.on { background: var(--tile); color: #fff; }
+  .note { font-size: .82rem; color: var(--muted); line-height: 1.45; }
+  .notice { font-size: .85rem; color: var(--gold); }
+
+  .people { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
+  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; padding: 3px 4px 3px 9px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid var(--line); }
+  .chip.bot { background: rgba(141,92,255,.16); border-color: rgba(141,92,255,.35); }
+  .chip.pend { opacity: .5; }
+  .chip button { border: 0; background: rgba(0,0,0,.25); color: var(--muted); width: 18px; height: 18px; border-radius: 50%; cursor: pointer; font-size: .7rem; line-height: 1; padding: 0; }
+  .chip button:hover { color: #fff; background: var(--red); }
+  .empty { color: var(--muted); font-size: .82rem; }
+  details summary { cursor: pointer; color: var(--muted); font-size: .82rem; font-weight: 600; list-style: none; }
+  details summary::before { content: '▸ '; }
+  details[open] summary::before { content: '▾ '; }
+  .log { margin-top: 8px; max-height: 170px; overflow: auto; font: 500 .76rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfc7ee; background: rgba(0,0,0,.3); border-radius: 10px; padding: 8px 10px; }
+  .log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .log time { color: var(--muted); margin-right: 6px; }
+  .links { display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
+
+  /* TV priekšskatījums */
+  .tvwrap { position: fixed; inset: 0; background: rgba(6,3,18,.82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .tvwrap.on { display: flex; }
+  .tvbox { width: min(1280px, 100%, calc((100dvh - 110px) * 16 / 9)); display: flex; flex-direction: column; gap: 10px; }
+  .tvbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .tvbar b { font-size: 1.05rem; }
+  .tvframe { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); background: #000; }
+  .tvframe iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .top h1 { font-size: 1.3rem; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <h1>🛠️ Admin panelis <small>TESTA REŽĪMS</small></h1>
+    <div class="acts">
+      <span class="conn" id="conn"><i></i><span>savienojas…</span></span>
+      <a class="b" href="/">← Uz sākumu</a>
+      <button class="b red" id="stopAll">⏹ Noņemt visus botus</button>
+    </div>
+  </div>
+  <p class="lead">Pievieno botus jebkurai spēlei un spēlē kopā ar tiem — vai ļauj tiem nospēlēt visu pašiem. <b>Autopilots</b> aizstāj vadītāju (sāk spēli, spiež „Tālāk”, vērtē atbildes). Boti ir parasti spēlētāji ar vārdu „Bots …”, tāpēc vari atvērt TV vai telefona skatu un pievienoties arī pats.</p>
+  <div class="warn" id="tourWarn" hidden>🏆 Notiek vakara turnīrs. Spēles, kurās piedalās boti, turnīrā <b>netiek ieskaitītas</b> — bet testējot tu pārtrauksi īsto spēli, ja tā šobrīd notiek.</div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="tvwrap" id="tv">
+  <div class="tvbox">
+    <div class="tvbar"><b id="tvTitle">TV</b><div class="row"><a class="b sm" id="tvOpen" target="_blank" rel="noopener">Atvērt jaunā cilnē ↗</a><button class="b sm" id="tvClose">Aizvērt ✕</button></div></div>
+    <div class="tvframe" id="tvFrame"><iframe id="tvIframe" title="TV priekšskatījums"></iframe></div>
+  </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const PHASE = {
+  lobby: 'Gaida', end: 'Beigas', board: 'Laukums', question: 'Jautājums', reveal: 'Atbilde', dd_wager: 'Likme', final_wager: 'Fināla likmes', final_q: 'Fināls', final_judge: 'Vērtēšana',
+  round: 'Raunds', ready: 'Gatavojas', review: 'Pārskats', move: 'Gājiens', last: 'Pēdējais vārds', stage: 'Starpbrīdis',
+  pick: 'Mājiens', guess1: 'Minēšana', guess2: 'Minēšana 2', clue2: '2. mājiens', mshow: 'Atcerēties', mpick: 'Atjauno', mreveal: 'Rezultāts',
+  roles: 'Lomas', nominate: 'Nominācija', vote: 'Balsošana', voted: 'Balsis', legislate1: 'Direktors', legislate2: 'Vietnieks', veto: 'Veto', enacted: 'Pieņemts', power: 'Spēks', failed: 'Neizdevās', lastwords: 'Pēdējie vārdi',
+  turn: 'Gājiens', react: 'Reakcija', challenge: 'Apšaubīts', resolving: 'Izpilde', lose: 'Zaudē kārti', exchange: 'Maiņa', search: 'Pārmeklē',
+  night: 'Nakts', dawn: 'Rītausma', day: 'Diena', execution: 'Sods',
+};
+const DEF_N = { jeopardy: 3, dziesmas: 3, alias: 4, memais: 4, tonis: 4, kurmis: 6, blefs: 4, pilseta: 7 };
+const socket = io('/admin');
+let A = null;
+const built = {};
+
+const emit = (ev, d) => socket.emit(ev, d);
+socket.on('connect', () => { $('conn').classList.add('on'); $('conn').lastElementChild.textContent = 'pieslēgts'; });
+socket.on('disconnect', () => { $('conn').classList.remove('on'); $('conn').lastElementChild.textContent = 'atvienots'; });
+socket.on('connect_error', (e) => { $('conn').lastElementChild.textContent = e.message === 'locked' ? 'nav piekļuves — ielogojies sākumlapā' : 'kļūda'; });
+socket.on('admin:state', (st) => { A = st; render(); });
+
+function build(id, g) {
+  const el = document.createElement('div');
+  el.className = 'card'; el.id = 'g-' + id;
+  el.innerHTML = `
+    <div class="head"><div class="ico">${g.icon}</div><div><h2>${esc(g.name)}</h2><div class="sub" data-k="sub"></div></div><span class="phase" data-k="phase"></span></div>
+    <div class="test">
+      <label title="Cik spēlētāju kopā (ar tevi un citiem cilvēkiem)">Spēlētāji <input type="number" data-k="n" min="${g.min}" max="${g.max}" value="${Math.max(g.min, DEF_N[id] || g.min)}"></label>
+      <button class="b pri" data-a="test">🧪 Testa spēle</button>
+    </div>
+    <div class="row">
+      <button class="b sm" data-a="add1">+1 bots</button>
+      <button class="b sm" data-a="add3">+3 boti</button>
+      <button class="b sm red" data-a="rmAll">Noņemt botus</button>
+      <button class="b sm" data-a="start">▶ Sākt</button>
+      <button class="b sm" data-a="end">⏹ Beigt</button>
+      <button class="b sm" data-a="reset">↺ Atiestatīt</button>
+    </div>
+    <div class="opts">
+      <label class="sw ${g.canAuto ? '' : 'off'}" title="Autopilots spēlē vadītāja lomu"><input type="checkbox" data-k="auto"><span></span>Autopilots</label>
+      <div class="seg" data-k="speed"><button data-s="fast">Ātri</button><button data-s="normal">Normāli</button><button data-s="slow">Lēni</button></div>
+      ${g.hasQuick ? '<button class="b sm" data-a="quick" title="Īsāki taimeri un mazāks laukums — lai tests ilgst dažas minūtes">⚡ Ātrie iestatījumi</button>' : ''}
+    </div>
+    ${g.note ? `<div class="note">ℹ️ ${esc(g.note)}</div>` : ''}
+    <div class="notice" data-k="notice"></div>
+    <div class="people" data-k="people"></div>
+    <details><summary>Notikumu žurnāls</summary><div class="log" data-k="log"></div></details>
+    <div class="links">
+      <button class="b sm" data-a="tv">👁 TV priekšskatījums</button>
+      <a class="b sm" href="/${id}/screen.html" target="_blank" rel="noopener">📺 TV</a>
+      <a class="b sm" href="/${id}/host.html" target="_blank" rel="noopener">🎙️ Vadītājs</a>
+      <a class="b sm" href="/${id}/" target="_blank" rel="noopener">📱 Spēlēt</a>
+    </div>`;
+  const q = (k) => el.querySelector(`[data-k="${k}"]`);
+  el.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-a]')?.dataset.a;
+    const s = e.target.closest('[data-s]')?.dataset.s;
+    const rm = e.target.closest('[data-rm]');
+    const kick = e.target.closest('[data-kick]');
+    if (s) emit('admin:speed', { game: id, speed: s });
+    if (rm) emit('admin:removeBot', { game: id, name: rm.dataset.rm });
+    if (kick && confirm('Izmest šo spēlētāju no spēles?')) emit('admin:kick', { game: id, id: kick.dataset.kick });
+    if (!a) return;
+    if (a === 'test') emit('admin:test', { game: id, n: +q('n').value });
+    if (a === 'add1') emit('admin:addBots', { game: id, n: 1 });
+    if (a === 'add3') emit('admin:addBots', { game: id, n: 3 });
+    if (a === 'rmAll') emit('admin:removeBots', { game: id });
+    if (a === 'start') emit('admin:start', { game: id });
+    if (a === 'end') emit('admin:end', { game: id });
+    if (a === 'reset' && confirm('Atiestatīt spēli? Rezultāti tiks nodzēsti.')) emit('admin:reset', { game: id });
+    if (a === 'quick') emit('admin:quick', { game: id });
+    if (a === 'tv') openTv(id, A.games[id].name);
+  });
+  q('auto').addEventListener('change', (e) => emit('admin:auto', { game: id, on: e.target.checked }));
+  $('grid').appendChild(el);
+  return { el, q, logKey: '' };
+}
+
+function render() {
+  $('tourWarn').hidden = !A.tour;
+  for (const [id, g] of Object.entries(A.games)) {
+    const B = built[id] || (built[id] = build(id, g));
+    const ph = g.phase;
+    const live = ph && ph !== 'lobby' && ph !== 'end';
+    B.el.classList.toggle('live', !!live);
+    const pe = B.q('phase');
+    pe.textContent = ph ? (PHASE[ph] || ph) : '—';
+    pe.className = 'phase' + (live ? ' play' : ph === 'end' ? ' end' : '');
+    B.q('sub').textContent = `👤 ${g.humans.length} · 🤖 ${g.bots.length} · ${g.min}–${g.max} spēlētāji`;
+    B.q('auto').checked = g.auto;
+    B.q('speed').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.s === g.speed));
+    B.q('notice').textContent = g.notice ? '⚠️ ' + g.notice : '';
+    const ppl = g.humans.map((h) => `<span class="chip">👤 ${esc(h.name)}<button data-kick="${esc(h.id)}" title="Izmest">✕</button></span>`)
+      .concat(g.bots.map((b) => `<span class="chip bot ${b.ready ? '' : 'pend'}">🤖 ${esc(b.name)}<button data-rm="${esc(b.name)}" title="Noņemt botu">✕</button></span>`));
+    const html = ppl.length ? ppl.join('') : '<span class="empty">Neviena spēlētāja</span>';
+    if (B.q('people').innerHTML !== html) B.q('people').innerHTML = html;
+    const lk = g.log.length + ':' + (g.log[g.log.length - 1]?.t || 0);
+    if (lk !== B.logKey) {
+      B.logKey = lk;
+      const box = B.q('log'), stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
+      box.innerHTML = g.log.length ? g.log.map((l) => `<div><time>${new Date(l.t).toLocaleTimeString('lv-LV')}</time>${esc(l.text)}</div>`).join('') : '<div class="empty">Vēl nekas nav noticis</div>';
+      if (stick) box.scrollTop = box.scrollHeight;
+    }
+  }
+}
+
+// TV priekšskatījums: 1920×1080 lapa, samazināta līdz rāmim
+function fitTv() { const f = $('tvFrame'); $('tvIframe').style.transform = `scale(${f.clientWidth / 1920})`; }
+function openTv(id, name) {
+  $('tvTitle').textContent = '📺 ' + name;
+  $('tvIframe').src = `/${id}/screen.html`;
+  $('tvOpen').href = `/${id}/screen.html`;
+  $('tv').classList.add('on');
+  requestAnimationFrame(fitTv);
+}
+function closeTv() { $('tv').classList.remove('on'); $('tvIframe').src = 'about:blank'; }
+$('tvClose').onclick = closeTv;
+$('tv').addEventListener('click', (e) => { if (e.target === $('tv')) closeTv(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTv(); });
+addEventListener('resize', fitTv);
+$('stopAll').onclick = () => { if (confirm('Noņemt visus botus visās spēlēs un izslēgt autopilotus?')) emit('admin:stopAll'); };
+</script>
+</body>
+</html>

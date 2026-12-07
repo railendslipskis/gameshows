@@ -164,6 +164,16 @@ Dziļa slēpto lomu spēle 5–15 spēlētājiem ar automātisku stāstnieku. Ad
 - **Stāstnieka panelis:** grimuārs (visas lomas, inde, aizsardzība, nakts izvēles; var izslēgt, ja vadītājs spēlē), pogas nakts/dienas/balsojuma beigšanai, nakts/balsojuma/dienas laiki.
 - Beigās visas lomas un apbalvojumi; uzvarētāju puse turnīrā saņem 1. vietas punktus.
 
+## 🛠️ Admin panelis (testa režīms ar botiem)
+
+`/admin` (atveras tikai ar sākuma lapas paroli). Katrai spēlei:
+- **🧪 Testa spēle** — atiestata spēli, ieslēdz ātros iestatījumus, papildina ar botiem līdz izvēlētajam skaitam un ieslēdz autopilotu;
+- **+1 / +3 boti**, noņemt botus vai izmest jebkuru spēlētāju;
+- **Autopilots** spēlē vadītāja lomu (sāk spēli, spiež „Tālāk”, vērtē atbildes); ātrums: Ātri / Normāli / Lēni;
+- TV priekšskatījums un saites uz TV, vadītāja un telefona lapām — vari spēlēt kopā ar botiem.
+
+Boti ir parasti spēlētāji („Bots Anna” u.c.), kas pieslēdzas tam pašam serverim. Spēles ar botiem vakara turnīrā netiek ieskaitītas. Uzmini dziesmu autopilota nav (mūziku atskaņo TV ar Spotify). Aizmirsti boti atvienojas paši pēc 3 h.
+
 ## 🏆 Vakara turnīrs
 
 Visu vakara spēļu kopvērtējums vienā tabulā. Vadītājs atver `/turnirs/host.html` un spiež **Sākt turnīru**; tabula uz TV — `/turnirs/screen.html` (telefonā — `/turnirs/`).

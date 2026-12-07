@@ -74,10 +74,14 @@ module.exports = function ({ ioServer, HOST_PIN }) {
   // Spēle ziņo rezultātu. key — unikāls konkrētās partijas ID (atkārtots ziņojums aizvieto iepriekšējo).
   // groups: [{ names: [...], place, as? }], awards: [{ names: [...] }]
   // Atgriež šajā partijā iegūtos turnīra punktus (rādīšanai spēles beigu ekrānā) vai null.
+  const tainted = new Set();
   function report(game, key, { groups = [], awards = [] } = {}) {
     if (!T.on || !key || !GAMES[game]) return null;
     const id = game + ':' + key;
     if (T.removed.includes(id)) return null;
+    // Testa spēles ar botiem (admin panelis) turnīrā neieskaita — arī pēc tam, kad boti noņemti
+    if (api.skip && api.skip(game)) tainted.add(id);
+    if (tainted.has(id)) return null;
     const rows = new Map();
     for (const g of groups) for (const n of g.names) {
       const name = str(n); if (!name) continue;
@@ -151,5 +155,6 @@ module.exports = function ({ ioServer, HOST_PIN }) {
     const s = standings();
     return { on: T.on, games: T.results.length, leader: T.on && s[0] ? s[0].name : null, phase: T.on ? 'live' : 'lobby', players: s.length };
   };
-  return { report, placeByScore, status, GAMES };
+  const api = { report, placeByScore, status, GAMES, skip: null };
+  return api;
 };

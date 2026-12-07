@@ -84,6 +84,40 @@ app.post('/unlock', express.urlencoded({ extended: false, limit: '1kb' }), (req,
 app.use(express.static(path.join(__dirname, 'public')));
 
 // QR kods uz spēlētāja lapu (rāda TV ekrānā)
+// 🎵 Publiska Spotify plašsaraksta nolasīšana (rezerves ceļš importam): Spotify API kopš 2026. gada
+// izstrādes režīma lietotnēm neatdod svešu plašsarakstu dziesmas, bet publiskā "embed" lapa tās satur.
+const plCache = new Map(); // id -> { t, tracks }
+function findTrackList(o, depth = 0) {
+  if (!o || typeof o !== 'object' || depth > 12) return null;
+  if (Array.isArray(o.trackList) && o.trackList.length) return o.trackList;
+  for (const v of Object.values(o)) { const r = findTrackList(v, depth + 1); if (r) return r; }
+  return null;
+}
+app.get('/api/spotify-playlist/:id', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  const id = String(req.params.id || '');
+  if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return res.status(400).json({ error: 'Nederīgs plašsaraksts' });
+  const hit = plCache.get(id);
+  if (hit && Date.now() - hit.t < 10 * 60 * 1000) return res.json({ tracks: hit.tracks });
+  try {
+    const r = await fetch('https://open.spotify.com/embed/playlist/' + id, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; gameshows)', 'Accept-Language': 'lv,en' }, signal: AbortSignal.timeout(12000) });
+    if (!r.ok) return res.status(r.status === 404 ? 404 : 502).json({ error: 'Spotify atbildēja ' + r.status });
+    const html = await r.text();
+    const m = /<script[^>]*id="__NEXT_DATA__"[^>]*>([\s\S]*?)<\/script>/.exec(html);
+    let list = null;
+    if (m) { try { list = findTrackList(JSON.parse(m[1])); } catch (_) { list = null; } }
+    const tracks = (list || []).map((t) => ({
+      uri: String(t.uri || ''), title: String(t.title || '').trim(), artist: String(t.subtitle || '').replace(/ /g, ' ').trim(), year: null, cover: '',
+    })).filter((t) => /^spotify:track:/.test(t.uri) && t.title);
+    if (!tracks.length) return res.status(404).json({ error: 'Plašsarakstā neatradām dziesmas' });
+    if (plCache.size > 50) plCache.clear();
+    plCache.set(id, { t: Date.now(), tracks });
+    res.json({ tracks });
+  } catch (e) {
+    res.status(502).json({ error: 'Neizdevās sazināties ar Spotify' });
+  }
+});
+
 app.get('/qr.svg', async (req, res) => {
   const p = typeof req.query.path === 'string' && /^\/[\w\-\/.]*$/.test(req.query.path) && !req.query.path.includes('..') ? req.query.path : '/';
   const url = `${req.protocol}://${req.get('host')}${p}`;
@@ -766,6 +800,13 @@ const kurmis = require('./kurmis')({ ioServer, HOST_PIN, tour });
 const blefs = require('./blefs')({ ioServer, HOST_PIN, tour });
 // 🌘 Pilsētas noslēpums
 const pilseta = require('./pilseta')({ ioServer, HOST_PIN, tour });
+// 🛠️ Admin panelis (testa režīms ar botiem) — tikai ar sākuma lapas paroli
+require('./admin')({ ioServer, PORT, HOST_PIN, tour, hubOkHeaders: (headers) => hubOk({ headers }) });
+app.get(['/admin', '/admin/'], (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  if (!hubOk(req)) return res.redirect('/');
+  res.sendFile(path.join(__dirname, 'views', 'admin.html'));
+});
 
 // Sākuma lapai: kura spēle notiek un cik tajā spēlētāju (bez personīgas informācijas)
 app.get('/api/status', (req, res) => {
