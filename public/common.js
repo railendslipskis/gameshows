@@ -71,6 +71,7 @@
       s.on('connect_error', (e) => { if (e && e.message === 'locked') { s.__vkClosed = true; return; } tries++; check(!everConnected); });
       if (s.io && s.io.on) s.io.on('reconnect_attempt', (n) => { tries = n; if (shown) show(!everConnected); });
       if (!s.connected) check(true);
+      if (typeof s.onAny === 'function') s.onAny((ev, d) => { if (ev === 'state' && d) dispatchEvent(new CustomEvent('vk:state', { detail: d })); });
     }
     return s;
   };
@@ -132,16 +133,25 @@ window.VK = (() => {
     o.connect(g).connect(ctx.destination);
     o.start(t0); o.stop(t0 + dur);
   }
+  // Vienota skaņas identitāte: „zvana” balss + kanāla motīvs G–C–E–G („Spē-ļu va-kars”)
+  function bell(freq, start, dur, vol = .2) {
+    tone(freq, start, dur, 'sine', vol);
+    tone(freq * 2, start, dur * .45, 'triangle', vol * .22);
+    tone(freq * 3.01, start, dur * .2, 'sine', vol * .08);
+  }
+  const MOTIF = [392, 523, 659, 784];
   const sounds = {
-    buzz() { tone(880, 0, 0.35); },
-    correct() { tone(660, 0, 0.15, 'sine', .25); tone(880, 0.13, 0.15, 'sine', .25); tone(1320, 0.26, 0.4, 'sine', .25); },
-    wrong() { tone(160, 0, 0.6, 'sawtooth', .2); },
-    dd() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => tone(f, i * 0.11, 0.25, 'triangle', .25)); },
-    open() { tone(1046, 0, 0.12, 'sine', .2); tone(1568, 0.08, 0.25, 'sine', .2); },
-    timeup() { tone(300, 0, 0.25); tone(200, 0.28, 0.5); },
-    // atpakaļskaitīšanas tikšķis: jo mazāk laika, jo augstāks un skaļāks; pēdējās 3 sekundes — divkāršs
+    buzz() { bell(880, 0, .3, .26); tone(880, 0, .12, 'square', .06); },
+    correct() { bell(523, 0, .25); bell(659, .1, .25); bell(784, .2, .55, .24); },
+    wrong() { bell(330, 0, .3, .18); bell(247, .16, .6, .18); tone(110, .16, .5, 'sawtooth', .05); },
+    dd() { [523, 659, 784, 1047, 784, 1047].forEach((f, i) => bell(f, i * .11, .3, .22)); },
+    open() { bell(1047, 0, .14, .16); bell(1568, .08, .3, .16); },
+    timeup() { bell(392, 0, .25, .2); bell(262, .28, .6, .2); },
     tick(n = 10) { const f = 700 + (10 - n) * 45, v = .12 + (10 - n) * .012; tone(f, 0, .07, 'square', v); if (n <= 3) tone(f * 1.25, .12, .07, 'square', v); },
-    fanfare() { [[523, 0], [523, .15], [523, .3], [659, .45], [784, .75], [659, .95], [784, 1.1], [1047, 1.3]].forEach(([f, s]) => tone(f, s, .35, 'triangle', .25)); },
+    // spēles sākums (TV identa zīme)
+    ident() { MOTIF.forEach((f, i) => bell(f, i * .16, i === 3 ? 1.2 : .4, .22)); tone(196, 0, 1.4, 'sine', .08); },
+    // spēles beigas: motīvs + oktāva
+    fanfare() { [...MOTIF, 659, 784, 1047].forEach((f, i) => bell(f, i < 4 ? i * .15 : .6 + (i - 4) * .14, i === 6 ? 1.3 : .35, .23)); tone(131, .6, 1.4, 'triangle', .07); },
   };
   const play = (name, ...a) => { try { sounds[name] && sounds[name](...a); } catch (_) {} };
 
@@ -366,4 +376,92 @@ window.VK = (() => {
     form.addEventListener('submit', () => { const v = inp.value.trim(); if (v) try { localStorage.setItem(KEY, v); } catch (_) {} }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', remember); else remember();
+})();
+
+// ---------- TV: identa ievads, kanāla pārslēgšana, mērķa tabula gaidot ----------
+(() => {
+  if (!/\/screen\.html$/.test(location.pathname) || /\/turnirs\//.test(location.pathname)) return;
+  const game = (document.title.split(' — ')[0] || 'Spēle').trim();
+  const css = `
+#vkIdent,#vkCard{position:fixed;inset:0;z-index:9600;display:grid;place-items:center;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+#vkIdent.on,#vkCard.on{opacity:1;visibility:visible;transition:opacity .4s}
+#vkIdent{background:radial-gradient(ellipse at 50% 40%,#2a1a3a,#120c1c 70%);color:#f2e9d8;text-align:center}
+#vkIdent .k{font:500 2.2vh/1 'JetBrains Mono',monospace;letter-spacing:.32em;text-transform:uppercase;color:#b9ad99;display:inline-flex;gap:1.4vh;align-items:center}
+#vkIdent .k i{width:1.3vh;height:1.3vh;border-radius:50%;background:#ff4a32;box-shadow:0 0 2vh #ff4a32}
+#vkIdent h1{margin:3vh 0 0;font:400 15vh/1 'Gloock',Georgia,serif;letter-spacing:-.03em;font-synthesis:none}
+#vkIdent .r{width:0;height:2px;background:#ff4a32;margin:4vh auto 0}
+#vkIdent.on .k{animation:vkUp .7s .1s both}
+#vkIdent.on h1{animation:vkUp .8s .35s both}
+#vkIdent.on .r{animation:vkRule 1.6s .6s cubic-bezier(.2,.7,.2,1) forwards}
+#vkIdent .s{margin-top:2.4vh;font:italic 400 2.6vh/1.3 'Source Serif 4',Georgia,serif;color:#b9ad99}
+#vkIdent.on .s{animation:vkUp .8s .9s both}
+@keyframes vkUp{from{opacity:0;transform:translateY(3vh)}}
+@keyframes vkRule{to{width:40vh}}
+#vkCh{position:fixed;inset:0;z-index:9590;pointer-events:none;opacity:0;background:repeating-linear-gradient(0deg,rgba(242,233,216,.13) 0 2px,transparent 2px 5px),#120c1c}
+#vkCh.go{animation:vkCh .42s ease-out}
+@keyframes vkCh{0%{opacity:0;transform:scaleY(1)}25%{opacity:.85;transform:scaleY(1.02) translateY(-.6vh)}55%{opacity:.6;transform:scaleY(.04)}100%{opacity:0;transform:scaleY(.01)}}
+#vkCard{background:#120c1c;color:#f2e9d8}
+#vkCard .bars{position:absolute;inset:0 0 34vh;display:flex}
+#vkCard .bars b{flex:1}
+#vkCard .low{position:absolute;left:0;right:0;bottom:22vh;height:12vh;display:flex}
+#vkCard .low b{flex:1}
+#vkCard .foot{position:absolute;left:0;right:0;bottom:0;height:22vh;display:flex;align-items:center;justify-content:space-between;padding:0 6vw;background:#0b0810;border-top:2px solid #2a2236}
+#vkCard .foot span{font:500 2.2vh/1.4 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#b9ad99}
+#vkCard .foot em{font:italic 400 3vh/1.3 'Source Serif 4',Georgia,serif;color:#f2e9d8;letter-spacing:0;text-transform:none}
+#vkCard .disc{position:relative;z-index:1;width:46vh;height:46vh;border-radius:50%;background:#120c1c;border:.6vh solid #f2e9d8;display:grid;place-items:center;text-align:center;margin-bottom:22vh;box-shadow:0 0 0 1.2vh #120c1c,0 0 0 1.5vh rgba(242,233,216,.4)}
+#vkCard .disc h2{margin:0;font:400 7.5vh/.95 'Gloock',Georgia,serif;font-synthesis:none}
+#vkCard .disc h2 em{display:block;font-style:normal;color:#ff4a32;margin-top:.16em}
+#vkCard .disc small{display:block;margin-top:2vh;font:500 1.8vh/1 'JetBrains Mono',monospace;letter-spacing:.24em;text-transform:uppercase;color:#b9ad99}
+#vkCard .disc .clk{display:block;margin-top:1.6vh;font:500 3.4vh/1 'JetBrains Mono',monospace;color:#f2e9d8;letter-spacing:.08em}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+  const mk = (id, html) => { const d = document.createElement('div'); d.id = id; d.innerHTML = html; document.body.appendChild(d); return d; };
+  const esc = (x) => String(x).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+  const ident = mk('vkIdent', `<div><div class="k"><i></i>Spēļu vakars piedāvā</div><h1>${esc(game)}</h1><div class="r"></div><div class="s">Gaismas nost. Telefoni rokās.</div></div>`);
+  const ch = mk('vkCh', '');
+  const bars = ['#f2e9d8', '#e8c547', '#5fb7c9', '#3fb67f', '#c45ab3', '#ff4a32', '#3b5bdb'];
+  const card = mk('vkCard', `<div class="bars">${bars.map((c) => `<b style="background:${c}"></b>`).join('')}</div>
+<div class="low">${['#3b5bdb', '#120c1c', '#c45ab3', '#120c1c', '#5fb7c9', '#120c1c', '#f2e9d8'].map((c) => `<b style="background:${c}"></b>`).join('')}</div>
+<div class="disc"><div><h2>Spēļu<em>vakars</em></h2><small>${esc(game)}</small><span class="clk"></span></div></div>
+<div class="foot"><span>Pārraide drīz sāksies</span><em>Skenē QR kodu un pievienojies</em></div>`);
+  ident.setAttribute('aria-hidden', 'true'); ch.setAttribute('aria-hidden', 'true'); card.setAttribute('aria-hidden', 'true');
+
+  let identT = 0;
+  function playIdent() {
+    clearTimeout(identT); hideCard();
+    ident.classList.remove('on'); void ident.offsetWidth; ident.classList.add('on');
+    window.VK && VK.play('ident');
+    identT = setTimeout(() => ident.classList.remove('on'), 3300);
+  }
+  let lastCh = 0;
+  function channel() {
+    if (ident.classList.contains('on') || Date.now() - lastCh < 1500) return;
+    lastCh = Date.now();
+    ch.classList.remove('go'); void ch.offsetWidth; ch.classList.add('go');
+  }
+
+  // Mērķa tabula: kamēr lobijā nav neviena spēlētāja — ik pa 45 s uz 15 s (QR paliek redzams pārējā laikā)
+  let idleT = 0, cardT = 0, clkT = 0;
+  function hideCard() { clearTimeout(cardT); clearInterval(clkT); card.classList.remove('on'); }
+  function showCard() {
+    card.classList.add('on');
+    const tick = () => { const d = new Date(); card.querySelector('.clk').textContent = d.toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
+    tick(); clkT = setInterval(tick, 1000);
+    cardT = setTimeout(() => { hideCard(); idleLoop(); }, 15000);
+  }
+  function idleLoop() { clearTimeout(idleT); idleT = setTimeout(showCard, 45000); }
+  function stopIdle() { clearTimeout(idleT); idleT = 0; hideCard(); }
+  const count = (s) => Array.isArray(s.players) ? s.players.length
+    : Array.isArray(s.teams) ? s.teams.reduce((a, t) => a + ((t.members && t.members.length) || 0), 0) : 0;
+
+  let phase = null, idle = false;
+  addEventListener('vk:state', (e) => {
+    const s = e.detail; if (!s || typeof s.phase !== 'string') return;
+    if (phase === 'lobby' && s.phase !== 'lobby') playIdent();
+    else if (phase && phase !== s.phase) channel();
+    phase = s.phase;
+    const nowIdle = s.phase === 'lobby' && count(s) === 0;
+    if (nowIdle && !idle) idleLoop(); else if (!nowIdle && idle) stopIdle();
+    idle = nowIdle;
+  });
+  window.VKtv = { ident: playIdent, channel, card: showCard, hideCard };
 })();
