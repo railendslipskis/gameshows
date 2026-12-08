@@ -14,6 +14,21 @@ const app = express();
 app.set('trust proxy', true);
 const server = http.createServer(app);
 const ioServer = new Server(server, { maxHttpBufferSize: 100e6 }); // lieli faili (bildes/audio) no redaktora
+
+// ---------- Nomodā ballītes laikā ----------
+// Render bezmaksas serveris aizmieg pēc ~15 min bez apmeklētājiem (un pazaudē spēles stāvokli).
+// Kamēr pēdējās 3 stundās bijusi aktivitāte vai ir atvērts kāds ekrāns, serveris ik pēc 10 min pats sev „pieklauvē”.
+const AWAKE_MS = 3 * 3600e3;
+let lastActivity = Date.now();
+const awakeUntil = () => lastActivity + AWAKE_MS;
+app.use((req, res, next) => { if (req.path !== '/healthz') lastActivity = Date.now(); next(); });
+ioServer.engine.on('connection', () => { lastActivity = Date.now(); });
+app.get('/healthz', (req, res) => res.set('Cache-Control', 'no-store').json({ ok: true, awakeUntil: awakeUntil() }));
+setInterval(() => {
+  if (ioServer.engine.clientsCount > 0) lastActivity = Date.now(); // atvērts TV vai telefons = aktivitāte
+  const url = process.env.RENDER_EXTERNAL_URL;
+  if (url && Date.now() < awakeUntil()) fetch(url.replace(/\/$/, '') + '/healthz').catch(() => {});
+}, 10 * 60e3).unref();
 // Katrai spēlei savs Socket.IO kanāls, lai vairākas spēles netraucētu viena otrai
 const io = ioServer.of('/jeopardy');
 // 🏆 Vakara turnīrs (visām spēlēm kopīgs)
@@ -842,6 +857,7 @@ app.get('/api/status', (req, res) => {
     kurmis: kurmis.status(),
     blefs: blefs.status(), pilseta: pilseta.status(),
     turnirs: tour.status(),
+    awakeUntil: awakeUntil(),
   });
 });
 app.get('/vaditajs', (req, res) => res.redirect('/'));

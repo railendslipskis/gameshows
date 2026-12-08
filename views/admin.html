@@ -211,6 +211,7 @@
     </nav>
     <span class="sp"></span>
     <span class="conn" id="conn"><i></i><span>Savienojas…</span></span>
+    <span class="conn" id="awake" title="Bezmaksas Render serveris aizmieg pēc ~15 min klusuma. Kamēr ir aktivitāte, tas pats sevi tur nomodā vēl 3 h."></span>
     <button class="btn sm danger" id="stopAll" title="Noņemt visus botus visās spēlēs un izslēgt autopilotus"><span data-ic="stop"></span><span class="lt">Apturēt botus</span></button>
     <a class="btn sm icon ghost" href="/" title="Uz sākumu"><span data-ic="home"></span></a>
   </div>
@@ -555,6 +556,12 @@ setInterval(() => { if (tab === 'questions') loadQuestions(); }, 20000);
 addEventListener('focus', () => { if (tab === 'questions') loadQuestions(); });
 
 setTab(location.hash === '#jautajumi' ? 'questions' : 'games');
+
+// Cik ilgi serveris paliks nomodā
+async function awake() {
+  try { const h = await (await fetch('/healthz', { cache: 'no-store' })).json(); $('awake').textContent = 'Nomodā līdz ' + new Date(h.awakeUntil).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' }); } catch {}
+}
+awake(); setInterval(awake, 60000);
 </script>
 </body>
 </html>

@@ -235,7 +235,7 @@
     <div><b>3</b><h4>Aicini skatītājus</h4><p>Uz TV ir QR kods — katrs to noskenē, ievada vārdu un ir spēlē. Pievienoties var arī šeit, sadaļā „Ēterā”.</p></div>
   </section>
 
-  <footer><span>Spēļu vakars · tiešraide no dzīvojamās istabas</span><span>Vadītāja PIN — Render iestatījumos (HOST_PIN)</span></footer>
+  <footer><span>Spēļu vakars · tiešraide no dzīvojamās istabas</span><span id="awake" title="Bezmaksas serveris aizmieg pēc ~15 min klusuma — kamēr notiek vakars, tas paliek nomodā">Vadītāja PIN — Render iestatījumos (HOST_PIN)</span></footer>
 </div>
 
 <dialog id="qr">
@@ -349,6 +349,7 @@ async function refresh() {
     if (cur) tick.unshift('Ēterā tagad: ' + cur.name);
     const t = st.turnirs;
     $('tourTxt').innerHTML = t && t.on ? `<span class="on">● Ieslēgts</span> · ${t.games} ${t.games === 1 ? 'spēle ieskaitīta' : 'spēles ieskaitītas'}` : 'Ja gribas visa vakara kopvērtējumu — ieslēdz pirms pirmās spēles.';
+    if (st.awakeUntil) $('awake').textContent = 'Studija nomodā līdz ' + new Date(st.awakeUntil).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
     setTicker(tick);
   } catch (_) {}
 }
