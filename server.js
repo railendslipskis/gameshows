@@ -834,6 +834,7 @@ const blefs = require('./blefs')({ ioServer, HOST_PIN, tour });
 // 🌘 Pilsētas noslēpums
 const pilseta = require('./pilseta')({ ioServer, HOST_PIN, tour });
 // 🛠️ Admin panelis (testa režīms ar botiem) — tikai ar sākuma lapas paroli
+require('./sildisana')({ ioServer });
 require('./admin')({ ioServer, PORT, HOST_PIN, tour, hubOkHeaders: (headers) => hubOk({ headers }) });
 app.get('/admin/questions.json', (req, res) => {
   if (!hubOk(req)) return res.status(403).json({ error: 'forbidden' });

@@ -465,3 +465,123 @@ window.VK = (() => {
   });
   window.VKtv = { ident: playIdent, channel, card: showCard, hideCard };
 })();
+
+// ---------- 🎉 „Kamēr gaidām”: emoji spams uz TV + īsumā par spēli (tikai lobijā) ----------
+(() => {
+  const m = location.pathname.match(/^\/(jeopardy|dziesmas|alias|memais|tonis|kurmis|blefs|pilseta)\/(index\.html|screen\.html)?$/);
+  if (!m || typeof window.io !== 'function') return;
+  const game = m[1], tv = m[2] === 'screen.html';
+  const EMOJI = ['😂', '🔥', '👏', '😱', '😍', '🎉', '🤡', '👀', '💀', '🍕'];
+  const esc = (x) => String(x ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const css = `
+#vkWarm{position:fixed;left:0;right:0;bottom:0;z-index:800;padding:12px 14px calc(12px + env(safe-area-inset-bottom));background:rgba(18,12,28,.96);border-top:1px solid rgba(242,233,216,.18);border-radius:18px 18px 0 0;box-shadow:0 -14px 40px rgba(0,0,0,.4);backdrop-filter:blur(8px);color:#f2e9d8;font-family:'Space Grotesk',system-ui,sans-serif;transform:translateY(110%);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#vkWarm.on{transform:none}
+#vkWarm .eb{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 11px/1 'JetBrains Mono',monospace;letter-spacing:.18em;text-transform:uppercase;color:#b9ad99}
+#vkWarm .eb i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ff4a32;margin-right:8px;vertical-align:1px}
+#vkWarm .x{appearance:none;background:none;border:0;color:#b9ad99;font:600 12px/1 'Space Grotesk',sans-serif;cursor:pointer;padding:4px 0 4px 8px;letter-spacing:0;text-transform:none}
+#vkWarm .em{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:10px}
+#vkWarm .em button{appearance:none;border:1px solid rgba(242,233,216,.16);background:rgba(242,233,216,.06);border-radius:14px;font-size:28px;line-height:1;padding:9px 0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;transition:transform .08s}
+#vkWarm .em button:active,#vkWarm .em button.hit{transform:scale(.86);background:rgba(255,74,50,.22)}
+#vkWarm.min .body{display:none}
+#vkWarm details{margin:10px 0 0;border:0;border-top:1px solid rgba(242,233,216,.14);border-radius:0;background:none;box-shadow:none;padding:8px 0 0;font:400 14px/1.45 'Source Serif 4',Georgia,serif;color:#d9cfbd}
+#vkWarm summary{cursor:pointer;padding:0;background:none;font:600 13px/1.4 'Space Grotesk',system-ui,sans-serif;color:#f2e9d8;list-style:none}
+#vkWarm summary::after{content:' ▾';color:#b9ad99}
+#vkWarm details[open] summary::after{content:' ▴'}
+#vkWarm details p{margin:6px 0}
+#vkWarm details a{color:#ff8a78}
+body.vk-warm-phone{padding-bottom:var(--vkWarmH,0px)!important}
+#vkFly{position:fixed;inset:0;z-index:850;pointer-events:none;overflow:hidden}
+#vkFly .e{position:absolute;bottom:-12vh;display:flex;flex-direction:column;align-items:center;animation:vkFly var(--d,3.2s) cubic-bezier(.3,.6,.4,1) forwards;will-change:transform,opacity}
+#vkFly .e b{font-size:var(--s,7vh);line-height:1;filter:drop-shadow(0 .6vh 1.2vh rgba(0,0,0,.45));animation:vkWob 1.1s ease-in-out infinite alternate}
+#vkFly .e span{margin-top:.4vh;padding:.3vh 1vh;border-radius:99px;background:rgba(18,12,28,.75);color:#f2e9d8;font:600 1.5vh/1.2 'Space Grotesk',sans-serif;white-space:nowrap}
+@keyframes vkFly{0%{transform:translate(0,0) scale(.6);opacity:0}10%{opacity:1;transform:translate(calc(var(--dx)*.1),-12vh) scale(1.05)}80%{opacity:1}100%{transform:translate(var(--dx),-92vh) scale(1);opacity:0}}
+@keyframes vkWob{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+#vkCombo{position:fixed;right:3vw;top:12vh;z-index:851;pointer-events:none;font:400 6vh/1 'Gloock',Georgia,serif;color:#ff4a32;text-shadow:0 .4vh 2vh rgba(0,0,0,.5);opacity:0;transform:scale(.6);transition:opacity .25s,transform .25s}
+#vkCombo.on{opacity:1;transform:scale(1)}
+#vkCombo small{display:block;text-align:right;font:500 1.6vh/1.4 'JetBrains Mono',monospace;letter-spacing:.2em;text-transform:uppercase;color:#f2e9d8}`;
+  let sock = null, el = null, fly = null, combo = null, inLobby = false, closed = false, detOpen = false, rules = null;
+  try { closed = sessionStorage.getItem('vk_warm_min') === '1'; } catch (_) {}
+  const myName = () => { try { return localStorage.getItem('vk_name') || ''; } catch (_) { return ''; } };
+  const pad = () => { if (!tv && el) document.body.style.setProperty('--vkWarmH', (el.classList.contains('on') ? el.offsetHeight : 0) + 'px'); };
+
+  function build() {
+    if (el || fly) return;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    if (tv) {
+      fly = document.createElement('div'); fly.id = 'vkFly'; document.body.appendChild(fly);
+      combo = document.createElement('div'); combo.id = 'vkCombo'; document.body.appendChild(combo);
+      return;
+    }
+    el = document.createElement('div'); el.id = 'vkWarm'; if (closed) el.classList.add('min');
+    document.body.appendChild(el);
+    el.addEventListener('toggle', (e) => { if (e.target.tagName === 'DETAILS') { detOpen = e.target.open; pad(); } }, true);
+    // pointerdown — lai straujš spams strādā bez klikšķa aizkaves
+    el.addEventListener('pointerdown', (e) => {
+      const b = e.target.closest('button[data-i]'); if (!b || !sock) return;
+      e.preventDefault();
+      sock.emit('emoji', { i: +b.dataset.i, name: myName() });
+      b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit'); setTimeout(() => b.classList.remove('hit'), 90);
+      navigator.vibrate && navigator.vibrate(12);
+    });
+    el.addEventListener('click', (e) => {
+      if (!e.target.closest('.x')) return;
+      closed = !closed; el.classList.toggle('min', closed); render();
+      try { sessionStorage.setItem('vk_warm_min', closed ? '1' : '0'); } catch (_) {}
+    });
+    if (!window.RULES) { const s = document.createElement('script'); s.src = '/rules.js'; s.onload = () => { rules = window.RULES && window.RULES[game]; render(); }; document.head.appendChild(s); }
+    else rules = window.RULES[game];
+    render();
+  }
+  function render() {
+    if (!el) return;
+    const intro = rules ? `<details ${detOpen ? 'open' : ''}><summary>Īsumā par spēli „${esc(rules.name)}”</summary><p>${rules.intro}</p>${rules.tips && rules.tips[0] ? `<p><i>Padoms:</i> ${rules.tips[0]}</p>` : ''}<p><a href="/noteikumi.html?spele=${game}" target="_blank">Visi noteikumi →</a></p></details>` : '';
+    el.innerHTML = `<div class="eb"><span><i></i>Kamēr gaidām — spamo uz TV!</span><button class="x">${closed ? 'Atvērt ▴' : 'Sakļaut ▾'}</button></div>
+<div class="body"><div class="em">${EMOJI.map((e, i) => `<button data-i="${i}" aria-label="${e}">${e}</button>`).join('')}</div>${intro}</div>`;
+    pad();
+  }
+
+  // TV: emoji uzlido no apakšas ar sūtītāja vārdu; daudz pēc kārtas → kombo skaitītājs
+  let live = 0, hits = 0, comboT = 0, lastName = {};
+  function launch({ i, name }) {
+    if (!fly || !EMOJI[i]) return;
+    hits++; clearTimeout(comboT);
+    if (hits >= 15) { combo.innerHTML = `×${hits}<small>Kombo</small>`; combo.classList.add('on'); }
+    comboT = setTimeout(() => { hits = 0; combo.classList.remove('on'); }, 1400);
+    if (live > 70) return;
+    const d = document.createElement('div'); d.className = 'e';
+    const showName = name && Date.now() - (lastName[name] || 0) > 1200; // vārds ne pie katra emoji, lai nav haoss
+    if (showName) lastName[name] = Date.now();
+    d.innerHTML = `<b>${EMOJI[i]}</b>${showName ? `<span>${esc(name)}</span>` : ''}`;
+    d.style.left = (6 + Math.random() * 84) + 'vw';
+    d.style.setProperty('--dx', ((Math.random() - .5) * 16) + 'vw');
+    d.style.setProperty('--d', (2.6 + Math.random() * 1.4) + 's');
+    d.style.setProperty('--s', (5.5 + Math.random() * 3.5) + 'vh');
+    fly.appendChild(d); live++;
+    d.addEventListener('animationend', (ev) => { if (ev.target === d) { d.remove(); live--; } });
+  }
+
+  function start() {
+    if (sock) return;
+    build();
+    sock = window.io('/sildisana');
+    sock.on('connect', () => sock.emit('join', { game }));
+    if (tv) sock.on('emoji', launch);
+    if (el) { el.classList.add('on'); requestAnimationFrame(pad); }
+  }
+  function stop() {
+    if (!sock) return;
+    sock.disconnect(); sock = null;
+    if (el) { el.classList.remove('on'); pad(); }
+  }
+  const vis = (id) => { const x = document.getElementById(id); return !!(x && !x.classList.contains('hidden') && getComputedStyle(x).display !== 'none'); };
+  let phase = null;
+  function check() {
+    const joined = tv || (!vis('join') && !vis('pick'));
+    inLobby = phase === 'lobby' && joined;
+    if (inLobby) start(); else stop();
+  }
+  addEventListener('vk:state', (e) => { const s = e.detail; if (!s || typeof s.phase !== 'string') return; phase = s.phase; check(); });
+  // pievienošanās forma pazūd pēc servera atbildes — pārbauda vēlreiz
+  setInterval(() => { if (phase) check(); }, 1000);
+  if (!tv) document.body.classList.add('vk-warm-phone');
+})();
