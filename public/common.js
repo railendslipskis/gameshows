@@ -1,4 +1,84 @@
 // Kopīgas palīgfunkcijas visām lapām
+
+// ---------- „Signāls pazudis” — kad savienojums ar serveri pārtrūkst ----------
+// Ietin io(), lai katrs lapas savienojums automātiski rāda TV trokšņa ekrānu, kamēr pieslēdzas no jauna.
+(() => {
+  if (typeof window.io !== 'function' || window.io.__vkWrapped) return;
+  const orig = window.io;
+  const socks = new Set();
+  let el = null, cv = null, raf = 0, showT = 0, shown = false, okT = 0, tries = 0;
+  const css = `
+#vkSignal{position:fixed;inset:0;z-index:9999;display:grid;place-items:center;background:#0b0810;color:#f2e9d8;opacity:0;pointer-events:none;transition:opacity .35s}
+#vkSignal.on{opacity:1;pointer-events:auto}
+#vkSignal canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.22;image-rendering:pixelated}
+#vkSignal::after{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(0,0,0,.35) 0 2px,transparent 2px 4px),radial-gradient(ellipse at center,transparent 40%,rgba(0,0,0,.7));pointer-events:none}
+#vkSignal .box{position:relative;z-index:1;text-align:center;padding:4vmin 6vmin;border-radius:2vmin;background:rgba(18,12,28,.82);border:1px solid rgba(242,233,216,.2);backdrop-filter:blur(4px);max-width:86vw}
+#vkSignal .tag{display:inline-flex;align-items:center;gap:1.2vmin;font:700 max(11px,1.7vmin)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.28em;text-transform:uppercase;color:#a4544f;background:#3a1619;border:1px solid #5e2427;border-radius:.8vmin;padding:1.1vmin 1.6vmin}
+#vkSignal .tag i{width:1vmin;height:1vmin;min-width:7px;min-height:7px;border-radius:50%;background:#ff4a32;animation:vkBlink 1s steps(2) infinite}
+#vkSignal h2{margin:2.4vmin 0 1.2vmin;font:400 max(34px,8vmin)/1 'Gloock',Georgia,serif;letter-spacing:-.02em;color:#f2e9d8}
+#vkSignal p{margin:0;font:400 max(15px,2.4vmin)/1.45 'Source Serif 4',Georgia,serif;color:#b9ad99}
+#vkSignal small{display:block;margin-top:2vmin;font:500 max(11px,1.5vmin)/1 'JetBrains Mono',ui-monospace,monospace;letter-spacing:.14em;text-transform:uppercase;color:#7d7290}
+#vkSignal.ok .tag{color:#8fe3b9;background:rgba(63,182,127,.14);border-color:rgba(63,182,127,.4)}
+#vkSignal.ok .tag i{background:#3fb67f;animation:none}
+@keyframes vkBlink{50%{opacity:.2}}`;
+  function build() {
+    if (el) return;
+    const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    el = document.createElement('div'); el.id = 'vkSignal'; el.setAttribute('role', 'status');
+    el.innerHTML = '<canvas width="160" height="90"></canvas><div class="box"><span class="tag"><i></i><b>Bez signāla</b></span><h2>Signāls pazudis</h2><p>Atjaunojam savienojumu ar studiju — nekas nav jādara.</p><small></small></div>';
+    document.body.appendChild(el);
+    cv = el.querySelector('canvas');
+  }
+  function noise() {
+    const c = cv.getContext('2d'), img = c.createImageData(160, 90), d = img.data;
+    for (let i = 0; i < d.length; i += 4) { const v = Math.random() * 255 | 0; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255; }
+    c.putImageData(img, 0, 0);
+    raf = setTimeout(() => requestAnimationFrame(noise), 70);
+  }
+  function show(first) {
+    build();
+    clearTimeout(okT); el.classList.remove('ok');
+    el.querySelector('h2').textContent = first ? 'Meklējam signālu…' : 'Signāls pazudis';
+    el.querySelector('.tag b').textContent = 'Bez signāla';
+    el.querySelector('p').textContent = first ? 'Studija mostas — tas var aizņemt līdz minūtei.' : 'Atjaunojam savienojumu ar studiju — nekas nav jādara.';
+    el.querySelector('small').textContent = tries > 1 ? `Mēģinājums ${tries}` : '';
+    if (!shown) { shown = true; el.classList.add('on'); noise(); }
+  }
+  function hide() {
+    clearTimeout(showT); showT = 0;
+    if (!shown) return;
+    el.classList.add('ok');
+    el.querySelector('.tag b').textContent = 'Ēterā';
+    el.querySelector('h2').textContent = 'Signāls atjaunots';
+    el.querySelector('p').textContent = 'Turpinām.';
+    el.querySelector('small').textContent = '';
+    okT = setTimeout(() => { el.classList.remove('on'); shown = false; clearTimeout(raf); }, 900);
+  }
+  const anyDown = () => [...socks].some((s) => !s.connected && !s.__vkClosed);
+  function check(first) {
+    if (!anyDown()) return hide();
+    if (shown) return show(first);
+    if (!showT) showT = setTimeout(() => { showT = 0; if (anyDown()) show(first); }, first ? 2500 : 1500);
+  }
+  const wrapped = function (...args) {
+    const s = orig.apply(this, args);
+    if (s && !socks.has(s) && typeof s.on === 'function') {
+      socks.add(s);
+      build(); // sagatavo jau tagad, lai fonti ir ielādēti, pirms serveris pazūd
+      let everConnected = s.connected;
+      s.on('connect', () => { everConnected = true; tries = 0; check(); });
+      s.on('disconnect', (reason) => { if (reason === 'io client disconnect') s.__vkClosed = true; check(); });
+      s.on('connect_error', (e) => { if (e && e.message === 'locked') { s.__vkClosed = true; return; } tries++; check(!everConnected); });
+      if (s.io && s.io.on) s.io.on('reconnect_attempt', (n) => { tries = n; if (shown) show(!everConnected); });
+      if (!s.connected) check(true);
+    }
+    return s;
+  };
+  Object.assign(wrapped, orig);
+  wrapped.__vkWrapped = true;
+  window.io = wrapped;
+})();
+
 window.VK = (() => {
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
