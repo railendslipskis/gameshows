@@ -84,17 +84,14 @@
   .show:hover .art { transform: rotate(-1.2deg) scale(1.02); }
 
   /* Turnīrs — speciālizlaidums ar perforāciju */
-  .special { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; margin-top: 40px; padding: 26px 28px; border-radius: 16px; background: var(--paper); color: var(--ink); position: relative; }
-  .special::before, .special::after { content: ''; position: absolute; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: var(--ink); }
-  .special::before { left: -13px; } .special::after { right: -13px; }
-  .special .kick { color: #b3321f; }
-  .special h3 { margin: 6px 0 6px; font: 400 clamp(28px, 3vw, 40px)/1.05 var(--head); letter-spacing: -.02em; }
-  .special p { margin: 0; color: #4d4256; max-width: 620px; }
-  .special .live { color: #b3321f; font-weight: 700; }
-  .special .acts { margin: 0; }
-  .special .k-btn { color: var(--ink); border-color: rgba(18,12,28,.35); }
-  .special .k-btn:hover { border-color: var(--ink); }
-  .special .k-btn.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  /* Turnīrs — klusa papildu iespēja */
+  .extra { display: flex; align-items: center; justify-content: space-between; gap: 10px 20px; flex-wrap: wrap; padding: 18px 0; border-bottom: 1px dashed var(--rule-2); color: var(--muted); font-size: 15px; }
+  .extra .kick { color: var(--muted); margin-right: 12px; }
+  .extra b { font: 400 21px var(--head); color: var(--paper); margin-right: 12px; }
+  .extra .on { color: #ff8a78; font-weight: 600; }
+  .extra nav { display: flex; gap: 18px; }
+  .extra a { color: var(--paper); font-weight: 600; text-underline-offset: 4px; text-decoration-color: var(--rule-2); }
+  .extra a:hover { text-decoration-color: var(--paper); }
 
   /* Kā sākt */
   .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 10px; border-top: 1px solid var(--paper); }
@@ -183,7 +180,6 @@
     .show { grid-template-columns: 1fr; grid-template-areas: 'art' 'ch' 'body'; gap: 14px; }
     .ch { display: flex; align-items: baseline; gap: 8px; }
     .ch b { font-size: 15px; letter-spacing: 0; color: var(--muted); }
-    .special { grid-template-columns: 1fr; padding: 22px; }
     .how { grid-template-columns: 1fr; }
     .how > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
     .how > div { padding-right: 0; }
@@ -223,17 +219,13 @@
 <div class="ticker" aria-hidden="true"><div class="ticker-in" id="ticker"></div></div>
 
 <div class="wrap">
-  <div class="special" id="turnirs">
-    <div>
-      <div class="kick">Speciālizlaidums</div>
-      <h3>Vakara turnīrs</h3>
-      <p id="tourTxt">Visu vakara spēļu kopvērtējums vienā tabulā. Vietas katrā spēlē dod turnīra punktus, beigās paziņo vakara čempionu.</p>
-    </div>
-    <div class="acts"><a class="k-btn solid" href="/turnirs/screen.html">Tabula uz TV</a><a class="k-btn" href="/turnirs/host.html">Vadīt</a></div>
-  </div>
-
   <div class="sec-h"><h2>Šovakar <em>programmā</em></h2><span>8 raidījumi · viens vadītāja PIN</span></div>
   <main id="games"></main>
+
+  <div class="extra" id="turnirs">
+    <div><span class="kick">Papildus</span><b>Vakara turnīrs</b><span id="tourTxt">Ja gribas visa vakara kopvērtējumu — ieslēdz pirms pirmās spēles.</span></div>
+    <nav><a href="/turnirs/host.html">Ieslēgt</a><a href="/turnirs/screen.html">Tabula uz TV ↗</a></nav>
+  </div>
 
   <div class="sec-h" id="ka-sakt"><h2>Kā <em>sākt</em></h2><span>Trīs soļi līdz ēteram</span></div>
   <section class="how">
@@ -317,7 +309,7 @@ function setTicker(items) {
   $('ticker').dataset.h = html;
   $('ticker').innerHTML = html + html; // divreiz — nepārtrauktai kustībai
 }
-const BASE_TICKER = ['Šovakar: ' + GAMES.map((g) => g.name).join(' · '), 'Televizors ir skatuve, telefons — pults', 'Nekas nav jāinstalē — noskenē QR kodu', 'Vakara čempionu nosaka turnīra tabula'];
+const BASE_TICKER = ['Šovakar: ' + GAMES.map((g) => g.name).join(' · '), 'Televizors ir skatuve, telefons — pults', 'Nekas nav jāinstalē — noskenē QR kodu'];
 setTicker(BASE_TICKER);
 
 document.addEventListener('click', (e) => {
@@ -334,8 +326,7 @@ async function refresh() {
   try {
     const st = await (await fetch('/api/status', { cache: 'no-store' })).json();
     const live = GAMES.filter((g) => st[g.id] && (st[g.id].players > 0 || st[g.id].phase !== 'lobby'));
-    const playing = live.filter((g) => st[g.id].phase !== 'lobby');
-    for (const g of GAMES) {
+        for (const g of GAMES) {
       const s = st[g.id], el = $('st-' + g.id);
       if (!s) continue;
       const html = s.phase !== 'lobby'
@@ -343,23 +334,20 @@ async function refresh() {
         : s.players ? `<span class="onair"><i></i>Gaida</span><span>${pl(s.players)} jau iekšā</span><a href="/${g.id}/">Pievienoties →</a>` : '';
       if (el.innerHTML !== html) el.innerHTML = html;
     }
-    $('onair').classList.toggle('on', live.length > 0);
-    $('airCount').textContent = live.length ? (playing.length ? `${playing.length} ${playing.length === 1 ? 'spēle notiek' : 'spēles notiek'}` : 'Gaida spēlētājus') : 'Šobrīd klusums';
-    const html = live.length ? live.map((g) => {
-      const s = st[g.id];
-      return `<div class="air-row"><div><b>${esc(g.name)}</b><small>${s.phase === 'lobby' ? 'Gaida spēlētājus' : 'Spēle notiek'} · ${pl(s.players)}</small></div><a class="k-btn air" href="/${g.id}/">Pievienoties</a></div>`;
-    }).join('') : '<div class="air-empty">Neviena spēle vēl nav sākusies. Kad vadītājs atvērs spēli uz TV, tā parādīsies šeit — un varēsi pievienoties.</div>';
+    // Spēlējam vienu spēli vienlaikus — rādām to, kas notiek (vai gaida spēlētājus)
+    const rank = (g) => (st[g.id].phase !== 'lobby' ? 1000 : 0) + st[g.id].players;
+    const cur = live.sort((x, y) => rank(y) - rank(x))[0];
+    $('onair').classList.toggle('on', !!cur);
+    $('airCount').textContent = cur ? (st[cur.id].phase !== 'lobby' ? 'Spēle notiek' : 'Gaida spēlētājus') : 'Šobrīd klusums';
+    const html = cur
+      ? `<div class="air-row"><div><b>${esc(cur.name)}</b><small>${pl(st[cur.id].players)}${st[cur.id].phase === 'lobby' ? ' jau iekšā' : ''}</small></div><a class="k-btn air" href="/${cur.id}/">Pievienoties</a></div>`
+      : '<div class="air-empty">Vēl nekas nav sācies. Izvēlies spēli programmā un atver to uz TV — tad tā parādīsies šeit.</div>';
     const list = $('liveList');
     if (list.dataset.h !== html) { list.innerHTML = html; list.dataset.h = html; }
     const tick = [...BASE_TICKER];
-    if (live.length) tick.unshift('Ēterā tagad: ' + live.map((g) => `${g.name} (${pl(st[g.id].players)})`).join(' · '));
-    if (st.turnirs) {
-      const t = st.turnirs;
-      if (t.on) {
-        $('tourTxt').innerHTML = `<span class="live">● Turnīrs notiek</span> · ${t.games} ${t.games === 1 ? 'spēle aizvadīta' : 'spēles aizvadītas'}${t.leader ? ` · vadībā <b>${esc(t.leader)}</b>` : ''}`;
-        if (t.leader) tick.unshift(`Turnīrā vadībā: ${t.leader}`);
-      }
-    }
+    if (cur) tick.unshift('Ēterā tagad: ' + cur.name);
+    const t = st.turnirs;
+    $('tourTxt').innerHTML = t && t.on ? `<span class="on">● Ieslēgts</span> · ${t.games} ${t.games === 1 ? 'spēle ieskaitīta' : 'spēles ieskaitītas'}` : 'Ja gribas visa vakara kopvērtējumu — ieslēdz pirms pirmās spēles.';
     setTicker(tick);
   } catch (_) {}
 }

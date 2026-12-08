@@ -1,0 +1,102 @@
+/* ============ Spēļu vakars — zīmols telefoniem un vadītāja paneļiem ============
+   Ielādē pēc style.css / admin.css / party.css, bet pirms spēles savas tēmas (kurmis.css u.c.),
+   lai spēles krāsas joprojām var pārrakstīt šos mainīgos. TV ekrāniem šo neielādē. */
+@import url('https://fonts.googleapis.com/css2?family=Gloock&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+:root {
+  --bg: #120c1c; --bg-2: #1a1228;
+  --panel: #1a1228; --panel-2: #241a36;
+  --surface: rgba(242, 233, 216, .04); --surface-2: rgba(242, 233, 216, .075);
+  --line: rgba(242, 233, 216, .12); --line-2: rgba(242, 233, 216, .24);
+  --gold: #f2e9d8;              /* galvenais akcents = avīzes papīrs */
+  --ink: #120c1c;
+  --text: #f2e9d8; --muted: #9c90ac;
+  --air: #ff4a32;
+  --ui: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --display: 'Gloock', Georgia, serif;   /* lieli skaitļi un punkti */
+  --head: 'Gloock', Georgia, serif;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --shadow: 0 14px 36px rgba(4, 2, 10, .5);
+}
+body {
+  background-color: var(--bg);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: scroll;
+  font-family: var(--ui); font-feature-settings: normal;
+  font-synthesis: none;          /* Gloock ir tikai vienā biezumā — nekādu mākslīgu „bold” */
+}
+::selection { background: var(--air); color: #fff; }
+a { color: var(--text); }
+
+/* Virsraksti — avīzes stilā */
+h1, h2, #login h2 { font-family: var(--head); font-weight: 400; letter-spacing: -.015em; }
+.eyebrow { font: 500 .7rem/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+
+/* Pogas — pilules */
+button { font-family: var(--ui); font-weight: 600; border-radius: 999px; border: 1.5px solid var(--line-2); background: transparent; color: var(--text); }
+@media (hover: hover) { button:hover:not(:disabled) { filter: none; border-color: var(--text); background: rgba(242, 233, 216, .05); } }
+button.gold { background: var(--gold); color: #120c1c; border-color: var(--gold); }
+@media (hover: hover) { button.gold:hover:not(:disabled) { background: #fff; border-color: #fff; } }
+button.green { background: rgba(63, 182, 127, .14); color: #8fe3b9; border-color: rgba(63, 182, 127, .45); }
+button.red { background: rgba(255, 74, 50, .1); color: #ffa597; border-color: rgba(255, 74, 50, .4); }
+button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+
+/* Ievade */
+input, textarea, select { font-family: var(--ui); border-radius: 12px; border: 1.5px solid var(--line-2); background: rgba(242, 233, 216, .03); }
+input:focus, textarea:focus, select:focus { border-color: var(--text); box-shadow: none; }
+input[type=checkbox], input[type=range] { accent-color: var(--air); }
+input[type=password] { font-family: var(--mono); letter-spacing: .3em; }
+code { font-family: var(--mono); }
+
+/* ---------- Vadītāja paneļi (admin.css) ---------- */
+section { background: rgba(242, 233, 216, .025); border-color: var(--line); border-radius: 16px; }
+section > h2, section h2 { font-size: 1.45rem; margin-bottom: 14px; }
+h2 .muted, h2 span.muted { font-family: var(--ui); font-size: .8rem; }
+.topbar h1 { font-size: 2.1rem; line-height: 1.05; margin-top: 4px; }
+.topbar .links a { font-weight: 500; }
+.bar { background: color-mix(in srgb, var(--bg), transparent 8%); border-bottom-color: var(--line); }
+.bar h1 { font-size: 1.5rem; }
+.sticky { background: color-mix(in srgb, var(--panel), transparent 2%); border-color: var(--line-2); }
+th { font: 500 .7rem var(--mono); letter-spacing: .12em; }
+.badge { font-family: var(--mono); font-weight: 500; letter-spacing: .1em; background: rgba(242, 233, 216, .1); color: var(--text); }
+.hint { font-size: .88rem; }
+#toast { background: var(--text); color: var(--ink); border-radius: 999px; }
+
+/* PIN ieeja — kā ieejas lapā */
+#login { gap: 14px; text-align: left; }
+#login::before { content: '● Pirms ētera'; align-self: flex-start; font: 700 .72rem/1 var(--mono); letter-spacing: .26em; text-transform: uppercase;
+  color: #a4544f; background: #3a1619; border: 1px solid #5e2427; border-radius: 6px; padding: 8px 12px; }
+#login h2 { font-size: 2.6rem; line-height: 1; margin: 4px 0 0; }
+#login p { font-family: var(--serif); font-size: 1.1rem; color: #b9ad99; margin: 0; }
+#login input { font-size: 1.5rem; text-align: center; padding: 14px; }
+#login button { padding: 15px; font-size: 1.05rem; }
+
+/* „Ko darīt tagad” josla */
+.vk-guide { background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--bg), transparent 6%) 24%); }
+.vk-guide .vg-in { background: color-mix(in srgb, var(--panel) 94%, transparent); border-color: var(--line-2); border-radius: 18px; }
+.vk-guide .vg-step { font: 500 .68rem var(--mono); letter-spacing: .16em; color: var(--air); }
+.vk-guide .vg-step::before { content: '● '; }
+.vk-guide .vg-txt > b { font: 400 1.25rem/1.25 var(--head); }
+.vk-guide li.todo i { background: rgba(255, 74, 50, .16); color: #ff8a78; }
+
+/* ---------- Telefons ---------- */
+#join h1, .phone h1, .center-box h1 { font-size: 2.6rem; line-height: 1; letter-spacing: -.02em; }
+#join p, .center-box p { font-family: var(--serif); font-size: 1.08rem; color: #b9ad99; }
+#join input { font-size: 1.15rem; padding: 14px 16px; }
+#join button.gold, .startbtn { padding: 16px; font-size: 1.1rem; }
+#status { font-family: var(--serif); font-weight: 500; font-size: 1.2rem; }
+.card, .phone .card { background: rgba(242, 233, 216, .035); border-radius: 16px; }
+.card .who, .phone .card .tn { font-weight: 600; }
+.card .pts, .phone .card .pts { color: var(--text); font-weight: 400; }
+details { border-radius: 14px; }
+#board .r b, .phone #lb .r b { font-weight: 400; font-size: 1.1em; }
+.phone .teams button { border-radius: 16px; background: rgba(242, 233, 216, .035); }
+.phone .teams button b { font: 400 1.4rem var(--head); }
+.form h2, #endMsg, .biglabel { font-family: var(--head); font-weight: 400; color: var(--text); }
+.wordcard { background: var(--text); border-radius: 20px; }
+.wordcard .w { font-family: var(--head); font-weight: 400; letter-spacing: -.01em; }
+.wordcard .cat { font-family: var(--mono); font-weight: 500; color: #8a6d4c; }
+.bigbtns button, .teambtns button { border-radius: 18px; }
+.ptimer { font-weight: 400; }
+.rules-link { font-family: var(--mono); font-size: .75rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 500; }
