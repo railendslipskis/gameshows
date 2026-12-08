@@ -345,3 +345,25 @@ window.VK = (() => {
   }
   return { guide, lobbyGuide, say, announce, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
 })();
+
+// Telefons kā pults: ekrāns neaizmieg spēles laikā, vārds tiek atcerēts starp spēlēm
+(() => {
+  let lock = null;
+  async function keepAwake() {
+    if (!('wakeLock' in navigator) || document.visibilityState !== 'visible' || lock) return;
+    try { lock = await navigator.wakeLock.request('screen'); lock.addEventListener('release', () => { lock = null; }); } catch (_) {}
+  }
+  document.addEventListener('visibilitychange', keepAwake);
+  ['pointerdown', 'keydown'].forEach((ev) => addEventListener(ev, keepAwake, { passive: true }));
+  keepAwake();
+
+  const KEY = 'vk_name';
+  function remember() {
+    const form = document.getElementById('join'), inp = document.getElementById('name');
+    if (!form || !inp) return;
+    let saved = ''; try { saved = localStorage.getItem(KEY) || ''; } catch (_) {}
+    if (saved && !inp.value) { inp.value = saved; }
+    form.addEventListener('submit', () => { const v = inp.value.trim(); if (v) try { localStorage.setItem(KEY, v); } catch (_) {} }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', remember); else remember();
+})();
