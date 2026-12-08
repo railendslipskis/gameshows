@@ -1,5 +1,6 @@
 /* 🕵️ Kurmis — kopīgais "dosjē" stils. Izmēri em vienībās, lai kārtis mērogojas gan telefonā, gan TV. */
-@import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&display=swap');
+@import url('/fonts/themes.css');
+@import url('/fonts/fonts.css');
 :root {
   --paper: #efe5cf; --paper-2: #e3d6b8; --paper-ink: #2b2219; --paper-line: rgba(60, 40, 20, .18);
   --pblue: #2f7fb8; --pblue-hi: #5aa6dc; --nred: #c8323c; --nred-hi: #ef5a63;

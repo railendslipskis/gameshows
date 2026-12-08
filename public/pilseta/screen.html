@@ -116,6 +116,8 @@
   .rv.evil .medal { box-shadow: 0 0 0 .14em #6e0f1d, 0 0 0 .3em rgba(255,59,85,.5), 0 0 2em rgba(255,59,85,.6); }
   .rv.dead { opacity: .6; }
   .rv.win b { color: #ffe08a; }
+  /* Kanāla zīme — tāda pati kā pārējās spēlēs, bet spēles tēmas krāsā */
+  body::after { content: '● Ēterā · Spēļu vakars'; position: fixed; right: 2vw; bottom: 1.6vh; z-index: 30; pointer-events: none; font: 500 1.35vh/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .24em; text-transform: uppercase; color: currentColor; opacity: .4; }
 </style>
 </head>
 <body class="tv ph-lobby lit">

@@ -1,5 +1,6 @@
 /* Blefs — art deco kazino stils */
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;0,900;1,700;1,900&family=Federo&display=swap');
+@import url('/fonts/themes.css');
+@import url('/fonts/fonts.css');
 :root {
   --bg: #0b0f0d; --bg-2: #13201a;
   --gold: #e9c46a; --gold-hi: #ffe39a; --gold-lo: #8a6a2a;

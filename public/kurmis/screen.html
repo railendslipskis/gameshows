@@ -130,6 +130,8 @@
   .lopts { display: flex; gap: 1vh; flex-wrap: wrap; margin-top: 1.4vh; } .lopts span { padding: .7vh 1.4vh; border-radius: 99px; background: rgba(255,255,255,.08); font-size: 1.9vh; font-weight: 700; }
   .phase p.lwq { font: 400 3.2vh var(--type); color: var(--paper-ink); }
   .reveal .rp.mole .ri { box-shadow: 0 0 0 .5vh var(--nred-hi), 0 1vh 3vh rgba(200,50,60,.6); }
+  /* Kanāla zīme — tāda pati kā pārējās spēlēs, bet spēles tēmas krāsā */
+  body::after { content: '● Ēterā · Spēļu vakars'; position: fixed; right: 2vw; bottom: 1.6vh; z-index: 30; pointer-events: none; font: 500 1.35vh/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .24em; text-transform: uppercase; color: currentColor; opacity: .4; }
 </style>
 </head>
 <body class="tv">

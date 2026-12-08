@@ -116,6 +116,8 @@
   .reveal .rp .hand { display: flex; gap: .6vh; font-size: .72vh; }
   .reveal .rp b { font: 700 2.2vh var(--ui); } .reveal .rp small { font: 600 1.7vh var(--ui); color: var(--gold); }
   #endAwards { width: 88vw; font-size: 2vh; }
+  /* Kanāla zīme — tāda pati kā pārējās spēlēs, bet spēles tēmas krāsā */
+  body::after { content: '● Ēterā · Spēļu vakars'; position: fixed; right: 2vw; bottom: 1.6vh; z-index: 30; pointer-events: none; font: 500 1.35vh/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: .24em; text-transform: uppercase; color: currentColor; opacity: .4; }
 </style>
 </head>
 <body class="tv">
