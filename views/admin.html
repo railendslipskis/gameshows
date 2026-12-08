@@ -3,136 +3,273 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Admin · Testa režīms</title>
+<title>Admin · Spēļu vakars</title>
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-  html, body { height: auto; }
-  body { min-height: 100dvh; background-attachment: fixed; padding: 0 max(16px, env(safe-area-inset-left)) 60px; }
-  .wrap { max-width: 1280px; margin: 0 auto; }
-  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 20px 0 8px; flex-wrap: wrap; }
-  .top h1 { margin: 0; font-size: 1.6rem; letter-spacing: -.03em; display: flex; align-items: center; gap: 10px; }
-  .top h1 small { font-size: .8rem; font-weight: 700; color: var(--gold); border: 1px solid rgba(255,210,154,.35); border-radius: 999px; padding: 3px 10px; letter-spacing: .04em; }
-  .top .acts { display: flex; gap: 8px; flex-wrap: wrap; }
-  .lead { color: var(--muted); margin: 4px 0 18px; line-height: 1.5; max-width: 820px; }
-  .steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin: 0 0 16px; }
-  .steps > div { display: flex; gap: 10px; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: .9rem; line-height: 1.45; color: var(--muted); }
-  .steps > div > b { flex: none; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: var(--tile); color: #fff; font-size: .85rem; }
-  .steps span b { color: var(--text); }
-  .warn { background: rgba(255,210,154,.08); border: 1px solid rgba(255,210,154,.3); color: var(--gold); border-radius: 12px; padding: 10px 14px; margin-bottom: 14px; font-size: .92rem; }
-  .conn { font-size: .85rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
-  .conn i { width: 8px; height: 8px; border-radius: 50%; background: var(--red); }
-  .conn.on i { background: var(--green); }
+  :root {
+    --bg: #0b0a0f; --panel: #121118; --panel-2: #18171f; --hover: #1d1c25;
+    --line: #23212c; --line-2: #2e2b39;
+    --text: #ebeaf1; --muted: #8a879c; --dim: #5d5a6e;
+    --accent: #7c5cff; --accent-hi: #8f73ff; --accent-bg: rgba(124, 92, 255, .12);
+    --green: #3fb67f; --green-bg: rgba(63, 182, 127, .12);
+    --amber: #d9a03f; --amber-bg: rgba(217, 160, 63, .12);
+    --red: #e5534b; --red-bg: rgba(229, 83, 75, .1);
+    --ui: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 400 14px/1.5 var(--ui); -webkit-font-smoothing: antialiased; min-height: 100dvh; }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; }
+  svg.i { width: 16px; height: 16px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  .num { font-variant-numeric: tabular-nums; }
 
-  .b { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; padding: .55em .9em; font: 600 .88rem var(--ui); color: var(--text);
-    background: var(--surface-2); border: 1px solid var(--line); cursor: pointer; text-decoration: none; white-space: nowrap; transition: filter .15s, transform .1s; }
-  .b:active { transform: scale(.97); }
-  @media (hover: hover) { .b:hover { filter: brightness(1.2); } }
-  .b.pri { background: linear-gradient(180deg, var(--tile-hi), var(--tile)); border-color: transparent; }
-  .b.red { color: #ffd0d0; background: rgba(248,113,113,.14); border-color: rgba(248,113,113,.3); }
-  .b.sm { padding: .4em .7em; font-size: .8rem; }
-  .b:disabled { opacity: .4; pointer-events: none; }
+  /* Augšjosla */
+  .bar { position: sticky; top: 0; z-index: 20; background: rgba(11, 10, 15, .86); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+  .bar-in { max-width: 1360px; margin: 0 auto; padding: 0 24px; height: 56px; display: flex; align-items: center; gap: 24px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: -.01em; white-space: nowrap; }
+  .brand .logo { width: 24px; height: 24px; border-radius: 6px; background: var(--accent); display: grid; place-items: center; color: #fff; }
+  .brand .logo svg { width: 14px; height: 14px; }
+  .brand small { color: var(--dim); font-weight: 500; font-size: 14px; }
+  .tabs { display: flex; gap: 2px; align-self: stretch; }
+  .tab { display: flex; align-items: center; gap: 8px; padding: 0 12px; color: var(--muted); font-weight: 500; border: 0; border-bottom: 2px solid transparent; background: none; cursor: pointer; }
+  .tab:hover { color: var(--text); }
+  .tab.on { color: var(--text); border-bottom-color: var(--accent); }
+  .bar .sp { flex: 1; }
+  .conn { display: flex; align-items: center; gap: 7px; color: var(--muted); font-size: 13px; white-space: nowrap; }
+  .conn i { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+  .conn.on i { background: var(--green); box-shadow: 0 0 0 3px var(--green-bg); }
 
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 14px; }
-  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; display: flex; flex-direction: column; gap: 12px; animation: fadeUp .4s both; }
-  .card.live { border-color: rgba(141,92,255,.55); box-shadow: 0 0 0 1px rgba(141,92,255,.25), var(--shadow); }
-  .head { display: flex; align-items: center; gap: 12px; }
-  .ico { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; font-size: 1.4rem; background: var(--surface-2); flex: none; }
-  .head h2 { margin: 0; font-size: 1.1rem; letter-spacing: -.02em; }
-  .head .sub { color: var(--muted); font-size: .82rem; margin-top: 2px; }
-  .phase { margin-left: auto; font: 700 .72rem var(--ui); letter-spacing: .06em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; background: rgba(255,255,255,.07); color: var(--muted); white-space: nowrap; }
-  .phase.play { background: rgba(52,211,153,.14); color: var(--green); }
-  .phase.end { background: rgba(255,210,154,.14); color: var(--gold); }
+  /* Pogas */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 32px; padding: 0 12px; border-radius: 7px; font-size: 13px; font-weight: 500; white-space: nowrap;
+    background: var(--panel-2); border: 1px solid var(--line-2); color: var(--text); cursor: pointer; transition: background .12s, border-color .12s; }
+  .btn:hover { background: var(--hover); border-color: #3a3647; }
+  .btn:active { transform: translateY(1px); }
+  .btn.pri { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.pri:hover { background: var(--accent-hi); }
+  .btn.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+  .btn.ghost:hover { background: var(--hover); color: var(--text); }
+  .btn.danger { color: #f0a29d; }
+  .btn.danger:hover { background: var(--red-bg); border-color: rgba(229, 83, 75, .35); }
+  .btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+  .btn.icon { width: 28px; padding: 0; }
 
-  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .test { display: flex; gap: 8px; align-items: stretch; }
-  .test label { display: flex; align-items: center; gap: 6px; background: rgba(0,0,0,.22); border: 1px solid var(--line); border-radius: 10px; padding: 0 10px; color: var(--muted); font-size: .82rem; }
-  .test input { width: 46px; padding: 6px 4px; text-align: center; font: 700 1rem var(--ui); background: transparent; border: 0; color: var(--text); }
-  .test .b.pri { flex: 1; }
-  .opts { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; padding: 10px 12px; border-radius: 12px; background: rgba(0,0,0,.2); border: 1px solid var(--line); }
-  .sw { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; font-size: .86rem; font-weight: 600; user-select: none; }
-  .sw input { display: none; }
-  .sw span { width: 36px; height: 20px; border-radius: 999px; background: rgba(255,255,255,.15); position: relative; transition: background .2s; }
-  .sw span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .2s; }
-  .sw input:checked + span { background: var(--green); }
-  .sw input:checked + span::after { transform: translateX(16px); }
-  .sw.off { opacity: .45; pointer-events: none; }
-  .seg { display: inline-flex; border-radius: 9px; overflow: hidden; border: 1px solid var(--line); }
-  .seg button { font: 600 .78rem var(--ui); padding: 5px 9px; background: transparent; color: var(--muted); border: 0; cursor: pointer; }
-  .seg button.on { background: var(--tile); color: #fff; }
-  .note { font-size: .82rem; color: var(--muted); line-height: 1.45; }
-  .notice { font-size: .85rem; color: var(--gold); }
+  .page { max-width: 1360px; margin: 0 auto; padding: 24px; }
+  .ph { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
+  .ph h1 { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.02em; }
+  .ph p { margin: 4px 0 0; color: var(--muted); max-width: 720px; }
+  .banner { display: flex; gap: 10px; align-items: flex-start; padding: 10px 14px; border-radius: 8px; border: 1px solid rgba(217, 160, 63, .3); background: var(--amber-bg); color: #e9c27f; margin-bottom: 16px; font-size: 13px; }
+  .banner svg { margin-top: 2px; }
 
-  .people { display: flex; flex-wrap: wrap; gap: 6px; min-height: 26px; }
-  .chip { display: inline-flex; align-items: center; gap: 4px; font-size: .8rem; padding: 3px 4px 3px 9px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid var(--line); }
-  .chip.bot { background: rgba(141,92,255,.16); border-color: rgba(141,92,255,.35); }
-  .chip.pend { opacity: .5; }
-  .chip button { border: 0; background: rgba(0,0,0,.25); color: var(--muted); width: 18px; height: 18px; border-radius: 50%; cursor: pointer; font-size: .7rem; line-height: 1; padding: 0; }
-  .chip button:hover { color: #fff; background: var(--red); }
-  .empty { color: var(--muted); font-size: .82rem; }
-  details summary { cursor: pointer; color: var(--muted); font-size: .82rem; font-weight: 600; list-style: none; }
-  details summary::before { content: '▸ '; }
-  details[open] summary::before { content: '▾ '; }
-  .log { margin-top: 8px; max-height: 170px; overflow: auto; font: 500 .76rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; color: #cfc7ee; background: rgba(0,0,0,.3); border-radius: 10px; padding: 8px 10px; }
+  /* Rādītāji */
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 10px; background: var(--panel); margin-bottom: 20px; }
+  .metric { padding: 14px 18px; border-left: 1px solid var(--line); }
+  .metric:first-child { border-left: 0; }
+  .metric .k { color: var(--muted); font-size: 12px; font-weight: 500; }
+  .metric .v { font-size: 24px; font-weight: 600; letter-spacing: -.02em; margin-top: 2px; }
+
+  /* Saraksts + detaļas */
+  .split { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 20px; align-items: start; }
+  .list { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; position: sticky; top: 76px; }
+  .list-h { padding: 10px 14px; font-size: 11.5px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--dim); border-bottom: 1px solid var(--line); }
+  .gi { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; background: none; border: 0; border-bottom: 1px solid var(--line); text-align: left; cursor: pointer; position: relative; }
+  .gi:last-child { border-bottom: 0; }
+  .gi:hover { background: var(--hover); }
+  .gi.on { background: var(--panel-2); }
+  .gi.on::before { content: ''; position: absolute; left: 0; top: 8px; bottom: 8px; width: 2px; border-radius: 2px; background: var(--accent); }
+  .mark { width: 32px; height: 32px; border-radius: 8px; background: var(--panel-2); border: 1px solid var(--line-2); display: grid; place-items: center; font-size: 12px; font-weight: 600; color: var(--muted); flex: none; letter-spacing: .02em; }
+  .gi.on .mark { color: var(--text); border-color: #3d3850; }
+  .gi .t { flex: 1; min-width: 0; }
+  .gi .n { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .gi .s { color: var(--dim); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .pill { display: inline-flex; align-items: center; gap: 6px; height: 22px; padding: 0 8px; border-radius: 999px; font-size: 11.5px; font-weight: 500; color: var(--muted); background: rgba(255, 255, 255, .05); white-space: nowrap; }
+  .pill i { width: 6px; height: 6px; border-radius: 50%; background: var(--dim); }
+  .pill.live { color: #7fd6ad; background: var(--green-bg); }
+  .pill.live i { background: var(--green); animation: pulse 1.6s infinite; }
+  .pill.end { color: #e9c27f; background: var(--amber-bg); }
+  .pill.end i { background: var(--amber); }
+  @keyframes pulse { 50% { opacity: .35; } }
+
+  .detail { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); min-width: 0; scroll-margin-top: 72px; }
+  .dh { display: flex; align-items: center; gap: 14px; padding: 18px 20px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .dh .mark { width: 40px; height: 40px; font-size: 14px; color: var(--text); }
+  .dh h2 { margin: 0; font-size: 18px; font-weight: 600; letter-spacing: -.015em; }
+  .dh .meta { color: var(--muted); font-size: 13px; display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+  .dh .acts { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+  .alert { margin: 14px 20px 0; padding: 9px 12px; border-radius: 7px; background: var(--amber-bg); color: #e9c27f; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+  .alert:empty { display: none; }
+
+  .blk { padding: 18px 20px; border-bottom: 1px solid var(--line); }
+  .blk:last-child { border-bottom: 0; }
+  .blk-h { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; flex-wrap: wrap; }
+  .blk h3 { margin: 0; font-size: 13px; font-weight: 600; }
+  .blk h3 span { color: var(--dim); font-weight: 500; margin-left: 6px; }
+  .help { color: var(--muted); font-size: 13px; margin: -6px 0 12px; max-width: 760px; }
+  .hstack { display: flex; gap: 6px; flex-wrap: wrap; }
+
+  .testrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+  .stepper { display: inline-flex; align-items: center; height: 32px; border: 1px solid var(--line-2); border-radius: 7px; background: var(--bg); overflow: hidden; }
+  .stepper button { width: 30px; height: 100%; border: 0; background: none; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+  .stepper button:hover { background: var(--hover); color: var(--text); }
+  .stepper input { width: 40px; height: 100%; border: 0; border-left: 1px solid var(--line); border-right: 1px solid var(--line); background: none; color: var(--text); text-align: center; font: 500 13px var(--ui); -moz-appearance: textfield; }
+  .stepper input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .lbl { color: var(--muted); font-size: 13px; }
+
+  .rows { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  .r { display: flex; align-items: center; gap: 16px; padding: 12px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+  .r:last-child { border-bottom: 0; }
+  .r .rt { flex: 1; min-width: 200px; }
+  .r .rt b { font-weight: 500; display: block; }
+  .r .rt small { color: var(--muted); font-size: 12.5px; }
+  .r.off { opacity: .45; }
+
+  .sw { position: relative; width: 34px; height: 20px; flex: none; cursor: pointer; }
+  .sw input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; z-index: 1; }
+  .sw span { position: absolute; inset: 0; border-radius: 999px; background: #34313f; transition: background .15s; }
+  .sw span::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .15s; }
+  .sw input:checked + span { background: var(--accent); }
+  .sw input:checked + span::after { transform: translateX(14px); }
+  .sw input:focus-visible + span { outline: 2px solid var(--accent-hi); outline-offset: 2px; }
+  .sw input:disabled { cursor: not-allowed; }
+
+  .seg { display: inline-flex; padding: 2px; border-radius: 7px; background: var(--bg); border: 1px solid var(--line-2); }
+  .seg button { height: 24px; padding: 0 10px; border: 0; border-radius: 5px; background: none; color: var(--muted); font-size: 12.5px; font-weight: 500; cursor: pointer; }
+  .seg button.on { background: var(--panel-2); color: var(--text); box-shadow: 0 0 0 1px var(--line-2); }
+
+  table { width: 100%; border-collapse: collapse; }
+  th { text-align: left; font-size: 11.5px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--dim); padding: 0 14px 8px; }
+  td { padding: 9px 14px; border-top: 1px solid var(--line); vertical-align: middle; }
+  td.r0, th.r0 { text-align: right; width: 1%; white-space: nowrap; }
+  .who { display: flex; align-items: center; gap: 10px; }
+  .av { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--panel-2); border: 1px solid var(--line-2); color: var(--muted); flex: none; }
+  .av svg { width: 13px; height: 13px; }
+  .av.bot { background: var(--accent-bg); border-color: rgba(124, 92, 255, .3); color: #b7a6ff; }
+  .tag { font-size: 12px; color: var(--dim); }
+  .tw { border: 1px solid var(--line); border-radius: 8px; overflow: hidden; padding-top: 10px; }
+  .empty { padding: 22px; text-align: center; color: var(--dim); font-size: 13px; }
+
+  .log { font: 400 12px/1.65 var(--mono); color: #b9b6c9; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; max-height: 220px; overflow: auto; }
   .log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .log time { color: var(--muted); margin-right: 6px; }
-  .links { display: flex; gap: 6px; flex-wrap: wrap; border-top: 1px solid var(--line); padding-top: 12px; }
+  .log time { color: var(--dim); margin-right: 10px; }
 
-  .qpanel { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 16px; }
-  .qpanel .info { flex: 1 1 320px; min-width: 0; }
-  .qpanel h2 { margin: 0 0 4px; font-size: 1.1rem; letter-spacing: -.02em; }
-  .qstats { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
-  .qstats span { font-size: .8rem; padding: 3px 9px; border-radius: 999px; background: rgba(255,255,255,.07); border: 1px solid var(--line); }
-  .qstats span.bad { color: #ffd0d0; background: rgba(248,113,113,.14); border-color: rgba(248,113,113,.3); }
-  .qstats span.ok { color: var(--green); background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.3); }
-  .qcats { font-size: .82rem; color: var(--muted); margin-top: 8px; line-height: 1.5; }
+  /* Jautājumi */
+  .qgrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 20px; align-items: start; }
+  .card { border: 1px solid var(--line); border-radius: 10px; background: var(--panel); overflow: hidden; }
+  .card-h { padding: 14px 18px; border-bottom: 1px solid var(--line); }
+  .card-h h3 { margin: 0; font-size: 13px; font-weight: 600; }
+  .kv { padding: 4px 18px 8px; }
+  .kv div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+  .kv div:last-child { border-bottom: 0; }
+  .kv span { color: var(--muted); }
+  .kv b { font-weight: 500; text-align: right; }
+  .ok { color: #7fd6ad; } .bad { color: #f0a29d; }
+  .round-h td { background: var(--panel-2); color: var(--muted); font-size: 12px; font-weight: 600; padding: 7px 14px; }
+  .note { padding: 14px 18px; color: var(--muted); font-size: 12.5px; border-top: 1px solid var(--line); line-height: 1.55; }
+
   /* TV priekšskatījums */
-  .tvwrap { position: fixed; inset: 0; background: rgba(6,3,18,.82); backdrop-filter: blur(6px); display: none; align-items: center; justify-content: center; z-index: 50; padding: 20px; }
+  .tvwrap { position: fixed; inset: 0; background: rgba(5, 4, 8, .8); backdrop-filter: blur(4px); display: none; align-items: center; justify-content: center; z-index: 50; padding: 24px; }
   .tvwrap.on { display: flex; }
-  .tvbox { width: min(1280px, 100%, calc((100dvh - 110px) * 16 / 9)); display: flex; flex-direction: column; gap: 10px; }
-  .tvbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .tvbar b { font-size: 1.05rem; }
-  .tvframe { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 14px; overflow: hidden; border: 1px solid var(--line-2); background: #000; }
+  .tvbox { width: min(1280px, 100%, calc((100dvh - 110px) * 16 / 9)); background: var(--panel); border: 1px solid var(--line-2); border-radius: 12px; overflow: hidden; }
+  .tvbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--line); }
+  .tvbar b { font-weight: 600; font-size: 13px; }
+  .tvframe { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: #000; }
   .tvframe iframe { position: absolute; top: 0; left: 0; width: 1920px; height: 1080px; border: 0; transform-origin: 0 0; }
-  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } .top h1 { font-size: 1.3rem; } }
+
+  .st-only { display: none; }
+  [hidden] { display: none !important; }
+  @media (max-width: 980px) {
+    .split, .qgrid { grid-template-columns: 1fr; }
+    .list { position: static; }
+  }
+  @media (max-width: 640px) {
+    .bar-in { padding: 0 16px; gap: 10px; }
+    .brand small, .conn, .lt { display: none; }
+    .st-only { display: inline; }
+    .tab { padding: 0 8px; }
+    .page { padding: 16px; }
+    .metrics { grid-template-columns: repeat(2, 1fr); }
+    .metric:nth-child(3) { border-left: 0; }
+    .metric:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .dh, .blk { padding-left: 16px; padding-right: 16px; }
+    .dh .acts { margin-left: 0; width: 100%; }
+    td, th { padding-left: 10px; padding-right: 10px; }
+  }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="top">
-    <h1>🛠️ Admin panelis <small>TESTA REŽĪMS</small></h1>
-    <div class="acts">
-      <span class="conn" id="conn"><i></i><span>savienojas…</span></span>
-      <a class="b" href="/">← Uz sākumu</a>
-      <button class="b red" id="stopAll">⏹ Noņemt visus botus</button>
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand"><span class="logo"><span data-ic="grid"></span></span>Admin <small>Spēļu vakars</small></div>
+    <nav class="tabs">
+      <button class="tab" data-tab="games">Spēles</button>
+      <button class="tab" data-tab="questions"><span class="lt">Viktorīnas&nbsp;jautājumi</span><span class="st-only">Jautājumi</span></button>
+    </nav>
+    <span class="sp"></span>
+    <span class="conn" id="conn"><i></i><span>Savienojas…</span></span>
+    <button class="btn sm danger" id="stopAll" title="Noņemt visus botus visās spēlēs un izslēgt autopilotus"><span data-ic="stop"></span><span class="lt">Apturēt botus</span></button>
+    <a class="btn sm icon ghost" href="/" title="Uz sākumu"><span data-ic="home"></span></a>
+  </div>
+</header>
+
+<main class="page" id="pGames" hidden>
+  <div class="ph">
+    <div>
+      <h1>Spēles</h1>
+      <p>Testē jebkuru spēli ar botiem. Autopilots aizstāj vadītāju — sāk spēli, pāriet uz nākamo soli un vērtē atbildes. Boti ir parasti spēlētāji, tāpēc vari pievienoties arī pats.</p>
     </div>
   </div>
-  <p class="lead">Pievieno botus jebkurai spēlei un spēlē kopā ar tiem — vai ļauj tiem nospēlēt visu pašiem. <b>Autopilots</b> aizstāj vadītāju (sāk spēli, spiež „Tālāk”, vērtē atbildes). Boti ir parasti spēlētāji ar vārdu „Bots …”, tāpēc vari atvērt TV vai telefona skatu un pievienoties arī pats.</p>
-  <div class="steps">
-    <div><b>1</b><span>Spēles kartītē izvēlies spēlētāju skaitu un spied <b>🧪 Testa spēle</b> — boti pievienosies, un spēle sāksies pati.</span></div>
-    <div><b>2</b><span>Spied <b>👁 TV priekšskatījums</b>, lai redzētu, kā spēle izskatās uz televizora.</span></div>
-    <div><b>3</b><span>Gribi spēlēt pats? Atver <b>📱 Spēlēt</b> telefonā vai jaunā cilnē — boti spēlēs kopā ar tevi. Vadīt vari pats (<b>🎙️ Vadītājs</b>) vai ar autopilotu.</span></div>
+  <div class="banner" id="tourWarn" hidden><span data-ic="alert"></span><span>Notiek vakara turnīrs. Spēles ar botiem turnīrā netiek ieskaitītas, un tests pārtrauks īsto spēli, ja tā pašlaik notiek.</span></div>
+  <div class="metrics">
+    <div class="metric"><div class="k">Aktīvās spēles</div><div class="v num" id="mLive">0</div></div>
+    <div class="metric"><div class="k">Cilvēki</div><div class="v num" id="mHum">0</div></div>
+    <div class="metric"><div class="k">Boti</div><div class="v num" id="mBot">0</div></div>
+    <div class="metric"><div class="k">Autopiloti</div><div class="v num" id="mAuto">0</div></div>
   </div>
-  <div class="qpanel" id="qpanel">
-    <div class="ico">📝</div>
-    <div class="info">
-      <h2>Viktorīnas jautājumi</h2>
-      <div class="note">Sagatavo kategorijas, jautājumus, bildes un fināla jautājumu. Kā admin tu redaktorā tiec iekšā <b>bez PIN</b>. Izmaiņas spēlē parādās uzreiz pēc „Saglabāt”.</div>
-      <div class="qstats" id="qstats"><span>ielādē…</span></div>
-      <div class="qcats" id="qcats"></div>
+  <div class="split">
+    <nav class="list" id="list"><div class="list-h">Spēles</div></nav>
+    <section class="detail" id="detail"><div class="empty">Ielādē…</div></section>
+  </div>
+</main>
+
+<main class="page" id="pQuestions" hidden>
+  <div class="ph">
+    <div>
+      <h1>Viktorīnas jautājumi</h1>
+      <p>Kategorijas, jautājumi, pielikumi un fināla jautājums. Kā admins redaktorā tiec bez PIN; pēc saglabāšanas izmaiņas spēlē parādās uzreiz.</p>
     </div>
-    <div class="row">
-      <a class="b pri" href="/jeopardy/editor.html">✏️ Gatavot jautājumus</a>
-      <a class="b" href="/admin/questions.json" download="questions.json" title="Rezerves kopija — vēlāk var ielādēt redaktorā ar „Importēt”">⬇ Rezerves kopija</a>
+    <div class="hstack">
+      <a class="btn" href="/admin/questions.json" download="questions.json" title="Vēlāk var ielādēt redaktorā ar „Importēt”"><span data-ic="download"></span>Rezerves kopija</a>
+      <a class="btn pri" href="/jeopardy/editor.html"><span data-ic="edit"></span>Atvērt redaktoru</a>
     </div>
   </div>
-  <div class="warn" id="tourWarn" hidden>🏆 Notiek vakara turnīrs. Spēles, kurās piedalās boti, turnīrā <b>netiek ieskaitītas</b> — bet testējot tu pārtrauksi īsto spēli, ja tā šobrīd notiek.</div>
-  <div class="grid" id="grid"></div>
-</div>
+  <div class="metrics">
+    <div class="metric"><div class="k">Raundi</div><div class="v num" id="qR">–</div></div>
+    <div class="metric"><div class="k">Kategorijas</div><div class="v num" id="qC">–</div></div>
+    <div class="metric"><div class="k">Jautājumi</div><div class="v num" id="qQ">–</div></div>
+    <div class="metric"><div class="k">Tukši lauki</div><div class="v num" id="qE">–</div></div>
+  </div>
+  <div class="qgrid">
+    <div class="card">
+      <div class="card-h"><h3>Kategorijas</h3></div>
+      <div style="padding-top:10px"><table><thead><tr><th>Kategorija</th><th>Jautājumi</th><th>Vērtības</th><th class="r0">Statuss</th></tr></thead><tbody id="qTable"></tbody></table></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><h3>Kopsavilkums</h3></div>
+      <div class="kv" id="qKv"></div>
+      <div class="note">Render bezmaksas serveris pēc katras jaunas versijas atiestata failus. Redaktors jautājumus atjauno no tās pašas pārlūkprogrammas, bet pēc lielāka darba lejupielādē rezerves kopiju.</div>
+    </div>
+  </div>
+</main>
 
 <div class="tvwrap" id="tv">
   <div class="tvbox">
-    <div class="tvbar"><b id="tvTitle">TV</b><div class="row"><a class="b sm" id="tvOpen" target="_blank" rel="noopener">Atvērt jaunā cilnē ↗</a><button class="b sm" id="tvClose">Aizvērt ✕</button></div></div>
+    <div class="tvbar"><b id="tvTitle">TV</b><div class="hstack"><a class="btn sm" id="tvOpen" target="_blank" rel="noopener"><span data-ic="ext"></span>Jaunā cilnē</a><button class="btn sm icon" id="tvClose" title="Aizvērt (Esc)"><span data-ic="x"></span></button></div></div>
     <div class="tvframe" id="tvFrame"><iframe id="tvIframe" title="TV priekšskatījums"></iframe></div>
   </div>
 </div>
@@ -141,6 +278,33 @@
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+// ---------- Ikonas (līniju stils) ----------
+const IC = {
+  grid: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
+  play: '<path d="M7 4.5v15l12-7.5z"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+  reset: '<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>',
+  home: '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+  tv: '<rect x="2.5" y="5" width="19" height="12.5" rx="2"/><path d="M8 21h8"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  mic: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  phone: '<rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M11 18.5h2"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  minus: '<path d="M5 12h14"/>',
+  bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 4v4M9 13v1M15 13v1"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  flask: '<path d="M9 3h6M10 3v6L4.5 19a1.5 1.5 0 0 0 1.3 2h12.4a1.5 1.5 0 0 0 1.3-2L14 9V3"/><path d="M7.5 15h9"/>',
+  download: '<path d="M12 3v12M7 10l5 5 5-5M4 21h16"/>',
+  edit: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',
+  alert: '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17v.5"/>',
+};
+const ic = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IC[n] || ''}</svg>`;
+document.querySelectorAll('[data-ic]').forEach((el) => { el.outerHTML = ic(el.dataset.ic); });
+
 const PHASE = {
   lobby: 'Gaida', end: 'Beigas', board: 'Laukums', question: 'Jautājums', reveal: 'Atbilde', dd_wager: 'Likme', final_wager: 'Fināla likmes', final_q: 'Fināls', final_judge: 'Vērtēšana',
   round: 'Raunds', ready: 'Gatavojas', review: 'Pārskats', move: 'Gājiens', last: 'Pēdējais vārds', stage: 'Starpbrīdis',
@@ -150,59 +314,134 @@ const PHASE = {
   night: 'Nakts', dawn: 'Rītausma', day: 'Diena', execution: 'Sods',
 };
 const DEF_N = { jeopardy: 3, dziesmas: 3, alias: 4, memais: 4, tonis: 4, kurmis: 6, blefs: 4, pilseta: 7 };
-const socket = io('/admin');
+const initials = (name) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+const isLive = (ph) => ph && ph !== 'lobby' && ph !== 'end';
+const pill = (ph) => `<span class="pill ${isLive(ph) ? 'live' : ph === 'end' ? 'end' : ''}"><i></i>${esc(ph ? (PHASE[ph] || ph) : 'Nav aktīva')}</span>`;
+const plural = (n, one, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : many}`;
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
 let A = null;
-const built = {};
+let sel = null;           // izvēlētā spēle
+const nVal = {};          // spēlētāju skaits testam (katrai spēlei)
+const rows = {};          // saraksta rindas
+let D = null;             // detaļu skata elementi
+let tab = 'games';
 
+// ---------- Cilnes ----------
+function setTab(t) {
+  tab = t;
+  document.querySelectorAll('.tab').forEach((b) => b.classList.toggle('on', b.dataset.tab === t));
+  $('pGames').hidden = t !== 'games';
+  $('pQuestions').hidden = t !== 'questions';
+  if (t === 'questions') history.replaceState(null, '', '#jautajumi');
+  else if (sel) history.replaceState(null, '', '#' + sel);
+  else if (location.hash === '#jautajumi') history.replaceState(null, '', location.pathname);
+  if (t === 'questions') loadQuestions();
+}
+document.querySelectorAll('.tab').forEach((b) => b.onclick = () => setTab(b.dataset.tab));
+
+// ---------- Savienojums ----------
+const socket = io('/admin');
 const emit = (ev, d) => socket.emit(ev, d);
-socket.on('connect', () => { $('conn').classList.add('on'); $('conn').lastElementChild.textContent = 'pieslēgts'; });
-socket.on('disconnect', () => { $('conn').classList.remove('on'); $('conn').lastElementChild.textContent = 'atvienots'; });
-socket.on('connect_error', (e) => { $('conn').lastElementChild.textContent = e.message === 'locked' ? 'nav piekļuves — ielogojies sākumlapā' : 'kļūda'; });
-socket.on('admin:state', (st) => { A = st; render(); });
+const setConn = (on, txt) => { $('conn').classList.toggle('on', on); $('conn').lastElementChild.textContent = txt; };
+socket.on('connect', () => setConn(true, 'Pieslēgts'));
+socket.on('disconnect', () => setConn(false, 'Atvienots'));
+socket.on('connect_error', (e) => setConn(false, e.message === 'locked' ? 'Nav piekļuves' : 'Savienojuma kļūda'));
 
-function build(id, g) {
-  const el = document.createElement('div');
-  el.className = 'card'; el.id = 'g-' + id;
+socket.on('admin:state', (st) => {
+  A = st;
+  if (!sel || !A.games[sel]) {
+    const h = location.hash.slice(1), saved = store.get('admin_sel');
+    sel = A.games[h] ? h : A.games[saved] ? saved : Object.keys(A.games)[0];
+  }
+  render();
+});
+
+function select(id) {
+  sel = id; store.set('admin_sel', id);
+  history.replaceState(null, '', '#' + id);
+  render();
+  if (innerWidth <= 980) $('detail').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+// ---------- Saraksts ----------
+function renderList() {
+  for (const [id, g] of Object.entries(A.games)) {
+    let r = rows[id];
+    if (!r) {
+      r = rows[id] = document.createElement('button');
+      r.className = 'gi';
+      r.innerHTML = `<span class="mark">${esc(initials(g.name))}</span><span class="t"><div class="n">${esc(g.name)}</div><div class="s"></div></span><span class="st"></span>`;
+      r.onclick = () => select(id);
+      $('list').appendChild(r);
+    }
+    r.classList.toggle('on', id === sel);
+    const who = [g.humans.length ? plural(g.humans.length, 'cilvēks', 'cilvēki') : '', g.bots.length ? plural(g.bots.length, 'bots', 'boti') : ''].filter(Boolean).join(' · ') || 'Nav spēlētāju';
+    r.querySelector('.s').textContent = who + (g.auto ? ' · autopilots' : '');
+    const st = pill(g.phase);
+    if (r.querySelector('.st').innerHTML !== st) r.querySelector('.st').innerHTML = st;
+  }
+}
+
+// ---------- Detaļu skats ----------
+function buildDetail(id, g) {
+  if (nVal[id] == null) nVal[id] = Math.max(g.min, DEF_N[id] || g.min);
+  const el = $('detail');
   el.innerHTML = `
-    <div class="head"><div class="ico">${g.icon}</div><div><h2>${esc(g.name)}</h2><div class="sub" data-k="sub"></div></div><span class="phase" data-k="phase"></span></div>
-    <div class="test">
-      <label title="Cik spēlētāju kopā (ar tevi un citiem cilvēkiem)">Spēlētāji <input type="number" data-k="n" min="${g.min}" max="${g.max}" value="${Math.max(g.min, DEF_N[id] || g.min)}"></label>
-      <button class="b pri" data-a="test">🧪 Testa spēle</button>
+    <div class="dh">
+      <span class="mark">${esc(initials(g.name))}</span>
+      <div><h2>${esc(g.name)}</h2><div class="meta"><span data-k="phase"></span><span>${g.min}–${g.max} spēlētāji</span></div></div>
+      <div class="acts">
+        <button class="btn sm" data-a="tv">${ic('eye')}TV priekšskatījums</button>
+        <a class="btn sm ghost" href="/${id}/screen.html" target="_blank" rel="noopener" title="Atvērt TV ekrānu jaunā cilnē">${ic('tv')}TV</a>
+        <a class="btn sm ghost" href="/${id}/host.html" target="_blank" rel="noopener" title="Vadītāja panelis">${ic('mic')}Vadītājs</a>
+        <a class="btn sm ghost" href="/${id}/" target="_blank" rel="noopener" title="Spēlētāja skats">${ic('phone')}Spēlēt</a>
+      </div>
     </div>
-    <div class="row">
-      <button class="b sm" data-a="add1">+1 bots</button>
-      <button class="b sm" data-a="add3">+3 boti</button>
-      <button class="b sm red" data-a="rmAll">Noņemt botus</button>
-      <button class="b sm" data-a="start">▶ Sākt</button>
-      <button class="b sm" data-a="end">⏹ Beigt</button>
-      <button class="b sm" data-a="reset">↺ Atiestatīt</button>
+    <div class="alert" data-k="notice"></div>
+    <div class="blk">
+      <div class="blk-h"><h3>Testa spēle</h3></div>
+      <p class="help">Atiestata spēli${g.hasQuick ? ', ieslēdz ātros iestatījumus' : ''}, pievieno botus līdz izvēlētajam skaitam un ${g.canAuto ? 'ieslēdz autopilotu' : 'gaida tevi kā vadītāju'}.${g.note ? ' ' + esc(g.note) : ''}</p>
+      <div class="testrow">
+        <span class="lbl">Spēlētāju kopā</span>
+        <span class="stepper"><button data-a="nDec" title="Mazāk" aria-label="Mazāk">${ic('minus')}</button><input data-k="n" type="number" min="${g.min}" max="${g.max}" value="${nVal[id]}" aria-label="Spēlētāju skaits"><button data-a="nInc" title="Vairāk" aria-label="Vairāk">${ic('plus')}</button></span>
+        <button class="btn pri" data-a="test">${ic('flask')}Sākt testa spēli</button>
+      </div>
     </div>
-    <div class="opts">
-      <label class="sw ${g.canAuto ? '' : 'off'}" title="Autopilots spēlē vadītāja lomu"><input type="checkbox" data-k="auto"><span></span>Autopilots</label>
-      <div class="seg" data-k="speed"><button data-s="fast">Ātri</button><button data-s="normal">Normāli</button><button data-s="slow">Lēni</button></div>
-      ${g.hasQuick ? '<button class="b sm" data-a="quick" title="Īsāki taimeri un mazāks laukums — lai tests ilgst dažas minūtes">⚡ Ātrie iestatījumi</button>' : ''}
+    <div class="blk">
+      <div class="blk-h"><h3>Vadība</h3></div>
+      <div class="rows">
+        <div class="r"><div class="rt"><b>Spēles gaita</b><small>Tiešā vadība — tāpat kā no vadītāja paneļa.</small></div>
+          <div class="hstack"><button class="btn sm" data-a="start">${ic('play')}Sākt</button><button class="btn sm" data-a="end">${ic('stop')}Beigt</button><button class="btn sm danger" data-a="reset">${ic('reset')}Atiestatīt</button></div></div>
+        <div class="r ${g.canAuto ? '' : 'off'}"><div class="rt"><b>Autopilots</b><small>${g.canAuto ? 'Spēlē vadītāja lomu: sāk spēli, pāriet tālāk, vērtē atbildes.' : 'Šajā spēlē vadītājs jāspēlē pašam.'}</small></div>
+          <label class="sw" title="Autopilots"><input type="checkbox" data-k="auto" ${g.canAuto ? '' : 'disabled'}><span></span></label></div>
+        <div class="r"><div class="rt"><b>Botu ātrums</b><small>Cik ilgi boti un autopilots domā pirms gājiena.</small></div>
+          <div class="seg" data-k="speed"><button data-s="fast">Ātri</button><button data-s="normal">Normāli</button><button data-s="slow">Lēni</button></div></div>
+        ${g.hasQuick ? `<div class="r"><div class="rt"><b>Ātrie iestatījumi</b><small>Īsāki taimeri un mazāks laukums, lai tests ilgst dažas minūtes.</small></div><button class="btn sm" data-a="quick">${ic('bolt')}Ieslēgt</button></div>` : ''}
+      </div>
     </div>
-    ${g.note ? `<div class="note">ℹ️ ${esc(g.note)}</div>` : ''}
-    <div class="notice" data-k="notice"></div>
-    <div class="people" data-k="people"></div>
-    <details><summary>Notikumu žurnāls</summary><div class="log" data-k="log"></div></details>
-    <div class="links">
-      <button class="b sm" data-a="tv">👁 TV priekšskatījums</button>
-      <a class="b sm" href="/${id}/screen.html" target="_blank" rel="noopener">📺 TV</a>
-      <a class="b sm" href="/${id}/host.html" target="_blank" rel="noopener">🎙️ Vadītājs</a>
-      <a class="b sm" href="/${id}/" target="_blank" rel="noopener">📱 Spēlēt</a>
+    <div class="blk">
+      <div class="blk-h"><h3>Dalībnieki<span data-k="cnt"></span></h3>
+        <div class="hstack"><button class="btn sm" data-a="add1">${ic('plus')}Bots</button><button class="btn sm" data-a="add3">${ic('plus')}3 boti</button><button class="btn sm ghost" data-a="rmAll">Noņemt botus</button></div></div>
+      <div data-k="people"></div>
+    </div>
+    <div class="blk">
+      <div class="blk-h"><h3>Notikumu žurnāls</h3></div>
+      <div class="log" data-k="log"></div>
     </div>`;
   const q = (k) => el.querySelector(`[data-k="${k}"]`);
-  el.addEventListener('click', (e) => {
-    const a = e.target.closest('[data-a]')?.dataset.a;
+  const clamp = (v) => Math.min(g.max, Math.max(g.min, Math.round(+v || g.min)));
+  el.onclick = (e) => {
     const s = e.target.closest('[data-s]')?.dataset.s;
     const rm = e.target.closest('[data-rm]');
     const kick = e.target.closest('[data-kick]');
+    const a = e.target.closest('[data-a]')?.dataset.a;
     if (s) emit('admin:speed', { game: id, speed: s });
     if (rm) emit('admin:removeBot', { game: id, name: rm.dataset.rm });
     if (kick && confirm('Izmest šo spēlētāju no spēles?')) emit('admin:kick', { game: id, id: kick.dataset.kick });
     if (!a) return;
-    if (a === 'test') emit('admin:test', { game: id, n: +q('n').value });
+    if (a === 'nDec' || a === 'nInc') q('n').value = nVal[id] = clamp(+q('n').value + (a === 'nInc' ? 1 : -1));
+    if (a === 'test') emit('admin:test', { game: id, n: (q('n').value = nVal[id] = clamp(q('n').value)) });
     if (a === 'add1') emit('admin:addBots', { game: id, n: 1 });
     if (a === 'add3') emit('admin:addBots', { game: id, n: 3 });
     if (a === 'rmAll') emit('admin:removeBots', { game: id });
@@ -210,45 +449,61 @@ function build(id, g) {
     if (a === 'end') emit('admin:end', { game: id });
     if (a === 'reset' && confirm('Atiestatīt spēli? Rezultāti tiks nodzēsti.')) emit('admin:reset', { game: id });
     if (a === 'quick') emit('admin:quick', { game: id });
-    if (a === 'tv') openTv(id, A.games[id].name);
-  });
-  q('auto').addEventListener('change', (e) => emit('admin:auto', { game: id, on: e.target.checked }));
-  $('grid').appendChild(el);
-  return { el, q, logKey: '' };
+    if (a === 'tv') openTv(id, g.name);
+  };
+  q('n').onchange = () => { q('n').value = nVal[id] = clamp(q('n').value); };
+  q('auto').onchange = (e) => emit('admin:auto', { game: id, on: e.target.checked });
+  return { id, q, logKey: '', pplKey: '' };
+}
+
+function renderDetail() {
+  const g = A.games[sel];
+  if (!D || D.id !== sel) D = buildDetail(sel, g);
+  const { q } = D;
+  const ph = pill(g.phase);
+  if (q('phase').innerHTML !== ph) q('phase').innerHTML = ph;
+  const nt = g.notice ? ic('alert') + esc(g.notice) : '';
+  if (q('notice').innerHTML !== nt) q('notice').innerHTML = nt;
+  q('auto').checked = g.auto;
+  q('speed').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.s === g.speed));
+  q('cnt').textContent = g.humans.length + g.bots.length;
+
+  const pk = JSON.stringify([g.humans, g.bots]);
+  if (pk !== D.pplKey) {
+    D.pplKey = pk;
+    const tr = g.humans.map((h) => `<tr><td><div class="who"><span class="av">${ic('user')}</span>${esc(h.name)}</div></td><td><span class="tag">Cilvēks</span></td><td class="r0"><button class="btn sm ghost" data-kick="${esc(h.id)}">Izmest</button></td></tr>`)
+      .concat(g.bots.map((b) => `<tr><td><div class="who"><span class="av bot">${ic('bot')}</span>${esc(b.name)}</div></td><td><span class="tag">${b.ready ? 'Bots' : 'Bots · pievienojas…'}</span></td><td class="r0"><button class="btn sm icon ghost" data-rm="${esc(b.name)}" title="Noņemt botu">${ic('x')}</button></td></tr>`));
+    q('people').innerHTML = tr.length
+      ? `<div class="tw"><table><thead><tr><th>Vārds</th><th>Veids</th><th class="r0"></th></tr></thead><tbody>${tr.join('')}</tbody></table></div>`
+      : '<div class="rows"><div class="empty">Neviena spēlētāja. Pievieno botus vai atver „Spēlēt” telefonā.</div></div>';
+  }
+
+  const lk = g.log.length + ':' + (g.log[g.log.length - 1]?.t || 0);
+  if (lk !== D.logKey) {
+    D.logKey = lk;
+    const box = q('log'), stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
+    box.innerHTML = g.log.length
+      ? g.log.map((l) => `<div><time>${new Date(l.t).toLocaleTimeString('lv-LV')}</time>${esc(String(l.text).replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, ''))}</div>`).join('')
+      : '<div style="color:var(--dim)">Vēl nekas nav noticis.</div>';
+    if (stick) box.scrollTop = box.scrollHeight;
+  }
 }
 
 function render() {
   $('tourWarn').hidden = !A.tour;
-  for (const [id, g] of Object.entries(A.games)) {
-    const B = built[id] || (built[id] = build(id, g));
-    const ph = g.phase;
-    const live = ph && ph !== 'lobby' && ph !== 'end';
-    B.el.classList.toggle('live', !!live);
-    const pe = B.q('phase');
-    pe.textContent = ph ? (PHASE[ph] || ph) : '—';
-    pe.className = 'phase' + (live ? ' play' : ph === 'end' ? ' end' : '');
-    B.q('sub').textContent = `👤 ${g.humans.length} · 🤖 ${g.bots.length} · ${g.min}–${g.max} spēlētāji`;
-    B.q('auto').checked = g.auto;
-    B.q('speed').querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.s === g.speed));
-    B.q('notice').textContent = g.notice ? '⚠️ ' + g.notice : '';
-    const ppl = g.humans.map((h) => `<span class="chip">👤 ${esc(h.name)}<button data-kick="${esc(h.id)}" title="Izmest">✕</button></span>`)
-      .concat(g.bots.map((b) => `<span class="chip bot ${b.ready ? '' : 'pend'}">🤖 ${esc(b.name)}<button data-rm="${esc(b.name)}" title="Noņemt botu">✕</button></span>`));
-    const html = ppl.length ? ppl.join('') : '<span class="empty">Neviena spēlētāja</span>';
-    if (B.q('people').innerHTML !== html) B.q('people').innerHTML = html;
-    const lk = g.log.length + ':' + (g.log[g.log.length - 1]?.t || 0);
-    if (lk !== B.logKey) {
-      B.logKey = lk;
-      const box = B.q('log'), stick = box.scrollTop + box.clientHeight >= box.scrollHeight - 20;
-      box.innerHTML = g.log.length ? g.log.map((l) => `<div><time>${new Date(l.t).toLocaleTimeString('lv-LV')}</time>${esc(l.text)}</div>`).join('') : '<div class="empty">Vēl nekas nav noticis</div>';
-      if (stick) box.scrollTop = box.scrollHeight;
-    }
-  }
+  const gs = Object.values(A.games);
+  $('mLive').textContent = gs.filter((g) => isLive(g.phase)).length;
+  $('mHum').textContent = gs.reduce((s, g) => s + g.humans.length, 0);
+  $('mBot').textContent = gs.reduce((s, g) => s + g.bots.length, 0);
+  $('mAuto').textContent = gs.filter((g) => g.auto).length;
+  renderList();
+  renderDetail();
 }
 
-// TV priekšskatījums: 1920×1080 lapa, samazināta līdz rāmim
-function fitTv() { const f = $('tvFrame'); $('tvIframe').style.transform = `scale(${f.clientWidth / 1920})`; }
+// ---------- TV priekšskatījums (1920×1080, samazināts) ----------
+function fitTv() { $('tvIframe').style.transform = `scale(${$('tvFrame').clientWidth / 1920})`; }
 function openTv(id, name) {
-  $('tvTitle').textContent = '📺 ' + name;
+  $('tvTitle').textContent = name + ' — TV ekrāns';
   $('tvIframe').src = `/${id}/screen.html`;
   $('tvOpen').href = `/${id}/screen.html`;
   $('tv').classList.add('on');
@@ -261,29 +516,46 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape') closeTv(); });
 addEventListener('resize', fitTv);
 $('stopAll').onclick = () => { if (confirm('Noņemt visus botus visās spēlēs un izslēgt autopilotus?')) emit('admin:stopAll'); };
 
-// ---------- Viktorīnas jautājumu kopsavilkums ----------
+// ---------- Viktorīnas jautājumi ----------
 async function loadQuestions() {
   try {
     const b = await (await fetch('/admin/questions.json', { cache: 'no-store' })).json();
     const rounds = [b.categories || [], b.round2 || []].filter((r) => r.length);
+    const filled = (q) => String(q.q || '').trim() && String(q.a || '').trim();
     let qs = 0, empty = 0, media = 0;
-    for (const r of rounds) for (const c of r) for (const q of c.questions) {
-      qs++; if (!String(q.q || '').trim() || !String(q.a || '').trim()) empty++; if (q.img || q.audio || q.video) media++;
-    }
-    const cats = rounds.flat().length;
+    const body = [];
+    rounds.forEach((r, i) => {
+      if (rounds.length > 1) body.push(`<tr class="round-h"><td colspan="4">${i + 1}. raunds</td></tr>`);
+      for (const c of r) {
+        const e = c.questions.filter((q) => !filled(q)).length;
+        qs += c.questions.length; empty += e;
+        media += c.questions.filter((q) => q.img || q.audio || q.video).length;
+        const vals = c.questions.map((q) => q.value).filter((v) => v != null);
+        body.push(`<tr><td>${c.name ? esc(c.name) : '<span class="bad">Bez nosaukuma</span>'}</td><td class="num">${c.questions.length}</td><td class="num" style="color:var(--muted)">${vals.length ? Math.min(...vals) + '–' + Math.max(...vals) : '–'}</td><td class="r0">${e ? `<span class="bad">${e} tukši</span>` : '<span class="ok">Gatavs</span>'}</td></tr>`);
+      }
+    });
+    $('qTable').innerHTML = body.join('') || '<tr><td colspan="4" class="empty">Nav kategoriju</td></tr>';
+    $('qR').textContent = rounds.length;
+    $('qC').textContent = rounds.flat().length;
+    $('qQ').textContent = qs;
+    $('qE').innerHTML = empty ? `<span class="bad">${empty}</span>` : '0';
     const fin = b.final && String(b.final.q || '').trim();
-    const when = b.updatedAt ? new Date(b.updatedAt).toLocaleString('lv-LV', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'nav (sākotnējie jautājumi)';
-    $('qstats').innerHTML = `<span>„${esc(b.title || 'Viktorīna')}”</span><span>${rounds.length} raund${rounds.length === 1 ? 's' : 'i'}</span><span>${cats} kategorijas</span><span>${qs} jautājumi</span>`
-      + (media ? `<span>🖼 ${media} ar pielikumu</span>` : '')
-      + `<span class="${fin ? 'ok' : ''}">${fin ? '✔ Fināls' : 'Bez fināla'}</span>`
-      + (empty ? `<span class="bad">⚠ ${empty} tukši</span>` : `<span class="ok">✔ Viss aizpildīts</span>`)
-      + `<span>Saglabāts: ${esc(when)}</span>`;
-    $('qcats').textContent = rounds.map((r, i) => (rounds.length > 1 ? `${i + 1}. raunds: ` : '') + r.map((c) => c.name || '(bez nosaukuma)').join(' · ')).join('   |   ');
-  } catch { $('qstats').innerHTML = '<span class="bad">Neizdevās ielādēt</span>'; }
+    const when = b.updatedAt ? new Date(b.updatedAt).toLocaleString('lv-LV', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Sākotnējie jautājumi';
+    $('qKv').innerHTML = [
+      ['Nosaukums', esc(b.title || 'Viktorīna')],
+      ['Fināla jautājums', fin ? '<span class="ok">Ir</span>' : '<span style="color:var(--dim)">Nav</span>'],
+      ['Ar pielikumu', media],
+      ['Laiks atbildei', b.answerSeconds ? b.answerSeconds + ' s' : 'Bez taimera'],
+      ['Saglabāts', esc(when)],
+    ].map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('');
+  } catch {
+    $('qTable').innerHTML = '<tr><td colspan="4" class="empty bad">Neizdevās ielādēt jautājumus</td></tr>';
+  }
 }
-loadQuestions();
-setInterval(loadQuestions, 20000);
-addEventListener('focus', loadQuestions);
+setInterval(() => { if (tab === 'questions') loadQuestions(); }, 20000);
+addEventListener('focus', () => { if (tab === 'questions') loadQuestions(); });
+
+setTab(location.hash === '#jautajumi' ? 'questions' : 'games');
 </script>
 </body>
 </html>
