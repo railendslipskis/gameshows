@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Autoatlass BMW F11</title>
+<meta name="claude:search" content="Interaktīvs 3D auto katalogs un konfigurators: BMW 5. sērijas Touring (F11) modelis, ko var pagriezt, izkrāsot, apskatīt rentgena režīmā un izjaukt pa mezglu grupām ar numurētām detaļām. Katalogā var filtrēt auto pēc markas, virsbūves, degvielas un gadiem. Līdzīgs rezerves daļu katalogam un ražotāja konfiguratoram vienā.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,500..800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE  everyday product: a manufacturer's configurator crossed with a workshop parts catalogue
+   IDEA   the studio turntable + the exploded parts diagram with numbered callouts
+   PICTURE the car itself, live in 3D, filling the studio; x-ray and exploded views of each group
+   COLOUR white page, graphite studio #141619, one electric blue #2f6bff for selection and callouts
+   TYPE   Archivo expanded 800 for names and figures + Inter for text
+   LAYOUT laptop: studio left, configurator column right, figures strip under the car; phone: studio, then controls */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0f11);--bg2:light-dark(#f3f4f6,#17191c);--ink:light-dark(#0c0d0f,#eef0f2);--mute:light-dark(#5c636c,#9aa2ab);--line:light-dark(#e2e4e8,#262a2f);--acc:#2f6bff;--acc2:light-dark(#e8efff,#16203a);--studio:#141619}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:Archivo,Inter,system-ui,sans-serif;font-stretch:118%;letter-spacing:-.02em;line-height:1.05;margin:0}
+button{font:inherit;color:inherit}
+.top{position:sticky;top:0;z-index:30;height:56px;display:flex;align-items:center;gap:20px;padding:0 max(2vw,16px);background:var(--bg);border-bottom:1px solid var(--line)}
+.logo{font-family:Archivo,sans-serif;font-weight:800;font-stretch:125%;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:9px}
+.logo i{width:22px;height:22px;border-radius:50%;border:5px solid var(--acc);display:block}
+.nav{display:flex;gap:4px;overflow-x:auto}
+.nav a{padding:8px 12px;border-radius:8px;text-decoration:none;color:var(--mute);font-weight:500;font-size:15px;white-space:nowrap}
+.nav a.on{color:var(--ink);background:var(--bg2)}
+.nav a:focus-visible,.btn:focus-visible,.chip:focus-visible,.opt:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.mine{margin-left:auto;font-size:14px;color:var(--mute);white-space:nowrap}
+.mine b{color:var(--ink);font-weight:600}
+.view{display:none}.view.on{display:block}
+/* ---- auto skats ---- */
+.studio{display:grid;grid-template-columns:minmax(0,1fr) 390px;height:calc(100svh - 56px);min-height:600px;max-height:980px}
+.stage{position:relative;background:radial-gradient(120% 90% at 50% 38%,#2a2e34 0%,#191b1f 55%,#0f1012 100%);overflow:hidden;color:#f3f5f7;touch-action:none}
+.stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;outline:none}
+.ttl{position:absolute;left:clamp(16px,2.4vw,32px);top:clamp(16px,2.4vw,28px);z-index:3;pointer-events:none}
+.ttl h1{font-size:clamp(26px,3.2vw,44px);font-weight:800}
+.ttl p{margin:8px 0 0;color:#aeb5bd;font-size:15px}
+.ttl p b{color:#fff;font-weight:600}
+.modes{position:absolute;right:16px;top:16px;z-index:4;display:flex;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:4px;backdrop-filter:blur(8px)}
+.modes button{border:0;background:none;color:#cfd5db;padding:0 14px;height:38px;border-radius:9px;cursor:pointer;font-weight:500;font-size:14px}
+.modes button.on{background:#fff;color:#0c0d0f}
+.tools{position:absolute;right:16px;bottom:96px;z-index:4;display:flex;flex-direction:column;gap:8px}
+.tools button{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:rgba(20,22,25,.6);color:#fff;cursor:pointer;display:grid;place-items:center;backdrop-filter:blur(8px)}
+.tools button.on{background:var(--acc);border-color:var(--acc)}
+.tools svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.figs{position:absolute;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.08);border-top:1px solid rgba(255,255,255,.08)}
+.figs div{background:rgba(16,17,20,.82);padding:12px clamp(10px,1.6vw,22px);backdrop-filter:blur(10px)}
+.figs b{display:block;font-family:Archivo,sans-serif;font-stretch:115%;font-size:clamp(20px,2vw,28px);font-weight:800;white-space:nowrap;letter-spacing:-.02em}
+.figs small{color:#9da4ac;font-size:13px}
+.pins{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;border:0;padding:0;background:none;display:flex;align-items:center;gap:8px;color:#fff;white-space:nowrap}
+.pin i{width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;font:700 13px/26px Inter,sans-serif;font-style:normal;text-align:center;box-shadow:0 0 0 4px rgba(47,107,255,.28)}
+.pin span{font-size:13px;font-weight:600;background:rgba(12,13,15,.78);padding:4px 9px;border-radius:7px;opacity:0;transform:translateX(-4px);transition:.15s}
+.pin:hover span,.pin.lbl span,.pin.sel span{opacity:1;transform:none}
+.pin.sel i{background:#fff;color:#0c0d0f;box-shadow:0 0 0 5px rgba(47,107,255,.7)}
+.pin.dot i{width:14px;height:14px;box-shadow:0 0 0 5px rgba(255,255,255,.18);background:#fff}
+.tip{position:absolute;z-index:5;pointer-events:none;background:#fff;color:#0c0d0f;border-radius:8px;padding:6px 10px;font-size:13px;font-weight:600;transform:translate(14px,14px);display:none;white-space:nowrap}
+.tip small{display:block;color:#5c636c;font-weight:500}
+.load{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:var(--studio);transition:opacity .5s}
+.load.done{opacity:0;pointer-events:none}
+.load div{width:min(260px,60%);text-align:center;color:#aeb5bd;font-size:14px}
+.load span{display:block;height:3px;background:rgba(255,255,255,.12);border-radius:3px;margin-top:12px;overflow:hidden}
+.load span i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.hint{position:absolute;left:50%;bottom:92px;transform:translateX(-50%);z-index:3;color:#aeb5bd;font-size:13px;pointer-events:none;white-space:nowrap;transition:opacity .4s}
+/* ---- panelis ---- */
+.panel{background:var(--bg);border-left:1px solid var(--line);display:flex;flex-direction:column;overflow:hidden}
+.tabs{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line);flex:none}
+.tabs button{border:0;background:none;height:52px;font-weight:600;font-size:15px;color:var(--mute);cursor:pointer;border-bottom:2px solid transparent}
+.tabs button.on{color:var(--ink);border-color:var(--acc)}
+.pbody{overflow-y:auto;padding:20px 20px 28px;flex:1}
+.sec{margin-bottom:26px}
+.sec h3{font-size:17px;font-weight:700;margin-bottom:12px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec h3 small{font-family:Inter,sans-serif;font-size:13px;font-weight:500;color:var(--mute);letter-spacing:0}
+.opts{display:grid;gap:8px}
+.opt{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg);cursor:pointer;text-align:left;width:100%}
+.opt:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.opt.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:var(--acc2)}
+.opt b{font-family:Archivo,sans-serif;font-stretch:115%;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.opt small{display:block;color:var(--mute);font-size:13px}
+.opt .r{text-align:right;white-space:nowrap;font-size:14px;font-weight:600}
+.opt[disabled]{opacity:.45;cursor:not-allowed}
+.sw{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.sw button{aspect-ratio:1;border-radius:50%;border:1px solid var(--line);cursor:pointer;position:relative;padding:0}
+.sw button.on{box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--acc)}
+.swname{margin-top:10px;font-size:14px;color:var(--mute)}
+.swname b{color:var(--ink)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tog{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer}
+.tog small{display:block;color:var(--mute);font-size:13px}
+.tog input{appearance:none;width:44px;height:26px;border-radius:13px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:.2s}
+.tog input::after{content:"";position:absolute;left:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.tog input:checked{background:var(--acc)}.tog input:checked::after{left:21px}
+.tog input:disabled{opacity:.4}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px;margin-bottom:14px;color:var(--mute)}
+.crumb button{border:0;background:none;padding:4px 6px;border-radius:6px;cursor:pointer;color:var(--acc);font-weight:500}
+.crumb span{color:var(--ink);font-weight:600;padding:4px 2px}
+.list{display:grid;gap:2px}
+.item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;border:0;background:none;text-align:left;cursor:pointer;width:100%;min-height:52px}
+.item:hover,.item.hov{background:var(--bg2)}
+.item.on{background:var(--acc2)}
+.item i{width:28px;height:28px;border-radius:50%;background:var(--bg2);display:grid;place-items:center;font:700 13px Inter,sans-serif;font-style:normal;color:var(--mute)}
+.item.on i{background:var(--acc);color:#fff}
+.item b{font-weight:600;font-size:15px;display:block}
+.item small{display:block;color:var(--mute);font-size:13px;line-height:1.35}
+.item em{font-style:normal;color:var(--mute);font-size:13px;white-space:nowrap}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:14px;background:var(--bg2)}
+.card h4{margin:0 0 6px;font-family:Archivo,sans-serif;font-stretch:115%;font-size:20px;letter-spacing:-.01em}
+.card p{margin:0 0 12px;font-size:15px}
+.card dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:0;font-size:14px}
+.card dt{color:var(--mute)}.card dd{margin:0}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.btn{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+/* ---- zem studijas ---- */
+.band{padding:clamp(32px,4vw,64px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.band h2{font-size:clamp(28px,3vw,40px);font-weight:800;margin-bottom:8px}
+.band .lead{color:var(--mute);margin:0 0 28px;max-width:70ch}
+.spec{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:28px 40px}
+.spec h3{font-size:18px;font-weight:700;margin-bottom:8px}
+.spec table{width:100%;border-collapse:collapse;font-size:15px}
+.spec td{padding:9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+.spec td:last-child{text-align:right;font-weight:600;padding-left:16px}
+.scroll{overflow-x:auto}
+.cmp{width:100%;border-collapse:collapse;font-size:15px;margin-top:8px}
+.cmp th,.cmp td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp th{font-size:13px;color:var(--mute);font-weight:500}
+.cmp tr.on td{background:var(--acc2)}
+.cmp tr{cursor:pointer}
+.cmp td b{font-family:Archivo,sans-serif;font-stretch:115%;font-weight:800}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.grp{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--bg);cursor:pointer;text-align:left;display:grid;gap:4px;min-height:118px;align-content:start}
+.grp:hover{border-color:var(--acc)}
+.grp i{font:700 13px Inter,sans-serif;font-style:normal;color:var(--acc)}
+.grp b{font-family:Archivo,sans-serif;font-stretch:115%;font-size:18px;font-weight:800;letter-spacing:-.01em}
+.grp small{color:var(--mute);font-size:14px}
+.alt{background:var(--bg2)}
+/* ---- katalogs ---- */
+.cat{display:grid;grid-template-columns:260px minmax(0,1fr);gap:32px;align-items:start}
+.filters{position:sticky;top:76px;display:grid;gap:22px}
+.filters h3{font-size:15px;font-weight:700;margin-bottom:8px;font-family:Inter,sans-serif;letter-spacing:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.inp{width:100%;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:0 12px;font:16px Inter,sans-serif;color:var(--ink)}
+.yrs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.yrs label{font-size:13px;color:var(--mute)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.mc{border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.mc .pic{background:var(--bg2);aspect-ratio:3/1.25;display:grid;place-items:center;position:relative}
+.mc.ready .pic{background:linear-gradient(160deg,#252a31,#121417)}
+.mc svg{width:84%}
+.mc .tx{padding:14px 16px 16px;display:grid;gap:2px}
+.mc .tx small{color:var(--mute);font-size:13px}
+.mc .tx b{font-family:Archivo,sans-serif;font-stretch:115%;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.mc .meta{display:flex;justify-content:space-between;gap:8px;font-size:14px;color:var(--mute);margin-top:6px}
+.badge{position:absolute;left:12px;top:12px;font-size:12px;font-weight:600;padding:4px 9px;border-radius:7px;background:var(--acc);color:#fff}
+.badge.soon{background:var(--bg);color:var(--mute);border:1px solid var(--line)}
+.mc.ready:hover{border-color:var(--acc)}
+.count{color:var(--mute);margin:0 0 16px;font-size:15px}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1px dashed var(--line);border-radius:16px}
+.catHead{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:24px}
+footer{padding:28px max(4vw,16px);border-top:1px solid var(--line);color:var(--mute);font-size:13px}
+@media(max-width:1000px){.studio{grid-template-columns:minmax(0,1fr) 340px}}
+@media(max-width:860px){
+  .studio{grid-template-columns:1fr;height:auto;max-height:none;min-height:0}
+  .stage{height:62svh;min-height:400px}
+  .panel{border-left:0;border-top:1px solid var(--line)}
+  .pbody{overflow:visible}
+  .figs{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .figs div:nth-child(n+4){display:none}
+  .cat{grid-template-columns:1fr}
+  .filters{position:static}
+  .mine{display:none}
+  .tools{bottom:84px}
+  .hint{display:none}
+}
+@media(max-width:600px){
+  .modes button{padding:0 10px;font-size:13px}
+  .ttl{top:68px}
+  .ttl h1{font-size:24px}
+  .cmp{font-size:13px}.cmp th,.cmp td{padding:8px 6px}
+  .sw{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="logo" href="#bmw-f11"><i></i>Autoatlass</a>
+  <nav class="nav"><a href="#katalogs" id="nCat">Katalogs</a><a href="#bmw-f11" id="nCar">BMW 5 Touring F11</a></nav>
+  <div class="mine">Mans auto: <b id="mineTxt">BMW F11 · 2012</b></div>
+</header>
+
+<section class="view" id="vCar">
+  <div class="studio">
+    <div class="stage" id="stage">
+      <div class="ttl"><h1>BMW 5. sērija Touring</h1><p><b>F11</b> · 2012 · <span id="ttlVar">520d</span></p></div>
+      <div class="modes" role="tablist" aria-label="Skats">
+        <button id="mExt" class="on">Ārpuse</button><button id="mXray">Rentgens</button><button id="mExp">Izjaukts</button>
+      </div>
+      <div class="tools">
+        <button id="tSpin" title="Griezt automātiski" aria-label="Griezt automātiski"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button>
+        <button id="tReset" title="Sākotnējais skats" aria-label="Sākotnējais skats"><svg viewBox="0 0 24 24"><path d="M3 12h4M17 12h4M12 3v4M12 17v4"/><circle cx="12" cy="12" r="4"/></svg></button>
+        <button id="tFull" title="Pilnekrāns" aria-label="Pilnekrāns"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+      </div>
+      <div class="pins" id="pins"></div>
+      <div class="tip" id="tip"></div>
+      <div class="hint" id="hint">Velc, lai pagrieztu · rullītis vai divi pirksti, lai tuvinātu · klikšķini uz mezgla</div>
+      <div class="figs" id="figs"></div>
+      <div class="load" id="load"><div>Būvē 3D modeli…<span><i id="loadBar"></i></span></div></div>
+    </div>
+    <aside class="panel">
+      <div class="tabs"><button id="tabCfg" class="on">Specifikācija</button><button id="tabParts">Uzbūve</button></div>
+      <div class="pbody" id="pCfg">
+        <div class="sec"><h3>Motors <small id="engNote"></small></h3><div class="opts" id="optVar"></div></div>
+        <div class="sec"><h3>Pārnesumkārba</h3><div class="row2" id="optGear"></div></div>
+        <div class="sec"><h3>Krāsa</h3><div class="sw" id="optCol"></div><div class="swname" id="colName"></div></div>
+        <div class="sec"><h3>Diski</h3><div class="opts" id="optWheel"></div></div>
+        <div class="sec"><h3>Aprīkojums</h3>
+          <label class="tog"><span>xDrive pilnpiedziņa<small id="xdNote">Pieejama 530d, 535d, 528i, 535i, 550i</small></span><input type="checkbox" id="xd"></label>
+          <label class="tog"><span>Panorāmas stikla jumts<small>Divdaļīgs, atverams</small></span><input type="checkbox" id="pano"></label>
+          <label class="tog"><span>Gaiša āda (Venetian Beige)<small>Salona apdare</small></span><input type="checkbox" id="beige"></label>
+        </div>
+        <p class="note">Iestatījumi saglabājas šajā pārlūkā. Veiktspējas dati ar ≈ ir aptuveni (ES specifikācija, 2012. modeļa gads).</p>
+      </div>
+      <div class="pbody" id="pParts" hidden>
+        <div class="crumb" id="crumb"></div>
+        <div id="partsBody"></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="band">
+    <div class="wrap">
+      <h2 id="specTitle">Tehniskie dati</h2>
+      <p class="lead" id="specLead"></p>
+      <div class="spec" id="spec"></div>
+    </div>
+  </section>
+  <section class="band alt">
+    <div class="wrap">
+      <h2>Visas F11 motoru versijas</h2>
+      <p class="lead">Klikšķini uz rindas, lai to ieliktu konfiguratorā. Spēks un griezes moments pēc ražotāja datiem; paātrinājums un patēriņš ir aptuveni Touring versijām ar automātu.</p>
+      <div class="scroll"><table class="cmp" id="cmp"></table></div>
+    </div>
+  </section>
+  <section class="band">
+    <div class="wrap">
+      <h2>Uzbūves grupas</h2>
+      <p class="lead">Kā rezerves daļu katalogā: izvēlies grupu, lai to atvērtu 3D skatā, izjauktu un apskatītu katru numurēto detaļu. Oriģinālo detaļu numuri šajā versijā vēl nav pievienoti.</p>
+      <div class="groups" id="groups"></div>
+    </div>
+  </section>
+  <footer>Autoatlass · neatkarīgs mācību projekts, nav saistīts ar BMW AG. 3D modelis ir procedurāli veidots un vienkāršots, proporcijas atbilst ražotāja izmēriem.</footer>
+</section>
+
+<section class="view" id="vCat">
+  <div class="band">
+    <div class="wrap">
+      <div class="catHead"><div><h2>Katalogs</h2><p class="lead" style="margin:0">Modeļi pēc markas, paaudzes un gadiem. Pirmais pilnībā izstrādātais modelis: BMW F11.</p></div></div>
+      <div class="cat">
+        <aside class="filters">
+          <div><h3>Meklēt</h3><input class="inp" id="q" type="search" placeholder="Piem. F11, Passat, E klase" autocomplete="off"></div>
+          <div><h3>Marka</h3><div class="chips" id="fBrand"></div></div>
+          <div><h3>Virsbūve</h3><div class="chips" id="fBody"></div></div>
+          <div><h3>Degviela</h3><div class="chips" id="fFuel"></div></div>
+          <div><h3>Izlaiduma gadi</h3><div class="yrs"><div><label for="y1">No</label><select class="inp" id="y1"></select></div><div><label for="y2">Līdz</label><select class="inp" id="y2"></select></div></div></div>
+          <label class="tog"><span>Tikai ar 3D modeli</span><input type="checkbox" id="only3d"></label>
+          <button class="btn" id="fReset">Notīrīt filtrus</button>
+        </aside>
+        <div><p class="count" id="count"></p><div class="cards" id="cards"></div></div>
+      </div>
+    </div>
+  </div>
+  <footer>Autoatlass · citi modeļi tiek gatavoti. Gadi norāda ražošanas periodu Eiropā.</footer>
+</section>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/OrbitControls.js"></script>
+<script src="js/data.js"></script>
+<script src="js/car.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
