@@ -1,0 +1,69 @@
+/* ============ Spēļu vakars — zīmols TV ekrāniem ============
+   Ielādē pēc style.css / party.css. Viktorīnas krāsas no redaktora (theme) joprojām pārraksta šos mainīgos. */
+@import url('https://fonts.googleapis.com/css2?family=Gloock&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+:root {
+  --bg: #120c1c; --bg-2: #1d1430;
+  --panel: #1a1228; --panel-2: #241a36;
+  --surface: rgba(242, 233, 216, .045); --surface-2: rgba(242, 233, 216, .08);
+  --line: rgba(242, 233, 216, .12); --line-2: rgba(242, 233, 216, .24);
+  --gold: #f2e9d8; --ink: #120c1c;
+  --text: #f2e9d8; --muted: #a79bb6;
+  --air: #ff4a32;
+  --ui: 'Space Grotesk', system-ui, sans-serif;
+  --display: 'Gloock', Georgia, serif;
+  --head: 'Gloock', Georgia, serif;
+  --serif: 'Source Serif 4', Georgia, serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  --shadow: 0 2vh 5vh rgba(4, 2, 10, .55);
+}
+body {
+  background:
+    radial-gradient(120vh 70vh at 50% -20%, color-mix(in srgb, var(--bg-2), transparent 30%), transparent 70%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+    var(--bg);
+  font-family: var(--ui); font-feature-settings: normal;
+  font-synthesis: none;          /* Gloock ir vienā biezumā — bez mākslīga „bold” */
+}
+
+/* Kanāla logo stūrī — kā īstā TV pārraidē */
+body::after { content: '● Ēterā · Spēļu vakars'; position: fixed; right: 2vw; bottom: 1.6vh; z-index: 30; pointer-events: none;
+  font: 500 1.35vh/1 var(--mono); letter-spacing: .24em; text-transform: uppercase; color: rgba(242, 233, 216, .42); }
+
+/* Virsraksti — avīzes stilā */
+h1, h2, h3, header, .tv header h1 { font-family: var(--head); font-weight: 400; letter-spacing: -.01em; }
+.qtext, .answer, .big, .biglabel, .bigtitle, .res .an, .step .nm, .tv .tl h3, .wordcard .w { font-family: var(--head); font-weight: 400; letter-spacing: -.01em; }
+.big { letter-spacing: 0; }
+
+/* Mazie uzraksti — „programmas” stilā */
+.eyebrow, .eyebrow-tv, .meta, .tv header .tag, .tv .team .n, .ring .t span, .score .n, .vk-awards-h, .vk-tour b, .vk-aw small { font-family: var(--mono); font-weight: 500; }
+.board .cat, .cat { font-family: var(--mono); font-weight: 500; letter-spacing: .14em; color: var(--text); border-bottom-color: var(--line-2); }
+.tv header .tag { border-color: var(--line-2); }
+
+/* Skaitļi */
+.cell, .score .s, .tv .team .sc, .ring .t b, .step .scv, .step .blk, .ptimer, .phone .card .pts { font-family: var(--display); font-weight: 400; }
+.cell { color: #fff; }
+
+/* Kartītes un paneļi */
+.score { background: rgba(242, 233, 216, .045); border-color: var(--line); border-radius: 1.6vh; }
+.score.buzzed { background: var(--text); border-color: var(--text); }
+.tv .tl, .tv .team, .res { background: rgba(242, 233, 216, .04); }
+.pill { font-family: var(--ui); font-weight: 700; }
+.timerbar > div { background: var(--text); }
+.timerbar.low > div, .ring.low .fg { background: var(--air); stroke: var(--air); }
+
+/* QR kods kā „programmas” kupons */
+.tv .qr img, .qr img { border-radius: 1.4vh; }
+.tv .qr .u, .qr .u { font-family: var(--mono); font-weight: 500; letter-spacing: .06em; color: var(--text); }
+
+/* Palīdzības un turnīra joslas */
+.vk-help { background: color-mix(in srgb, var(--bg), transparent 8%); border-color: var(--line-2); font-family: var(--ui); }
+.vk-help b { background: var(--air); color: #fff; font-family: var(--mono); }
+.vk-tour { border-color: var(--line-2); }
+.vk-tour b, .vk-tour em { color: var(--text); }
+
+/* Konfeti un apbalvojumi paliek krāsaini; uzvaras virsraksts — avīzes stilā */
+#endMsg, .winner, .champion { font-family: var(--head); font-weight: 400; }
+
+/* Tonis: koordinātes un etiķetes — mono, ne avīzes virsrakstu fonts */
+.collab, .rowlab, .answer .lbl { font-family: var(--mono) !important; font-weight: 500 !important; }
