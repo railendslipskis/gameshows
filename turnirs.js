@@ -19,7 +19,7 @@ const GAMES = {
 function placeByScore(list) {
   const sorted = list.filter((x) => x.names.length).sort((a, b) => b.score - a.score);
   let place = 0, prev = null;
-  return sorted.map((x, i) => { if (x.score !== prev) { place = i + 1; prev = x.score; } return { names: x.names, place }; });
+  return sorted.map((x, i) => { if (x.score !== prev) { place = i + 1; prev = x.score; } return { names: x.names, place, label: x.label, pts: x.pts ?? x.score }; });
 }
 
 module.exports = function ({ ioServer, HOST_PIN }) {
@@ -75,7 +75,27 @@ module.exports = function ({ ioServer, HOST_PIN }) {
   // groups: [{ names: [...], place, as? }], awards: [{ names: [...] }]
   // Atgriež šajā partijā iegūtos turnīra punktus (rādīšanai spēles beigu ekrānā) vai null.
   const tainted = new Set();
-  function report(game, key, { groups = [], awards = [] } = {}) {
+
+  // 📰 Vakara avīze: katras pabeigtās partijas kopsavilkums — pieraksta arī tad, ja turnīrs izslēgts
+  const NIGHT_MS = 14 * 3600e3;
+  let journal = [];
+  function note(game, key, { groups = [], awards = [], headline = '' }) {
+    if (!key || !GAMES[game] || (api.skip && api.skip(game)) || tainted.has(game + ':' + key)) return;
+    const id = game + ':' + key, now = Date.now();
+    const entry = {
+      id, game, at: now, headline: str(headline).slice(0, 160),
+      groups: groups.filter((g) => g.names && g.names.length).slice(0, 20).map((g) => ({ names: g.names.map(str).filter(Boolean).slice(0, 20), place: g.place, label: g.label ? str(g.label).slice(0, 40) : undefined, pts: Number.isFinite(g.pts) ? g.pts : undefined })),
+      awards: (awards || []).filter((a) => a && a.title && a.names && a.names.length).slice(0, 8).map((a) => ({ icon: str(a.icon), title: str(a.title), names: a.names.map(str), value: a.value ? str(a.value) : '' })),
+    };
+    if (!entry.groups.length) return;
+    const i = journal.findIndex((e) => e.id === id);
+    if (i >= 0) { entry.at = journal[i].at; journal[i] = entry; } else journal.push(entry);
+    journal = journal.filter((e) => now - e.at < NIGHT_MS).slice(-40);
+  }
+  const night = () => { const now = Date.now(); journal = journal.filter((e) => now - e.at < NIGHT_MS); return { games: GAMES, entries: journal, tour: T.on && T.results.length ? { title: T.title, standings: standings().slice(0, 8).map((p) => ({ name: p.name, total: p.total, place: p.place })) } : null }; };
+
+  function report(game, key, { groups = [], awards = [], headline = '' } = {}) {
+    note(game, key, { groups, awards, headline });
     if (!T.on || !key || !GAMES[game]) return null;
     const id = game + ':' + key;
     if (T.removed.includes(id)) return null;
@@ -155,6 +175,6 @@ module.exports = function ({ ioServer, HOST_PIN }) {
     const s = standings();
     return { on: T.on, games: T.results.length, leader: T.on && s[0] ? s[0].name : null, phase: T.on ? 'live' : 'lobby', players: s.length };
   };
-  const api = { report, placeByScore, status, GAMES, skip: null };
+  const api = { report, placeByScore, status, GAMES, skip: null, night, clearNight: () => { journal = []; } };
   return api;
 };

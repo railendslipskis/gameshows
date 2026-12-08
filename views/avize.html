@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vakara avīze — Spēļu vakars</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png"><link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="manifest" href="/manifest.webmanifest">
+<meta property="og:type" content="article"><meta property="og:site_name" content="Spēļu vakars"><meta property="og:title" content="Vakara avīze"><meta property="og:description" content="Kas uzvarēja, kas meloja un kas tika pieķerts — šī vakara spēļu kopsavilkums."><meta property="og:image" content="https://gameshows.onrender.com/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f2e9d8">
+<link rel="stylesheet" href="/brand.css">
+<style>
+  :root { --paper: #f2e9d8; --ink: #120c1c; --soft: #5b5163; --rule: #120c1c; --hair: rgba(18, 12, 28, .22); --red: #d8321e; }
+  * { box-sizing: border-box; }
+  html { background: #d9ceb8; }
+  body { margin: 0; background: #d9ceb8; color: var(--ink); font: 400 17px/1.55 var(--serif); font-synthesis: none; -webkit-font-smoothing: antialiased; }
+  .sheet { max-width: 1120px; margin: 28px auto; padding: 34px 44px 40px; background: var(--paper);
+    background-image: radial-gradient(rgba(18, 12, 28, .05) 1px, transparent 1px); background-size: 3px 3px;
+    box-shadow: 0 1px 0 rgba(0, 0, 0, .08), 0 30px 60px -30px rgba(18, 12, 28, .45); }
+  .mono { font-family: var(--mono); font-weight: 500; letter-spacing: .16em; text-transform: uppercase; font-size: 11px; }
+  /* Galvene */
+  .util { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  .util a { color: inherit; text-decoration: none; }
+  .util a:hover { color: var(--red); }
+  .mast { text-align: center; padding: 18px 0 10px; }
+  .mast h1 { margin: 0; font: 400 clamp(54px, 10vw, 118px)/.9 var(--head); letter-spacing: -.035em; }
+  .mast h1 em { font-style: normal; color: var(--red); }
+  .mast p { margin: 10px 0 0; font-style: italic; color: var(--soft); }
+  .dateline { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 8px 0; border-top: 3px double var(--rule); border-bottom: 1px solid var(--rule); }
+  /* Izkārtojums */
+  .front { display: grid; grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr); gap: 0; margin-top: 22px; }
+  .front > * { padding: 0 26px; }
+  .front > :first-child { padding-left: 0; border-right: 1px solid var(--hair); }
+  .front > :last-child { padding-right: 0; }
+  .kick { color: var(--red); }
+  .lead h2 { margin: 8px 0 10px; font: 400 clamp(36px, 5.4vw, 64px)/.98 var(--head); letter-spacing: -.025em; }
+  .deck { margin: 0 0 16px; font-size: 21px; line-height: 1.35; font-style: italic; color: #3b3142; }
+  .body { columns: 2 220px; column-gap: 26px; column-rule: 1px solid var(--hair); }
+  .body p { margin: 0 0 10px; text-align: justify; hyphens: auto; }
+  .body p:first-child::first-letter { float: left; font: 400 64px/.8 var(--head); padding: 6px 8px 0 0; color: var(--red); }
+  .res { list-style: none; padding: 0; margin: 14px 0 0; break-inside: avoid; }
+  .res li { display: grid; grid-template-columns: 34px 1fr auto; gap: 10px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--hair); }
+  .res li:last-child { border-bottom: 1px solid var(--hair); }
+  .res .pl { font: 400 22px/1 var(--head); }
+  .res li:first-child .pl { color: var(--red); }
+  .res .nm b { font-weight: 600; }
+  .res .nm small { display: block; color: var(--soft); font-size: 14px; }
+  .res .pt { font: 500 13px/1 var(--mono); }
+  .side h3, .sec h3 { margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--rule); font: 400 24px/1.1 var(--head); }
+  .hero { text-align: center; padding: 18px 14px 20px; border: 1px solid var(--rule); outline: 1px solid var(--rule); outline-offset: 3px; margin: 4px 4px 26px; }
+  .hero .nm { margin: 6px 0 4px; font: 400 44px/1 var(--head); letter-spacing: -.02em; }
+  .hero p { margin: 0; font-style: italic; color: var(--soft); }
+  .facts { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; border-top: 1px solid var(--hair); border-bottom: 1px solid var(--hair); margin-bottom: 26px; }
+  .facts div { padding: 10px 4px; }
+  .facts div + div { border-left: 1px solid var(--hair); }
+  .facts b { display: block; font: 400 34px/1 var(--head); }
+  .tour ol { list-style: none; margin: 0; padding: 0; }
+  .tour li { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dotted var(--hair); }
+  .tour li span:first-child::before { content: attr(data-p) '. '; font-family: var(--mono); font-size: 12px; color: var(--soft); }
+  /* Īsziņas un hronika */
+  .sec { margin-top: 30px; padding-top: 18px; border-top: 3px double var(--rule); }
+  .briefs { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 0; }
+  .brief { padding: 4px 20px 16px; border-left: 1px solid var(--hair); }
+  .brief:nth-child(3n+1) { border-left: 0; padding-left: 0; }
+  .brief h4 { margin: 6px 0 6px; font: 400 25px/1.05 var(--head); letter-spacing: -.01em; }
+  .brief p { margin: 0 0 6px; font-size: 15.5px; }
+  .brief .res li { grid-template-columns: 24px 1fr auto; padding: 4px 0; font-size: 15px; }
+  .brief .res .pl { font-size: 17px; }
+  .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px 24px; }
+  .aw { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--hair); }
+  .aw .ic { font-size: 24px; line-height: 1.1; }
+  .aw b { display: block; font: 400 19px/1.15 var(--head); }
+  .aw span { display: block; font-size: 15px; }
+  .aw small { color: var(--soft); font-style: italic; font-size: 14px; }
+  .empty { text-align: center; padding: 70px 10px 60px; }
+  .empty h2 { margin: 0 0 8px; font: 400 44px/1.05 var(--head); }
+  .empty p { margin: 0 auto; max-width: 480px; font-style: italic; color: var(--soft); }
+  .tools { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; max-width: 1120px; margin: 0 auto 40px; padding: 0 16px; }
+  .tools button, .tools a { appearance: none; border: 1px solid var(--ink); background: var(--paper); color: var(--ink); border-radius: 999px; padding: 10px 18px; font: 500 14px/1 var(--grot); cursor: pointer; text-decoration: none; }
+  .tools .solid { background: var(--ink); color: var(--paper); }
+  .tools .danger { border-color: var(--red); color: var(--red); }
+  .toast { position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%); background: var(--ink); color: var(--paper); padding: 10px 16px; border-radius: 999px; font: 500 14px var(--grot); opacity: 0; transition: opacity .3s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+  .foot { margin-top: 26px; padding-top: 8px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; color: var(--soft); }
+  @media (max-width: 760px) {
+    .sheet { margin: 0; padding: 18px 16px 26px; box-shadow: none; }
+    .front { grid-template-columns: 1fr; }
+    .front > * { padding: 0; }
+    .front > :first-child { border-right: 0; padding-bottom: 20px; margin-bottom: 20px; border-bottom: 1px solid var(--hair); }
+    .brief, .brief:nth-child(3n+1) { border-left: 0; padding: 4px 0 16px; border-bottom: 1px solid var(--hair); margin-bottom: 10px; }
+    .deck { font-size: 18px; }
+  }
+  @media print {
+    html { background: #fff; }
+    .sheet { margin: 0; box-shadow: none; max-width: none; background-image: none; }
+    .tools, .toast, .util a { display: none; }
+    .brief, .aw, .hero { break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<main class="sheet" id="sheet">
+  <div class="util mono"><span id="issue">Nr. —</span><span><a href="/">← Spēļu vakars</a></span></div>
+  <header class="mast">
+    <h1>Vakara <em>avīze</em></h1>
+    <p>Spēļu vakara pielikums. Iznāk, kad pēdējā partija ir beigusies.</p>
+  </header>
+  <div class="dateline mono"><span id="date">—</span><span id="tally">—</span><span>Cena: viens smiekls</span></div>
+  <div id="content"><div class="empty"><h2>Iespiežam…</h2></div></div>
+  <div class="foot mono"><span>Redakcija: Spēļu vakars</span><span id="printed"></span></div>
+</main>
+<div class="tools" id="tools">
+  <button class="solid" id="share">Dalīties ar draugiem</button>
+  <button id="print">Saglabāt PDF / drukāt</button>
+  <button id="reload">Atjaunot</button>
+  <button class="danger" id="clear" hidden>Sākt jaunu vakaru</button>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const hhmm = (t) => new Date(t).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
+const list = (a) => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' un ' + a[a.length - 1];
+const plural = (n, one, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : many}`;
+const toast = (t) => { $('toast').textContent = t; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 2200); };
+// Deterministiska „nejaušība”, lai virsraksts nemainās pie katras atjaunošanas
+const pick = (arr, seed) => arr[Math.abs([...String(seed)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % arr.length];
+
+function winnerOf(e) {
+  const g = [...e.groups].sort((a, b) => a.place - b.place);
+  const top = g.filter((x) => x.place === g[0].place);
+  return { top, rest: g.filter((x) => !top.includes(x)), all: g };
+}
+function who(group) { return group.label ? `„${group.label}”` : list(group.names); }
+
+function headline(e, gameName) {
+  const { top, rest } = winnerOf(e);
+  if (top.length > 1) return pick([`Neizšķirts: ${list(top.map(who))}`, `${list(top.map(who))} dala troni`], e.id);
+  const w = who(top[0]), a = top[0].pts, b = rest[0] && rest[0].pts;
+  if (e.game === 'kurmis' || e.game === 'pilseta') return pick([`${w} uzvar`, `${w} svin uzvaru`, `Uzvara — ${w}`], e.id);
+  if (Number.isFinite(a) && Number.isFinite(b)) {
+    const gap = a - b, rel = gap / Math.max(1, Math.abs(a));
+    if (gap <= 0) return `${w} uzvar`;
+    if (rel < .08 || gap === 1) return pick([`${w} uzvar ar matu`, `Trillerī uzvar ${w}`, `${w} izrauj uzvaru pēdējā brīdī`], e.id);
+    if (rel > .45) return pick([`${w} sagrauj konkurentus`, `${w} — bez žēlastības`, `Pārliecinoša uzvara: ${w}`], e.id);
+  }
+  return pick([`${w} uzvar ${gameName === 'Viktorīna' ? 'Viktorīnā' : 'spēlē „' + gameName + '”'}`, `${w} paceļ kausu`, `Uzvaras gods — ${w}`], e.id);
+}
+function story(e, gameName, lead = false) {
+  const { top, rest } = winnerOf(e), p = [];
+  const n = e.groups.reduce((s, g) => s + g.names.length, 0);
+  const t0 = top[0];
+  if (e.headline && !lead) p.push(`${esc(e.headline)}`);
+  if (t0.label && t0.names.length) p.push(`Uzvarētāju sastāvā: ${esc(list(t0.names))}.`);
+  if (Number.isFinite(t0.pts)) p.push(`Uzvarētāji partiju noslēdza ar ${esc(plural(t0.pts, 'punktu', 'punktiem'))}${rest[0] && Number.isFinite(rest[0].pts) ? `, ${esc(who(rest[0]))} — ar ${esc(rest[0].pts)}` : ''}.`);
+  p.push(`Spēlē „${esc(gameName)}” piedalījās ${esc(plural(n, 'spēlētājs', 'spēlētāji'))}; partija beidzās ${hhmm(e.at)}.`);
+  if (e.awards.length) p.push(`Vakara apbalvojumus izpelnījās ${esc(list(e.awards.slice(0, 3).map((a) => `${list(a.names)} („${a.title}”)`)))}.`);
+  return p;
+}
+function resList(e, max = 8) {
+  return `<ol class="res">${winnerOf(e).all.slice(0, max).map((g) => `<li><span class="pl">${g.place}.</span><span class="nm">${g.label ? `<b>${esc(g.label)}</b><small>${esc(list(g.names))}</small>` : `<b>${esc(list(g.names))}</b>`}</span><span class="pt">${Number.isFinite(g.pts) ? esc(g.pts) + ' p.' : ''}</span></li>`).join('')}</ol>`;
+}
+
+function render(d) {
+  const now = new Date();
+  const week = Math.ceil(((now - new Date(now.getFullYear(), 0, 1)) / 864e5 + new Date(now.getFullYear(), 0, 1).getDay() + 1) / 7);
+  $('issue').textContent = `Nr. ${week} · ${now.getFullYear()}`;
+  $('date').textContent = now.toLocaleDateString('lv-LV', { weekday: 'long', day: 'numeric', month: 'long' });
+  $('printed').textContent = 'Iespiests ' + hhmm(now);
+  $('clear').hidden = !d.canEdit;
+  const E = [...d.entries].sort((a, b) => b.at - a.at), G = d.games;
+  const players = new Set(E.flatMap((e) => e.groups.flatMap((g) => g.names.map((n) => n.toLowerCase()))));
+  const awardsN = E.reduce((s, e) => s + e.awards.length, 0);
+  $('tally').textContent = `${plural(E.length, 'partija', 'partijas')} · ${plural(players.size, 'spēlētājs', 'spēlētāji')}`;
+  if (!E.length) {
+    $('content').innerHTML = `<div class="empty"><div class="mono kick">Ārkārtas izdevums</div><h2>Šovakar vēl klusums</h2><p>Avīze iznāks, tiklīdz beigsies pirmā partija. Ieslēdz kādu spēli, un redakcija sāks rakstīt.</p></div>`;
+    return;
+  }
+  // Vakara varonis: visvairāk uzvaru, tad apbalvojumu
+  const score = {};
+  const add = (n, k, v = 1) => { const key = n.toLowerCase(); (score[key] = score[key] || { name: n, wins: 0, aw: 0, games: 0 })[k] += v; };
+  for (const e of E) {
+    const { top } = winnerOf(e);
+    e.groups.forEach((g) => g.names.forEach((n) => add(n, 'games')));
+    top.forEach((g) => g.names.forEach((n) => add(n, 'wins')));
+    e.awards.forEach((a) => a.names.forEach((n) => add(n, 'aw')));
+  }
+  const ranked = Object.values(score).sort((a, b) => b.wins - a.wins || b.aw - a.aw || b.games - a.games);
+  const heroes = ranked.filter((x) => x.wins === ranked[0].wins && x.aw === ranked[0].aw);
+  const hero = heroes.length <= 2 ? heroes : null;
+
+  const lead = E[0], gn = (e) => (G[e.game] ? G[e.game].name : e.game);
+  const tourHtml = d.tour ? `<div class="tour"><h3>${esc(d.tour.title)}</h3><ol>${d.tour.standings.map((p) => `<li><span data-p="${p.place}">${esc(p.name)}</span><span class="mono">${p.total} p.</span></li>`).join('')}</ol></div>` : '';
+  $('content').innerHTML = `
+  <section class="front">
+    <article class="lead">
+      <div class="mono kick">${esc(G[lead.game] ? G[lead.game].icon + ' ' + gn(lead) : gn(lead))} · ${hhmm(lead.at)} · Pēdējā partija</div>
+      <h2>${esc(headline(lead, gn(lead)))}</h2>
+      <p class="deck">${esc(lead.headline || (lead.awards[0] ? `Un balvu „${lead.awards[0].title}” saņem ${list(lead.awards[0].names)}.` : 'Rezultāti, kas paliks vēsturē (vismaz līdz rītam).'))}</p>
+      <div class="body">${story(lead, gn(lead), !!lead.headline).map((t) => `<p>${t}</p>`).join('')}${resList(lead)}</div>
+    </article>
+    <aside class="side">
+      ${hero ? `<div class="hero"><div class="mono kick">Vakara varonis</div><div class="nm">${esc(list(hero.map((h) => h.name)))}</div><p>${esc(plural(hero[0].wins, 'uzvara', 'uzvaras'))}${hero[0].aw ? ' · ' + esc(plural(hero[0].aw, 'apbalvojums', 'apbalvojumi')) : ''} · ${esc(plural(hero[0].games, 'partija', 'partijas'))}</p></div>` : ''}
+      <div class="facts"><div><b>${E.length}</b><span class="mono">partijas</span></div><div><b>${players.size}</b><span class="mono">spēlētāji</span></div><div><b>${awardsN}</b><span class="mono">balvas</span></div></div>
+      ${tourHtml}
+    </aside>
+  </section>
+  ${E.length > 1 ? `<section class="sec"><h3>Vakara gaitā</h3><div class="briefs">${E.slice(1).map((e) => `<article class="brief"><div class="mono kick">${esc(gn(e))} · ${hhmm(e.at)}</div><h4>${esc(headline(e, gn(e)))}</h4>${e.headline ? `<p>${esc(e.headline)}</p>` : ''}${resList(e, 5)}</article>`).join('')}</div></section>` : ''}
+  ${awardsN ? `<section class="sec"><h3>Apbalvojumu hronika</h3><div class="awards">${E.flatMap((e) => e.awards.map((a) => `<div class="aw"><span class="ic">${esc(a.icon || '🏅')}</span><div><b>${esc(a.title)}</b><span>${esc(list(a.names))}</span><small>${esc(gn(e))}${a.value ? ' · ' + esc(a.value) : ''}</small></div></div>`)).join('')}</div></section>` : ''}`;
+}
+
+async function load() {
+  try { const r = await fetch('/api/avize', { cache: 'no-store' }); render(await r.json()); }
+  catch (_) { $('content').innerHTML = '<div class="empty"><h2>Tipogrāfija klusē</h2><p>Neizdevās ielādēt avīzi. Pamēģini vēlreiz pēc brīža.</p></div>'; }
+}
+$('reload').onclick = load;
+$('print').onclick = () => print();
+$('share').onclick = async () => {
+  const url = location.origin + '/avize';
+  try { if (navigator.share) { await navigator.share({ title: 'Vakara avīze', text: 'Šī vakara spēļu rezultāti', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); toast('Saite nokopēta'); } catch (_) { prompt('Nokopē saiti:', url); }
+};
+$('clear').onclick = async () => {
+  if (!confirm('Notīrīt šī vakara avīzi un sākt no jauna?')) return;
+  await fetch('/api/avize/clear', { method: 'POST' }); load();
+};
+load();
+setInterval(() => { if (!document.hidden) load(); }, 30000);
+</script>
+</body>
+</html>

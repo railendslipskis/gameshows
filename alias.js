@@ -131,7 +131,7 @@ module.exports = function setupAlias({ ioServer, HOST_PIN, tour }) {
     if (G.phase !== 'end') return { awards: null, tour: null };
     const aw = buildAwards(G.stats, AWARD_DEFS);
     if (!G.tourKey) G.tourKey = Date.now();
-    const groups = tour ? tour.placeByScore(room.teams.map((t) => ({ names: room.members(t.id).map((id) => room.players[id].name), score: t.score + (t.id === G.winner ? 1e6 : 0) }))) : [];
+    const groups = tour ? tour.placeByScore(room.teams.map((t) => ({ names: room.members(t.id).map((id) => room.players[id].name), label: t.name, pts: t.score, score: t.score + (t.id === G.winner ? 1e6 : 0) }))) : [];
     return { awards: aw, tour: tour ? tour.report('alias', G.tourKey, { groups, awards: aw }) : null };
   }
 

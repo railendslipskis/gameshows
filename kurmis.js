@@ -188,10 +188,12 @@ module.exports = function setupKurmis({ ioServer, HOST_PIN, tour }) {
     if (!tour || !G.winner || !G.seats.length) return null;
     if (!G.tourKey) G.tourKey = Date.now();
     const win = G.seats.filter((id) => team(id) === G.winner), lose = G.seats.filter((id) => team(id) !== G.winner);
-    const groups = [{ names: win.map(name), place: 1 }, { names: lose.map(name), place: 2, as: 4 }];
+    const side = (t) => (t === 'agent' ? 'Aģentūra' : 'Tīkls');
+    const groups = [{ names: win.map(name), place: 1, label: side(G.winner) }, { names: lose.map(name), place: 2, as: 4, label: side(G.winner === 'agent' ? 'network' : 'agent') }];
     // Izpildīts slepenais uzdevums turnīrā skaitās kā apbalvojums (bonusa punkti)
-    const aw = awards().map((a) => ({ names: a.ids.map(name) })).concat(missionList().filter((m) => m.done).map((m) => ({ names: [name(m.id)] })));
-    return tour.report('kurmis', G.tourKey, { groups, awards: aw });
+    const EMO = { veto: '🤥', leak: '💧', protocol: '🛡️', yes: '🙈', no: '🙅', magnifier: '🔍', cuffs: '🚔' };
+    const aw = awards().map((a) => ({ icon: EMO[a.icon] || '🏅', title: a.title, value: `${a.n} ${a.unit}`, names: a.ids.map(name) })).concat(missionList().filter((m) => m.done).map((m) => ({ icon: '🎯', title: 'Slepenais uzdevums izpildīts', names: [name(m.id)] })));
+    return tour.report('kurmis', G.tourKey, { groups, awards: aw, headline: G.reason });
   }
 
   const missionList = () => G.seats.filter((id) => G.missions[id]).map((id) => ({ id, text: MISSIONS[G.missions[id]].text, done: !!MISSIONS[G.missions[id]].check(G.log, id) }));

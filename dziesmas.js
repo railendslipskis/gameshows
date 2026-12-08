@@ -234,7 +234,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     if (state.phase !== 'end') return { awards: null, tour: null };
     const aw = awards();
     if (!state.tourKey) state.tourKey = Date.now();
-    const groups = tour ? tour.placeByScore(state.teams.map((t) => ({ names: state.order.filter((id) => state.players[id].teamId === t.id).map((id) => state.players[id].name), score: t.score }))) : [];
+    const groups = tour ? tour.placeByScore(state.teams.map((t) => ({ names: state.order.filter((id) => state.players[id].teamId === t.id).map((id) => state.players[id].name), label: t.name, score: t.score }))) : [];
     return { awards: aw, tour: tour ? tour.report('dziesmas', state.tourKey, { groups, awards: aw }) : null };
   }
 

@@ -188,6 +188,9 @@ Visu vakara spēļu kopvērtējums vienā tabulā. Vadītājs atver `/turnirs/ho
 - Beigās **Paziņot čempionu** — uz TV pjedestāls, fanfaras un konfeti.
 - Render bezmaksas serveris var pārstartēties — vadītāja pārlūks glabā rezerves kopiju, un panelī parādās poga „Atjaunot”.
 
+## 📰 Vakara avīze
+Lapa **/avize** — pēc katras pabeigtās partijas redakcija ieraksta uzvarētājus, punktus un apbalvojumus (arī tad, ja turnīrs nav ieslēgts). Vakara beigās saiti var nosūtīt draugiem vai saglabāt kā PDF. Ieraksti glabājas 14 stundas servera atmiņā (pēc pārstartēšanas pazūd); ar hub piekļuvi var sākt jaunu vakaru. Testa spēles ar botiem netiek ierakstītas.
+
 ## ✨ Visām spēlēm kopīgs
 
 - **Vakara apbalvojumi** — spēles beigās uz TV (un telefonos) parādās apbalvojumi no spēles statistikas: ātrākā poga, labākais skaidrotājs, precizitāte, atgriešanās no mīnusiem u.c. Katrai spēlei savi.

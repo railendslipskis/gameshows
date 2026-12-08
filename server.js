@@ -860,6 +860,10 @@ app.get('/api/status', (req, res) => {
     awakeUntil: awakeUntil(),
   });
 });
+// 📰 Vakara avīze — šī vakara partiju kopsavilkums (tikai vārdi un punkti, lai var nosūtīt draugiem)
+app.get(['/avize', '/avize/'], (req, res) => res.set('Cache-Control', 'no-store').sendFile(path.join(__dirname, 'views', 'avize.html')));
+app.get('/api/avize', (req, res) => res.set('Cache-Control', 'no-store').json({ ...tour.night(), canEdit: hubOk(req) }));
+app.post('/api/avize/clear', (req, res) => { if (!hubOk(req)) return res.status(403).json({ error: 'forbidden' }); tour.clearNight(); res.json({ ok: true }); });
 app.get('/vaditajs', (req, res) => res.redirect('/'));
 app.get('/vaditajs/', (req, res) => res.redirect('/'));
 

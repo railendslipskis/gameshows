@@ -311,7 +311,7 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
     if (!tour || G.phase !== 'end' || !G.winner) return null;
     if (!G.tourKey) G.tourKey = G.id;
     const win = G.seats.filter((id) => (G.winner === 'evil') === isEvil(id)), lose = G.seats.filter((id) => !win.includes(id));
-    return tour.report('pilseta', G.tourKey, { groups: [{ names: win.map(name), place: 1 }, { names: lose.map(name), place: 2, as: 4 }], awards: awards().map((a) => ({ names: a.names })) });
+    return tour.report('pilseta', G.tourKey, { groups: [{ names: win.map(name), place: 1, label: G.winner === 'evil' ? 'Vilkacis un ļaunie' : 'Pilsēta' }, { names: lose.map(name), place: 2, as: 4, label: G.winner === 'evil' ? 'Pilsēta' : 'Vilkacis un ļaunie' }], awards: awards(), headline: G.winReason });
   }
 
   // ---------- Stāvoklis ----------

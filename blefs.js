@@ -282,7 +282,7 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
     if (!tour || G.phase !== 'end' || !G.winner) return null;
     if (!G.tourKey) G.tourKey = G.id;
     const groups = G.place.map((id, i) => ({ names: [name(id)], place: i + 1 }));
-    return tour.report('blefs', G.tourKey, { groups, awards: awards().map((a) => ({ names: a.names })) });
+    return tour.report('blefs', G.tourKey, { groups, awards: awards() });
   }
 
   // ---------- Stāvoklis ----------
