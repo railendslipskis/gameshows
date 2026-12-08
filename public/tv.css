@@ -1,6 +1,6 @@
 /* ============ Spēļu vakars — zīmols TV ekrāniem ============
    Ielādē pēc style.css / party.css. Viktorīnas krāsas no redaktora (theme) joprojām pārraksta šos mainīgos. */
-@import url('https://fonts.googleapis.com/css2?family=Gloock&family=Source+Serif+4:ital,opsz,wght@0,8..60,300..700;1,8..60,300..700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+@import url('/fonts/fonts.css');
 
 :root {
   --bg: #120c1c; --bg-2: #1d1430;

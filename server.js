@@ -47,7 +47,7 @@ function limited(ip) {
 }
 function lockPage(msg = '') {
   return `<!doctype html><html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spēļu vakars</title><meta name="robots" content="noindex"><meta name="theme-color" content="#120c1c"><link rel="stylesheet" href="/brand.css"><style>
+<title>Spēļu vakars</title><meta name="robots" content="noindex"><meta name="theme-color" content="#120c1c"><link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta property="og:type" content="website"><meta property="og:site_name" content="Spēļu vakars"><meta property="og:title" content="Spēļu vakars"><meta property="og:description" content="Ballīšu spēles kompānijai: televizors ir skatuve, telefons — pults."><meta property="og:image" content="https://gameshows.onrender.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="stylesheet" href="/brand.css"><style>
 body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
 .box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px;animation:k-up .5s both}
 .box .onair{align-self:flex-start}
@@ -83,6 +83,9 @@ app.post('/unlock', express.urlencoded({ extended: false, limit: '1kb' }), (req,
   setTimeout(() => res.status(401).type('html').send(lockPage('Nepareiza parole')), 600);
 });
 
+app.get('/favicon.ico', (req, res) => res.redirect(301, '/icons/icon-32.png'));
+// Fonti mainās reti — pārlūks tos glabā gadu
+app.use('/fonts', express.static(path.join(__dirname, 'public', 'fonts'), { maxAge: '365d', immutable: true, setHeaders: (res, p) => { if (p.endsWith('.css')) res.set('Cache-Control', 'public, max-age=86400'); } }));
 app.use(express.static(path.join(__dirname, 'public')));
 
 // QR kods uz spēlētāja lapu (rāda TV ekrānā)
