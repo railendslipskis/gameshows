@@ -47,17 +47,19 @@ function limited(ip) {
 }
 function lockPage(msg = '') {
   return `<!doctype html><html lang="lv"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Spēļu vakars</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/style.css"><style>
-body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:20px}
-.box{width:100%;max-width:360px;display:flex;flex-direction:column;gap:14px;text-align:center;padding:30px 24px;border-radius:24px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);animation:fadeUp .5s both}
-.mark{display:grid;grid-template-columns:repeat(2,14px);gap:4px;margin:0 auto 4px}.mark i{width:14px;height:14px;border-radius:4px}
-h1{margin:0;font-size:2rem;letter-spacing:-.04em;font-weight:800}p{margin:0;color:var(--muted);line-height:1.5}
-input{font-size:1.6rem;text-align:center;letter-spacing:.3em;padding:14px;font-family:var(--display)}button{padding:15px;font-size:1.05rem}
-.err{color:var(--red);font-weight:600;min-height:1.3em}</style></head><body>
-<form class="box" method="post" action="/unlock"><div class="mark"><i style="background:#ff5e7e"></i><i style="background:#4da3ff"></i><i style="background:#ffd04d"></i><i style="background:#5fe08a"></i></div>
-<h1>Spēļu vakars</h1><p>Vēl ir slepeni. Ievadi paroli, lai turpinātu.</p>
-<input name="pw" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64" autofocus required>
-<button class="gold">Atvērt</button><div class="err">${msg}</div></form></body></html>`;
+<title>Spēļu vakars</title><meta name="robots" content="noindex"><meta name="theme-color" content="#120c1c"><link rel="stylesheet" href="/brand.css"><style>
+body{min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px}
+.box{width:100%;max-width:380px;display:flex;flex-direction:column;gap:16px;animation:k-up .5s both}
+.box .onair{align-self:flex-start}
+h1{margin:6px 0 0;font:400 64px/.88 var(--head);letter-spacing:-.035em}h1 em{display:block;margin-top:.26em;font:italic 300 1em/.95 var(--serif);color:var(--paper-dim);padding-left:1.05em}
+p{margin:0;color:var(--paper-dim);font-family:var(--serif);font-size:18px;line-height:1.45}
+input{font:700 24px var(--mono);text-align:center;letter-spacing:.35em;padding:14px;border-radius:12px;border:1.5px solid var(--rule-2);background:rgba(255,255,255,.03);color:var(--paper);outline:none}
+input:focus{border-color:var(--paper)}.k-btn{height:52px;font-size:16px}
+.err{color:#ff8a78;font-weight:600;min-height:1.3em;font-size:14px}</style></head><body>
+<form class="box" method="post" action="/unlock"><span class="onair"><i></i>Pirms ētera</span>
+<h1>Spēļu <em>vakars</em></h1><p>Studija vēl ir slēgta. Ievadi paroli, lai ieietu.</p>
+<input name="pw" type="password" inputmode="numeric" autocomplete="current-password" maxlength="64" autofocus required aria-label="Parole">
+<button class="k-btn solid">Ieiet studijā</button><div class="err">${msg}</div></form></body></html>`;
 }
 app.get(['/', '/index.html'], (req, res) => {
   res.set('Cache-Control', 'no-store');

@@ -5,217 +5,273 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Spēļu vakars</title>
 <meta name="description" content="Ballīšu spēles kompānijai: spēle rādās uz TV, telefoni ir pultis.">
-<link rel="stylesheet" href="/style.css">
+<meta name="theme-color" content="#120c1c">
+<link rel="stylesheet" href="/brand.css">
 <style>
-  html, body { height: auto; }
-  body { min-height: 100dvh; background-attachment: fixed; padding: 0 max(20px, env(safe-area-inset-left)) 56px; }
-  .wrap { max-width: 1120px; margin: 0 auto; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 max(20px, env(safe-area-inset-left)); }
 
-  /* Augšējā josla */
-  .top { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.05rem; }
-  .mark { display: grid; grid-template-columns: repeat(2, 9px); gap: 3px; }
-  .mark i { width: 9px; height: 9px; border-radius: 3px; }
-  .top a { color: var(--muted); text-decoration: none; font-size: .9rem; font-weight: 600; }
-  .top a:hover { color: var(--text); }
+  /* ---------- Galvene (avīzes „mastheads”) ---------- */
+  .util { display: flex; align-items: center; gap: 18px; padding: 14px 0; border-bottom: 1px solid var(--rule); font: 500 12px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .util .sp { flex: 1; }
+  .util a { text-decoration: none; color: var(--muted); }
+  .util a:hover { color: var(--paper); }
 
-  /* Ievads */
-  .hero { padding: 7vh 0 5vh; display: grid; grid-template-columns: 1.2fr 1fr; gap: 40px; align-items: end; animation: fadeUp .5s both; }
-  .hero h1 { margin: 12px 0 14px; font-size: clamp(42px, 7vw, 82px); font-weight: 800; letter-spacing: -.05em; line-height: .93; }
-  .hero h1 span { color: var(--gold); }
-  .hero p { margin: 0; color: var(--muted); font-size: 1.12rem; line-height: 1.55; max-width: 480px; }
+  .mast { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 40px; align-items: end; padding: 44px 0 36px; }
+  .logo { margin: 0; font: 400 clamp(76px, 13vw, 176px)/.82 var(--head); letter-spacing: -.035em; animation: k-up .6s both; }
+  .logo em { display: block; margin-top: .26em; font: italic 300 1em/.95 var(--serif); color: var(--paper-dim); letter-spacing: -.035em; padding-left: 1.05em; }
+  .lede { margin: 26px 0 0; max-width: 520px; font: 400 clamp(17px, 1.6vw, 20px)/1.5 var(--serif); color: var(--paper-dim); animation: k-up .6s .1s both; }
+  .lede b { color: var(--paper); font-weight: 600; }
 
-  /* Notiek tagad */
-  .live { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-  .live .eyebrow { display: flex; align-items: center; gap: 8px; }
-  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 0 rgba(52,211,153,.6); animation: livePulse 1.8s infinite; }
-  @keyframes livePulse { 70% { box-shadow: 0 0 0 8px rgba(52,211,153,0); } 100% { box-shadow: 0 0 0 0 rgba(52,211,153,0); } }
-  .live-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 14px; background: rgba(0,0,0,.2); border: 1px solid var(--line); animation: fadeUp .3s both; }
-  .live-row b { font-size: 1.05rem; }
-  .live-row small { display: block; color: var(--muted); font-size: .82rem; margin-top: 2px; }
-  .live-empty { color: var(--muted); font-size: .95rem; line-height: 1.5; }
-  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; text-decoration: none; border-radius: 10px; padding: .72em 1.1em; font-weight: 600; font-size: .95rem;
-    color: var(--text); background: var(--surface-2); border: 1px solid var(--line); transition: filter .15s, transform .1s; white-space: nowrap; cursor: pointer; font-family: var(--ui); }
-  .btn:active { transform: scale(.97); }
-  @media (hover: hover) { .btn:hover { filter: brightness(1.15); } }
-  .btn.main { background: var(--gold); color: var(--ink); border-color: transparent; }
+  .side { position: relative; display: flex; flex-direction: column; gap: 14px; animation: k-up .6s .2s both; }
+  .badge { position: absolute; right: -6px; top: -150px; width: 132px; height: 132px; animation: spin 26s linear infinite; }
+  .badge text { font: 600 10.6px var(--mono); letter-spacing: .22em; fill: var(--paper-dim); text-transform: uppercase; }
+  .badge .core { fill: var(--air); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .air { border: 1px solid var(--rule-2); border-radius: 14px; padding: 16px; background: linear-gradient(180deg, rgba(255,255,255,.03), transparent); }
+  .air-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .air-h small { font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .air-empty { color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .air-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); animation: k-up .3s both; }
+  .air-row:first-child { border-top: 0; padding-top: 2px; }
+  .air-row b { font: 400 20px/1.2 var(--head); }
+  .air-row small { display: block; color: var(--muted); font-size: 13px; }
+  .air-row .k-btn { height: 36px; padding: 0 14px; font-size: 14px; }
+
+  /* Ziņu lente */
+  .ticker { border-top: 1px solid var(--paper); border-bottom: 1px solid var(--paper); overflow: hidden; white-space: nowrap; font: 500 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--paper); }
+  .ticker-in { display: inline-flex; padding: 11px 0; animation: tick 48s linear infinite; }
+  .ticker span { padding: 0 22px; }
+  .ticker span::before { content: '●'; color: var(--air); margin-right: 22px; }
+  @keyframes tick { to { transform: translateX(-50%); } }
+
+  /* ---------- Programma ---------- */
+  .sec-h { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin: 64px 0 6px; }
+  .sec-h h2 { margin: 0; font: 400 clamp(34px, 4.4vw, 56px)/1 var(--head); letter-spacing: -.02em; }
+  .sec-h h2 em { font: italic 300 1.05em var(--serif); color: var(--paper-dim); }
+  .sec-h span { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+  .show { --c: var(--paper); position: relative; display: grid; grid-template-columns: 92px minmax(0, 1fr) 320px; grid-template-areas: 'ch body art'; gap: 28px;
+    padding: 30px 0; border-top: 1px solid var(--rule); animation: k-up .5s both; }
+  .show:last-child { border-bottom: 1px solid var(--rule); }
+  .show::before { content: ''; position: absolute; left: 0; top: -1px; height: 2px; width: 0; background: var(--c); transition: width .5s cubic-bezier(.2,.8,.2,1); }
+  .show:hover::before { width: 100%; }
+  .ch { grid-area: ch; font-family: var(--mono); color: var(--muted); }
+  .ch small { display: block; font-size: 11px; letter-spacing: .14em; }
+  .ch b { display: block; font-size: 46px; font-weight: 700; line-height: 1; letter-spacing: -.04em; color: var(--rule-2); transition: color .3s; }
+  .show:hover .ch b { color: var(--c); animation: tune .35s steps(3) 1; }
+  @keyframes tune { 0% { opacity: .2; transform: translateX(-2px); } 50% { opacity: 1; transform: translateX(2px) skewX(-6deg); } 100% { transform: none; } }
+  .body { grid-area: body; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+  .kick { font: 600 12px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--c); }
+  .show h3 { margin: 0; font: 400 clamp(32px, 3.6vw, 46px)/1.02 var(--head); letter-spacing: -.02em; }
+  .show p { margin: 0; color: var(--paper-dim); max-width: 560px; }
+  .facts { display: flex; flex-wrap: wrap; font: 500 12.5px var(--mono); color: var(--muted); letter-spacing: .02em; }
+  .facts span + span::before { content: '/'; margin: 0 10px; color: var(--rule-2); }
+  .facts .warn { color: #f0b36a; }
+  .status:empty { display: none; }
+  .status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 14px; color: var(--paper-dim); }
+  .status .onair { padding: 5px 10px 5px 9px; font-size: 11px; }
+  .status a { font-weight: 600; color: var(--paper); text-underline-offset: 3px; }
+  .acts { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+  .acts .qr { width: 42px; padding: 0; }
+  .acts svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .newtag { font: 700 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink); background: var(--c); padding: 3px 7px; border-radius: 3px; margin-left: 10px; vertical-align: 2px; }
+
+  .art { grid-area: art; position: relative; height: 180px; border-radius: 12px; overflow: hidden; background: #0c0814; border: 1px solid var(--rule); align-self: center;
+    box-shadow: inset 0 0 0 1px rgba(0,0,0,.4), 0 20px 40px -20px rgba(0,0,0,.6); transition: transform .4s cubic-bezier(.2,.8,.2,1); }
+  /* ekrāna stikls */
+  .art::after { content: ''; position: absolute; inset: 0; pointer-events: none; border-radius: inherit;
+    background: repeating-linear-gradient(0deg, rgba(255,255,255,.025) 0 1px, transparent 1px 3px), radial-gradient(120% 90% at 50% 40%, transparent 60%, rgba(0,0,0,.45)); }
+  .show:hover .art { transform: rotate(-1.2deg) scale(1.02); }
+
+  /* Turnīrs — speciālizlaidums ar perforāciju */
+  .special { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; margin-top: 40px; padding: 26px 28px; border-radius: 16px; background: var(--paper); color: var(--ink); position: relative; }
+  .special::before, .special::after { content: ''; position: absolute; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: var(--ink); }
+  .special::before { left: -13px; } .special::after { right: -13px; }
+  .special .kick { color: #b3321f; }
+  .special h3 { margin: 6px 0 6px; font: 400 clamp(28px, 3vw, 40px)/1.05 var(--head); letter-spacing: -.02em; }
+  .special p { margin: 0; color: #4d4256; max-width: 620px; }
+  .special .live { color: #b3321f; font-weight: 700; }
+  .special .acts { margin: 0; }
+  .special .k-btn { color: var(--ink); border-color: rgba(18,12,28,.35); }
+  .special .k-btn:hover { border-color: var(--ink); }
+  .special .k-btn.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
 
   /* Kā sākt */
-  .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 8px 0 40px; }
-  .step { display: flex; gap: 14px; align-items: flex-start; padding: 18px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); animation: fadeUp .45s both; }
-  .step .n { flex: none; width: 34px; height: 34px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font: 600 1.05rem var(--display); background: color-mix(in srgb, var(--gold), transparent 82%); color: var(--gold); }
-  .step b { display: block; margin-bottom: 4px; }
-  .step span { color: var(--muted); font-size: .9rem; line-height: 1.5; }
+  .how { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin-top: 10px; border-top: 1px solid var(--paper); }
+  .how > div { padding: 22px 26px 6px 0; }
+  .how > div + div { padding-left: 26px; border-left: 1px solid var(--rule); }
+  .how b { display: block; font: 300 italic 64px/1 var(--serif); color: var(--paper-dim); margin-bottom: 10px; }
+  .how h4 { margin: 0 0 6px; font: 600 18px var(--grot); }
+  .how p { margin: 0; color: var(--muted); font-size: 15px; }
 
-  /* Spēles */
-  .section-title { display: flex; justify-content: space-between; align-items: end; margin: 0 0 14px; }
-  .section-title h2 { margin: 0; font-size: 1.5rem; font-weight: 800; letter-spacing: -.03em; }
-  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .game { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 22px; background: var(--surface); border: 1px solid var(--line);
-    transition: border-color .2s, transform .2s; animation: fadeUp .5s both; }
-  .game:hover { border-color: var(--line-2); }
-  .art { height: 150px; border-radius: 14px; background: rgba(0,0,0,.25); border: 1px solid var(--line); position: relative; overflow: hidden; }
-  .game h3 { margin: 0; font-size: 1.6rem; font-weight: 800; letter-spacing: -.03em; }
-  .game p { margin: 6px 0 0; color: var(--muted); line-height: 1.5; }
-  .meta { display: flex; flex-wrap: wrap; gap: 6px; }
-  .meta span { font-size: .78rem; font-weight: 600; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); color: var(--muted); }
-  .meta span.warn { color: #fbbf77; border-color: rgba(251,191,119,.35); }
-  .status { position: absolute; top: 28px; right: 28px; font-size: .75rem; font-weight: 700; padding: 5px 10px; border-radius: 999px; display: flex; align-items: center; gap: 6px;
-    background: rgba(10,6,25,.75); border: 1px solid var(--line-2); backdrop-filter: blur(6px); }
-  .status:empty { display: none; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: auto; }
-  .actions .btn { flex: 1 1 auto; }
-  .actions .icon { flex: 0 0 auto; padding: .72em .9em; }
+  footer { margin: 72px 0 40px; padding-top: 16px; border-top: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: 500 12px var(--mono); letter-spacing: .06em; color: var(--muted); }
 
-  /* Ilustrācijas */
-  .mini-board { position: absolute; inset: 20px 22px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  /* QR logs */
+  dialog { border: 0; border-radius: 18px; background: var(--paper); color: var(--ink); padding: 28px; max-width: 340px; text-align: center; }
+  dialog::backdrop { background: rgba(10, 6, 16, .75); backdrop-filter: blur(4px); }
+  dialog .kick { color: #b3321f; }
+  dialog h3 { margin: 6px 0 0; font: 400 30px/1.1 var(--head); letter-spacing: -.02em; }
+  dialog img { width: 220px; height: 220px; background: #fff; border-radius: 12px; padding: 10px; margin: 16px 0; border: 1px solid rgba(0,0,0,.1); }
+  dialog p { color: #4d4256; font-size: 14px; margin: 0 0 16px; }
+  dialog .k-btn { color: var(--ink); border-color: rgba(18,12,28,.35); }
+
+  /* ---------- Ilustrācijas (mini TV ekrāni) ---------- */
+  .mini-board { position: absolute; inset: 22px 24px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
   .mini-board i { border-radius: 999px; background: linear-gradient(180deg, var(--tile-hi), var(--tile)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
-    display: flex; align-items: center; justify-content: center; font: 600 12px var(--display); color: var(--gold); font-style: normal; animation: pop .4s both; }
+    display: flex; align-items: center; justify-content: center; font: 600 12px var(--mono); color: var(--gold); font-style: normal; animation: pop .4s both; }
   .mini-board i.u { background: var(--tile-used); box-shadow: inset 0 0 0 1px var(--line); color: transparent; }
-  .disc { position: absolute; width: 190px; height: 190px; right: 26px; top: -22px; border-radius: 50%;
-    background: radial-gradient(circle, var(--gold) 0 14%, #140c2c 14.5% 16%, transparent 16.5%), repeating-radial-gradient(circle, #1d1733 0 2px, #120e20 2px 5px);
-    border: 2px solid #2c2550;
-    box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: spin 6s linear infinite; }
+  .disc { position: absolute; width: 200px; height: 200px; right: 26px; top: -20px; border-radius: 50%;
+    background: radial-gradient(circle, #39d17a 0 14%, #0c0814 14.5% 16%, transparent 16.5%), repeating-radial-gradient(circle, #1d1733 0 2px, #120e20 2px 5px);
+    border: 2px solid #2c2550; box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: spin 6s linear infinite; }
   .disc::after { content: ''; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(transparent 0 40deg, rgba(255,255,255,.1) 55deg, transparent 75deg 220deg, rgba(255,255,255,.06) 235deg, transparent 255deg); }
-  @keyframes spin { to { transform: rotate(360deg); } }
   .rungs { position: absolute; left: 22px; bottom: 20px; display: flex; gap: 6px; }
-  .rungs span { padding: 6px 10px; border-radius: 999px; font: 600 12px var(--display); color: var(--gold); border: 1px solid var(--line-2); background: rgba(0,0,0,.3); }
-  .rungs span:first-child { border-color: var(--gold); }
-  .path { position: absolute; inset: 22px 24px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
+  .rungs span { padding: 6px 10px; border-radius: 999px; font: 600 12px var(--mono); color: #9ff0c1; border: 1px solid var(--line-2); background: rgba(0,0,0,.4); }
+  .rungs span:first-child { border-color: #39d17a; }
+  .path { position: absolute; inset: 24px 26px; display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
   .path i { border-radius: 8px; background: var(--surface-2); border: 1px solid var(--line); position: relative; }
-  .path i.sp { background: color-mix(in srgb, var(--gold), transparent 85%); border-color: color-mix(in srgb, var(--gold), transparent 55%); }
+  .path i.sp { background: rgba(255,94,126,.16); border-color: rgba(255,94,126,.45); }
   .path b { position: absolute; width: 16px; height: 16px; border-radius: 50%; border: 2px solid #fff; top: 50%; left: 50%; transform: translate(-50%, -50%); box-shadow: 0 3px 8px rgba(0,0,0,.4); }
-  .die { position: absolute; right: 26px; bottom: 18px; width: 44px; height: 44px; border-radius: 10px; background: #5fe08a; color: var(--ink); display: flex; align-items: center; justify-content: center;
-    font: 600 22px var(--display); box-shadow: inset 0 -4px 0 rgba(0,0,0,.15), 0 8px 18px rgba(0,0,0,.35); transform: rotate(-12deg); }
-  .wcard { position: absolute; left: 50%; top: 50%; width: 190px; padding: 14px 16px; border-radius: 14px; background: var(--text); color: var(--ink); box-shadow: var(--shadow); }
-  .wcard small { display: block; font: 700 10px/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: #6b6290; margin-bottom: 8px; }
-  .wcard b { font-size: 21px; letter-spacing: -.02em; }
-  .wcard.c1 { transform: translate(-82%, -55%) rotate(-8deg); opacity: .55; } .wcard.c2 { transform: translate(-28%, -45%) rotate(5deg); }
-
+  .die { position: absolute; right: 26px; bottom: 18px; width: 44px; height: 44px; border-radius: 10px; background: #ff5e7e; color: var(--ink); display: flex; align-items: center; justify-content: center;
+    font: 700 20px var(--mono); box-shadow: inset 0 -4px 0 rgba(0,0,0,.15), 0 8px 18px rgba(0,0,0,.35); transform: rotate(-12deg); }
+  .wcard { position: absolute; left: 50%; top: 50%; width: 190px; padding: 14px 16px; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: var(--shadow); }
+  .wcard small { display: block; font: 600 10px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: #9a6a1c; margin-bottom: 8px; }
+  .wcard b { font: 400 22px/1.1 var(--head); letter-spacing: -.02em; }
+  .wcard.c1 { transform: translate(-82%, -55%) rotate(-8deg); opacity: .5; } .wcard.c2 { transform: translate(-28%, -45%) rotate(5deg); }
   .hues { position: absolute; inset: 14px; display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; }
   .hues i { border-radius: 3px; }
+  .hpin { position: absolute; width: 26px; height: 26px; margin: -26px 0 0 -13px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; display: grid; place-items: center; font-size: 14px; box-shadow: 2px 3px 8px rgba(0,0,0,.4); animation: pinBob 2.6s ease-in-out infinite; }
+  .hpin b { transform: rotate(45deg); font-weight: 400; }
+  .hpin:nth-of-type(3) { animation-delay: -1.3s; }
+  @keyframes pinBob { 50% { margin-top: -32px; } }
+  .hring { position: absolute; width: 18%; height: 34%; transform: translate(-50%, -50%); border: 3px solid #fff; border-radius: 8px; box-shadow: 0 0 18px rgba(255,255,255,.5); }
   .kd { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
   .kd i { width: 58px; height: 82px; margin: 0 -9px; border-radius: 7px; background: #efe5cf; box-shadow: 0 6px 16px rgba(0,0,0,.45); display: grid; place-items: end center; padding: 4px;
     transform: rotate(calc((var(--k) - 2) * 9deg)) translateY(calc(abs(var(--k) - 2) * 6px)); border: 3px solid #efe5cf; outline: 2px solid #2f7fb8; outline-offset: -7px; transition: transform .3s; }
   .kd i.n { outline-color: #c8323c; }
-  .kd i b { font: 700 7px/1 'Courier New', monospace; letter-spacing: .05em; color: #2f7fb8; margin-bottom: 6px; }
+  .kd i b { font: 700 7px/1 var(--mono); letter-spacing: .05em; color: #2f7fb8; margin-bottom: 6px; }
   .kd i.n b { color: #c8323c; }
+  .kstamp { position: absolute; right: 16px; bottom: 14px; transform: rotate(-10deg); font: 800 13px/1 var(--mono); letter-spacing: .15em; color: #ef5a63; border: 3px solid; border-radius: 5px; padding: 4px 8px; }
+  .show:hover .kd i { transform: rotate(calc((var(--k) - 2) * 14deg)) translateY(calc(abs(var(--k) - 2) * 9px - 6px)); }
   .bfa { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 60%, #17694a, #0f4a33 50%, #08261a 85%); display: flex; align-items: center; justify-content: center; }
-  .bfa i { width: 56px; height: 82px; margin: 0 -8px; border-radius: 7px; background: var(--bg2, #1d3b2f); box-shadow: 0 8px 18px rgba(0,0,0,.5), inset 0 0 0 2px var(--c); display: grid; place-items: center; transition: transform .35s; transform: rotate(calc((var(--k) - 1) * 12deg)) translateY(calc(abs(var(--k) - 1) * 6px)); }
-  .bfa i b { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--c) 55%); display: grid; place-items: center; font: 800 15px/1 Georgia, serif; color: #2a1c05; }
+  .bfa i { width: 56px; height: 82px; margin: 0 -8px; border-radius: 7px; background: var(--bg2, #1d3b2f); box-shadow: 0 8px 18px rgba(0,0,0,.5), inset 0 0 0 2px var(--c2); display: grid; place-items: center; transition: transform .35s; transform: rotate(calc((var(--k) - 1) * 12deg)) translateY(calc(abs(var(--k) - 1) * 6px)); }
+  .bfa i b { width: 30px; height: 30px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff, var(--c2) 55%); display: grid; place-items: center; font: 800 15px/1 var(--serif); color: #2a1c05; }
   .bfa .co { position: absolute; width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fff3c4, #e9c46a 50%, #a8761f); box-shadow: 0 0 0 2px #7a5514, 0 3px 6px rgba(0,0,0,.5); }
-  .bfa .q { position: absolute; right: 18px; top: 12px; font: 900 italic 34px/1 Georgia, serif; color: #e9c46a; text-shadow: 0 3px 10px rgba(0,0,0,.6); }
-  @media (hover: hover) { .game:hover .bfa i { transform: rotate(calc((var(--k) - 1) * 20deg)) translateY(calc(abs(var(--k) - 1) * 10px - 6px)); } }
+  .bfa .q { position: absolute; right: 18px; top: 12px; font: 900 italic 34px/1 var(--serif); color: #e9c46a; text-shadow: 0 3px 10px rgba(0,0,0,.6); }
+  .show:hover .bfa i { transform: rotate(calc((var(--k) - 1) * 20deg)) translateY(calc(abs(var(--k) - 1) * 10px - 6px)); }
   .pna { position: absolute; inset: 0; background: radial-gradient(60% 50% at 50% 100%, rgba(120,90,200,.35), transparent 70%), linear-gradient(180deg, #0b0e2c, #1b1d55); overflow: hidden; }
   .pna .mo { position: absolute; right: 16%; top: 14px; width: 38px; height: 38px; border-radius: 50%; background: radial-gradient(circle at 38% 35%, #fff, #e6e2ff 45%, #b9b3e6 75%); box-shadow: 0 0 22px rgba(220,215,255,.6); transition: transform .6s; }
   .pna .st { position: absolute; width: 2px; height: 2px; background: #fff; border-radius: 50%; opacity: .8; }
-  .pna .sk { position: absolute; left: 0; right: 0; bottom: 0; height: 70px; display: flex; align-items: flex-end; gap: 2px; padding: 0 4px; }
+  .pna .sk { position: absolute; left: 0; right: 0; bottom: 0; height: 74px; display: flex; align-items: flex-end; gap: 2px; padding: 0 4px; }
   .pna .sk i { flex: 1; background: #05061a; position: relative; clip-path: polygon(0 18%, 20% 18%, 20% 8%, 40% 8%, 40% 0, 60% 0, 60% 8%, 80% 8%, 80% 18%, 100% 18%, 100% 100%, 0 100%); }
   .pna .sk i.sp { clip-path: polygon(45% 0, 55% 0, 70% 35%, 70% 100%, 30% 100%, 30% 35%); flex: .6; }
   .pna .sk i b { position: absolute; width: 4px; height: 6px; background: #ffc766; border-radius: 1px; box-shadow: 0 0 6px #ffb547; }
-  .pna .wolf { position: absolute; left: 18%; top: 22px; font-size: 30px; filter: drop-shadow(0 0 8px rgba(255,59,85,.6)); opacity: .0; transition: opacity .5s; }
-  @media (hover: hover) { .game:hover .pna .wolf { opacity: .9; } .game:hover .pna .mo { transform: scale(1.15); } }
-  .kstamp { position: absolute; right: 16px; bottom: 14px; transform: rotate(-10deg); font: 800 13px/1 'Courier New', monospace; letter-spacing: .15em; color: #ef5a63; border: 3px solid; border-radius: 5px; padding: 4px 8px; }
-  @media (hover: hover) { .game:hover .kd i { transform: rotate(calc((var(--k) - 2) * 14deg)) translateY(calc(abs(var(--k) - 2) * 9px - 6px)); } }
-  .hpin { position: absolute; width: 26px; height: 26px; margin: -26px 0 0 -13px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; display: grid; place-items: center; font-size: 14px; box-shadow: 2px 3px 8px rgba(0,0,0,.4); animation: pinBob 2.6s ease-in-out infinite; }
-  .hpin b { transform: rotate(45deg); font-weight: 400; }
-  .game:last-child:nth-child(odd) { grid-column: 1 / -1; }
-  .game:last-child:nth-child(odd) .art { height: 190px; }
-  .hpin:nth-of-type(3) { animation-delay: -1.3s; }
-  @keyframes pinBob { 50% { margin-top: -32px; } }
-  .hring { position: absolute; width: 18%; height: 34%; transform: translate(-50%, -50%); border: 3px solid #fff; border-radius: 8px; box-shadow: 0 0 18px rgba(255,255,255,.5); }
-  .newtag { position: absolute; top: 28px; left: 28px; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; background: var(--gold); color: var(--ink); }
+  .pna .wolf { position: absolute; left: 18%; top: 22px; font-size: 30px; filter: drop-shadow(0 0 8px rgba(255,59,85,.6)); opacity: 0; transition: opacity .5s; }
+  .show:hover .pna .wolf { opacity: .9; } .show:hover .pna .mo { transform: scale(1.15); }
 
-  /* QR vadītājam */
-  dialog { border: 1px solid var(--line-2); border-radius: 22px; background: var(--panel); color: var(--text); padding: 26px; max-width: 340px; text-align: center; box-shadow: var(--shadow); }
-  dialog::backdrop { background: rgba(5,2,20,.7); backdrop-filter: blur(4px); }
-  dialog img { width: 220px; height: 220px; background: #fff; border-radius: 16px; padding: 12px; margin: 14px 0; }
-  dialog h3 { margin: 6px 0 0; font-size: 1.3rem; letter-spacing: -.02em; }
-  dialog p { color: var(--muted); font-size: .9rem; line-height: 1.5; margin: 0 0 14px; }
-  footer { color: var(--muted); font-size: .85rem; margin-top: 40px; line-height: 1.6; }
-
-  @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; gap: 24px; padding-top: 4vh; }
-    .steps { grid-template-columns: 1fr; }
-    .grid { grid-template-columns: 1fr; }
+  @media (max-width: 980px) {
+    .mast { grid-template-columns: 1fr; gap: 28px; }
+    .badge { top: -40px; right: 0; width: 110px; height: 110px; }
+    .side { max-width: 520px; }
+    .show { grid-template-columns: 72px minmax(0, 1fr); grid-template-areas: 'art art' 'ch body'; gap: 18px 16px; }
+    .art { height: 170px; }
   }
-  @media (max-width: 420px) {
-    .art { height: 120px; }
-    .disc { width: 150px; height: 150px; }
-    .actions .icon { display: none; }
+  @media (max-width: 640px) {
+    .util .hide-s { display: none; }
+    .mast { padding-top: 30px; }
+    .badge { display: none; }
+    .ch b { font-size: 32px; }
+    .show { grid-template-columns: 1fr; grid-template-areas: 'art' 'ch' 'body'; gap: 14px; }
+    .ch { display: flex; align-items: baseline; gap: 8px; }
+    .ch b { font-size: 15px; letter-spacing: 0; color: var(--muted); }
+    .special { grid-template-columns: 1fr; padding: 22px; }
+    .how { grid-template-columns: 1fr; }
+    .how > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
+    .how > div { padding-right: 0; }
+    .acts .k-btn:not(.qr) { flex: 1 1 auto; }
   }
-  .tour { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; padding: 18px 20px; border-radius: 22px; margin-bottom: 18px;
-    background: linear-gradient(120deg, color-mix(in srgb, var(--gold), transparent 84%), var(--surface) 55%); border: 1px solid color-mix(in srgb, var(--gold), transparent 60%); animation: fadeUp .5s both; }
-  .tour .ti { font-size: 42px; flex: none; }
-  .tour .tx { flex: 1 1 260px; }
-  .tour h3 { margin: 0 0 4px; font-size: 1.25rem; }
-  .tour p { margin: 0; color: var(--muted); font-size: .92rem; line-height: 1.45; }
-  .tour .live { color: var(--gold); font-weight: 700; }
-  .tour .acts { display: flex; gap: 8px; flex-wrap: wrap; }
 </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top">
-      <div class="brand"><span class="mark"><i style="background:#ff5e7e"></i><i style="background:#4da3ff"></i><i style="background:#ffd04d"></i><i style="background:#5fe08a"></i></span>Spēļu vakars</div>
-      <span style="display:flex;gap:18px"><a href="/admin">🛠️ Admin</a><a href="#ka-sakt">Kā sākt?</a></span>
-    </div>
-
-    <section class="hero">
-      <div>
-        <div class="eyebrow">Ballīšu spēles kompānijai</div>
-        <h1>Spēles, ko spēlē <span>kopā</span></h1>
-        <p>Spēle rādās uz TV, bet katra telefons kļūst par pulti. Nekas nav jāinstalē — tikai noskenē QR kodu.</p>
-      </div>
-      <div class="live" id="live">
-        <div class="eyebrow"><span class="dot"></span>Notiek tagad</div>
-        <div id="liveList"><div class="live-empty">Šobrīd neviena spēle nenotiek. Kad vadītājs atvērs spēli uz TV, tā parādīsies šeit — un varēsi pievienoties.</div></div>
-      </div>
-    </section>
-
-    <section class="steps" id="ka-sakt">
-      <div class="step"><div class="n">1</div><div><b>Atver spēli uz TV</b><span>Datorā vai TV pārlūkā izvēlies spēli un spied „Atvērt uz TV”. Labākais variants — dators, kas pieslēgts TV ar HDMI.</span></div></div>
-      <div class="step"><div class="n">2</div><div><b>Vadi no telefona</b><span>Spied „Vadīt” vai noskenē vadītāja QR kodu. Vadītājs sāk spēli, apstiprina atbildes un labo punktus.</span></div></div>
-      <div class="step"><div class="n">3</div><div><b>Draugi pievienojas</b><span>Uz TV ir QR kods — katrs to noskenē ar telefonu, ievada vārdu un ir gatavs spēlēt.</span></div></div>
-    </section>
-
-    <div class="section-title"><h2>Spēles</h2><span class="muted" style="font-size:.88rem">Visām spēlēm viens vadītāja PIN</span></div>
-    <div class="tour">
-      <div class="ti">🏆</div>
-      <div class="tx"><h3>Vakara turnīrs</h3><p id="tourTxt">Visu vakara spēļu kopvērtējums vienā tabulā — vietas katrā spēlē dod turnīra punktus, beigās paziņo vakara čempionu.</p></div>
-      <div class="acts"><a class="btn main" href="/turnirs/screen.html">Tabula uz TV</a><a class="btn" href="/turnirs/host.html">Vadīt</a></div>
-    </div>
-    <div class="grid" id="games"></div>
-
-    <footer>Padoms: TV ekrānā vienreiz uzklikšķini, lai atļautu skaņu, un ieslēdz pilnekrānu. Vadītāja PIN nomaina Render iestatījumos (HOST_PIN).</footer>
+<div class="wrap">
+  <div class="util">
+    <span id="issue">Nr. 1</span><span class="hide-s" id="today"></span>
+    <span class="sp"></span>
+    <a href="/noteikumi.html">Noteikumi</a>
+    <a href="#ka-sakt" class="hide-s">Kā sākt</a>
+    <a href="/admin">Admin</a>
   </div>
 
-  <dialog id="qr">
-    <div class="eyebrow">Vadīt no telefona</div>
-    <h3 id="qrTitle"></h3>
-    <img id="qrImg" alt="QR kods vadītāja panelim">
-    <p>Noskenē ar savu telefonu — atvērsies vadītāja panelis. Šo kodu nerādi spēlētājiem.</p>
-    <button class="btn" onclick="document.getElementById('qr').close()">Aizvērt</button>
-  </dialog>
+  <header class="mast">
+    <div>
+      <h1 class="logo">Spēļu <em>vakars</em></h1>
+      <p class="lede">Ballīšu spēles, kur <b>televizors ir skatuve</b>, bet katra telefons — pults. Nekas nav jāinstalē: noskenē kodu un esi ēterā.</p>
+    </div>
+    <div class="side">
+      <svg class="badge" viewBox="0 0 132 132" aria-hidden="true">
+        <defs><path id="circ" d="M66,66 m-52,0 a52,52 0 1,1 104,0 a52,52 0 1,1 -104,0"/></defs>
+        <text><textPath href="#circ">Tiešraide no tavas dzīvojamās istabas ✦ </textPath></text>
+        <circle class="core" cx="66" cy="66" r="9"/>
+      </svg>
+      <div class="air">
+        <div class="air-h"><span class="onair" id="onair"><i></i>Ēterā</span><small id="airCount">Šobrīd klusums</small></div>
+        <div id="liveList"><div class="air-empty">Neviena spēle vēl nav sākusies. Kad vadītājs atvērs spēli uz TV, tā parādīsies šeit — un varēsi pievienoties.</div></div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<div class="ticker" aria-hidden="true"><div class="ticker-in" id="ticker"></div></div>
+
+<div class="wrap">
+  <div class="special" id="turnirs">
+    <div>
+      <div class="kick">Speciālizlaidums</div>
+      <h3>Vakara turnīrs</h3>
+      <p id="tourTxt">Visu vakara spēļu kopvērtējums vienā tabulā. Vietas katrā spēlē dod turnīra punktus, beigās paziņo vakara čempionu.</p>
+    </div>
+    <div class="acts"><a class="k-btn solid" href="/turnirs/screen.html">Tabula uz TV</a><a class="k-btn" href="/turnirs/host.html">Vadīt</a></div>
+  </div>
+
+  <div class="sec-h"><h2>Šovakar <em>programmā</em></h2><span>8 raidījumi · viens vadītāja PIN</span></div>
+  <main id="games"></main>
+
+  <div class="sec-h" id="ka-sakt"><h2>Kā <em>sākt</em></h2><span>Trīs soļi līdz ēteram</span></div>
+  <section class="how">
+    <div><b>1</b><h4>Ieslēdz TV</h4><p>Datorā vai TV pārlūkā spied „Uz TV”. Labākais — dators, kas ar HDMI pieslēgts televizoram. Vienreiz uzklikšķini, lai atļautu skaņu.</p></div>
+    <div><b>2</b><h4>Paņem pulti</h4><p>Vadītājs spiež „Vadīt” vai noskenē vadītāja QR kodu. Viņš sāk spēli, apstiprina atbildes un labo punktus.</p></div>
+    <div><b>3</b><h4>Aicini skatītājus</h4><p>Uz TV ir QR kods — katrs to noskenē, ievada vārdu un ir spēlē. Pievienoties var arī šeit, sadaļā „Ēterā”.</p></div>
+  </section>
+
+  <footer><span>Spēļu vakars · tiešraide no dzīvojamās istabas</span><span>Vadītāja PIN — Render iestatījumos (HOST_PIN)</span></footer>
+</div>
+
+<dialog id="qr">
+  <div class="kick">Vadīt no telefona</div>
+  <h3 id="qrTitle"></h3>
+  <img id="qrImg" alt="QR kods vadītāja panelim">
+  <p>Noskenē ar savu telefonu — atvērsies vadītāja panelis. Šo kodu nerādi spēlētājiem.</p>
+  <button class="k-btn" onclick="document.getElementById('qr').close()">Aizvērt</button>
+</dialog>
 
 <script>
+const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GAMES = [
-  { id: 'jeopardy', name: 'Viktorīna', desc: 'Izvēlies kategoriju un vērtību, spied pogu pirmais un atbildi. Ar divkāršām likmēm un finālu.',
+  { id: 'jeopardy', name: 'Viktorīna', kick: 'Zināšanu šovs', c: '#a48bff', desc: 'Izvēlies kategoriju un vērtību, spied pogu pirmais un atbildi. Ar divkāršām likmēm un finālu.',
     meta: ['2–12 spēlētāji', 'Individuāli', '20–40 min'], art: 'board' },
-  { id: 'dziesmas', name: 'Uzmini dziesmu', desc: 'Dziesma skan arvien garākos fragmentos — jo ātrāk uzmini nosaukumu un izpildītāju, jo vairāk punktu.',
+  { id: 'dziesmas', name: 'Uzmini dziesmu', kick: 'Mūzikas šovs', c: '#39d17a', desc: 'Dziesma skan arvien garākos fragmentos — jo ātrāk uzmini nosaukumu un izpildītāju, jo vairāk punktu.',
     meta: ['2–20 spēlētāji', 'Komandās vai individuāli', '20–40 min'], warn: 'Vajag Spotify Premium', art: 'disc' },
-  { id: 'alias', name: 'Alias', desc: 'Skaidro vārdus savai komandai, nesakot pašu vārdu, un virzies pa laukumu līdz finišam.',
+  { id: 'alias', name: 'Alias', kick: 'Vārdu spēle', c: '#ff5e7e', desc: 'Skaidro vārdus savai komandai, nesakot pašu vārdu, un virzies pa laukumu līdz finišam.',
     meta: ['4–20 spēlētāji', 'Komandās', '30–60 min'], warn: 'Ir 18+ vārdu paketes', art: 'path' },
-  { id: 'memais', name: 'Mēmais šovs', desc: 'Rādi vārdu bez vārdiem. Klasiskais režīms, trīs raundi ar vienu kaudzi vai duelis.',
+  { id: 'memais', name: 'Mēmais šovs', kick: 'Pantomīma', c: '#ffb347', desc: 'Rādi vārdu bez vārdiem. Klasiskais režīms, trīs raundi ar vienu kaudzi vai duelis.',
     meta: ['4–20 spēlētāji', 'Komandās', '20–45 min'], art: 'cards' },
-  { id: 'tonis', name: 'Tonis', desc: 'Atrodi krāsu no 480 toņiem pēc viena vārda mājiena. Vai arī atjauno krāsu pēc atmiņas.',
+  { id: 'tonis', name: 'Tonis', kick: 'Krāsu spēle', c: '#5cc8ff', desc: 'Atrodi krāsu no 480 toņiem pēc viena vārda mājiena. Vai arī atjauno krāsu pēc atmiņas.',
     meta: ['2–20 spēlētāji', 'Individuāli', '15–40 min'], art: 'hues' },
-  { id: 'kurmis', name: 'Kurmis', desc: 'Slēpto lomu spiegu spēle. Aģenti meklē Kurmi, kamēr Tīkls nopludina noslēpumus. Kam tu uzticies?',
+  { id: 'kurmis', name: 'Kurmis', kick: 'Spiegu trilleris', c: '#ef5a63', desc: 'Slēpto lomu spiegu spēle. Aģenti meklē Kurmi, kamēr Tīkls nopludina noslēpumus. Kam tu uzticies?',
     meta: ['5–10 spēlētāji', 'Slēptās lomas', '30–45 min'], art: 'dossier' },
-  { id: 'blefs', name: 'Blefs', desc: 'Divas slēptas kārtis, nauda un meli. Apgalvo jebkuru lomu — bet, ja kāds apšauba un tevi pieķer, zaudē ietekmi.',
+  { id: 'blefs', name: 'Blefs', kick: 'Kāršu blefs', c: '#e9c46a', desc: 'Divas slēptas kārtis, nauda un meli. Apgalvo jebkuru lomu — bet, ja kāds apšauba un tevi pieķer, zaudē ietekmi.',
     meta: ['2–8 spēlētāji', 'Blefošana', '15–30 min'], art: 'felt', isNew: true },
-  { id: 'pilseta', name: 'Pilsētas noslēpums', desc: 'Dziļa slēpto lomu spēle ar 16 lomām. Naktīs Vilkacis medī, dienās pilsēta balso par nāvessodu. Informācija var būt saindēta.',
+  { id: 'pilseta', name: 'Pilsētas noslēpums', kick: 'Nakts detektīvs', c: '#9aa4ff', desc: 'Dziļa slēpto lomu spēle ar 16 lomām. Naktīs Vilkacis medī, dienās pilsēta balso par nāvessodu. Informācija var būt saindēta.',
     meta: ['5–15 spēlētāji', 'Slēptās lomas', '45–90 min'], art: 'night', isNew: true },
 ];
 const art = {
@@ -224,48 +280,87 @@ const art = {
   path: () => { const p = { 3: '#ff5e7e', 9: '#4da3ff', 12: '#5fe08a' }; return `<div class="path">${Array.from({ length: 16 }, (_, i) => `<i class="${[5, 10].includes(i) ? 'sp' : ''}">${p[i] ? `<b style="background:${p[i]}"></b>` : ''}</i>`).join('')}</div><div class="die">+3</div>`; },
   hues: () => `<div class="hues">${Array.from({ length: 8 * 20 }, (_, i) => { const r = Math.floor(i / 20), c = i % 20; return `<i style="background:oklch(${0.9 - r * 0.075} ${0.06 + Math.sin(r / 7 * Math.PI) * 0.15} ${c * 18 + 15})"></i>`; }).join('')}</div><span class="hpin" style="left:31%;top:38%"><b>🦊</b></span><span class="hpin" style="left:58%;top:62%"><b>🐸</b></span><span class="hring" style="left:56%;top:57%"></span>`,
   dossier: () => `<div class="kd">${['p', 'n', 'n', 'p', 'n'].map((t, i) => `<i class="${t}" style="--k:${i}"><b>${t === 'p' ? 'PROTOKOLS' : 'NOPLŪDE'}</b></i>`).join('')}</div><div class="kstamp">SLEPENI</div>`,
-  felt: () => `<div class="bfa">${[['#e46a5e', '#3a1418', '†'], ['#e8c36a', '#1d3b2f', 'B'], ['#ff9fc8', '#3a1830', '?']].map(([c, b, t], k) => `<i style="--c:${c};--bg2:${b};--k:${k}"><b>${t}</b></i>`).join('')}<span class="co" style="left:18%;top:62%"></span><span class="co" style="left:23%;top:52%"></span><span class="co" style="left:76%;top:66%"></span><span class="q">?!</span></div>`,
+  felt: () => `<div class="bfa">${[['#e46a5e', '#3a1418', '†'], ['#e8c36a', '#1d3b2f', 'B'], ['#ff9fc8', '#3a1830', '?']].map(([c, b, t], k) => `<i style="--c2:${c};--bg2:${b};--k:${k}"><b>${t}</b></i>`).join('')}<span class="co" style="left:18%;top:62%"></span><span class="co" style="left:23%;top:52%"></span><span class="co" style="left:76%;top:66%"></span><span class="q">?!</span></div>`,
   night: () => { const h = [52, 70, 44, 100, 60, 48, 76, 40, 64, 56, 84, 46]; return `<div class="pna">${Array.from({ length: 22 }, (_, i) => `<span class="st" style="left:${(i * 37) % 100}%;top:${(i * 23) % 55}%"></span>`).join('')}<span class="mo"></span><span class="wolf">🐺</span><div class="sk">${h.map((v, i) => `<i class="${i === 3 ? 'sp' : ''}" style="height:${v}%">${i % 3 !== 1 && i !== 3 ? `<b style="left:30%;top:45%"></b>` : ''}${i % 2 ? '<b style="left:62%;top:65%"></b>' : ''}</i>`).join('')}</div></div>`; },
   cards: () => `<div class="wcard c1"><small>Darbības</small><b>Cept pankūkas</b></div><div class="wcard c2"><small>Filmas</small><b>Titāniks</b></div>`,
 };
-document.getElementById('games').innerHTML = GAMES.map((g, i) => `
-  <div class="game" style="animation-delay:${0.08 * i}s">
-    <div class="art">${art[g.art]()}</div>${g.isNew ? '<span class="newtag">Jaunums</span>' : ''}
-    <span class="status" id="st-${g.id}"></span>
-    <div><h3>${esc(g.name)}</h3><p>${esc(g.desc)}</p></div>
-    <div class="meta">${g.meta.map((m) => `<span>${esc(m)}</span>`).join('')}${g.warn ? `<span class="warn">${esc(g.warn)}</span>` : ''}</div>
-    <div class="actions">
-      <a class="btn main" href="/${g.id}/screen.html">Atvērt uz TV</a>
-      <a class="btn" href="/${g.id}/host.html">Vadīt</a>
-      <button class="btn icon" data-qr="${g.id}" title="Vadītāja QR kods telefonam">QR vadītājam</button>
+const QR_ICON = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/></svg>';
+
+$('games').innerHTML = GAMES.map((g, i) => `
+  <article class="show" style="--c:${g.c};animation-delay:${0.06 * i}s">
+    <div class="ch"><small>Kanāls</small><b>${String(i + 1).padStart(2, '0')}</b></div>
+    <div class="body">
+      <div class="kick">${esc(g.kick)}</div>
+      <h3>${esc(g.name)}${g.isNew ? '<span class="newtag">Jaunums</span>' : ''}</h3>
+      <p>${esc(g.desc)}</p>
+      <div class="facts">${g.meta.map((m) => `<span>${esc(m)}</span>`).join('')}${g.warn ? `<span class="warn">${esc(g.warn)}</span>` : ''}</div>
+      <div class="status" id="st-${g.id}"></div>
+      <div class="acts">
+        <a class="k-btn solid" href="/${g.id}/screen.html">Uz TV</a>
+        <a class="k-btn" href="/${g.id}/host.html">Vadīt</a>
+        <button class="k-btn qr" data-qr="${g.id}" title="Vadītāja QR kods telefonam" aria-label="Vadītāja QR kods">${QR_ICON}</button>
+      </div>
     </div>
-  </div>`).join('');
+    <div class="art" aria-hidden="true">${art[g.art]()}</div>
+  </article>`).join('');
+
+// Avīzes galvene: datums un „numurs” (gada nedēļa)
+const now = new Date();
+$('today').textContent = now.toLocaleDateString('lv-LV', { weekday: 'long', day: 'numeric', month: 'long' });
+const jan1 = new Date(now.getFullYear(), 0, 1);
+$('issue').textContent = 'Nr. ' + Math.ceil(((now - jan1) / 864e5 + jan1.getDay() + 1) / 7) + ' · ' + now.getFullYear();
+
+// Ziņu lente
+function setTicker(items) {
+  const html = items.map((t) => `<span>${esc(t)}</span>`).join('');
+  if ($('ticker').dataset.h === html) return;
+  $('ticker').dataset.h = html;
+  $('ticker').innerHTML = html + html; // divreiz — nepārtrauktai kustībai
+}
+const BASE_TICKER = ['Šovakar: ' + GAMES.map((g) => g.name).join(' · '), 'Televizors ir skatuve, telefons — pults', 'Nekas nav jāinstalē — noskenē QR kodu', 'Vakara čempionu nosaka turnīra tabula'];
+setTicker(BASE_TICKER);
 
 document.addEventListener('click', (e) => {
   const b = e.target.closest('[data-qr]'); if (!b) return;
   const g = GAMES.find((x) => x.id === b.dataset.qr);
-  document.getElementById('qrTitle').textContent = g.name;
-  document.getElementById('qrImg').src = `/qr.svg?path=/${g.id}/host.html`;
-  document.getElementById('qr').showModal();
+  $('qrTitle').textContent = g.name;
+  $('qrImg').src = `/qr.svg?path=/${g.id}/host.html`;
+  $('qr').showModal();
 });
 
-// Kas notiek tagad — atjaunojas ik pēc 5 sekundēm
+const pl = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'spēlētājs' : 'spēlētāji'}`;
+// Kas ir ēterā — atjaunojas ik pēc 5 sekundēm
 async function refresh() {
   try {
     const st = await (await fetch('/api/status', { cache: 'no-store' })).json();
     const live = GAMES.filter((g) => st[g.id] && (st[g.id].players > 0 || st[g.id].phase !== 'lobby'));
+    const playing = live.filter((g) => st[g.id].phase !== 'lobby');
     for (const g of GAMES) {
-      const s = st[g.id], el = document.getElementById('st-' + g.id);
+      const s = st[g.id], el = $('st-' + g.id);
       if (!s) continue;
-      el.innerHTML = s.phase !== 'lobby' ? `<span class="dot"></span>Notiek · ${s.players}` : s.players ? `<span class="dot" style="background:var(--gold)"></span>Gaida · ${s.players}` : '';
+      const html = s.phase !== 'lobby'
+        ? `<span class="onair on"><i></i>Ēterā</span><span>${pl(s.players)}</span><a href="/${g.id}/">Pievienoties →</a>`
+        : s.players ? `<span class="onair"><i></i>Gaida</span><span>${pl(s.players)} jau iekšā</span><a href="/${g.id}/">Pievienoties →</a>` : '';
+      if (el.innerHTML !== html) el.innerHTML = html;
     }
+    $('onair').classList.toggle('on', live.length > 0);
+    $('airCount').textContent = live.length ? (playing.length ? `${playing.length} ${playing.length === 1 ? 'spēle notiek' : 'spēles notiek'}` : 'Gaida spēlētājus') : 'Šobrīd klusums';
     const html = live.length ? live.map((g) => {
       const s = st[g.id];
-      return `<div class="live-row"><div><b>${esc(g.name)}</b><small>${s.phase === 'lobby' ? 'Gaida spēlētājus' : 'Spēle notiek'} · ${s.players} ${s.players === 1 ? 'spēlētājs' : 'spēlētāji'}</small></div><a class="btn main" href="/${g.id}/">Pievienoties</a></div>`;
-    }).join('') : '<div class="live-empty">Šobrīd neviena spēle nenotiek. Kad vadītājs atvērs spēli uz TV, tā parādīsies šeit — un varēsi pievienoties.</div>';
-    if (st.turnirs) { const t = st.turnirs, el = document.getElementById('tourTxt'); if (t.on) el.innerHTML = `<span class="live">● Turnīrs notiek</span> · ${t.games} ${t.games === 1 ? 'spēle' : 'spēles'}${t.leader ? ` · vadībā <b>${esc(t.leader)}</b>` : ''}`; }
-    const list = document.getElementById('liveList');
+      return `<div class="air-row"><div><b>${esc(g.name)}</b><small>${s.phase === 'lobby' ? 'Gaida spēlētājus' : 'Spēle notiek'} · ${pl(s.players)}</small></div><a class="k-btn air" href="/${g.id}/">Pievienoties</a></div>`;
+    }).join('') : '<div class="air-empty">Neviena spēle vēl nav sākusies. Kad vadītājs atvērs spēli uz TV, tā parādīsies šeit — un varēsi pievienoties.</div>';
+    const list = $('liveList');
     if (list.dataset.h !== html) { list.innerHTML = html; list.dataset.h = html; }
+    const tick = [...BASE_TICKER];
+    if (live.length) tick.unshift('Ēterā tagad: ' + live.map((g) => `${g.name} (${pl(st[g.id].players)})`).join(' · '));
+    if (st.turnirs) {
+      const t = st.turnirs;
+      if (t.on) {
+        $('tourTxt').innerHTML = `<span class="live">● Turnīrs notiek</span> · ${t.games} ${t.games === 1 ? 'spēle aizvadīta' : 'spēles aizvadītas'}${t.leader ? ` · vadībā <b>${esc(t.leader)}</b>` : ''}`;
+        if (t.leader) tick.unshift(`Turnīrā vadībā: ${t.leader}`);
+      }
+    }
+    setTicker(tick);
   } catch (_) {}
 }
 refresh(); setInterval(refresh, 5000);

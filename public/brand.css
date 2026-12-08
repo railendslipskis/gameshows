@@ -1,0 +1,57 @@
+/* ============ Spēļu vakars — zīmols („vakara TV programma”) ============
+   Kopīgs galvenajai lapai un ieejas lapai. Spēlēm ir savas tēmas (style.css). */
+@import url('https://fonts.googleapis.com/css2?family=Gloock&family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap');
+
+:root {
+  --ink: #120c1c;          /* nakts violetais fons */
+  --ink-2: #1a1228;
+  --ink-3: #241a36;
+  --paper: #f2e9d8;        /* avīzes papīrs */
+  --paper-dim: #b9ad99;
+  --rule: rgba(242, 233, 216, .14);
+  --rule-2: rgba(242, 233, 216, .28);
+  --muted: #9c90ac;
+  --air: #ff4a32;          /* ĒTERĀ lampiņa */
+  --air-dim: #4a1c1f;
+  --head: 'Gloock', Georgia, 'Times New Roman', serif;   /* virsraksti (tikai 400) */
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --grot: 'Space Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, Menlo, monospace;
+  /* Ilustrāciju mainīgie (no spēļu dizaina sistēmas) */
+  --tile: #7438e8; --tile-hi: #8d5cff; --tile-used: rgba(255, 255, 255, .035);
+  --gold: #ffd29a; --text: #f4f1ff; --line: rgba(255, 255, 255, .09); --line-2: rgba(255, 255, 255, .16);
+  --surface-2: rgba(255, 255, 255, .08); --shadow: 0 10px 30px rgba(5, 2, 20, .35);
+  --display: 'Oswald', 'Bebas Neue', Impact, 'Arial Narrow', sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background: var(--ink); color: var(--paper); font: 400 16px/1.55 var(--grot); -webkit-font-smoothing: antialiased; min-height: 100dvh;
+  /* viegla „ētera” graudainība */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+a { color: inherit; }
+::selection { background: var(--air); color: #fff; }
+
+/* Pogas */
+.k-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 42px; padding: 0 18px; border-radius: 999px; font: 600 15px var(--grot); letter-spacing: -.005em;
+  color: var(--paper); background: transparent; border: 1.5px solid var(--rule-2); text-decoration: none; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s, border-color .15s, transform .1s; }
+.k-btn:hover { border-color: var(--paper); }
+.k-btn:active { transform: translateY(1px); }
+.k-btn.solid { background: var(--paper); color: var(--ink); border-color: var(--paper); }
+.k-btn.solid:hover { background: #fff; }
+.k-btn.air { background: var(--air); border-color: var(--air); color: #fff; }
+.k-btn.air:hover { background: #ff624d; }
+
+/* ĒTERĀ lampiņa */
+.onair { display: inline-flex; align-items: center; gap: 10px; padding: 7px 14px 7px 12px; border-radius: 6px; font: 700 13px/1 var(--mono); letter-spacing: .28em;
+  color: #7c3b3b; background: var(--air-dim); border: 1px solid #5e2427; text-transform: uppercase; transition: all .4s; }
+.onair i { width: 8px; height: 8px; border-radius: 50%; background: #6e2b2d; }
+.onair.on { color: #fff; background: var(--air); border-color: #ff7a66; box-shadow: 0 0 0 4px rgba(255, 74, 50, .15), 0 0 32px rgba(255, 74, 50, .55); text-shadow: 0 0 8px rgba(255, 255, 255, .6); }
+.onair.on i { background: #fff; animation: k-blink 1.2s steps(2) infinite; }
+@keyframes k-blink { 50% { opacity: .25; } }
+
+@keyframes k-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+@keyframes pop { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition: none !important; } }
