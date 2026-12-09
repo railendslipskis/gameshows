@@ -9,6 +9,13 @@
 <link rel="stylesheet" href="/admin.css">
 <link rel="stylesheet" href="/app.css">
 <style>
+  .quizbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin: 0 0 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.03); }
+  .quizbar label { display: flex; flex-direction: row; gap: 8px; align-items: center; font-weight: 600; margin: 0; }
+  .quizbar select { min-width: 220px; max-width: 60vw; }
+  .quizbar .sp { flex: 1; }
+  #liveTag { font: 600 .78rem var(--mono, monospace); letter-spacing: .08em; text-transform: uppercase; color: #ff8a78; }
+  #storeTag { font-size: .82rem; color: var(--muted); }
+  #storeTag.ok { color: var(--green); } #storeTag.warn { color: var(--gold); }
   #status { font-weight: 600; font-size: .88rem; transition: color .3s; }
   #status.dirty { color: var(--gold); } #status.saved { color: var(--green); } #status.err { color: var(--red); }
   section { margin-bottom: 16px; }
@@ -61,6 +68,16 @@
       <button id="exportBtn" title="Lejupielādēt visu kā questions.json">Eksportēt</button>
       <button id="saveBtn" class="gold">Saglabāt</button>
       <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    </div>
+
+    <div class="quizbar">
+      <label>Viktorīna <select id="quizSel"></select></label>
+      <button id="newQuiz">＋ Jauna</button>
+      <button id="delQuiz" class="red">Dzēst</button>
+      <span id="liveTag"></span>
+      <button id="playQuiz" class="gold">▶ Spēlēt šo viktorīnu</button>
+      <span class="sp"></span>
+      <span id="storeTag"></span>
     </div>
 
     <section>
@@ -129,11 +146,14 @@ function auth(pin, silent) {
     else $('backLink').innerHTML = '← Admin panelis', $('backLink').href = '/admin';
     $('login').classList.add('hidden'); $('app').classList.remove('hidden');
     if (B) return; // pēc atkārtota savienojuma nepārraksta nesaglabātās izmaiņas
-    const restored = await VK.syncBoard(socket, res.updatedAt);
-    socket.emit('host:getBoard', (board) => {
-      load(board);
-      if (restored) toast('Serveris bija restartējies — jautājumi atjaunoti no šīs ierīces ✔');
-    });
+    try {
+      await refreshList();
+      let want = null; try { want = localStorage.getItem('vk_quiz'); } catch (_) {}
+      if (!LIST.items.some((x) => x.id === want)) want = LIST.active || (LIST.items[0] && LIST.items[0].id);
+      if (want) return await openQuiz(want);
+    } catch (e) { $('storeTag').className = 'warn'; $('storeTag').textContent = '⚠ ' + e.message; }
+    // glabātuve nav pieejama — rediģē to, kas pašlaik ielādēts spēlē
+    socket.emit('host:getBoard', (board) => load(board));
   });
 }
 $('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
@@ -166,13 +186,17 @@ function save() {
   $('saveBtn').disabled = true;
   setDirty(true, '⏳ Saglabā…');
   const { _finalBackup, ...data } = B;
-  VK.postBoard(data).then(async (res) => {
+  return (async () => {
+    if (QID) await VK.backupSave(data, 'quiz:' + QID); // rezerve šajā ierīcē, ja tīkls pievil
+    const res = QID ? await api('/' + QID, { method: 'PUT', body: JSON.stringify(data) }).catch((e) => ({ error: e.message })) : await VK.postBoard(data);
     $('saveBtn').disabled = false;
-    if (res.error) { setDirty(true); $('status').className = 'err'; $('status').textContent = 'Kļūda: ' + res.error; return; }
-    await VK.backupSave(data);
+    if (res.error) { setDirty(true); $('status').className = 'err'; $('status').textContent = 'Kļūda: ' + res.error; return false; }
+    if (!QID) await VK.backupSave(data);
     setDirty(false);
-    toast('Saglabāts! Izmaiņas jau redzamas spēlē ✔');
-  });
+    toast(res.live === false ? 'Saglabāts ✔' : 'Saglabāts! Izmaiņas jau redzamas spēlē ✔');
+    refreshList().catch(() => {});
+    return true;
+  })();
 }
 $('saveBtn').onclick = save;
 document.addEventListener('keydown', (e) => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); save(); } });
@@ -193,6 +217,69 @@ $('importFile').onchange = async (e) => {
     if (!confirm('Aizstāt visus pašreizējos jautājumus ar šī faila saturu?')) return;
     load(data); changed(); toast('Importēts — nespied aizmirst "Saglabāt"');
   } catch (err) { alert('Nevarēja nolasīt failu: ' + err.message); }
+};
+
+// ---------- Viktorīnu saraksts ----------
+let QID = null, LIST = { items: [], active: null, storage: {} };
+async function api(path, opts = {}) {
+  let pin = ''; try { pin = sessionStorage.getItem('vk_pin') || ''; } catch (_) {}
+  const r = await fetch('/api/viktorinas' + path, { ...opts, headers: { 'X-Host-Pin': pin, ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+  let j = {}; try { j = await r.json(); } catch (_) {}
+  if (r.status === 413) throw new Error('Faili kopā ir par lielu');
+  if (!r.ok) { if (j.storage) LIST.storage = j.storage; throw new Error(j.error || 'Kļūda ' + r.status); }
+  return j;
+}
+async function refreshList() { LIST = await api(''); renderQuizBar(); }
+function renderQuizBar() {
+  const sel = $('quizSel');
+  sel.innerHTML = LIST.items.map((x) => `<option value="${VK.esc(x.id)}">${VK.esc(x.title)}${x.id === LIST.active ? ' · spēlē' : ''} (${x.count || 0} jaut.)</option>`).join('');
+  if (QID) sel.value = QID;
+  const live = QID && QID === LIST.active;
+  $('liveTag').textContent = live ? '● Ieslēgta spēlē' : '';
+  $('playQuiz').classList.toggle('hidden', !QID || live);
+  $('delQuiz').disabled = !QID || live;
+  const st = LIST.storage || {}, tag = $('storeTag');
+  if (st.mode === 'github' && st.ok !== false) { tag.className = 'ok'; tag.textContent = '✔ Glabājas privātajā GitHub repozitorijā'; tag.title = st.repo || ''; }
+  else if (st.mode === 'github') { tag.className = 'warn'; tag.textContent = '⚠ GitHub nav pieejams: ' + (st.error || ''); }
+  else { tag.className = 'warn'; tag.textContent = '⚠ Pastāvīgā glabāšana nav iestatīta — pēc servera miega izmaiņas pazudīs'; tag.title = 'Iestati GITHUB_TOKEN un DATA_REPO Render vidē (skat. README)'; }
+}
+async function openQuiz(id) {
+  const b = await api('/' + encodeURIComponent(id));
+  QID = id; try { localStorage.setItem('vk_quiz', id); } catch (_) {}
+  const bk = await VK.backupLoad('quiz:' + id);
+  if (bk && bk.updatedAt > (b.updatedAt || 0)) { load(bk); setDirty(true, '● Atjaunots no šīs ierīces — spied „Saglabāt”'); toast('Šajā ierīcē bija jaunāka versija — tā atjaunota'); }
+  else load(b);
+  renderQuizBar();
+}
+const slug = (t) => (t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 30) || 'viktorina') + '-' + Math.random().toString(36).slice(2, 6);
+const okToLeave = () => !dirty || confirm('Nesaglabātās izmaiņas pazudīs. Turpināt?');
+$('quizSel').onchange = async (e) => {
+  if (!okToLeave()) { e.target.value = QID; return; }
+  try { await openQuiz(e.target.value); } catch (err) { alert(err.message); e.target.value = QID; }
+};
+$('newQuiz').onclick = async () => {
+  if (!okToLeave()) return;
+  const title = (prompt('Jaunās viktorīnas nosaukums', 'Jauna viktorīna') || '').trim();
+  if (!title) return;
+  const copy = !!B && confirm('Sākt ar pašreizējās viktorīnas jautājumiem (kopija)?\n\nOK — kopija · Atcelt — tukša viktorīna');
+  let nb;
+  if (copy) { const { _finalBackup, ...d } = B; nb = JSON.parse(JSON.stringify(d)); nb.title = title; }
+  else nb = { title, theme: B ? B.theme : {}, categories: [1, 2, 3, 4, 5].map((i) => ({ name: `Kategorija ${i}`, questions: [100, 200, 300, 400, 500].map((v) => ({ value: v, q: '', a: '' })) })) };
+  nb.updatedAt = Date.now();
+  const id = slug(title);
+  try { await api('/' + id, { method: 'PUT', body: JSON.stringify(nb) }); await refreshList(); await openQuiz(id); toast('Izveidota „' + title + '” ✔'); }
+  catch (err) { alert('Neizdevās izveidot: ' + err.message); }
+};
+$('delQuiz').onclick = async () => {
+  const x = LIST.items.find((i) => i.id === QID); if (!x) return;
+  if (!confirm(`Dzēst viktorīnu „${x.title}”? To nevarēs atjaunot.`)) return;
+  try { await api('/' + QID, { method: 'DELETE' }); setDirty(false); QID = null; await refreshList(); const next = LIST.active || (LIST.items[0] && LIST.items[0].id); if (next) await openQuiz(next); toast('Dzēsta'); }
+  catch (err) { alert(err.message); }
+};
+$('playQuiz').onclick = async () => {
+  if (dirty) { if (!confirm('Vispirms saglabāt izmaiņas?')) return; if (!(await save())) return; }
+  try { const r = await api('/' + QID + '/activate', { method: 'POST' }); await refreshList(); toast('Tagad spēlē: „' + r.title + '” ✔'); }
+  catch (err) { alert(err.message); }
 };
 
 // ---------- Zīmēšana ----------

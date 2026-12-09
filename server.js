@@ -6,6 +6,7 @@ const crypto = require('crypto');
 const QRCode = require('qrcode');
 const { Server, Socket } = require('socket.io');
 const hostAuth = require('./hostauth');
+const store = require('./datastore');
 
 // Aizsardzība pret avārijām: kļūda kādā socket notikuma apstrādē (piem., ja klients sūta nepareizus datus)
 // nedrīkst nogāzt visu serveri — to tikai pieraksta žurnālā.
@@ -289,6 +290,7 @@ function loadBoard() {
 // ---------- Spēles stāvoklis ----------
 const state = {
   board: loadBoard(),
+  activeQuiz: null, // glabātuves viktorīnas ID, kas pašlaik ielādēta spēlē
   phase: 'lobby', // lobby | board | dd_wager | question | reveal | final_wager | final_q | final_judge | end
   players: {},    // id -> { id, token, name, score, connected }
   order: [],
@@ -797,44 +799,117 @@ io.on('connection', (socket) => {
 
   socket.on('host:saveBoard', (json, cb = () => {}) => {
     if (!socket.data.isHost || typeof cb !== 'function') return;
-    cb(saveBoard(json));
+    saveBoard(json).then(cb);
   });
 });
 
-// Viktorīnas laukuma saglabāšana (no redaktora vai rezerves kopijas)
-function saveBoard(json) {
+// Ielādē laukumu spēlē (saglabā "izmantots" atzīmes nemainītajiem jautājumiem)
+function applyBoard(json) {
+  const board = validateBoard(typeof json === 'string' ? JSON.parse(json) : json);
+  const old = state.board;
+  const keepUsed = (nw, ol) => (nw || []).forEach((c, ci) => c.questions.forEach((q, qi) => {
+    const o = ol?.[ci]?.questions[qi];
+    if (o && o.used && o.q === q.q) q.used = true;
+  }));
+  keepUsed(board.categories, old.categories); keepUsed(board.round2, old.round2);
+  if (!board.round2) state.boardRound = 1;
+  state.board = board;
+  if (['dd_wager', 'question', 'reveal'].includes(state.phase)) { resetRound(); state.phase = 'board'; }
+  if (state.phase.startsWith('final_') && !board.final) { resetRound(); state.final = null; state.phase = 'board'; }
+  broadcast();
+  return board;
+}
+// Aktīvās viktorīnas saglabāšana (vecais ceļš un rezerves kopijas atjaunošana no vadītāja ierīces)
+async function saveBoard(json) {
   try {
-    const board = validateBoard(typeof json === 'string' ? JSON.parse(json) : json);
-    // saglabā "izmantots" atzīmes tiem jautājumiem, kas nav mainījušies
-    const old = state.board;
-    const keepUsed = (nw, ol) => (nw || []).forEach((c, ci) => c.questions.forEach((q, qi) => {
-      const o = ol?.[ci]?.questions[qi];
-      if (o && o.used && o.q === q.q) q.used = true;
-    }));
-    keepUsed(board.categories, old.categories); keepUsed(board.round2, old.round2);
-    if (!board.round2) state.boardRound = 1;
-    state.board = board;
-    if (['dd_wager', 'question', 'reveal'].includes(state.phase)) { resetRound(); state.phase = 'board'; }
-    if (state.phase.startsWith('final_') && !board.final) { resetRound(); state.final = null; state.phase = 'board'; }
-    try {
-      fs.writeFileSync(QUESTIONS_FILE, JSON.stringify(cleanBoard(board), null, 2));
-    } catch (_) { /* hostingā disks var būt tikai lasāms — tad paliek atmiņā */ }
-    broadcast();
+    const board = applyBoard(json);
+    if (state.activeQuiz) await store.put(state.activeQuiz, cleanBoard(board)).catch((e) => console.error('Glabātuve:', e.message));
     return { ok: true, updatedAt: board.updatedAt };
   } catch (e) {
     return { error: e.message };
   }
 }
+
 // Lielais saturs (bildes, audio) iet pa HTTP — tikai pēc PIN vai sākumlapas paroles pārbaudes, pirms ķermeņa nolasīšanas
 app.post('/api/jeopardy/board', (req, res, next) => {
   res.set('Cache-Control', 'no-store');
   const err = hostAuth.checkReq(req, req.get('x-host-pin'));
   if (err) return res.status(err === 'Nepareizs PIN' || err === 'Ievadi PIN' ? 401 : 429).json({ error: err });
   next();
-}, express.json({ limit: '120mb' }), (req, res) => {
-  const r = saveBoard(req.body);
+}, express.json({ limit: '120mb' }), async (req, res) => {
+  const r = await saveBoard(req.body);
   res.status(r.ok ? 200 : 400).json(r);
 });
+
+// ---------- Vairākas viktorīnas (glabājas privātajā GitHub repozitorijā, ja tas iestatīts) ----------
+const hostOnly = (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  const err = hostAuth.checkReq(req, req.get('x-host-pin'));
+  if (err) return res.status(/Pārāk/.test(err) ? 429 : 401).json({ error: err });
+  next();
+};
+const storeErr = (res, e) => res.status(502).json({ error: 'Glabātuve nav pieejama: ' + e.message, storage: store.status() });
+app.get('/api/viktorinas', hostOnly, async (req, res) => {
+  try { const l = await store.list(); res.json({ ...l, active: state.activeQuiz || l.active, storage: store.status(), phase: state.phase }); }
+  catch (e) { storeErr(res, e); }
+});
+app.get('/api/viktorinas/:id', hostOnly, async (req, res) => {
+  if (!store.validId(req.params.id)) return res.status(400).json({ error: 'Nederīgs ID' });
+  try {
+    const b = await store.get(req.params.id);
+    if (b) return res.json(b);
+    if (req.params.id === state.activeQuiz) return res.json(cleanBoard(state.board));
+    res.status(404).json({ error: 'Tādas viktorīnas nav' });
+  } catch (e) { storeErr(res, e); }
+});
+app.put('/api/viktorinas/:id', hostOnly, express.json({ limit: '120mb' }), async (req, res) => {
+  const id = req.params.id;
+  if (!store.validId(id)) return res.status(400).json({ error: 'Nederīgs ID' });
+  let board;
+  try { board = validateBoard(req.body); } catch (e) { return res.status(400).json({ error: e.message }); }
+  if (!board.updatedAt) board.updatedAt = Date.now();
+  if (id === state.activeQuiz) applyBoard(req.body); // aktīvā — izmaiņas uzreiz redzamas spēlē
+  try { await store.put(id, cleanBoard(board)); res.json({ ok: true, updatedAt: board.updatedAt, live: id === state.activeQuiz }); }
+  catch (e) { storeErr(res, e); }
+});
+app.post('/api/viktorinas/:id/activate', hostOnly, async (req, res) => {
+  const id = req.params.id;
+  if (!store.validId(id)) return res.status(400).json({ error: 'Nederīgs ID' });
+  if (!['lobby', 'end'].includes(state.phase)) return res.status(409).json({ error: 'Spēle notiek — viktorīnu var nomainīt lobijā vai pēc „Jauna spēle”.' });
+  try {
+    const b = await store.get(id);
+    if (!b) return res.status(404).json({ error: 'Tādas viktorīnas nav' });
+    for (const c of [...(state.board.categories || []), ...(state.board.round2 || [])]) for (const q of c.questions) q.used = false;
+    applyBoard(b);
+    state.activeQuiz = id;
+    await store.setActive(id);
+    broadcast();
+    res.json({ ok: true, title: state.board.title });
+  } catch (e) { storeErr(res, e); }
+});
+app.delete('/api/viktorinas/:id', hostOnly, async (req, res) => {
+  const id = req.params.id;
+  if (!store.validId(id)) return res.status(400).json({ error: 'Nederīgs ID' });
+  if (id === state.activeQuiz) return res.status(409).json({ error: 'Šī viktorīna ir ieslēgta spēlē — vispirms izvēlies citu.' });
+  try { await store.del(id); res.json({ ok: true }); } catch (e) { storeErr(res, e); }
+});
+
+// Pēc servera starta (arī pēc Render miega) ielādē aktīvo viktorīnu no glabātuves.
+// Pirmajā reizē, kad glabātuve tukša, tajā ieliek esošos jautājumus kā pirmo viktorīnu.
+(async () => {
+  try {
+    const { active, items } = await store.list();
+    if (!items.length) {
+      const b = cleanBoard(state.board); b.updatedAt = b.updatedAt || Date.now();
+      state.activeQuiz = 'pirma-viktorina';
+      await store.put('pirma-viktorina', b);
+      return;
+    }
+    const id = items.some((x) => x.id === active) ? active : items[0].id;
+    const b = await store.get(id);
+    if (b && state.phase === 'lobby') { applyBoard(b); state.activeQuiz = id; console.log(`Viktorīna ielādēta: ${b.title} (${store.status().mode})`); }
+  } catch (e) { console.error('Viktorīnu glabātuve nav pieejama:', e.message, '— izmantoju questions.json'); }
+})();
 
 function scheduleAutoOpen() {
   cancelAutoOpen();

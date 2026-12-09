@@ -70,6 +70,7 @@
           <a href="/jeopardy/screen.html" target="_blank">TV ekrāns ↗</a><a href="/noteikumi.html?spele=jeopardy" target="_blank">Noteikumi ↗</a><label class="helpchk" title="Uz TV ekrāna augšējā kreisajā stūrī rāda īsu paskaidrojumu, kas notiek un kas jādara"><input type="checkbox" id="helpChk"> Palīdzība uz TV</label><label class="helpchk" title="TV ekrāns latviski nolasa svarīgākos notikumus. Vajag pārlūku ar latviešu balsi — ieteicams Microsoft Edge."><input type="checkbox" id="voiceChk"> 🔊 Balss diktors</label>
           <span>Spēlētāji: <a href="/jeopardy/" target="_blank" id="playerUrl"></a></span>
           <a href="/jeopardy/editor.html" target="_blank">Jautājumu redaktors ↗</a>
+          <label class="helpchk hidden" id="quizPickWrap" title="Kuru no saglabātajām viktorīnām spēlēt (maināms lobijā)">Viktorīna: <select id="quizPick" style="max-width:240px"></select></label>
         </div>
         <div class="row">
           <button id="musicBtn">Mūzika: ieslēgta</button>
@@ -162,8 +163,29 @@ function auth(pin, silent) {
     if (!asAdmin) sessionStorage.setItem('vk_pin', pin);
     show('login', false); show('app', true);
     VK.syncBoard(socket, res.updatedAt).then((did) => show('syncMsg', did));
+    quizList();
   });
 }
+// Saglabāto viktorīnu izvēle (glabātuve — privātais GitHub repozitorijs)
+const pinHdr = () => { let p = ''; try { p = sessionStorage.getItem('vk_pin') || ''; } catch (_) {} return { 'X-Host-Pin': p }; };
+async function quizList() {
+  try {
+    const r = await fetch('/api/viktorinas', { headers: pinHdr() }); const j = await r.json();
+    if (!r.ok || !j.items.length) throw new Error();
+    const sel = $('quizPick');
+    sel.innerHTML = j.items.map((x) => `<option value="${VK.esc(x.id)}">${VK.esc(x.title)} (${x.count || 0})</option>`).join('');
+    sel.value = j.active; sel.dataset.v = j.active || '';
+    show('quizPickWrap', true);
+  } catch (_) { show('quizPickWrap', false); }
+}
+$('quizPick').onfocus = quizList;
+$('quizPick').onchange = async (e) => {
+  const sel = e.target, title = sel.options[sel.selectedIndex].text;
+  if (!confirm(`Ielādēt spēlē viktorīnu „${title}”?`)) { sel.value = sel.dataset.v; return; }
+  const r = await fetch('/api/viktorinas/' + encodeURIComponent(sel.value) + '/activate', { method: 'POST', headers: pinHdr() });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { alert(j.error || 'Neizdevās'); sel.value = sel.dataset.v; } else sel.dataset.v = sel.value;
+};
 $('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
 socket.on('connect', () => { const p = sessionStorage.getItem('vk_pin'); auth(p || null, true); });
 
@@ -246,6 +268,7 @@ const pname = (id) => S.players.find((p) => p.id === id)?.name || '?';
 socket.on('state', (s) => {
   { const hc = document.getElementById('helpChk'); if (hc) hc.checked = !!s.help; const vc = document.getElementById('voiceChk'); if (vc) vc.checked = !!s.voice; }
   S = s;
+  { const qp = $('quizPick'); if (qp) qp.disabled = !['lobby', 'end'].includes(s.phase); }
   VK.setTimer(s.timer);
   VK.applyTheme(s.theme);
   const ph = S.phase;

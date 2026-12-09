@@ -40,7 +40,24 @@ Atver `/jeopardy/editor.html`. Tur var:
 
 Kad izmaiņas saglabātas, tās uzreiz redzamas spēlē.
 
-**Par saglabāšanu bezmaksas hostingā:** Render serveris pēc restarta aizmirst izmaiņas. Tāpēc redaktors katru saglabāto versiju glabā arī tavā pārlūkā. Kad pēc restarta atver vadītāja paneli vai redaktoru **tajā pašā pārlūkā**, jautājumi automātiski atjaunojas. Drošībai vari arī spiest **⬇ Eksportēt** un saglabāt `questions.json` failu.
+### Vairākas viktorīnas
+Redaktora augšā ir viktorīnu saraksts: **＋ Jauna** (tukša vai kopija no pašreizējās), **Dzēst** un **▶ Spēlēt šo viktorīnu**. Spēles dienā viktorīnu var izvēlēties arī vadītāja panelī (lauks „Viktorīna”, maināms lobijā). Serveris, pamostoties pēc miega, pats ielādē pēdējo ieslēgto viktorīnu.
+
+### Pastāvīga glabāšana (privāts GitHub repozitorijs)
+Render bezmaksas serveris pēc miega vai jaunas versijas izvietošanas aizmirst diskā saglabāto. Tāpēc viktorīnas glabājas tavā **privātajā** GitHub repozitorijā (ar visu izmaiņu vēsturi). Vienreizēja iestatīšana:
+
+1. GitHub → **New repository** → nosaukums, piem., `gameshows-data`, izvēlies **Private** → Create.
+2. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token:
+   - Repository access: **Only select repositories** → `gameshows-data`;
+   - Permissions → Repository permissions → **Contents: Read and write**;
+   - derīguma termiņu izvēlies garu (piem., 1 gads) un ieliec atgādinājumu to atjaunot.
+3. Render → tavs serviss → **Environment** → pievieno:
+   - `GITHUB_TOKEN` = nokopētais tokens;
+   - `DATA_REPO` = `tavsvārds/gameshows-data`.
+   Saglabā — Render pārstartēs serveri.
+4. Atver redaktoru: augšā jābūt „✔ Glabājas privātajā GitHub repozitorijā”. Pirmajā reizē tur automātiski tiek ielikti esošie jautājumi kā „pirmā viktorīna”.
+
+Bez šiem iestatījumiem redaktors rāda brīdinājumu, un izmaiņas pēc servera miega pazūd (rezerve paliek tikai tajā pārlūkā, kurā rediģēji). `questions.json` šajā publiskajā repozitorijā ir tikai sākuma piemērs — savus īstos jautājumus glabā privātajā.
 
 ## 🎵 Uzmini dziesmu
 
