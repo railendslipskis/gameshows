@@ -244,21 +244,10 @@ socket.on('fx', (f) => {
   if (f.type === 'search') SND.card();
 });
 
-// ---------- Balss diktors ----------
-let vPrev = null;
-function narrate(s, p) {
-  if (!p || !s.settings.voice) return;
-  const n = (id) => (s.seats.find((x) => x.id === id) || {}).name || '';
-  if (s.phase === 'turn' && (p.phase !== 'turn' || p.turn !== s.turn)) VK.say(`${n(s.turn)} gājiens.`);
-  if (s.p && s.phase === 'react' && s.p.stage === 'action' && !(p.p && p.p.actor === s.p.actor && p.phase === 'react' && p.turnNo === s.turnNo)) VK.say(BF.actText(s.p, n, { plain: true }) + (s.p.claim ? '. Vai kāds apšauba?' : ''));
-  if (s.p && s.p.stage === 'block' && s.phase === 'react' && !(p.p && p.p.stage === 'block')) VK.say(`${n(s.p.blocker)} bloķē kā ${BF.ROLE[s.p.blockRole].name}!`);
-  if (s.reveal && s.reveal.truth !== undefined && !(p.reveal && p.reveal.truth !== undefined)) VK.say(s.reveal.truth ? 'Patiesība!' : 'Meli!', { interrupt: true });
-  if (s.phase === 'end' && p.phase !== 'end' && s.winner) VK.say(`Uzvar ${n(s.winner)}! Pagrīdes jaunais valdnieks.`);
-}
 
 let lastPhase = null;
 socket.on('state', (s) => {
-  narrate(s, vPrev); vPrev = s; S = s;
+   S = s;
   VK.setTimer(s.timer);
   VK.tourStrip(s.phase === 'end' ? s.tour : null);
   const ph = s.phase, inGame = !['lobby', 'end'].includes(ph);

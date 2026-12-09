@@ -186,7 +186,6 @@ function renderFinale(s) {
       <div class="pts">${champs.length > 1 ? 'Vakara čempioni' : 'Vakara čempions'} · ${L[0].total} punkti</div>
       <div class="fpod">${st(top[0], 2)}${st(top[1], 1)}${st(top[2], 3)}</div>`;
     setTimeout(() => VK.play('fanfare'), 2800);
-    if (s.voice) setTimeout(() => VK.say(`${champs.length > 1 ? 'Vakara čempioni ir' : 'Vakara čempions ir'} ${champs.map((p) => p.name).join(' un ')}! ${L[0].total} punkti. Apsveicam!`), 4300);
     setTimeout(() => VK.confetti(260), 3100);
     setTimeout(() => VK.confetti(160), 5200);
   }

@@ -45,7 +45,7 @@
         </div>
       </div>
       <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
-        <div class="links"><a href="/">← Visas spēles</a><a href="/alias/screen.html" target="_blank">TV ekrāns ↗</a><a href="/noteikumi.html?spele=alias" target="_blank">Noteikumi ↗</a><label class="helpchk" title="Uz TV ekrāna augšējā kreisajā stūrī rāda īsu paskaidrojumu, kas notiek un kas jādara"><input type="checkbox" id="helpChk"> Palīdzība uz TV</label><label class="helpchk" title="TV ekrāns latviski nolasa svarīgākos notikumus. Vajag pārlūku ar latviešu balsi — ieteicams Microsoft Edge."><input type="checkbox" id="voiceChk"> 🔊 Balss diktors</label><span>Spēlētāji: <a href="/alias/" target="_blank" id="pUrl"></a></span></div>
+        <div class="links"><a href="/">← Visas spēles</a><a href="/alias/screen.html" target="_blank">TV ekrāns ↗</a><a href="/noteikumi.html?spele=alias" target="_blank">Noteikumi ↗</a><label class="helpchk" title="Uz TV ekrāna augšējā kreisajā stūrī rāda īsu paskaidrojumu, kas notiek un kas jādara"><input type="checkbox" id="helpChk"> Palīdzība uz TV</label><span>Spēlētāji: <a href="/alias/" target="_blank" id="pUrl"></a></span></div>
       </div>
     </section>
 
@@ -105,7 +105,7 @@ $('turnBody').addEventListener('click', (e) => {
 
 function render(s) {
   VK.guide(guide(s), emit);
-  { const hc = document.getElementById('helpChk'); if (hc) hc.checked = !!s.help; const vc = document.getElementById('voiceChk'); if (vc) vc.checked = !!s.voice; }
+  { const hc = document.getElementById('helpChk'); if (hc) hc.checked = !!s.help; }
   S = s;
   const ph = s.phase, R = s.round;
   const team = (id) => s.teams.find((t) => t.id === id);
@@ -148,7 +148,6 @@ function render(s) {
 // alias:last no vadītāja — serveris to atļauj vadītājam
 (function tick() { const t = VK.timer(); $('timerTxt').textContent = t ? Math.ceil(t.left / 1000) + ' s' : ''; requestAnimationFrame(tick); })();
 document.getElementById('helpChk').onchange = (e) => emit('host:help', e.target.checked);
-document.getElementById('voiceChk').onchange = (e) => emit('host:voice', e.target.checked);
 // ---- Ko darīt tagad (vadītāja josla) ----
 function guide(s) {
   const tname = (id) => (s.teams.find((t) => t.id === id) || {}).name || '—';

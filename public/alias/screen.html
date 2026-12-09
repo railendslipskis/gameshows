@@ -122,22 +122,8 @@ socket.on('fx', (f) => {
   if (f.type === 'skip') VK.flash('bad');
 });
 
-// ---------- Balss diktors ----------
-let vPrev = null;
-function narrate(s, p) {
-  if (!p || !s.voice) return;
-  const tn = (id) => s.teams.find((t) => t.id === id)?.name || '';
-  const R = s.round, PR = p.round;
-  if (s.phase === 'ready' && R && (p.phase !== 'ready' || !PR || PR.explainer !== R.explainer)) {
-    const sp = R.special && s.specials[R.special];
-    VK.say(`Skaidro ${R.explainerName || ''}, komanda ${tn(R.teamId)}.${sp ? ` Īpašais lauciņš: ${sp.name}!` : ''}`);
-  }
-  if (s.phase === 'last' && p.phase !== 'last') VK.say('Laiks beidzies! Pēdējo vārdu var minēt visi.', { interrupt: true });
-  if (s.phase === 'review' && p.phase === 'round') VK.say('Laiks beidzies!', { interrupt: true });
-  if (s.phase === 'end' && p.phase !== 'end' && s.winner) VK.say(`Spēle beigusies! Uzvar komanda ${tn(s.winner)}!`);
-}
 socket.on('state', (s) => {
-  narrate(s, vPrev); vPrev = s;
+  
   VK.tourStrip(s.phase === 'end' ? s.tour : null);
   S = s; VK.setTimer(s.timer);
   const ph = s.phase;

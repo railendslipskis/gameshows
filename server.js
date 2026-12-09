@@ -409,7 +409,6 @@ function snapshot(forHost) {
     autoOpenAt: autoOpenHandle ? state.autoOpenAt - Date.now() : null,
     phase: state.phase,
     help: state.help,
-    voice: !!state.voice,
     ...endInfo(),
     hasFinal: !!B.final,
     maxBoardValue: maxBoardValue(),
@@ -617,7 +616,6 @@ io.on('connection', (socket) => {
   });
 
   hostOn('host:help', (on) => { state.help = !!on; });
-  hostOn('host:voice', (on) => { state.voice = !!on; });
 
   hostOn('host:ddWager', (n) => {
     if (state.phase === 'dd_wager') applyDDWager(n);

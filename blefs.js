@@ -28,7 +28,7 @@ const ACTIONS = {
 
 module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
   const room = createRoom(ioServer, '/blefs', { HOST_PIN, teams: [] });
-  const settings = { help: true, voice: false, react: 15, coins: 2, reward: true };
+  const settings = { help: true, react: 15, coins: 2, reward: true };
   const fresh = () => ({
     id: Date.now() + Math.random(), phase: 'lobby', seats: [], cards: {}, coins: {}, out: [], turn: null, turnNo: 0, deck: [],
     p: null,        // gaidošā darbība: { actor, action, target, claim, stage, blocker, blockRole, passed[], ch }
@@ -345,7 +345,7 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
     });
 
     hostOn('host:settings', (s = {}) => {
-      for (const k of ['help', 'voice', 'reward', 'revealHost']) if (s[k] !== undefined) settings[k] = !!s[k];
+      for (const k of ['help', 'reward', 'revealHost']) if (s[k] !== undefined) settings[k] = !!s[k];
       if (s.react !== undefined) settings.react = Math.max(5, Math.min(60, Math.round(+s.react) || 15));
       if (s.coins !== undefined) settings.coins = Math.max(0, Math.min(6, Math.round(+s.coins) || 0));
     });

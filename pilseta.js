@@ -36,7 +36,7 @@ const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 
 module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
   const room = createRoom(ioServer, '/pilseta', { HOST_PIN, teams: [] });
-  const settings = { help: true, voice: false, night: 60, vote: 12, day: 0, grim: true };
+  const settings = { help: true, night: 60, vote: 12, day: 0, grim: true };
   const fresh = () => ({
     id: Date.now() + Math.random(), phase: 'lobby', seats: [], role: {}, fake: {}, alive: {}, ghost: {},
     nightNo: 0, dayNo: 0, choice: {}, done: {}, prompts: {}, poison: null, protect: null, bluffs: [],
@@ -364,7 +364,7 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
     act('pn:pardon', () => pardon(me()));
 
     hostOn('host:settings', (s = {}) => {
-      for (const k of ['help', 'voice', 'grim']) if (s[k] !== undefined) settings[k] = !!s[k];
+      for (const k of ['help', 'grim']) if (s[k] !== undefined) settings[k] = !!s[k];
       if (s.night !== undefined) settings.night = Math.max(20, Math.min(180, Math.round(+s.night) || 60));
       if (s.vote !== undefined) settings.vote = Math.max(5, Math.min(40, Math.round(+s.vote) || 12));
       if (s.day !== undefined) settings.day = Math.max(0, Math.min(20, Math.round(+s.day) || 0));

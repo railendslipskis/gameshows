@@ -165,7 +165,7 @@ Blefošanas kāršu spēle 2–8 spēlētājiem art deco kazino stilā. Adreses:
 - Katram 2 slēptas lomu kārtis (redzamas tikai telefonā) un 2 Ls. Pēdējais ar ietekmi uzvar.
 - **Lomas:** Baņķieris (Procenti +3 Ls, bloķē Ziedojumu), Algotnis (Pasūtījums par 3 Ls), Kontrabandists (Laupījums, bloķē Laupījumu), Advokāts (Honorārs +2 Ls, bloķē Pasūtījumu), Inspektors (Kratīšana — apskata mērķa kārti, bloķē Laupījumu), Viltvārdis (Maskarāde — apmaina kārtis ar kavu).
 - Jebkuru lomas darbību var izmantot arī bez kārts. Ikviens var **apšaubīt** — TV kārts dramatiski apgriežas; kurš kļūdījies, zaudē ietekmi. Arī blokus var apšaubīt. Ar 10+ Ls obligāta Izrēķināšanās (7 Ls).
-- Vadītāja iestatījumi: reakcijas laiks, sākuma nauda, +1 Ls balva par atmaskotiem meliem, palīdzība, diktors, lomu rādīšana vadītājam.
+- Vadītāja iestatījumi: reakcijas laiks, sākuma nauda, +1 Ls balva par atmaskotiem meliem, palīdzība, lomu rādīšana vadītājam.
 - Beigās vietas pēc izkrišanas secības un apbalvojumi (Lielākais blefotājs, Melu detektors, Pārāk aizdomīgs, Turīgākais, Bīstamākais, Mūris, Pieķerts); rezultāti nonāk turnīrā.
 
 ## 🌘 Pilsētas noslēpums
@@ -176,7 +176,7 @@ Dziļa slēpto lomu spēle 5–15 spēlētājiem ar automātisku stāstnieku. Ad
 - **16 lomas:** Zīlniece, Pastnieks, Arhivāre, Kaimiņiene, Kapracis, Ārsts, Atraitne, Mednieks, Tiesnese; Sapņotājs (domā, ka ir pilsētnieks, saņem sapņotas ziņas), Dīvainis (var izskatīties ļauns), Pilsētas mīlulis (ja sodīts — nākamajā naktī divi upuri); Ragana (saindē), Spiegs (redz lomas, izskatās labs), Sekotāja (kļūst par Vilkaci); Vilkacis. Lomu skaits atkarīgs no spēlētāju skaita.
 - **Nakts:** visi telefoni vienlaikus prasa izvēli — arī tiem, kam nav darba, lai neviens nenojaustu lomas. Serveris pats atrisina indi, aizsardzību, nāves un nepatiesu informāciju. Pirmajā naktī ļaunie iepazīstas, Vilkacis saņem 3 drošus blefus.
 - **Diena:** nominācijas (katrs dzīvais vienreiz dienā, katru var nominēt vienreiz dienā), slepena balsošana telefonos un balsu atklāšana uz TV ar rādītāju, kas iet pa apli. Mirušie turpina spēlēt un var vienreiz nobalsot. Mednieka šāviens un Tiesneses apžēlošana — publiski telefonā.
-- **TV:** vecpilsētas siluets, debesis mainās (nakts ar mēnesi, rītausma, diena, saulriets balsojumā, asinssarkans vakars), kapakmeņi rītā, diktors, nakts atmosfēras skaņas.
+- **TV:** vecpilsētas siluets, debesis mainās (nakts ar mēnesi, rītausma, diena, saulriets balsojumā, asinssarkans vakars), kapakmeņi rītā, nakts atmosfēras skaņas.
 - **Telefonā:** slēpjama lomas kārts, visu nakšu ziņu vēsture, privātas piezīmes par citiem (✓/✗/?).
 - **Stāstnieka panelis:** grimuārs (visas lomas, inde, aizsardzība, nakts izvēles; var izslēgt, ja vadītājs spēlē), pogas nakts/dienas/balsojuma beigšanai, nakts/balsojuma/dienas laiki.
 - Beigās visas lomas un apbalvojumi; uzvarētāju puse turnīrā saņem 1. vietas punktus.
@@ -212,7 +212,6 @@ Lapa **/avize** — pēc katras pabeigtās partijas redakcija ieraksta uzvarēt�
 
 - **Vakara apbalvojumi** — spēles beigās uz TV (un telefonos) parādās apbalvojumi no spēles statistikas: ātrākā poga, labākais skaidrotājs, precizitāte, atgriešanās no mīnusiem u.c. Katrai spēlei savi.
 - **Palīdzība uz TV** — vadītāja panelī ieslēdz „Palīdzība uz TV”, un TV augšējā kreisajā stūrī katrā spēles brīdī redzams īss paskaidrojums, kas notiek un kas jādara. Noderīgi pirmajai spēlei.
-- **🔊 Balss diktors** — vadītāja panelī „Balss diktors”: TV latviski nolasa jautājumus, kurš nospieda pogu, pareizās atbildes, kārtas un uzvarētājus. Vajag pārlūku ar latviešu balsi — ieteicams **Microsoft Edge** (Chrome datorā latviešu balss parasti nav; tad TV parāda brīdinājumu).
 - **Noteikumi** — `/noteikumi.html?spele=<jeopardy|dziesmas|alias|memais|tonis>`; saite ir telefonos un vadītāja panelī.
 
 ## Palaist lokāli

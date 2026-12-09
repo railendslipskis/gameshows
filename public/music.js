@@ -411,6 +411,5 @@ window.Music = (() => {
   }
 
   const info = () => (song ? { bpm: song.bpm, key: song.key, scale: song.scale, lead: song.lead, bars: song.bars.length } : null);
-  function voiceDuck(v) { vduck = v ? 0.3 : 1; if (ctx || fileAudio) applyLevel(); }
-  return { setMood, settings, resume, next, info, voiceDuck, moods: Object.keys(STYLES) };
+  return { setMood, settings, resume, next, info, moods: Object.keys(STYLES) };
 })();

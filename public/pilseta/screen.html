@@ -280,22 +280,10 @@ function sweep(yes) {
   sweepT.push(setTimeout(() => { hand.classList.remove('on'); const r = $('res'); if (r) r.style.visibility = 'visible'; }, 900 + voters.length * 350));
 }
 
-// ---------- Diktors ----------
-function narrate(s, p) {
-  if (!p || !s.settings.voice) return;
-  const n = (id) => (s.seats.find((x) => x.id === id) || {}).name || '';
-  if (s.phase === 'night' && p.phase !== 'night') VK.say(s.nightNo === 1 ? 'Pilsēta aizmieg. Paņemiet telefonus, bet neviens nedrīkst redzēt citu ekrānu.' : `Iestājas ${s.nightNo}. nakts. Pilsēta aizmieg.`);
-  if (s.phase === 'dawn' && p.phase !== 'dawn') VK.say(s.deaths.length ? `Rīts. Šonakt mira ${s.deaths.map(n).join(' un ')}.` : 'Rīts. Šonakt neviens nemira.');
-  if (s.phase === 'day' && p.phase === 'dawn') VK.say(`${s.dayNo}. diena. Apspriedieties. Lai kādu sodītu, vajag vismaz ${s.need} balsis.`);
-  if (s.phase === 'vote' && p.phase !== 'vote' && s.nom) VK.say(`Nominēts: ${n(s.nom.target)}. Nominēja ${n(s.nom.by)}. Balsojiet!`);
-  if (s.nom && s.nom.stage === 'tally' && p.nom && p.nom.stage === 'voting') setTimeout(() => VK.say(s.nom.res === 'block' ? `${s.nom.count} balsis. ${n(s.nom.target)} nonāk uz ešafota.` : s.nom.res === 'tie' ? 'Neizšķirts. Ešafots paliek tukšs.' : `${s.nom.count} balsis. Nepietiek.`), 900 + s.nom.yes.length * 0 + (s.seats.filter((x) => x.alive || x.ghost).length) * 350);
-  if (s.phase === 'execution' && p.phase !== 'execution' && s.execd) VK.say(s.execd.pardoned ? `${n(s.execd.pid)} tiek apžēlots.` : s.execd.pid ? `Pilsēta sprieda. ${n(s.execd.pid)} tiek sodīts.` : 'Šodien neviens netiek sodīts.');
-  if (s.phase === 'end' && p.phase !== 'end' && s.winner) VK.say(s.winner === 'good' ? 'Vilkacis ir miris. Uzvar labie!' : 'Vilkacis pārņem pilsētu. Uzvar ļaunie!');
-}
 
 let prev = null, lastPhase = null;
 socket.on('state', (s) => {
-  narrate(s, prev); prev = s; S = s;
+  prev = s; S = s;
   VK.setTimer(s.timer);
   VK.tourStrip(s.phase === 'end' ? s.tour : null);
   const ph = s.phase, inGame = !['lobby', 'end'].includes(ph);

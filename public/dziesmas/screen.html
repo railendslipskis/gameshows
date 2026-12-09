@@ -341,19 +341,8 @@ socket.on('fx', (f) => {
 // ---------- Zīmēšana ----------
 socket.on('connect', () => { socket.emit('screen:join'); report(); });
 let autoAt = null;
-// ---------- Balss diktors ----------
-let vPrev = null;
-function narrate(s, p) {
-  if (!p || !s.voice) return;
-  const tn = (id) => s.teams.find((t) => t.id === id)?.name || '';
-  const R = s.round, PR = p.round;
-  if (R && R.buzzed && R.buzzed !== (PR && PR.buzzed)) VK.say(tn(R.buzzed) + '!', { interrupt: true });
-  if (s.phase === 'reveal' && p.phase !== 'reveal' && R && R.song) VK.say(`Tā bija ${R.song.title}. Izpildītājs: ${R.song.artist}.` + (R.year && R.year.open ? ' Kurā gadā tā iznāca? Miniet telefonā!' : ''));
-  if (R && R.year && !R.year.open && PR && PR.year && PR.year.open) { const b = R.year.result[0]; VK.say(`Pareizais gads: ${R.song.year}.` + (b && b.pts ? ` Tuvāk bija ${tn(b.teamId)}.` : '')); }
-  if (s.phase === 'end' && p.phase !== 'end') { const t = [...s.teams].sort((a, b) => b.score - a.score)[0]; if (t) VK.say(`Spēle beigusies! Uzvar ${t.name} ar ${t.score} punktiem!`); }
-}
 socket.on('state', (s) => {
-  narrate(s, vPrev); vPrev = s;
+  
   S = s;
   autoAt = s.round?.autoNextIn != null ? Date.now() + s.round.autoNextIn : null;
   VK.setTimer(s.timer);
