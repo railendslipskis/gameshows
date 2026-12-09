@@ -116,7 +116,7 @@ function auth(pin, silent) {
   });
 }
 $('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
-socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || sessionStorage.getItem('vk_pin'); if (p) auth(p, true); });
+socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || sessionStorage.getItem('vk_pin'); auth(p || '', true); });
 
 $('startBtn').onclick = () => emit('host:start');
 $('endBtn').onclick = () => confirm('Beigt spēli un atklāt visas lomas?') && emit('host:end');

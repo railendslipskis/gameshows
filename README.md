@@ -209,7 +209,7 @@ Atver http://localhost:3000
 1. Ieliec šo mapi GitHub repozitorijā.
 2. https://render.com: **New → Web Service** un izvēlies repozitoriju.
 3. Iestatījumi: Runtime **Node**, Build command `npm install`, Start command `npm start`, Plan **Free**.
-4. Sadaļā **Environment** pievieno `HOST_PIN` ar savu slepeno PIN.
+4. Sadaļā **Environment** pievieno `HOST_PIN` ar savu slepeno PIN. Ieteicams vismaz 6 cipari. Pēc 5 nepareiziem PIN no vienas ierīces (vai 30 kopā) PIN uz 15 min tiek bloķēts; kas ielogojies sākumlapā ar `HUB_PASSWORD`, vadītāja paneļos tiek ielaists bez PIN arī tad.
 5. Gatavs. Saņemsi adresi, piemēram, `https://tava-viktorina.onrender.com`.
 
 ℹ️ Render bezmaksas serveris "aizmieg" pēc ~15 min bez lietošanas, un pamošanās aizņem ~1 minūti. Pirms ballītes atver lapu, lai to pamodinātu, un tad atver vadītāja paneli, lai atjaunotu jautājumus.

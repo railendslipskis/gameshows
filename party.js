@@ -82,7 +82,7 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
 
     // ----- Vadītājs -----
     socket.on('host:auth', (pin, cb = () => {}) => {
-      if (String(pin) !== HOST_PIN) return cb({ error: 'Nepareizs PIN' });
+      if (typeof cb !== 'function') return; const pinErr = require('./hostauth').checkSocket(socket, pin); if (pinErr) return cb({ error: pinErr });
       socket.data.isHost = true; socket.join('host');
       cb({ ok: true });
       socket.emit('state', { ...room.snapshot(true), help: room.help, voice: room.voice, screens: room.screens() });

@@ -209,7 +209,17 @@ window.VK = (() => {
   async function syncBoard(socket, serverUpdatedAt, key = 'board', event = 'host:saveBoard') {
     const b = await backupLoad(key);
     if (!b || !(b.updatedAt > (serverUpdatedAt || 0))) return false;
+    if (event === 'host:saveBoard') return !!(await postBoard(b)).ok;
     return new Promise((res) => socket.emit(event, b, (r) => res(!!r.ok)));
+  }
+  // Viktorīnas laukums ar bildēm/audio var būt liels — to sūta pa HTTP (PIN galvenē vai sākumlapas sīkdatne)
+  async function postBoard(board) {
+    let pin = ''; try { pin = sessionStorage.getItem('vk_pin') || ''; } catch (_) {}
+    try {
+      const r = await fetch('/api/jeopardy/board', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Host-Pin': pin }, body: JSON.stringify(board) });
+      if (r.status === 413) return { error: 'Faili kopā ir par lielu' };
+      return await r.json();
+    } catch (_) { return { error: 'Neizdevās sazināties ar serveri' }; }
   }
 
   // --- Animāciju palīgi ---
@@ -353,7 +363,7 @@ window.VK = (() => {
       actions: [{ label: startLabel, ev: start, gold: true, off: !enough }],
     };
   }
-  return { guide, lobbyGuide, say, announce, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
+  return { guide, lobbyGuide, say, announce, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, postBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
 })();
 
 // Telefons kā pults: ekrāns neaizmieg spēles laikā, vārds tiek atcerēts starp spēlēm

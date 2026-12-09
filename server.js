@@ -4,7 +4,23 @@ const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const QRCode = require('qrcode');
-const { Server } = require('socket.io');
+const { Server, Socket } = require('socket.io');
+const hostAuth = require('./hostauth');
+
+// Aizsardzība pret avārijām: kļūda kādā socket notikuma apstrādē (piem., ja klients sūta nepareizus datus)
+// nedrīkst nogāzt visu serveri — to tikai pieraksta žurnālā.
+const origOn = Socket.prototype.on;
+Socket.prototype.on = function (ev, fn) {
+  if (typeof fn !== 'function') return origOn.call(this, ev, fn);
+  return origOn.call(this, ev, function (...args) {
+    try {
+      const r = fn.apply(this, args);
+      if (r && typeof r.catch === 'function') r.catch((e) => console.error('[socket]', ev, e && e.message));
+      return r;
+    } catch (e) { console.error('[socket]', ev, e && e.message); }
+  });
+};
+process.on('unhandledRejection', (e) => console.error('[unhandled]', e && e.message));
 
 const PORT = process.env.PORT || 3000;
 const HOST_PIN = process.env.HOST_PIN || '1234';
@@ -13,7 +29,14 @@ const QUESTIONS_FILE = path.join(__dirname, 'questions.json');
 const app = express();
 app.set('trust proxy', true);
 const server = http.createServer(app);
-const ioServer = new Server(server, { maxHttpBufferSize: 100e6 }); // lieli faili (bildes/audio) no redaktora
+// Socket ziņām pietiek ar 2 MB; viktorīnas laukumu ar bildēm/audio saglabā pa HTTP (POST /api/jeopardy/board) pēc PIN pārbaudes
+const ioServer = new Server(server, { maxHttpBufferSize: 2e6 });
+
+// Drošības galvenes: pārlūks neuzmin failu tipus, lapas nevar ielikt svešā lapā (iframe)
+app.use((req, res, next) => {
+  res.set({ 'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'SAMEORIGIN', 'Content-Security-Policy': "frame-ancestors 'self'", 'Referrer-Policy': 'strict-origin-when-cross-origin' });
+  next();
+});
 
 // ---------- Nomodā ballītes laikā ----------
 // Render bezmaksas serveris aizmieg pēc ~15 min bez apmeklētājiem (un pazaudē spēles stāvokli).
@@ -42,6 +65,7 @@ for (const f of ['screen.html', 'host.html', 'editor.html']) app.get('/' + f, (r
 // Ja mainīgais nav iestatīts, sākuma lapu nevar atvērt neviens. Spēļu lapas (/alias/ u.c.) paliek atvērtas viesiem.
 const HUB_PASSWORD = process.env.HUB_PASSWORD || '';
 const HUB_FILE = path.join(__dirname, 'views', 'hub.html'); // ārpus public/, lai to nevar atvērt pa tiešo
+hostAuth.configure({ pin: HOST_PIN, hubOk: (headers) => hubOk({ headers }) });
 const hubToken = HUB_PASSWORD ? crypto.createHmac('sha256', HUB_PASSWORD).update('hub-access-v1').digest('hex') : null;
 function hubOk(req) {
   if (!hubToken) return false;
@@ -149,10 +173,12 @@ app.get('/qr.svg', async (req, res) => {
 // Redaktorā augšupielādētie faili tiek glabāti jautājumos kā data: URL.
 // Lai tos nesūtītu katram telefonam ar katru stāvokļa atjauninājumu, serveris tos pasniedz pa /m/<hash>.
 const media = new Map();
+const MEDIA_TYPE = /^(image\/(png|jpe?g|gif|webp|avif)|audio\/[\w.+-]+|video\/[\w.+-]+)$/i;
 function mediaUrl(v) {
   if (!v || !v.startsWith('data:')) return v;
   const m = /^data:([^;,]+)(;base64)?,(.*)$/s.exec(v);
-  if (!m) return '';
+  // tikai bildes, audio un video — nekādu HTML/SVG, kas varētu palaist skriptu šīs vietnes vārdā
+  if (!m || !MEDIA_TYPE.test(m[1])) return '';
   const hash = crypto.createHash('sha1').update(v).digest('hex').slice(0, 16);
   if (!media.has(hash)) media.set(hash, { type: m[1], buf: Buffer.from(m[3], m[2] ? 'base64' : 'utf8') });
   return '/m/' + hash;
@@ -160,12 +186,15 @@ function mediaUrl(v) {
 app.get('/m/:hash', (req, res) => {
   const f = media.get(req.params.hash);
   if (!f) return res.sendStatus(404);
-  res.set('Cache-Control', 'public, max-age=86400');
+  res.set({ 'Cache-Control': 'public, max-age=86400', 'Content-Security-Policy': "default-src 'none'; img-src 'self'; media-src 'self'; sandbox" });
   // Range atbalsts, lai audio/video var pārtīt
   const range = req.headers.range;
   if (range) {
-    const [a, b] = range.replace('bytes=', '').split('-');
-    const start = Number(a) || 0, end = b ? Number(b) : f.buf.length - 1;
+    const mm = /^bytes=(\d*)-(\d*)$/.exec(range), len = f.buf.length;
+    let start = mm && mm[1] !== '' ? +mm[1] : 0, end = mm && mm[2] !== '' ? +mm[2] : len - 1;
+    if (mm && mm[1] === '' && mm[2] !== '') { start = Math.max(0, len - +mm[2]); end = len - 1; }
+    end = Math.min(end, len - 1);
+    if (!mm || start > end || start >= len) return res.status(416).set('Content-Range', `bytes */${len}`).end();
     res.status(206).set({ 'Content-Range': `bytes ${start}-${end}/${f.buf.length}`, 'Accept-Ranges': 'bytes', 'Content-Type': f.type });
     return res.end(f.buf.subarray(start, end + 1));
   }
@@ -527,7 +556,7 @@ io.on('connection', (socket) => {
 
   // ===== Vadītājs =====
   socket.on('host:auth', (pin, cb = () => {}) => {
-    if (String(pin) !== HOST_PIN) return cb({ error: 'Nepareizs PIN' });
+    if (typeof cb !== 'function') return; const pinErr = require('./hostauth').checkSocket(socket, pin); if (pinErr) return cb({ error: pinErr });
     socket.data.isHost = true;
     socket.join('host');
     cb({ ok: true, updatedAt: state.board.updatedAt });
@@ -767,29 +796,44 @@ io.on('connection', (socket) => {
   });
 
   socket.on('host:saveBoard', (json, cb = () => {}) => {
-    if (!socket.data.isHost) return;
-    try {
-      const board = validateBoard(typeof json === 'string' ? JSON.parse(json) : json);
-      // saglabā "izmantots" atzīmes tiem jautājumiem, kas nav mainījušies
-      const old = state.board;
-      const keepUsed = (nw, ol) => (nw || []).forEach((c, ci) => c.questions.forEach((q, qi) => {
-        const o = ol?.[ci]?.questions[qi];
-        if (o && o.used && o.q === q.q) q.used = true;
-      }));
-      keepUsed(board.categories, old.categories); keepUsed(board.round2, old.round2);
-      if (!board.round2) state.boardRound = 1;
-      state.board = board;
-      if (['dd_wager', 'question', 'reveal'].includes(state.phase)) { resetRound(); state.phase = 'board'; }
-      if (state.phase.startsWith('final_') && !board.final) { resetRound(); state.final = null; state.phase = 'board'; }
-      try {
-        fs.writeFileSync(QUESTIONS_FILE, JSON.stringify(cleanBoard(board), null, 2));
-      } catch (_) { /* hostingā disks var būt tikai lasāms — tad paliek atmiņā */ }
-      cb({ ok: true, updatedAt: board.updatedAt });
-      broadcast();
-    } catch (e) {
-      cb({ error: e.message });
-    }
+    if (!socket.data.isHost || typeof cb !== 'function') return;
+    cb(saveBoard(json));
   });
+});
+
+// Viktorīnas laukuma saglabāšana (no redaktora vai rezerves kopijas)
+function saveBoard(json) {
+  try {
+    const board = validateBoard(typeof json === 'string' ? JSON.parse(json) : json);
+    // saglabā "izmantots" atzīmes tiem jautājumiem, kas nav mainījušies
+    const old = state.board;
+    const keepUsed = (nw, ol) => (nw || []).forEach((c, ci) => c.questions.forEach((q, qi) => {
+      const o = ol?.[ci]?.questions[qi];
+      if (o && o.used && o.q === q.q) q.used = true;
+    }));
+    keepUsed(board.categories, old.categories); keepUsed(board.round2, old.round2);
+    if (!board.round2) state.boardRound = 1;
+    state.board = board;
+    if (['dd_wager', 'question', 'reveal'].includes(state.phase)) { resetRound(); state.phase = 'board'; }
+    if (state.phase.startsWith('final_') && !board.final) { resetRound(); state.final = null; state.phase = 'board'; }
+    try {
+      fs.writeFileSync(QUESTIONS_FILE, JSON.stringify(cleanBoard(board), null, 2));
+    } catch (_) { /* hostingā disks var būt tikai lasāms — tad paliek atmiņā */ }
+    broadcast();
+    return { ok: true, updatedAt: board.updatedAt };
+  } catch (e) {
+    return { error: e.message };
+  }
+}
+// Lielais saturs (bildes, audio) iet pa HTTP — tikai pēc PIN vai sākumlapas paroles pārbaudes, pirms ķermeņa nolasīšanas
+app.post('/api/jeopardy/board', (req, res, next) => {
+  res.set('Cache-Control', 'no-store');
+  const err = hostAuth.checkReq(req, req.get('x-host-pin'));
+  if (err) return res.status(err === 'Nepareizs PIN' || err === 'Ievadi PIN' ? 401 : 429).json({ error: err });
+  next();
+}, express.json({ limit: '120mb' }), (req, res) => {
+  const r = saveBoard(req.body);
+  res.status(r.ok ? 200 : 400).json(r);
 });
 
 function scheduleAutoOpen() {

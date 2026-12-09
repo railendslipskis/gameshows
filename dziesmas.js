@@ -443,7 +443,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
 
     // ===== Vadītājs =====
     socket.on('host:auth', (pin, cb = () => {}) => {
-      if (String(pin) !== HOST_PIN) return cb({ error: 'Nepareizs PIN' });
+      if (typeof cb !== 'function') return; const pinErr = require('./hostauth').checkSocket(socket, pin); if (pinErr) return cb({ error: pinErr });
       socket.data.isHost = true; socket.join('host');
       cb({ ok: true, updatedAt: lib.updatedAt });
       socket.emit('state', snapshot(true));

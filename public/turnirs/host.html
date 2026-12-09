@@ -100,7 +100,7 @@ function auth(pin, silent) {
   });
 }
 $('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
-socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || sessionStorage.getItem('vk_pin') || sessionStorage.getItem('dz_pin'); if (p) auth(p, true); });
+socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || sessionStorage.getItem('vk_pin') || sessionStorage.getItem('dz_pin'); auth(p || '', true); });
 
 let S = null;
 $('onBtn').onclick = () => { if (S.on && !confirm('Apturēt turnīru? Jaunās spēles vairs netiks pieskaitītas (esošie rezultāti paliek).')) return; emit('host:settings', { on: !S.on }); };

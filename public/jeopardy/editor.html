@@ -166,7 +166,7 @@ function save() {
   $('saveBtn').disabled = true;
   setDirty(true, '⏳ Saglabā…');
   const { _finalBackup, ...data } = B;
-  socket.emit('host:saveBoard', data, async (res) => {
+  VK.postBoard(data).then(async (res) => {
     $('saveBtn').disabled = false;
     if (res.error) { setDirty(true); $('status').className = 'err'; $('status').textContent = 'Kļūda: ' + res.error; return; }
     await VK.backupSave(data);
