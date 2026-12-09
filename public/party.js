@@ -76,7 +76,7 @@ window.Party = (() => {
       });
     }
     $('login').addEventListener('submit', (e) => { e.preventDefault(); auth($('pin').value); });
-    socket.on('connect', () => { const p = sessionStorage.getItem(pinKey) || sessionStorage.getItem('vk_pin') || sessionStorage.getItem('dz_pin'); if (p) auth(p, true); });
+    socket.on('connect', () => { const p = sessionStorage.getItem(pinKey) || sessionStorage.getItem('vk_pin') || sessionStorage.getItem('dz_pin'); auth(p || '', true); });
     $('teamAdd').onclick = () => emit('host:teamAdd');
     $('autoTeams').onclick = () => confirm('Sadalīt visus spēlētājus pa komandām nejauši?') && emit('host:autoTeams');
     $('teams').addEventListener('change', (e) => {
