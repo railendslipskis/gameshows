@@ -89,6 +89,9 @@ const countQ = (b) => [...(b.categories || []), ...(b.round2 || [])].reduce((n, 
 
 module.exports = {
   status: () => ({ ...status }),
+  // Brīvi dokumenti (piem. dziesmu saraksts)
+  async getDoc(p) { try { const t = await io.get(p); status.ok = true; status.error = ''; return t ? JSON.parse(t) : null; } catch (e) { fail(e); } },
+  putDoc(p, obj, msg) { return queue(async () => { try { await io.put(p, JSON.stringify(obj, null, 1), msg); status.ok = true; status.error = ''; } catch (e) { fail(e); } }); },
   validId: (id) => ID.test(String(id || '')),
   async list() { const ix = await loadIndex(); return { active: ix.active, items: Object.entries(ix.items).map(([id, m]) => ({ id, ...m })).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)) }; },
   async get(id) {

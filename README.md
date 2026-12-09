@@ -44,7 +44,7 @@ Kad izmaiņas saglabātas, tās uzreiz redzamas spēlē.
 Redaktora augšā ir viktorīnu saraksts: **＋ Jauna** (tukša vai kopija no pašreizējās), **Dzēst** un **▶ Spēlēt šo viktorīnu**. Spēles dienā viktorīnu var izvēlēties arī vadītāja panelī (lauks „Viktorīna”, maināms lobijā). Serveris, pamostoties pēc miega, pats ielādē pēdējo ieslēgto viktorīnu.
 
 ### Pastāvīga glabāšana (privāts GitHub repozitorijs)
-Render bezmaksas serveris pēc miega vai jaunas versijas izvietošanas aizmirst diskā saglabāto. Tāpēc viktorīnas glabājas tavā **privātajā** GitHub repozitorijā (ar visu izmaiņu vēsturi). Vienreizēja iestatīšana:
+Render bezmaksas serveris pēc miega vai jaunas versijas izvietošanas aizmirst diskā saglabāto. Tāpēc viktorīnas un „Uzmini dziesmu” dziesmu saraksts (arī no Spotify playlistiem pievienotās dziesmas) glabājas tavā **privātajā** GitHub repozitorijā (ar visu izmaiņu vēsturi; dziesmas — failā `dziesmas/biblioteka.json`). Vienreizēja iestatīšana:
 
 1. GitHub → **New repository** → nosaukums, piem., `gameshows-data`, izvēlies **Private** → Create.
 2. GitHub → Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token:

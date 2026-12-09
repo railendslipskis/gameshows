@@ -3,6 +3,8 @@
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const store = require('./datastore');
+const STORE_DOC = 'dziesmas/biblioteka.json';
 
 const SONGS_FILE = path.join(__dirname, 'songs.json');
 const COLORS = ['#ff5e7e', '#4da3ff', '#ffd04d', '#5fe08a', '#c77dff', '#ff9f43', '#3ee0d0', '#ff7ad9'];
@@ -96,7 +98,13 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
   let lib;
   try { lib = validate(JSON.parse(fs.readFileSync(SONGS_FILE, 'utf8'))); } catch (e) { console.error('songs.json:', e.message); lib = validate({ songs: [] }); }
   const BUILTIN_TAGS = new Map(lib.songs.filter((x) => x.tag).map((x) => [x.id, x.tag]));
-  const save = () => { try { fs.writeFileSync(SONGS_FILE, JSON.stringify(clean(lib), null, 1)); } catch (_) {} };
+  // Saglabā diskā un (ar nelielu aizturi, lai nav ieraksts par katru sīkumu) pastāvīgajā glabātuvē — privātajā GitHub
+  let storeT = null, storeDirty = false;
+  const flush = () => { clearTimeout(storeT); storeT = null; if (!storeDirty) return Promise.resolve(); storeDirty = false; return store.putDoc(STORE_DOC, clean(lib), `Dziesmas: ${lib.songs.length}`).catch((e) => { storeDirty = true; console.error('Glabātuve (dziesmas):', e.message); }); };
+  const save = (delay = 30000) => {
+    try { fs.writeFileSync(SONGS_FILE, JSON.stringify(clean(lib), null, 1)); } catch (_) {}
+    storeDirty = true; clearTimeout(storeT); storeT = setTimeout(flush, delay);
+  };
 
   const state = {
     mode: 'teams',    // teams | solo (katrs spēlē par sevi)
@@ -543,19 +551,35 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
 
     socket.on('host:getLibrary', (cb = () => {}) => { if (socket.data.isHost) cb(clean(lib)); });
     socket.on('host:saveLibrary', (data, cb = () => {}) => {
-      if (!socket.data.isHost) return;
-      try {
-        lib = validate(typeof data === 'string' ? JSON.parse(data) : data);
-        // Sena kopija bez kategorijām (piem., atjaunota no pārlūka pēc atjauninājuma) → pieliekam iebūvētās kategorijas
-        if (!lib.songs.some((x) => x.tag)) for (const x of lib.songs) if (BUILTIN_TAGS.has(x.id)) x.tag = BUILTIN_TAGS.get(x.id);
-        save();
-        cb({ ok: true, updatedAt: lib.updatedAt });
-        broadcast();
-      } catch (e) { cb({ error: e.message }); }
+      if (!socket.data.isHost || typeof cb !== 'function') return;
+      cb(saveLibrary(data));
     });
   });
 
+  function saveLibrary(data) {
+    try {
+      lib = validate(typeof data === 'string' ? JSON.parse(data) : data);
+      // Sena kopija bez kategorijām (piem., atjaunota no pārlūka pēc atjauninājuma) → pieliekam iebūvētās kategorijas
+      if (!lib.songs.some((x) => x.tag)) for (const x of lib.songs) if (BUILTIN_TAGS.has(x.id)) x.tag = BUILTIN_TAGS.get(x.id);
+      save(8000);
+      broadcast();
+      return { ok: true, updatedAt: lib.updatedAt, count: lib.songs.length };
+    } catch (e) { return { error: e.message }; }
+  }
+
+  // Pēc servera starta (arī pēc Render miega) ielādē saglabāto sarakstu; pirmajā reizē ieliek glabātuvē esošo
+  (async () => {
+    try {
+      const d = await store.getDoc(STORE_DOC);
+      if (d && Array.isArray(d.songs)) {
+        const v = validate(d);
+        if (!v.songs.some((x) => x.tag)) for (const x of v.songs) if (BUILTIN_TAGS.has(x.id)) x.tag = BUILTIN_TAGS.get(x.id);
+        if (state.phase === 'lobby') { lib = v; broadcast(); console.log(`Dziesmu saraksts ielādēts: ${lib.songs.length} dziesmas (${store.status().mode})`); }
+      } else { storeDirty = true; await flush(); }
+    } catch (e) { console.error('Dziesmu glabātuve nav pieejama:', e.message, '— izmantoju songs.json'); }
+  })();
+
   // Ekrānam vajag Client ID arī pirms vadītāja pieslēgšanās
   const status = () => ({ players: Object.values(state.players).filter((p) => p.connected).length, phase: state.phase });
-  return { status, getClientId: () => lib.spotifyClientId, _test: { similar, artistMatch, norm } };
+  return { status, saveLibrary, flush, getClientId: () => lib.spotifyClientId, _test: { similar, artistMatch, norm } };
 };

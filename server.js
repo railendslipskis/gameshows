@@ -942,6 +942,17 @@ function applyDDWager(n) {
 
 // 🎵 Uzmini dziesmu
 const dziesmas = require('./dziesmas')({ ioServer, HOST_PIN, tour, mediaUrl });
+// Dziesmu saraksts pa HTTP (pēc plašsarakstu importa tas var būt lielāks par socket ziņas limitu)
+app.post('/api/dziesmas/library', hostOnly, express.json({ limit: '30mb' }), (req, res) => {
+  const r = dziesmas.saveLibrary(req.body);
+  res.status(r.ok ? 200 : 400).json({ ...r, storage: store.status() });
+});
+app.get('/api/glabatuve', hostOnly, (req, res) => res.json(store.status()));
+// Render pirms izslēgšanas (miegs, jauna versija) sūta SIGTERM — paspējam pierakstīt nenosūtītās izmaiņas
+process.once('SIGTERM', async () => {
+  await Promise.race([dziesmas.flush(), new Promise((r) => setTimeout(r, 8000))]);
+  process.exit(0);
+});
 // 🗣️ Alias un 🎭 Mēmais šovs
 const alias = require('./alias')({ ioServer, HOST_PIN, tour });
 const memais = require('./memais')({ ioServer, HOST_PIN, tour });

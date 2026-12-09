@@ -210,13 +210,17 @@ window.VK = (() => {
     const b = await backupLoad(key);
     if (!b || !(b.updatedAt > (serverUpdatedAt || 0))) return false;
     if (event === 'host:saveBoard') return !!(await postBoard(b)).ok;
+    if (event === 'host:saveLibrary') return !!(await postJson('/api/dziesmas/library', b)).ok;
     return new Promise((res) => socket.emit(event, b, (r) => res(!!r.ok)));
   }
   // Viktorīnas laukums ar bildēm/audio var būt liels — to sūta pa HTTP (PIN galvenē vai sākumlapas sīkdatne)
-  async function postBoard(board) {
-    let pin = ''; try { pin = sessionStorage.getItem('vk_pin') || ''; } catch (_) {}
+  const postBoard = (board) => postJson('/api/jeopardy/board', board);
+  // Lieli dati vadītājam pa HTTP: PIN no šīs cilnes (vai sākumlapas sīkdatne)
+  async function postJson(url, body) {
+    let pin = ''; try { pin = sessionStorage.getItem('vk_pin') || sessionStorage.getItem('dz_pin') || sessionStorage.getItem('party_pin') || ''; } catch (_) {}
+    if (url.includes('dziesmas')) try { pin = sessionStorage.getItem('dz_pin') || pin; } catch (_) {}
     try {
-      const r = await fetch('/api/jeopardy/board', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Host-Pin': pin }, body: JSON.stringify(board) });
+      const r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Host-Pin': pin }, body: JSON.stringify(body) });
       if (r.status === 413) return { error: 'Faili kopā ir par lielu' };
       return await r.json();
     } catch (_) { return { error: 'Neizdevās sazināties ar serveri' }; }
@@ -363,7 +367,7 @@ window.VK = (() => {
       actions: [{ label: startLabel, ev: start, gold: true, off: !enough }],
     };
   }
-  return { guide, lobbyGuide, say, announce, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, postBoard, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
+  return { guide, lobbyGuide, say, announce, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, postBoard, postJson, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
 })();
 
 // Telefons kā pults: ekrāns neaizmieg spēles laikā, vārds tiek atcerēts starp spēlēm
