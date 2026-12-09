@@ -128,7 +128,7 @@ window.Party = (() => {
   function lobbyTeams(S) {
     return S.teams.map((t) => `
       <div class="tl" style="--c:${t.color}"><h3>${esc(t.name)}</h3>
-        <div class="m">${t.members.map((m) => `<span>${esc(m.name)}</span>`).join('') || '<span class="empty">Vēl neviena…</span>'}</div></div>`).join('')
+        <div class="m">${t.members.map((m) => `<span>${VK.chip(m.id)}${esc(m.name)}</span>`).join('') || '<span class="empty">Vēl neviena…</span>'}</div></div>`).join('')
       + (S.unassigned.length ? `<div class="unassigned">Izvēlas komandu: ${S.unassigned.map((u) => esc(u.name)).join(', ')}</div>` : '');
   }
   function scoreboard(S, { activeId, extra } = {}) {

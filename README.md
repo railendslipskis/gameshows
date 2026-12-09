@@ -43,6 +43,11 @@ Kad izmaiņas saglabātas, tās uzreiz redzamas spēlē.
 ### Vairākas viktorīnas
 Redaktora augšā ir viktorīnu saraksts: **＋ Jauna** (tukša vai kopija no pašreizējās), **Dzēst** un **▶ Spēlēt šo viktorīnu**. Spēles dienā viktorīnu var izvēlēties arī vadītāja panelī (lauks „Viktorīna”, maināms lobijā). Serveris, pamostoties pēc miega, pats ielādē pēdējo ieslēgto viktorīnu.
 
+### Telefons kā pults
+- **Ekrāns neaizmieg** spēles laikā (Wake Lock). Android telefonā, nospiežot „Pievienoties”, lapa pāriet pilnekrānā; TV ekrānam pilnekrāns ar pogu vai taustiņu **F**.
+- **Ātra atgriešanās:** telefonam atbloķējoties, savienojums atjaunojas uzreiz un spēlētājs paliek savā vietā ar saviem punktiem. Ja serveris pa to laiku restartējies, telefons pats pievienojas ar to pašu vārdu.
+- **Selfijs (pēc izvēles):** pievienojoties var uzņemt selfiju — tas redzams uz TV lobijā, rezultātos un uzvarētāju pjedestālā. Foto tiek samazināts telefonā, glabājas tikai servera atmiņā (ne diskā, ne GitHub) un pazūd pēc servera restarta; telefons to atceras nākamajām spēlēm.
+
 ### Pastāvīga glabāšana (privāts GitHub repozitorijs)
 Render bezmaksas serveris pēc miega vai jaunas versijas izvietošanas aizmirst diskā saglabāto. Tāpēc viktorīnas un „Uzmini dziesmu” dziesmu saraksts (arī no Spotify playlistiem pievienotās dziesmas) glabājas tavā **privātajā** GitHub repozitorijā (ar visu izmaiņu vēsturi; dziesmas — failā `dziesmas/biblioteka.json`). Vienreizēja iestatīšana:
 

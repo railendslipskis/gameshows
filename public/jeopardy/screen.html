@@ -226,10 +226,11 @@ socket.on('state', (s) => {
   }[ph], s.help);
   VK.tourStrip(s.phase === 'end' ? s.tour : null);
 
-  const names = s.players.map((p) => p.name).join('|');
-  if (names !== lastNames) {
+  const names = s.players.map((p) => p.name).join('|'), faces = s.players.map((p) => window.__vkPhotos.v[p.id] || '').join('|');
+  if (names !== lastNames || faces !== lastFaces) {
+    lastFaces = faces;
     const before = new Set((lastNames || '').split('|'));
-    $('names').innerHTML = s.players.map((p) => `<span style="${before.has(p.name) ? 'animation:none' : 'animation:bounceIn .6s both'}">${esc(p.name)}</span>`).join('') || '<span class="muted">Vēl neviena…</span>';
+    $('names').innerHTML = s.players.map((p) => `<span style="${before.has(p.name) ? 'animation:none' : 'animation:bounceIn .6s both'}">${VK.chip(p.id)}${esc(p.name)}</span>`).join('') || '<span class="muted">Vēl neviena…</span>';
     if (lastNames !== null && s.players.some((p) => !before.has(p.name))) VK.play('correct');
     lastNames = names;
   }
@@ -303,7 +304,7 @@ function renderQuestion() {
   const buzzed = S.players.find((p) => p.id === S.buzzed);
   let extra = '';
   if (S.phase === 'reveal') extra = `<div class="answer">${esc(cur.answer || '')}</div>`;
-  else if (buzzed) extra = `<div class="pill">${esc(buzzed.name)}</div>`;
+  else if (buzzed) extra = `<div class="pill">${VK.chip(buzzed.id)}${esc(buzzed.name)}</div>`;
   else if (S.buzzOpen) extra = `<div class="open">Spiediet pogas!</div>`;
   else if (S.autoOpenAt != null && S.phase === 'question') extra = `<div class="sub" style="opacity:.8">⏳ Gatavojieties…</div>`;
   if ($('qExtra').dataset.html !== extra) { $('qExtra').innerHTML = extra; $('qExtra').dataset.html = extra; }
@@ -340,7 +341,7 @@ function renderEnd() {
   const top = VK.sorted(S.players).slice(0, 3);
   const order = [[top[1], 2], [top[0], 1], [top[2], 3]].filter(([p]) => p);
   $('podium').innerHTML = order.map(([p, n]) => `
-    <div class="step p${n}"><div class="nm">${esc(p.name)}</div><div class="sc">${p.score}</div><div class="blk">${n}</div></div>`).join('');
+    <div class="step p${n}">${VK.face(p.id, '', 'vk-face vk-pod')}<div class="nm">${esc(p.name)}</div><div class="sc">${p.score}</div><div class="blk">${n}</div></div>`).join('');
   $('endAwards').innerHTML = VK.awardsHtml(S.awards, { delay: 3 });
   $('end').classList.toggle('has-aw', !!(S.awards && S.awards.length));
   setTimeout(() => VK.confetti(200), 2200);
@@ -357,7 +358,7 @@ function renderScores() {
       p.connected ? '' : 'off'].join(' ');
     const crown = p.score > 0 && p.score === maxScore ? '<span class="crown">👑</span>' : '';
     const from = shownScore[p.id] ?? p.score;
-    return `<div class="${cls} ${shownScore[p.id] === undefined ? 'new' : ''}" data-id="${p.id}">${crown}<div class="n">${esc(p.name)}</div><div class="s ${p.score < 0 ? 'neg' : ''}">${from}</div></div>`;
+    return `<div class="${cls} ${shownScore[p.id] === undefined ? 'new' : ''}" data-id="${p.id}">${crown}<div class="n">${VK.chip(p.id)}${esc(p.name)}</div><div class="s ${p.score < 0 ? 'neg' : ''}">${from}</div></div>`;
   }).join('');
   for (const p of S.players) {
     const el = document.querySelector(`.score[data-id="${p.id}"] .s`);
@@ -369,6 +370,7 @@ function renderScores() {
 
 // Baloni gaidīšanas ekrānā
 setInterval(() => { if (S && S.phase === 'lobby' && !document.hidden) VK.balloon(); }, 2600);
+let lastFaces = '';
 let lastNames = null;
 
 // Taimera joslas animācija

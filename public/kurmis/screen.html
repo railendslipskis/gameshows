@@ -282,7 +282,7 @@ socket.on('state', (s) => {
 
   if (ph === 'lobby') {
     const n = s.players.filter((p) => p.connected).length;
-    set('lobbyPlayers', s.players.map((p) => `<span class="${p.connected ? '' : 'off'}">${esc(p.name)}</span>`).join(''));
+    set('lobbyPlayers', s.players.map((p) => `<span class="${p.connected ? '' : 'off'}">${VK.chip(p.id)}${esc(p.name)}</span>`).join(''));
     set('lobbyOpts', KM.optsTxt(s.settings).map((t) => `<span>${t}</span>`).join(''));
     $('need').textContent = n < 5 ? `Vajag vēl ${5 - n} spēlētāj${5 - n === 1 ? 'u' : 'us'} (min. 5)` : n > 10 ? 'Par daudz spēlētāju (max. 10)' : `${n} spēlētāji — gatavi sākt!`;
   }
@@ -315,7 +315,7 @@ socket.on('state', (s) => {
       else if (x.termLimited) st = 'nevar būt Vietnieks';
       if (s.investigated.includes(x.id) && x.alive) st += ico('magnifier');
       const heat = s.settings.suspicion && x.alive && x.sus ? `<span class="heat" title="Aizdomas">${'<i></i>'.repeat(Math.min(x.sus, 6))}</span>` : '';
-      return `<div class="seat ${isD ? 'dir' : ''} ${isV ? 'dep' : ''} ${x.termLimited ? 'limited' : ''} ${x.alive ? '' : 'dead'} ${x.connected ? '' : 'off'}"><span class="av">${esc(x.name[0] || '?').toUpperCase()}</span><span class="nm">${esc(x.name)}</span>${heat}<span class="st">${st}</span></div>`;
+      return `<div class="seat ${isD ? 'dir' : ''} ${isV ? 'dep' : ''} ${x.termLimited ? 'limited' : ''} ${x.alive ? '' : 'dead'} ${x.connected ? '' : 'off'}"><span class="av">${VK.face(x.id, esc(x.name[0] || '?').toUpperCase())}</span><span class="nm">${esc(x.name)}</span>${heat}<span class="st">${st}</span></div>`;
     }).join(''));
     show('logH', s.settings.log);
     set('log', s.settings.log ? KM.logHtml(s.log, nm, 12) : '');

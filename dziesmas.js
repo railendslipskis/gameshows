@@ -95,6 +95,7 @@ function clean(b) {
 const { buildAwards, secs } = require('./awards');
 module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) {
   const io = ioServer.of('/dziesmas');
+  require('./photos').attach(io, () => broadcast());
   let lib;
   try { lib = validate(JSON.parse(fs.readFileSync(SONGS_FILE, 'utf8'))); } catch (e) { console.error('songs.json:', e.message); lib = validate({ songs: [] }); }
   const BUILTIN_TAGS = new Map(lib.songs.filter((x) => x.tag).map((x) => [x.id, x.tag]));

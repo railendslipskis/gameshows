@@ -121,6 +121,7 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
     room.onConnection(socket, { hostOn, me: () => room.players[socket.data.playerId] });
   });
 
+  require('./photos').attach(io, () => room.broadcast());
   return room;
 }
 

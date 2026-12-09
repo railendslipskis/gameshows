@@ -60,10 +60,47 @@
     if (shown) return show(first);
     if (!showT) showT = setTimeout(() => { showT = 0; if (anyDown()) show(first); }, first ? 2500 : 1500);
   }
+  // Ātrāka atjaunošanās: telefonam atbloķējoties nav jāgaida socket.io pakāpeniskā pauze (līdz 5 s)
+  const FAST = { reconnectionDelay: 500, reconnectionDelayMax: 2500 };
+  let hiddenAt = 0;
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+    const away = hiddenAt ? Date.now() - hiddenAt : 0; hiddenAt = 0;
+    for (const s of socks) {
+      if (s.__vkClosed) continue;
+      if (!s.connected) { try { s.connect(); } catch (_) {} }
+      // Pēc ilgāka miega savienojums mēdz būt „pusdzīvs” — atveram no jauna, lai uzreiz saņemtu svaigu stāvokli
+      else if (away > 20000 && s.io && s.io.engine) { try { s.io.engine.close(); } catch (_) {} }
+    }
+  });
+  const NAME_KEY = 'vk_name', FACE_KEY = 'vk_face';
+  const ls = (k) => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } };
+  window.__vkPhotos = { ns: '', v: {} };
+  function sendFace(s) { const f = ls(FACE_KEY); if (f) s.emit('player:photo', f, () => {}); }
   const wrapped = function (...args) {
+    if (typeof args[0] === 'string' || args.length === 0) {
+      if (args.length < 2 || typeof args[1] !== 'object' || !args[1]) args[1] = { ...FAST };
+      else args[1] = { ...FAST, ...args[1] };
+      if (args.length === 0) args[0] = undefined;
+    }
     const s = orig.apply(this, args);
     if (s && !socks.has(s) && typeof s.on === 'function') {
       socks.add(s);
+      s.on('photos', (v) => { if (v && typeof v === 'object') { window.__vkPhotos = { ns: (s.nsp || '').replace(/^\//, ''), v }; dispatchEvent(new CustomEvent('vk:photos')); } });
+      // Spēlētāja pievienošanās: ja serveris pēc restarta žetonu vairs nepazīst, pievienojamies ar to pašu vārdu automātiski;
+      // pēc veiksmīgas pievienošanās nosūtām selfiju (ja tāds ir).
+      const emit = s.emit.bind(s);
+      s.emit = function (ev, data, cb, ...rest) {
+        if (ev !== 'player:join' || typeof cb !== 'function' || !data || typeof data !== 'object') return emit(ev, data, cb, ...rest);
+        const ok = (res) => { if (res && !res.error) { s.__vkPlayer = res.id; sendFace(s); } };
+        return emit(ev, data, (res) => {
+          const saved = ls(NAME_KEY);
+          if (res && res.error && data.token && !data.name && saved) {
+            return emit(ev, { ...data, name: saved, token: null }, (r2) => { ok(r2); cb(r2); });
+          }
+          ok(res); cb(res);
+        }, ...rest);
+      };
       build(); // sagatavo jau tagad, lai fonti ir ielādēti, pirms serveris pazūd
       let everConnected = s.connected;
       s.on('connect', () => { everConnected = true; tries = 0; check(); });
@@ -327,7 +364,14 @@ window.VK = (() => {
       actions: [{ label: startLabel, ev: start, gold: true, off: !enough }],
     };
   }
-  return { guide, lobbyGuide, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, postBoard, postJson, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
+  // Spēlētāja selfijs (ja ir) vai rezerves saturs (iniciālis, emoji…)
+  function face(id, fallback = '', cls = 'vk-face') {
+    const P = window.__vkPhotos, v = id && P.v[id];
+    return v ? `<img class="${cls}" src="/foto/${P.ns}/${encodeURIComponent(id)}.jpg?v=${v}" alt="" draggable="false">` : fallback;
+  }
+  // Mazs apaļš selfijs pirms vārda (tikai ja foto ir)
+  const chip = (id) => face(id, '', 'vk-face vk-chip');
+  return { face, chip, guide, lobbyGuide, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, postBoard, postJson, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
 })();
 
 // Telefons kā pults: ekrāns neaizmieg spēles laikā, vārds tiek atcerēts starp spēlēm
@@ -350,6 +394,126 @@ window.VK = (() => {
     form.addEventListener('submit', () => { const v = inp.value.trim(); if (v) try { localStorage.setItem(KEY, v); } catch (_) {} }, true);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', remember); else remember();
+})();
+
+// ---------- Selfijs pievienojoties (pēc izvēles) + pilnekrāna poga ----------
+(() => {
+  const FACE_KEY = 'vk_face';
+  const isScreen = /\/screen\.html$/.test(location.pathname);
+  const css = `
+.vk-face{display:block;width:100%;height:100%;object-fit:cover;border-radius:50%}
+.vk-pod{width:13vh;height:13vh;margin:0 auto .6vh;box-shadow:0 0 0 .5vh #f2e9d8,0 1.4vh 3vh rgba(0,0,0,.45);animation:vkPop .5s 2s both}
+@keyframes vkPop{from{opacity:0;transform:scale(.4)}}
+.dead .vk-face,.off .vk-face{filter:grayscale(1) brightness(.6)}
+.vk-chip{display:inline-block;width:1.45em;height:1.45em;margin:-.3em .4em -.3em 0;vertical-align:middle;box-shadow:0 0 0 2px rgba(242,233,216,.55)}
+.vk-selfie{display:flex;align-items:center;gap:12px;margin:12px 0 4px;text-align:left}
+.vk-selfie .ph{flex:none;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font-size:24px;background:rgba(242,233,216,.08);border:1.5px dashed rgba(242,233,216,.35);overflow:hidden}
+.vk-selfie.has .ph{border:2px solid #ff4a32}
+.vk-selfie .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.vk-selfie .tx b{font:600 15px/1.2 'Space Grotesk',system-ui,sans-serif;color:inherit}
+.vk-selfie .tx small{font:400 12px/1.3 'Space Grotesk',system-ui,sans-serif;opacity:.65}
+.vk-selfie button{all:unset;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vk-selfie .pick{display:flex;align-items:center;gap:12px;flex:1;min-width:0}
+.vk-selfie .del{font:500 12px/1 'Space Grotesk',system-ui,sans-serif;padding:8px 10px;border-radius:8px;opacity:.7;display:none}
+.vk-selfie.has .del{display:block}
+.vk-selfie .err{color:#ff6b55}
+#vkFs{position:fixed;z-index:9000;bottom:2.2vh;right:2.2vh;width:5vh;height:5vh;border-radius:1.2vh;border:1px solid rgba(242,233,216,.22);background:rgba(18,12,28,.55);color:#f2e9d8;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);transition:opacity .4s;opacity:0;pointer-events:none}
+#vkFs.tv.show{opacity:.85;pointer-events:auto}
+#vkFs svg{width:2.6vh;height:2.6vh}`;
+  const st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+
+  // Foto → kvadrāts 240×240 JPEG (~15–30 KB), lai to var droši sūtīt caur savienojumu
+  async function shrink(file) {
+    const url = URL.createObjectURL(file);
+    try {
+      const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+      const S = 240, side = Math.min(img.naturalWidth, img.naturalHeight);
+      if (!side) throw new Error('empty');
+      const c = document.createElement('canvas'); c.width = c.height = S;
+      const g = c.getContext('2d');
+      g.drawImage(img, (img.naturalWidth - side) / 2, (img.naturalHeight - side) / 2, side, side, 0, 0, S, S);
+      let q = 0.82, out = c.toDataURL('image/jpeg', q);
+      while (out.length > 110000 && q > 0.4) { q -= 0.12; out = c.toDataURL('image/jpeg', q); }
+      return out;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  const getFace = () => { try { return localStorage.getItem(FACE_KEY) || ''; } catch (_) { return ''; } };
+  function selfie() {
+    const form = document.getElementById('join'), inp = document.getElementById('name');
+    if (!form || !inp || form.querySelector('.vk-selfie')) return;
+    const box = document.createElement('div'); box.className = 'vk-selfie';
+    box.innerHTML = '<button type="button" class="pick"><span class="ph">📷</span><span class="tx"><b>Pievieno selfiju</b><small>Pēc izvēles · tava seja uz TV</small></span></button><button type="button" class="del">Noņemt</button><input type="file" accept="image/*" capture="user" hidden>';
+    inp.insertAdjacentElement('afterend', box);
+    const ph = box.querySelector('.ph'), b = box.querySelector('.tx b'), sm = box.querySelector('.tx small'), file = box.querySelector('input');
+    function paint() {
+      const f = getFace();
+      box.classList.toggle('has', !!f);
+      ph.innerHTML = f ? `<img class="vk-face" src="${f}" alt="">` : '📷';
+      b.textContent = f ? 'Selfijs gatavs' : 'Pievieno selfiju';
+      sm.textContent = f ? 'Pieskaries, lai nomainītu' : 'Pēc izvēles · tava seja uz TV';
+      sm.classList.remove('err');
+    }
+    box.querySelector('.pick').onclick = () => file.click();
+    box.querySelector('.del').onclick = () => { try { localStorage.removeItem(FACE_KEY); } catch (_) {} paint(); };
+    file.onchange = async () => {
+      const f = file.files && file.files[0]; file.value = '';
+      if (!f) return;
+      b.textContent = 'Apstrādā…';
+      try { const d = await shrink(f); try { localStorage.setItem(FACE_KEY, d); } catch (_) {} paint(); }
+      catch (_) { paint(); sm.textContent = 'Šo attēlu neizdevās nolasīt — pamēģini vēlreiz'; sm.classList.add('err'); }
+    };
+    paint();
+  }
+
+  // Pilnekrāns: telefonā (kur pārlūks atļauj) un uz TV ekrāna (poga parādās, pakustinot peli; arī taustiņš F)
+  function fullscreen() {
+    const d = document, root = d.documentElement;
+    const can = d.fullscreenEnabled || d.webkitFullscreenEnabled;
+    const standalone = matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+    const player = /^\/[a-z]+\/(index\.html)?$/.test(location.pathname) && !/^\/turnirs\//.test(location.pathname);
+    if (!can || standalone || !(player || isScreen)) return;
+    const isFs = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+    const toggle = () => {
+      if (isFs()) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+      else { const r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); }
+    };
+    if (player) {
+      // Telefonā: pilnekrāns ieslēdzas, nospiežot „Pievienoties”; pēc lapas pārlādes — ar pirmo pieskārienu.
+      // Ja spēlētājs pats iziet no pilnekrāna, vairs neuzbāžamies.
+      const coarse = matchMedia('(pointer: coarse)').matches;
+      if (!coarse) return;
+      const KEY = 'vk_fs';
+      const want = () => { try { return sessionStorage.getItem(KEY) === '1'; } catch (_) { return false; } };
+      const setWant = (v) => { try { if (v) sessionStorage.setItem(KEY, '1'); else sessionStorage.removeItem(KEY); } catch (_) {} };
+      const go = () => { if (!isFs()) { const r = (root.requestFullscreen || root.webkitRequestFullscreen).call(root, { navigationUI: 'hide' }); if (r && r.catch) r.catch(() => {}); } };
+      const form = document.getElementById('join');
+      if (form) form.addEventListener('submit', () => { setWant(true); go(); }, true);
+      addEventListener('pointerup', () => { if (want()) go(); }, { passive: true });
+      let was = false;
+      const onChange = () => { const now = isFs(); if (was && !now) setWant(false); was = now; };
+      d.addEventListener('fullscreenchange', onChange); d.addEventListener('webkitfullscreenchange', onChange);
+      return;
+    }
+    if (isScreen) addEventListener('keydown', (e) => { if ((e.key === 'f' || e.key === 'F') && !e.ctrlKey && !e.metaKey && !/INPUT|TEXTAREA|SELECT/.test((e.target && e.target.tagName) || '')) toggle(); });
+    if (isScreen && document.getElementById('fs')) return; // TV lapai jau ir sava pilnekrāna poga
+    const btn = document.createElement('button');
+    btn.id = 'vkFs'; btn.type = 'button'; btn.title = 'Pilnekrāns'; btn.setAttribute('aria-label', 'Pilnekrāns');
+    if (isScreen) btn.className = 'tv';
+    const ico = () => { btn.innerHTML = isFs()
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>'; };
+    ico();
+    btn.onclick = (e) => { e.stopPropagation(); toggle(); };
+    d.addEventListener('fullscreenchange', ico); d.addEventListener('webkitfullscreenchange', ico);
+    document.body.appendChild(btn);
+    if (isScreen) {
+      let t = 0;
+      const wake = () => { btn.classList.add('show'); clearTimeout(t); t = setTimeout(() => btn.classList.remove('show'), 2500); };
+      addEventListener('mousemove', wake, { passive: true });
+    }
+  }
+  const init = () => { selfie(); fullscreen(); };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
 // ---------- TV: identa ievads, kanāla pārslēgšana, mērķa tabula gaidot ----------

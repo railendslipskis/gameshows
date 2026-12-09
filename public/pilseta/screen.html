@@ -303,7 +303,7 @@ socket.on('state', (s) => {
   }[ph] || '', s.help);
   if (ph === 'lobby') {
     const n = s.players.filter((p) => p.connected).length;
-    set('lobbyPlayers', s.players.map((p) => `<span class="${p.connected ? '' : 'off'}">${esc(p.name)}</span>`).join(''));
+    set('lobbyPlayers', s.players.map((p) => `<span class="${p.connected ? '' : 'off'}">${VK.chip(p.id)}${esc(p.name)}</span>`).join(''));
     $('need').textContent = n < 5 ? `vajag vismaz 5 (tagad ${n})` : n > 15 ? 'par daudz (max. 15)' : `${n} iedzīvotāji — gatavi!`;
   }
   if (inGame) render(s);
@@ -328,7 +328,7 @@ function render(s) {
     if (s.phase === 'day' || s.phase === 'vote') { if (x.nominator) b.push('<span title="jau nominēja">☝️</span>'); if (x.nominated) b.push('<span title="jau nominēts">⚖️</span>'); }
     if (!x.alive) b.push(x.ghost ? '<span title="spoka balss">🕯️</span>' : '<span title="balss izlietota" style="opacity:.4">🕯️</span>');
     if (voting && nom.voted.includes(x.id)) b.push('<span>✔️</span>');
-    return `<div class="${cls.join(' ')}" data-id="${x.id}" style="left:${left}px;top:${top}px"><div class="disc"><span class="ini">${esc((x.name || '?')[0].toUpperCase())}</span></div><div class="nm">${esc(x.name)}</div><div class="bdg">${b.join('')}</div></div>`;
+    return `<div class="${cls.join(' ')}" data-id="${x.id}" style="left:${left}px;top:${top}px"><div class="disc">${VK.face(x.id, `<span class="ini">${esc((x.name || '?')[0].toUpperCase())}</span>`)}</div><div class="nm">${esc(x.name)}</div><div class="bdg">${b.join('')}</div></div>`;
   }).join('');
   // Taluma laikā nepārzīmē (lai neizdzēstu ✋)
   if (!tally) set('toks', html);

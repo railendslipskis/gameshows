@@ -377,13 +377,13 @@ function renderLobby() {
   if (o.yearBonus) m.push('🗓️ Uzmini gadu');
   $('lobbyModes').innerHTML = m.map((x) => `<span>${x}</span>`).join('');
   if (S.mode === 'solo') {
-    $('teamsLobby').innerHTML = `<div class="solo-list">${S.teams.map((t) => `<span style="--c:${t.color}">${esc(t.name)}</span>`).join('') || '<span style="--c:var(--muted)">Vēl neviena…</span>'}</div>
+    $('teamsLobby').innerHTML = `<div class="solo-list">${S.teams.map((t) => `<span style="--c:${t.color}">${t.members && t.members.length === 1 ? VK.chip(t.members[0].id) : ''}${esc(t.name)}</span>`).join('') || '<span style="--c:var(--muted)">Vēl neviena…</span>'}</div>
       <div id="unassigned">Katrs spēlē par sevi</div>`;
     return;
   }
   $('teamsLobby').innerHTML = S.teams.map((t) => `
     <div class="tl" style="--c:${t.color}"><h3>${esc(t.name)}</h3>
-      <div class="m">${t.members.map((m) => `<span>${esc(m.name)}</span>`).join('') || '<span class="empty">Vēl neviena…</span>'}</div></div>`).join('')
+      <div class="m">${t.members.map((m) => `<span>${VK.chip(m.id)}${esc(m.name)}</span>`).join('') || '<span class="empty">Vēl neviena…</span>'}</div></div>`).join('')
     + (S.unassigned.length ? `<div id="unassigned">Izvēlas komandu: ${S.unassigned.map((u) => esc(u.name)).join(', ')}</div>` : '');
 }
 

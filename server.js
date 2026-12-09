@@ -184,6 +184,7 @@ function mediaUrl(v) {
   if (!media.has(hash)) media.set(hash, { type: m[1], buf: Buffer.from(m[3], m[2] ? 'base64' : 'utf8') });
   return '/m/' + hash;
 }
+require('./photos').route(app);
 app.get('/m/:hash', (req, res) => {
   const f = media.get(req.params.hash);
   if (!f) return res.sendStatus(404);
@@ -467,6 +468,7 @@ function broadcast() {
 }
 
 // ---------- Socket.IO ----------
+require('./photos').attach(io, broadcast);
 io.on('connection', (socket) => {
   socket.on('screen:join', () => {
     socket.join('public');

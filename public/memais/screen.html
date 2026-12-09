@@ -111,8 +111,8 @@ socket.on('state', (s) => {
     const rule = s.settings.mode === 'three' ? s.stages[s.stage].rule : s.settings.mode === 'duel' ? 'Abi aktieri rāda vienu un to pašu vārdu. Punktu saņem komanda, kas uzmin pirmā!' : 'Rādi bez vārdiem un skaņām. Grūtāki vārdi — vairāk punktu.';
     $('readyView').innerHTML = `${stagebar(s)}<div class="eyebrow-tv">Nākamie</div>
       ${s.settings.mode === 'duel'
-        ? `<div class="vs"><div class="side" style="--c:${T.color}"><h2>${esc(T.name)}</h2><div class="who">${esc(R.actorName || '—')}</div></div><div class="x">pret</div><div class="side" style="--c:${team(R.vsTeamId).color}"><h2>${esc(team(R.vsTeamId).name)}</h2><div class="who">${esc(R.vsActorName || '—')}</div></div></div>`
-        : `<h2 style="color:${T.color}">${esc(T.name)}</h2><p>Rāda <b style="color:var(--text)">${esc(R.actorName || '—')}</b></p>`}
+        ? `<div class="vs"><div class="side" style="--c:${T.color}"><h2>${esc(T.name)}</h2><div class="who">${VK.chip(R.actor)}${esc(R.actorName || '—')}</div></div><div class="x">pret</div><div class="side" style="--c:${team(R.vsTeamId).color}"><h2>${esc(team(R.vsTeamId).name)}</h2><div class="who">${esc(R.vsActorName || '—')}</div></div></div>`
+        : `<h2 style="color:${T.color}">${esc(T.name)}</h2><p>Rāda <b style="color:var(--text)">${VK.chip(R.actor)}${esc(R.actorName || '—')}</b></p>`}
       <p>${esc(rule)}</p><div class="chip-lg">Aktieris spiež „Sākt” savā telefonā</div>`;
   }
   if (ph === 'stage') {

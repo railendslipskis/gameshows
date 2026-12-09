@@ -148,7 +148,7 @@ socket.on('state', (s) => {
     const sp = R.special && s.specials[R.special];
     $('rinfo').innerHTML = (ph === 'last'
       ? `<div class="eyebrow-tv">Laiks beidzies</div><div class="last-banner">Pēdējais vārds — min visi!</div>`
-      : `<div class="eyebrow-tv">${sp ? esc(sp.icon + ' ' + sp.name) : 'Skaidro'} · ${esc(R.explainerName || '')}</div><h2>${esc(T.name)}</h2><div class="who">${sp ? esc(sp.desc) : 'Skaidro vārdus, nesakot pašu vārdu!'}</div>`)
+      : `<div class="eyebrow-tv">${sp ? esc(sp.icon + ' ' + sp.name) : 'Skaidro'} · ${VK.chip(R.explainer)}${esc(R.explainerName || '')}</div><h2>${esc(T.name)}</h2><div class="who">${sp ? esc(sp.desc) : 'Skaidro vārdus, nesakot pašu vārdu!'}</div>`)
       + `<div class="counts"><div class="count ok"><span class="eyebrow-tv">Uzminēti</span><b>${R.ok}</b></div><div class="count no"><span class="eyebrow-tv">Izlaisti</span><b>${R.skip}</b></div></div>`;
   }
   if (ph === 'review') {
@@ -248,7 +248,7 @@ function renderSide() {
   const R = S.round, T = S.teams.find((t) => t.id === R.teamId);
   const sp = R.special && S.specials[R.special];
   $('side').innerHTML = `<div class="panel" style="--c:${T.color}"><div class="eyebrow-tv">Nākamie</div><h2>${esc(T.name)}</h2>
-      <p>Skaidro <b style="color:var(--text)">${esc(R.explainerName || 'nav spēlētāja')}</b>. Laiks: ${R.seconds} s.</p></div>
+      <p>Skaidro <b style="color:var(--text)">${VK.chip(R.explainer)}${esc(R.explainerName || 'nav spēlētāja')}</b>. Laiks: ${R.seconds} s.</p></div>
     ${sp ? `<div class="panel special"><div class="big-ic">${sp.icon}</div><div class="eyebrow-tv" style="margin-top:1vh">Īpašais lauciņš</div><h2 style="font-size:3.6vh">${esc(sp.name)}</h2><p>${esc(sp.desc)}</p></div>` : ''}
     <div class="panel"><p>Uzminēts vārds <b style="color:var(--green)">+1</b>${S.settings.skipPenalty ? ', izlaists <b style="color:var(--red)">−1</b>' : ''}. Skaidrotājs spiež „Sākt” savā telefonā.</p></div>`;
 }

@@ -193,7 +193,7 @@ const SND = {
 let ovT = null;
 function overlay(html, ms) { clearTimeout(ovT); $('ovIn').innerHTML = html; $('ov').classList.remove('gone'); if (ms) ovT = setTimeout(hideOv, ms); }
 function hideOv() { clearTimeout(ovT); $('ov').classList.add('gone'); }
-const av = (id, cls = '') => `<span class="av ${cls}">${esc((nmRaw(id) || '?')[0].toUpperCase())}</span>`;
+const av = (id, cls = '') => `<span class="av ${cls}">${VK.face(id, esc((nmRaw(id) || '?')[0].toUpperCase()))}</span>`;
 
 let S = null;
 const nmRaw = (id) => (S.seats.find((x) => x.id === id) || S.players.find((x) => x.id === id) || {}).name || '';
@@ -263,7 +263,7 @@ socket.on('state', (s) => {
   }[ph] || '', s.settings.help);
   if (ph === 'lobby') {
     const n = s.players.filter((p) => p.connected).length;
-    set('lobbyPlayers', s.players.map((p) => `<span class="${p.connected ? '' : 'off'}">${esc(p.name)}</span>`).join(''));
+    set('lobbyPlayers', s.players.map((p) => `<span class="${p.connected ? '' : 'off'}">${VK.chip(p.id)}${esc(p.name)}</span>`).join(''));
     $('need').textContent = n < 2 ? 'vajag vismaz 2 spēlētājus' : n > 8 ? 'par daudz (max. 8)' : `${n} spēlētāji — gatavi!`;
   }
   if (inGame) renderTable(s);

@@ -338,7 +338,7 @@ function syncShown() { for (const p of S.players) shown[p.id] = p.score; }
 
 function renderLobby(s) {
   $('modeDesc').innerHTML = `<span class="modepill">${esc(s.modes[s.settings.mode].name)}</span><div style="margin-top:1.4vh">${esc(s.modes[s.settings.mode].desc)}</div>`;
-  const html = s.players.length ? s.players.map((p) => `<span class="av ${p.connected ? '' : 'off'}"><span class="e">${p.emoji || '🎨'}</span>${esc(p.name)}</span>`).join('') : '<span class="av" style="color:var(--muted)">Gaidām pirmo spēlētāju…</span>';
+  const html = s.players.length ? s.players.map((p) => `<span class="av ${p.connected ? '' : 'off'}"><span class="e">${VK.face(p.id, p.emoji || '🎨')}</span>${esc(p.name)}</span>`).join('') : '<span class="av" style="color:var(--muted)">Gaidām pirmo spēlētāju…</span>';
   if ($('lobbyPlayers').dataset.h !== html) { $('lobbyPlayers').innerHTML = html; $('lobbyPlayers').dataset.h = html; }
 }
 
@@ -382,7 +382,7 @@ function banner(html) {
 }
 function renderClassic(s) {
   const R = s.round, ph = s.phase, g = player(R.giver);
-  const whoHtml = g ? `<span class="e">${g.emoji}</span><span>Skaidro<b>${esc(g.name)}</b></span>` : '';
+  const whoHtml = g ? `<span class="e">${VK.face(g.id, g.emoji)}</span><span>Skaidro<b>${esc(g.name)}</b></span>` : '';
   if ($('who').dataset.h !== whoHtml) { $('who').innerHTML = whoHtml; $('who').dataset.h = whoHtml; }
   $('board').classList.toggle('dim', ph === 'pick');
 
@@ -479,7 +479,7 @@ function renderSide(s) {
     if (!el) { el = rowEls[p.id] = document.createElement('div'); el.className = 'prow'; el.dataset.id = p.id; list.appendChild(el); el.style.transform = `translateY(${i * rowH}px)`; }
     const isG = p.id === R.giver;
     const st = isG ? '<span class="st" title="skaidro">🎙</span>' : guessing ? `<span class="st ${R.locked.includes(p.id) ? 'ok' : ''}">${R.locked.includes(p.id) ? '✓' : '·'}</span>` : '';
-    const html = `<span class="e">${p.emoji}</span><span class="n">${esc(p.name)}${isG ? '<small>skaidro</small>' : ''}</span>${deltas[p.id] ? `<span class="dl">+${deltas[p.id]}</span>` : ''}<span class="s">${shown[p.id] ?? p.score}</span>${st}`;
+    const html = `<span class="e">${VK.face(p.id, p.emoji)}</span><span class="n">${esc(p.name)}${isG ? '<small>skaidro</small>' : ''}</span>${deltas[p.id] ? `<span class="dl">+${deltas[p.id]}</span>` : ''}<span class="s">${shown[p.id] ?? p.score}</span>${st}`;
     if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
     el.classList.toggle('giver', isG); el.classList.toggle('off', !p.connected);
     el.style.height = (rowH - innerHeight * .01) + 'px';
@@ -545,7 +545,7 @@ function renderEnd(s) {
   const podium = [top[1], top[0], top[2]].map((p, i) => {
     if (!p) return '<div class="st2"></div>';
     const h = [15, 22, 10][i], c = ['#c9d3e6', 'var(--gold)', '#e0a172'][i];
-    return `<div class="st2"><div class="e" style="animation-delay:${.3 + i * .2}s">${p.emoji}</div><div class="nm">${esc(p.name)}</div><div class="bar" style="height:${h}vh;background:${c};animation-delay:${i * .15}s">${p.score}</div></div>`;
+    return `<div class="st2"><div class="e" style="animation-delay:${.3 + i * .2}s">${VK.face(p.id, p.emoji, 'vk-face vk-pod')}</div><div class="nm">${esc(p.name)}</div><div class="bar" style="height:${h}vh;background:${c};animation-delay:${i * .15}s">${p.score}</div></div>`;
   }).join('');
   const gal = s.history.map((h, i) => `<div class="gal" style="animation-delay:${1 + i * .08}s"><i style="background:${h.hex}"></i><b>${h.clues[0] ? '„' + esc(h.clues[0]) + '”' : 'Atmiņa'}</b><small>${esc(h.name)}${h.by ? ' · ' + esc(h.by) : ''}</small></div>`).join('');
   const html = `<div class="eyebrow-tv">Spēle beigusies</div><h2>${w ? `Uzvar ${w.emoji} ${esc(w.name)}!` : 'Paldies par spēli!'}</h2><div class="pod">${podium}</div>
