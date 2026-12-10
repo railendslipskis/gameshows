@@ -8,10 +8,10 @@
    "name": "Viktorīna muļķīšiem",
    "questions": [
     { "value": 100, "q": "Kādā krāsā ir Rīgas Melnais balzams? Padomā. Nesteidzies.", "a": "Melnā" },
-    { "value": 200, "q": "Cik minūšu ir vienā stundā? Jā, tas ir 200 punktu jautājums.", "a": "60" },
-    { "value": 300, "q": "Kā sauc Latvijas galvaspilsētu? Ja kļūdīsies, to atcerēsimies mūžīgi.", "a": "Rīga" },
-    { "value": 400, "q": "Cik ir puse no ducis? Visi skatās uz tevi.", "a": "6" },
-    { "value": 500, "q": "Kurā mēnesī ir Ziemassvētki? Jā, par 500. Nē, āķa nav. Vai tomēr ir?", "a": "Decembrī" }
+    { "value": 200, "q": "Skrējienā tu apdzen otrās vietas skrējēju. Kurā vietā tu tagad esi?", "a": "Otrajā (nevis pirmajā)" },
+    { "value": 300, "q": "Cik mēnešiem gadā ir 28 dienas?", "a": "Visiem divpadsmit" },
+    { "value": 400, "q": "Cik katras sugas dzīvniekus Mozus paņēma līdzi šķirstā?", "a": "Nevienu — šķirstā dzīvniekus ņēma Noass, nevis Mozus" },
+    { "value": 500, "q": "Lidmašīna nogāžas tieši uz Latvijas un Lietuvas robežas. Kurā valstī apglabā izdzīvojušos?", "a": "Nevienā — izdzīvojušos neapglabā" }
    ]
   },
   {
@@ -20,18 +20,18 @@
     { "value": 100, "q": "Tev ir 3 aliņi. Kaimiņš paņem vienu „tikai pagaršot”. Cik aliņu tev palika?", "a": "2" },
     { "value": 200, "q": "Rimi kasē: 2 maizes pa 1,50 €. Cik jāmaksā? Rinda aiz tevis jau nopūšas.", "a": "3 €" },
     { "value": 300, "q": "7 × 8. Tev ir 5 sekundes un visa istaba.", "a": "56" },
-    { "value": 400, "q": "Šodien ir 1. jūnijs. Cik dienu līdz Līgo vakaram (23. jūnijam)?", "a": "22" },
-    { "value": 500, "q": "Cik sekunžu ir vienā stundā? Tagad tu jūti katru no tām.", "a": "3600" }
+    { "value": 400, "q": "Rēķins restorānā ir 40 €. Tu gribi atstāt 15 % dzeramnaudu. Cik eiro tas ir?", "a": "6 €" },
+    { "value": 500, "q": "Šodien ir 1. maijs. Cik dienu atlicis līdz Līgo vakaram (23. jūnijam)?", "a": "53" }
    ]
   },
   {
    "name": "Viss par pakaļu",
    "questions": [
     { "value": 100, "q": "Lielākais muskulis cilvēka ķermenī. Tu uz tā šobrīd sēdi.", "a": "Sēžas muskulis" },
-    { "value": 200, "q": "Šis Austrālijas dzīvnieks kakā kubiņos. Zinātnieki to pētīja gadiem.", "a": "Vombats" },
-    { "value": 300, "q": "Siļķes tumsā sazinās savā starpā, izmantojot šo. Jā, tieši to.", "a": "Pirdienus (gāzu burbuļus no pakaļas)" },
-    { "value": 400, "q": "Šis rāpulis prot elpot caur pakaļu. Mājās nemēģināt.", "a": "Bruņurupucis (Ficroja upes bruņurupucis)", "dd": true },
-    { "value": 500, "q": "Sēžas muskuļa latīniskais nosaukums izklausās pēc romiešu imperatora", "a": "Gluteus maximus" }
+    { "value": 200, "q": "Ārsts, kuram tu ļoti negribi stāstīt, kāpēc atnāci", "a": "Proktologs" },
+    { "value": 300, "q": "Šīs zivis tumsā sazinās savā starpā ar pirdieniem. Latvieši tām uzvelk kažoku.", "a": "Siļķes" },
+    { "value": 400, "q": "Šis Austrālijas dzīvnieks kakā kubiņos. Zinātnieki to pētīja gadiem.", "a": "Vombats", "dd": true },
+    { "value": 500, "q": "Šis Austrālijas upju iemītnieks prot elpot zem ūdens caur pakaļu. Mājās nemēģināt.", "a": "Bruņurupucis (Ficroja upes bruņurupucis)" }
    ]
   },
   {
@@ -47,11 +47,11 @@
   {
    "name": "Kurš tas latvietis?",
    "questions": [
-    { "value": 100, "q": "Vairāk nekā divi metri, no Liepājas, NBA čempions 2024. Visa Latvija aiztur elpu, kad viņš piezemējas.", "a": "Kristaps Porziņģis" },
-    { "value": 200, "q": "20 gadu vecumā uzvarēja Parīzē, un nākamajā rītā visa Latvija pēkšņi bija tenisa eksperti", "a": "Jeļena Ostapenko" },
-    { "value": 300, "q": "Uzrakstīja „Dāvāja Māriņa” un apmēram pusi no tā, ko tava mamma dzied karaokē", "a": "Raimonds Pauls" },
-    { "value": 400, "q": "2002. gadā nodziedāja „I Wanna”, un Latvija uzvarēja Eirovīzijā. Kopš tā laika mēs gaidām.", "a": "Marija Naumova (Marie N)" },
-    { "value": 500, "q": "Kaķis, kurš 2025. gadā aizpeldēja līdz Oskaram, neizrunājot nevienu vārdu", "a": "Kaķis no filmas „Straume” (Flow, režisors Gints Zilbalodis)" }
+    { "value": 100, "q": "Uzrakstīja „Dāvāja Māriņa” un apmēram pusi no tā, ko tava mamma dzied karaokē", "a": "Raimonds Pauls" },
+    { "value": 200, "q": "Vairāk nekā divi metri, no Liepājas, NBA čempions 2024. Visa Latvija aiztur elpu, kad viņš piezemējas.", "a": "Kristaps Porziņģis" },
+    { "value": 300, "q": "20 gadu vecumā uzvarēja Parīzē, un nākamajā rītā visa Latvija pēkšņi bija tenisa eksperti", "a": "Jeļena Ostapenko" },
+    { "value": 400, "q": "Kaķis, kurš 2025. gadā aizpeldēja līdz Oskaram, neizrunājot nevienu vārdu. Nosauc filmu!", "a": "„Straume” (Flow, režisors Gints Zilbalodis)" },
+    { "value": 500, "q": "2002. gadā nodziedāja „I Wanna”, un Latvija uzvarēja Eirovīzijā. Kopš tā laika mēs gaidām. Vārds un uzvārds!", "a": "Marija Naumova (Marie N)" }
    ]
   }
  ],
@@ -61,9 +61,9 @@
    "questions": [
     { "value": 200, "q": "Šis orgāns visu nakti strādā virsstundas, kamēr tu dejo", "a": "Aknas" },
     { "value": 400, "q": "Degvīns, tomātu sula un sievietes vārds ar asiņainu priekšvārdu. Klasisks rīta „ārstēšanās” kokteilis.", "a": "Bloody Mary (Asiņainā Mērija)" },
-    { "value": 600, "q": "Alkohols nomāc šo hormonu, tāpēc tu naktī staigā uz tualeti biežāk nekā uz bāru", "a": "Antidiurētiskais hormons (vazopresīns)", "dd": true },
-    { "value": 800, "q": "Aknas alkoholu vispirms pārvērš šajā indīgajā vielā. Tā ir viena no galvenajām paģiru vaininiecēm.", "a": "Acetaldehīds" },
-    { "value": 1000, "q": "Vecmāmiņa saka, ka tās ir zāles. Cik grādu stiprs ir Rīgas Melnais balzams?", "a": "45 %" }
+    { "value": 600, "q": "Vecmāmiņa saka, ka tās ir zāles. Cik grādu stiprs ir Rīgas Melnais balzams?", "a": "45 %" },
+    { "value": 800, "q": "Aknas alkoholu vispirms pārvērš šajā indīgajā vielā. Tā ir viena no galvenajām paģiru vaininiecēm.", "a": "Acetaldehīds", "dd": true },
+    { "value": 1000, "q": "Alkohols nomāc šo hormonu, tāpēc tu naktī staigā uz tualeti biežāk nekā uz bāru", "a": "Antidiurētiskais hormons (vazopresīns)" }
    ]
   },
   {
@@ -91,9 +91,9 @@
    "questions": [
     { "value": 200, "q": "Puisis ar lāča ausīm cīnās ar Melno bruņinieku, un abi iekrīt Daugavā", "a": "„Lāčplēsis”" },
     { "value": 400, "q": "Mazs puika aiziet pasaulē meklēt laimi, satiek Lutausi un saprot, ka mājās tomēr labāk", "a": "„Sprīdītis”" },
-    { "value": 600, "q": "Uldis atbrauc uz salu, iemīlas Baibā, bet viņa jau apsolīta citam. Beigas jūrā.", "a": "„Pūt, vējiņi!”" },
+    { "value": 600, "q": "Skroderi Jāņos, precības, pārpratumi, un neviens to nav redzējis tikai vienu reizi", "a": "„Skroderdienas Silmačos”" },
     { "value": 800, "q": "Visi radi pēkšņi atceras par veco tanti Mirtu, jo grib mantot. Un ir Jāņi.", "a": "„Limuzīns Jāņu nakts krāsā”", "dd": true },
-    { "value": 1000, "q": "Skroderi Jāņos, precības, pārpratumi, un neviens to nav redzējis tikai vienu reizi", "a": "„Skroderdienas Silmačos”" }
+    { "value": 1000, "q": "Uldis atbrauc uz salu, iemīlas Baibā, bet viņa jau apsolīta citam. Beigas jūrā.", "a": "„Pūt, vējiņi!”" }
    ]
   },
   {
