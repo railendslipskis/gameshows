@@ -1,0 +1,317 @@
+{
+ "title": "Viktorīna ar triku",
+ "answerSeconds": 12,
+ "buzzDelay": 1.5,
+ "finalSeconds": 30,
+ "categories": [
+  {
+   "name": "Kā to sauc latviski?",
+   "questions": [
+    {
+     "value": 100,
+     "q": "Tā vietā, lai teiktu „selfijs”, valodnieki iesaka šo vārdu.",
+     "a": "Pašbilde"
+    },
+    {
+     "value": 200,
+     "q": "Šo jūs apstiprināt katrā mājaslapā, pat nelasot. Angliski — „cookie”.",
+     "a": "Sīkdatne"
+    },
+    {
+     "value": 300,
+     "q": "Restīte „#”, ko liek pirms vārda. Angliski — „hashtag”.",
+     "a": "Tēmturis"
+    },
+    {
+     "value": 400,
+     "q": "Ierīce, ko tu šobrīd turi rokā. Angliski — „smartphone”.",
+     "a": "Viedtālrunis"
+    },
+    {
+     "value": 500,
+     "q": "Divi draugi ar mikrofoniem stundām runā par visu. Angliski — „podcast”.",
+     "a": "Aplāde"
+    }
+   ]
+  },
+  {
+   "name": "„Sala” atbildē",
+   "questions": [
+    {
+     "value": 100,
+     "q": "Cēzara, grieķu un rasols — visi ir šie.",
+     "a": "Salāti"
+    },
+    {
+     "value": 200,
+     "q": "Pilsēta pie jūras, kur gadiem ilgi notika festivāls „Positivus”.",
+     "a": "Salacgrīva"
+    },
+    {
+     "value": 300,
+     "q": "Rīgas sala ar izstāžu halli un Rīgas Tehnisko universitāti.",
+     "a": "Ķīpsala"
+    },
+    {
+     "value": 400,
+     "q": "Pierīgas pilsēta ar Nacionālo botānisko dārzu un memoriālo ansambli.",
+     "a": "Salaspils"
+    },
+    {
+     "value": 500,
+     "q": "Šim abiniekam leģendās piedēvēja spēju dzīvot ugunī.",
+     "a": "Salamandra"
+    }
+   ]
+  },
+  {
+   "name": "Krustvārdu mīkla: P",
+   "questions": [
+    {
+     "value": 100,
+     "q": "Sestdiena, slota, karsts (5)",
+     "a": "Pirts"
+    },
+    {
+     "value": 200,
+     "q": "Speķa ___, ko vecmāmiņa nekad neizcep par maz (6)",
+     "a": "Pīrāgs"
+    },
+    {
+     "value": 300,
+     "q": "Lietuvas kūrorts, kur vasarā ir vairāk latviešu nekā lietuviešu (7)",
+     "a": "Palanga"
+    },
+    {
+     "value": 400,
+     "q": "Latviešu dievs ar zibeni; arī 80. gadu rokgrupa (7)",
+     "a": "Pērkons"
+    },
+    {
+     "value": 500,
+     "q": "Ar to sit svētdienā pirms Lieldienām, lai būtu vesels (6)",
+     "a": "Pūpols",
+     "dd": true
+    }
+   ]
+  },
+  {
+   "name": "Stulbās atbildes",
+   "questions": [
+    {
+     "value": 100,
+     "q": "Rīgas Centrāltirgus — viens no lielākajiem tirgiem Eiropā — atrodas šajā pilsētā.",
+     "a": "Rīga"
+    },
+    {
+     "value": 200,
+     "q": "Jāņu sieru tradicionāli gatavo šiem svētkiem.",
+     "a": "Jāņi"
+    },
+    {
+     "value": 300,
+     "q": "Ziemeļkorejas līderis Kims Čenuns vada šo Āzijas valsti.",
+     "a": "Ziemeļkoreja"
+    },
+    {
+     "value": 400,
+     "q": "ASV prezidenta rezidence Baltais nams ir krāsots šajā krāsā.",
+     "a": "Balta"
+    },
+    {
+     "value": 500,
+     "q": "Panamas kanāls, kas savieno divus okeānus, atrodas šajā valstī.",
+     "a": "Panama"
+    }
+   ]
+  },
+  {
+   "name": "Memeoloģija",
+   "questions": [
+    {
+     "value": 100,
+     "q": "Šis šiba inu ar iekšējo monologu „such wow” iedvesmoja kriptovalūtu.",
+     "a": "Doge"
+    },
+    {
+     "value": 200,
+     "q": "2015. gada fotogrāfija, par kuras krāsām — zili melnas vai balti zeltītas — strīdējās viss internets.",
+     "a": "Kleita („The Dress”)"
+    },
+    {
+     "value": 300,
+     "q": "Vīrietis, ejot ar draudzeni, atskatās uz citu sievieti — un kļūst par simbolu jebkuram kārdinājumam.",
+     "a": "„Distracted Boyfriend”"
+    },
+    {
+     "value": 400,
+     "q": "Šis dziedātājs nezināja, ka viņa 1987. gada hits kļūs par internetā vecāko viltus saiti.",
+     "a": "Rick Astley (rickroll)"
+    },
+    {
+     "value": 500,
+     "q": "2021. gadā tiesas sēdē Zoom šis Teksasas advokāts paziņoja: „I'm not a cat.”",
+     "a": "Advokāts ar kaķa filtru"
+    }
+   ]
+  }
+ ],
+ "round2": [
+  {
+   "name": "Pirms un pēc",
+   "questions": [
+    {
+     "value": 200,
+     "q": "Seriāls par ķīmijas skolotāju + Puertoriko reperis",
+     "a": "Breaking Bad Bunny"
+    },
+    {
+     "value": 400,
+     "q": "Marvel varonis bruņās + Mančestras futbola klubs",
+     "a": "Iron Man City"
+    },
+    {
+     "value": 600,
+     "q": "Korejiešu seriāls par bērnu spēlēm + HBO seriāls par cīņu par troni",
+     "a": "Squid Game of Thrones"
+    },
+    {
+     "value": 800,
+     "q": "Reperis, kurš precējās ar Kimu + Londonas futbola klubs",
+     "a": "Kanye West Ham",
+     "dd": true
+    },
+    {
+     "value": 1000,
+     "q": "Latvijas kino balva + Bostonas „Celtics” čempions",
+     "a": "Lielais Kristaps Porziņģis"
+    }
+   ]
+  },
+  {
+   "name": "Vienāds vārds",
+   "questions": [
+    {
+     "value": 200,
+     "q": "Dienvidamerikas upe un Džefa Bezosa uzņēmums",
+     "a": "Amazone / Amazon"
+    },
+    {
+     "value": 400,
+     "q": "Šokolādes fabrika un latviešu likteņa dieviete",
+     "a": "Laima"
+    },
+    {
+     "value": 600,
+     "q": "Saulei tuvākā planēta un „Queen” solista skatuves uzvārds",
+     "a": "Merkurs / Mercury"
+    },
+    {
+     "value": 800,
+     "q": "Mīts par lādi, ko nedrīkstēja atvērt, un „Avatar” zilo cilvēku mēness",
+     "a": "Pandora"
+    },
+    {
+     "value": 1000,
+     "q": "Dievu ziņnesis ar spārniņiem pie kājām un somas par mašīnas cenu",
+     "a": "Hermess / Hermès"
+    }
+   ]
+  },
+  {
+   "name": "Spēlē ir",
+   "questions": [
+    {
+     "value": 200,
+     "q": "Šo krītošo bloku spēli izgudroja padomju programmētājs Aleksejs Pažitnovs.",
+     "a": "Tetris"
+    },
+    {
+     "value": 400,
+     "q": "Šajā spēlē „Creeper” radās kļūdas dēļ: tai vajadzēja būt cūkai.",
+     "a": "Minecraft"
+    },
+    {
+     "value": 600,
+     "q": "2023. gadā šis vārtsargs kļuva par pasaules čempionāta MVP, un Latvijā izsludināja brīvdienu.",
+     "a": "Artūrs Šilovs"
+    },
+    {
+     "value": 800,
+     "q": "„Pac-Man” formu radītājs iedomājās, skatoties uz šo ēdienu ar vienu trūkstošu gabaliņu.",
+     "a": "Pica"
+    },
+    {
+     "value": 1000,
+     "q": "Pirmajā spēlē Mario nebija santehniķis, bet gan šīs profesijas pārstāvis.",
+     "a": "Galdnieks"
+    }
+   ]
+  },
+  {
+   "name": "Popmatemātika",
+   "questions": [
+    {
+     "value": 200,
+     "q": "Futbola komanda laukumā + basketbola komanda laukumā",
+     "a": "16 (11 + 5)"
+    },
+    {
+     "value": 400,
+     "q": "Sniegbaltītes rūķīši × Harija Potera grāmatas",
+     "a": "49 (7 × 7)"
+    },
+    {
+     "value": 600,
+     "q": "„Friends” sezonas + „Breaking Bad” sezonas",
+     "a": "15 (10 + 5)"
+    },
+    {
+     "value": 800,
+     "q": "Gads, kad Latvija uzvarēja Eirovīzijā, mīnus gads, kad tā tajā debitēja",
+     "a": "2 (2002 − 2000)"
+    },
+    {
+     "value": 1000,
+     "q": "Cik pirkstu kopā ir visai Simpsonu ģimenei?",
+     "a": "40 (5 × 8; viņiem ir 4 pirksti rokā)"
+    }
+   ]
+  },
+  {
+   "name": "Pārkārto burtus",
+   "questions": [
+    {
+     "value": 200,
+     "q": "Rīgas rajons ar mežu un Dziesmu svētku estrādi: EARMSPKŽA",
+     "a": "Mežaparks"
+    },
+    {
+     "value": 400,
+     "q": "Tenisiste, „French Open” 2017: TASOOKNEP",
+     "a": "Ostapenko"
+    },
+    {
+     "value": 600,
+     "q": "Grupa, kas 2000. gadā dziedāja „My Star”: ĀĒPRVATART",
+     "a": "Prāta Vētra"
+    },
+    {
+     "value": 800,
+     "q": "2,21 m no Liepājas: OĢIIPSZRŅ",
+     "a": "Porziņģis"
+    },
+    {
+     "value": 1000,
+     "q": "Vieta, kur Baltijas jūra satiek Rīgas līci: KKAGROSLSA",
+     "a": "Kolkasrags"
+    }
+   ]
+  }
+ ],
+ "final": {
+  "category": "Latvija pasaulē",
+  "q": "Pirmā Latvijas filma, kas ieguvusi „Oskaru”. Tajā nav pateikts neviens vārds.",
+  "a": "„Straume” (Flow)"
+ }
+}
