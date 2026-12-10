@@ -47,6 +47,13 @@
   .mrow audio { height: 32px; }
   .mrow .playing { background: var(--gold); color: var(--ink); }
   .new-item { animation: pop .4s both; }
+  .startdlg { max-width: 560px; width: calc(100vw - 32px); border: 1px solid var(--line, #3a3150); border-radius: 16px; background: var(--bg-2, #1d1530); color: inherit; padding: 22px; }
+  .startdlg::backdrop { background: rgba(10,6,16,.7); }
+  .startdlg h3 { margin: 0 0 14px; font-family: var(--display, serif); font-weight: 400; font-size: 1.6rem; }
+  .startdlg .opts { display: grid; gap: 10px; }
+  .startdlg .opts button { text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 14px 16px; border-radius: 12px; }
+  .startdlg .opts button small { font-weight: 400; opacity: .7; line-height: 1.35; }
+  .startdlg .cancel { margin-top: 14px; }
 </style>
 </head>
 <body>
@@ -257,16 +264,42 @@ $('quizSel').onchange = async (e) => {
   if (!okToLeave()) { e.target.value = QID; return; }
   try { await openQuiz(e.target.value); } catch (err) { alert(err.message); e.target.value = QID; }
 };
+// Jaunas viktorīnas sākums: tukša, kopija vai gatavs paraugs ar asprātīgām kategorijām
+function pickStart(tpls) {
+  return new Promise((done) => {
+    const d = document.createElement('dialog'); d.className = 'startdlg';
+    const opt = (kind, id, title, sub) => `<button type="button" data-kind="${kind}" data-id="${VK.esc(id || '')}" data-title="${VK.esc(title)}"><b>${VK.esc(title)}</b><small>${VK.esc(sub)}</small></button>`;
+    d.innerHTML = `<h3>Ar ko sākt?</h3><div class="opts">
+      ${tpls.map((t) => opt('tpl', t.id, t.title, `Gatava viktorīna · ${t.count} jautājumi · ${t.cats.slice(0, 4).join(', ')}${t.cats.length > 4 ? '…' : ''}`)).join('')}
+      ${B ? opt('copy', '', 'Kopija no pašreizējās', 'Tie paši jautājumi — pēc tam maini, ko vēlies') : ''}
+      ${opt('empty', '', 'Tukša viktorīna', '5 kategorijas pa 5 jautājumiem — raksti pats')}
+    </div><button type="button" class="cancel">Atcelt</button>`;
+    document.body.appendChild(d);
+    const close = (v) => { d.close(); d.remove(); done(v); };
+    d.addEventListener('click', (e) => {
+      const b = e.target.closest('button'); if (!b) { if (e.target === d) close(null); return; }
+      if (b.classList.contains('cancel')) return close(null);
+      close({ kind: b.dataset.kind, id: b.dataset.id, title: b.dataset.title });
+    });
+    d.addEventListener('cancel', () => close(null));
+    d.showModal();
+  });
+}
 $('newQuiz').onclick = async () => {
   if (!okToLeave()) return;
-  const title = (prompt('Jaunās viktorīnas nosaukums', 'Jauna viktorīna') || '').trim();
+  let tpls = []; try { tpls = await api('-paraugi'); } catch (_) {}
+  const ch = await pickStart(tpls); if (!ch) return;
+  const title = (prompt('Jaunās viktorīnas nosaukums', ch.kind === 'tpl' ? ch.title : 'Jauna viktorīna') || '').trim();
   if (!title) return;
-  const copy = !!B && confirm('Sākt ar pašreizējās viktorīnas jautājumiem (kopija)?\n\nOK — kopija · Atcelt — tukša viktorīna');
   let nb;
-  if (copy) { const { _finalBackup, ...d } = B; nb = JSON.parse(JSON.stringify(d)); nb.title = title; }
-  else nb = { title, theme: B ? B.theme : {}, categories: [1, 2, 3, 4, 5].map((i) => ({ name: `Kategorija ${i}`, questions: [100, 200, 300, 400, 500].map((v) => ({ value: v, q: '', a: '' })) })) };
+  try {
+    if (ch.kind === 'tpl') { nb = await api('-paraugi/' + encodeURIComponent(ch.id)); nb.title = title; if (B && B.theme && !nb.theme) nb.theme = B.theme; }
+    else if (ch.kind === 'copy') { const { _finalBackup, ...d } = B; nb = JSON.parse(JSON.stringify(d)); nb.title = title; }
+    else nb = { title, theme: B ? B.theme : {}, categories: [1, 2, 3, 4, 5].map((i) => ({ name: `Kategorija ${i}`, questions: [100, 200, 300, 400, 500].map((v) => ({ value: v, q: '', a: '' })) })) };
+  } catch (err) { return alert('Neizdevās ielādēt paraugu: ' + err.message); }
   nb.updatedAt = Date.now();
-  const id = slug(title);
+  let id = slug(title);
+  if (LIST && LIST.items && LIST.items.some((x) => x.id === id)) id = slug(title + '-' + Date.now().toString(36).slice(-4));
   try { await api('/' + id, { method: 'PUT', body: JSON.stringify(nb) }); await refreshList(); await openQuiz(id); toast('Izveidota „' + title + '” ✔'); }
   catch (err) { alert('Neizdevās izveidot: ' + err.message); }
 };

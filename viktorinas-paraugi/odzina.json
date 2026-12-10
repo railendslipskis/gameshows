@@ -1,0 +1,115 @@
+{
+ "title": "Viktorīna ar odziņu",
+ "answerSeconds": 10,
+ "buzzDelay": 1.5,
+ "finalSeconds": 30,
+ "categories": [
+  {
+   "name": "Burtiski tulkots",
+   "questions": [
+    { "value": 100, "q": "Enerģijas dzēriens, kas „dod spārnus”: Sarkanais Bullis", "a": "Red Bull" },
+    { "value": 200, "q": "Uzņēmums, kas uzrakstīja Windows: Mikro-Mīksts", "a": "Microsoft" },
+    { "value": 300, "q": "Vācu auto marka: Tautas Auto", "a": "Volkswagen" },
+    { "value": 400, "q": "Britu rokgrupa ar Miku Džegeru: Ripojošie Akmeņi", "a": "The Rolling Stones" },
+    { "value": 500, "q": "Datoru gigants, ko visi zina tikai pēc trim burtiem: Starptautiskās Biznesa Mašīnas", "a": "IBM (International Business Machines)" }
+   ]
+  },
+  {
+   "name": "Filmas emoji valodā",
+   "questions": [
+    { "value": 100, "q": "🦁 👑 🌅", "a": "„Karalis Lauva”" },
+    { "value": 200, "q": "🚢 🧊 💔 🎻", "a": "„Titāniks”" },
+    { "value": 300, "q": "🐠 🔍 🌊", "a": "„Meklējot Nemo”" },
+    { "value": 400, "q": "🏠 👦 🎄 🪤 🧔‍♂️🧔‍♂️", "a": "„Viens pats mājās”" },
+    { "value": 500, "q": "👽 ☎️ 🏠 🚲 🌕", "a": "„E.T.” (Citplanētietis)" }
+   ]
+  },
+  {
+   "name": "Latvija, ko nemāca skolā",
+   "questions": [
+    { "value": 100, "q": "Šajā pilsētā ir Eiropā platākais ūdenskritums, un pavasarī tur pāri tam lec zivis", "a": "Kuldīga (Ventas rumba)" },
+    { "value": 200, "q": "Pēc leģendas, šeit 1510. gadā pirmo reizi pasaulē izrotāja Ziemassvētku egli", "a": "Rīgā" },
+    { "value": 300, "q": "Latvijas nacionālais putns — mazs, melnbalts un visu laiku luncina asti", "a": "Baltā cielava" },
+    { "value": 400, "q": "Šis abstraktā ekspresionisma gleznotājs, kura darbi maksā desmitiem miljonu dolāru, piedzima Daugavpilī", "a": "Marks Rotko" },
+    { "value": 500, "q": "Pirmā rakstiskā liecība par sarkanbaltsarkano karogu ir Atskaņu hronikā. Kurā gadsimtā notika tur aprakstītie notikumi?", "a": "13. gadsimtā (ap 1279. gadu)" }
+   ]
+  },
+  {
+   "name": "Daba joko",
+   "questions": [
+    { "value": 100, "q": "Koalas lācis patiesībā nemaz nav lācis. Kas viņš ir?", "a": "Somainis (somaiņu dzīvnieks)" },
+    { "value": 200, "q": "Jūras zirdziņiem mazuļus iznēsā nevis mamma, bet…", "a": "…tētis (tēviņš)" },
+    { "value": 300, "q": "Medūzai ir 95% ūdens, indīgi taustekļi un nulle no šiem", "a": "Smadzeņu (medūzai nav smadzeņu)" },
+    { "value": 400, "q": "Astoņkājim ir astoņas kājas, zila asins un tieši tik daudz siržu", "a": "Trīs", "dd": true },
+    { "value": 500, "q": "Polārlācim ir balts kažoks, bet kādā krāsā ir viņa āda?", "a": "Melnā" }
+   ]
+  },
+  {
+   "name": "Visi zina, neviens nav skaitījis",
+   "questions": [
+    { "value": 100, "q": "Kāršu kavā bez jokeriem", "a": "52" },
+    { "value": 200, "q": "Lauciņi uz šaha galdiņa", "a": "64" },
+    { "value": 300, "q": "Visi punktiņi uz viena metamā kauliņa kopā", "a": "21" },
+    { "value": 400, "q": "Kauli pieauguša cilvēka ķermenī", "a": "206" },
+    { "value": 500, "q": "Minūtes vienā nedēļā", "a": "10 080" }
+   ]
+  }
+ ],
+ "round2": [
+  {
+   "name": "Dzimuši Latvijā, slaveni pasaulē",
+   "questions": [
+    { "value": 200, "q": "Šis liepājnieks 2024. gadā kļuva par NBA čempionu ar Bostonas „Celtics”", "a": "Kristaps Porziņģis" },
+    { "value": 400, "q": "2017. gadā, 20 gadu vecumā un bez izsējuma, viņa uzvarēja Francijas atklātajā čempionātā tenisā", "a": "Jeļena Ostapenko" },
+    { "value": 600, "q": "Šis Rīgā dzimušais baleta dejotājs aizbēga uz Rietumiem un vēlāk spēlēja seriālā „Sekss un lielpilsēta”", "a": "Mihails Barišņikovs" },
+    { "value": 800, "q": "Rīgā dzimušais diriģents, kurš vienlaikus vadīja Bavārijas Radio simfonisko orķestri un Amsterdamas „Concertgebouw”", "a": "Mariss Jansons" },
+    { "value": 1000, "q": "Rīgā dzimušais režisors, kura filmā „Bruņukuģis Potjomkins” ir slavenā aina ar bērnu ratiņiem uz kāpnēm", "a": "Sergejs Eizenšteins" }
+   ]
+  },
+  {
+   "name": "Vecmāmiņas vārdnīca",
+   "questions": [
+    { "value": 200, "q": "Ko vectētiņš lej glāzītē, kad saka „šnabis”?", "a": "Degvīnu" },
+    { "value": 400, "q": "Ko vecmāmiņa ziemai vāra burkās, kad saka „zapte”?", "a": "Ievārījumu" },
+    { "value": 600, "q": "Ko Latgalē liek uz galda, kad saka „bulbes”?", "a": "Kartupeļus", "dd": true },
+    { "value": 800, "q": "Uz kā sēž, ja apsēžas uz „beņķa”?", "a": "Uz sola" },
+    { "value": 1000, "q": "Kurā telpā iet, ja vecmāmiņa sūta uz „ķēķi”?", "a": "Uz virtuvi" }
+   ]
+  },
+  {
+   "name": "Kas viņus vieno?",
+   "questions": [
+    { "value": 200, "q": "Lesija, Bēthovens, Hačiko", "a": "Slaveni filmu suņi" },
+    { "value": 400, "q": "Hamlets, Makbets, Otello", "a": "Šekspīra traģēdijas (un to titulvaroņi)" },
+    { "value": 600, "q": "Tomāts, gurķis, ķirbis", "a": "Botāniski tie ir augļi (ogas), nevis dārzeņi" },
+    { "value": 800, "q": "Tuvākā planēta Saulei, „Queen” solists, dzīvsudrabs", "a": "Angliski visi saucas Mercury" },
+    { "value": 1000, "q": "Apple, Amazon, Python", "a": "Tehnoloģiju nosaukumi, kas ir arī dabā: ābols, upe, čūska" }
+   ]
+  },
+  {
+   "name": "Ticiet vai ne",
+   "questions": [
+    { "value": 200, "q": "Šajā valstī ir vairāk ezeru nekā visā pārējā pasaulē kopā", "a": "Kanāda" },
+    { "value": 400, "q": "Kas Austrālijā ir vairāk — cilvēki vai ķenguri?", "a": "Ķenguri" },
+    { "value": 600, "q": "Vienīgais angļu alfabēta burts, kas neparādās neviena ASV štata nosaukumā", "a": "Q" },
+    { "value": 800, "q": "Šīs valsts galvaspilsētai ir pasaulē garākais oficiālais nosaukums — vairāk nekā 160 burtu", "a": "Taizeme (Bangkoka)", "dd": true },
+    { "value": 1000, "q": "Cik ilgi aptuveni ilga Anglijas–Zanzibāras karš 1896. gadā — vēsturē īsākais karš?", "a": "Apmēram 40 minūtes (38–45 min)" }
+   ]
+  },
+  {
+   "name": "Pirmā rinda latviski",
+   "questions": [
+    { "value": 200, "q": "„Ziemassvētkos man daudz nevajag…”", "a": "Mariah Carey — „All I Want for Christmas Is You”" },
+    { "value": 400, "q": "„Vai tā ir īstā dzīve? Vai tikai fantāzija?”", "a": "Queen — „Bohemian Rhapsody”" },
+    { "value": 600, "q": "„Sveiks, tas esmu es, no otras puses…”", "a": "Adele — „Hello”" },
+    { "value": 800, "q": "„Tu esi tikai medību suns, kas visu laiku gaudo”", "a": "Elvis Preslijs — „Hound Dog”" },
+    { "value": 1000, "q": "„Kāds man reiz teica, ka pasaule mani aizripinās…”", "a": "Smash Mouth — „All Star” (dziesma no „Šreka”)" }
+   ]
+  }
+ ],
+ "final": {
+  "category": "Rīgas eksports",
+  "q": "Rīgā dzimušais drēbnieks Jākobs Deiviss 1873. gadā kopā ar Levi Strausu patentēja apģērbu, ko šodien valkā gandrīz katrs. Ko?",
+  "a": "Džinsus (bikses ar metāla kniedēm)"
+ }
+}

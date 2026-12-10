@@ -860,6 +860,23 @@ const hostOnly = (req, res, next) => {
   next();
 };
 const storeErr = (res, e) => res.status(502).json({ error: 'Glabātuve nav pieejama: ' + e.message, storage: store.status() });
+// Gatavas viktorīnas (paraugi) no mapes viktorinas-paraugi/ — „＋ Jauna” redaktorā var sākt no tām
+const TPL_DIR = path.join(__dirname, 'viktorinas-paraugi');
+function templates() {
+  try {
+    return fs.readdirSync(TPL_DIR).filter((f) => /^[a-z0-9-]+\.json$/.test(f)).map((f) => {
+      const b = JSON.parse(fs.readFileSync(path.join(TPL_DIR, f), 'utf8'));
+      const count = [...(b.categories || []), ...(b.round2 || [])].reduce((n, c) => n + (c.questions || []).length, 0);
+      return { id: f.slice(0, -5), title: b.title, count, cats: [...(b.categories || []), ...(b.round2 || [])].map((c) => c.name), board: b };
+    });
+  } catch (_) { return []; }
+}
+app.get('/api/viktorinas-paraugi', hostOnly, (req, res) => res.json(templates().map(({ board, ...t }) => t)));
+app.get('/api/viktorinas-paraugi/:id', hostOnly, (req, res) => {
+  const t = templates().find((x) => x.id === req.params.id);
+  if (!t) return res.status(404).json({ error: 'Nav tāda parauga' });
+  res.json(t.board);
+});
 app.get('/api/viktorinas', hostOnly, async (req, res) => {
   try { const l = await store.list(); res.json({ ...l, active: state.activeQuiz || l.active, storage: store.status(), phase: state.phase }); }
   catch (e) { storeErr(res, e); }

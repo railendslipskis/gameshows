@@ -49,6 +49,9 @@ Redaktora augšā ir viktorīnu saraksts: **＋ Jauna** (tukša vai kopija no pa
 - **Godīga pogas spiešana** (Viktorīna, Uzmini dziesmu): serveris nepārtraukti mēra katra telefona tīkla aizturi un, kad kāds nospiež pogu, īsu brīdi (parasti 40–100 ms) pagaida, vai kāds nav nospiedis agrāk ar lēnāku savienojumu. Uzvar tas, kurš tiešām nospieda pirmais (kompensē līdz 250 ms aiztures).
 - **Selfijs (pēc izvēles):** pievienojoties var uzņemt selfiju — tas redzams uz TV lobijā, rezultātos un uzvarētāju pjedestālā. Foto tiek samazināts telefonā, glabājas tikai servera atmiņā (ne diskā, ne GitHub) un pazūd pēc servera restarta; telefons to atceras nākamajām spēlēm.
 
+### Gatavas viktorīnas (paraugi)
+Mapē `viktorinas-paraugi/` ir gatavas viktorīnas ar asprātīgām kategorijām (piem., „Viktorīna ar odziņu”: 2 raundi pa 5 kategorijām + fināls). Redaktorā spied **＋ Jauna** → izvēlies paraugu — tas kļūst par tavu viktorīnu, ko vari brīvi mainīt. Jaunu paraugu pievieno, ieliekot mapē vēl vienu `.json` failu tādā pašā formātā.
+
 ### Pastāvīga glabāšana (privāts GitHub repozitorijs)
 Render bezmaksas serveris pēc miega vai jaunas versijas izvietošanas aizmirst diskā saglabāto. Tāpēc viktorīnas un „Uzmini dziesmu” dziesmu saraksts (arī no Spotify playlistiem pievienotās dziesmas) glabājas tavā **privātajā** GitHub repozitorijā (ar visu izmaiņu vēsturi; dziesmas — failā `dziesmas/biblioteka.json`). Vienreizēja iestatīšana:
 
