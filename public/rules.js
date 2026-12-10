@@ -120,22 +120,16 @@ window.RULES = {
     awards: 'Snaipers, Mājienu meistars, Fotogrāfiskā atmiņa, Vienmēr tuvumā.',
   },
   vs: {
-    name: 'Vīrieši pret sievietēm', icon: '⚔️', meta: '2–30 spēlētāji · divas komandas · 20–40 min',
-    intro: 'Divas komandas — vīrieši un sievietes. Katrs atbild uz jautājumiem no <b>otras puses pasaules</b>: sievietes par garāžu, sportu un spēlēm, vīrieši par kosmētiku, drēbēm un seriāliem.',
+    name: 'Vīrieši pret sievietēm', icon: '⚔️', meta: '2–30 spēlētāji · divas puses · 25–45 min',
+    intro: 'Virves vilkšana starp dzimumiem. Uz TV ir virve ar mezglu — katrs uzvarēts mini-raunds pavelk to uz jūsu pusi. Kas pievelk mezglu līdz savam galam, uzvar.',
     sections: [
-      ['Gaita', [
-        'Tāfelei ir divas puses: <b>vīriešu pasaule</b> (atbild sievietes) un <b>sieviešu pasaule</b> (atbild vīrieši).',
-        'Komandas izvēlas jautājumus pēc kārtas telefonā. Sāk dāmas.',
-        'Komanda apspriežas un saka atbildi skaļi. Vadītājs nosaka, vai pareizi. Pareizi → jautājuma vērtība.',
-      ]],
-      ['😏 „Viņi to nezinās!”', [
-        'Kad jautājums parādās, otrai komandai (ekspertiem) ir dažas sekundes, lai telefonā derētu, ka atbildētāji nezinās.',
-        'Ja atbildētāji tomēr zina — viņi saņem <b>dubultu</b> vērtību.',
-        'Ja nezina — eksperti tūlīt <b>jāpierāda</b>, ka paši zina: pareizi <b>+vērtība</b>, nepareizi <b>−vērtība</b> un kauns uz TV.',
-      ]],
-      ['Uzvara', ['Kad tāfele tukša, uzvar komanda ar vairāk punktiem. Beigās TV rāda, cik procentus svešās pasaules jautājumu katra puse zināja.']],
+      ['🗺️ Svešā teritorija', ['Visi vienlaikus telefonā atbild uz jautājumu no <b>otras puses pasaules</b> (sievietes par sportu un auto, vīrieši par grimu un seriāliem).', 'Velk tā puse, kurā pareizi atbildēja lielāka daļa. Liela starpība (75%+) → velk divreiz.']],
+      ['⚡ Duelis', ['Pa vienam no katras puses (pēc kārtas). Atbildes parādās telefonā — kurš pirmais nospiež pareizo, pavelk virvi.', 'Nepareizi nospiedi — vairs nedrīksti minēt.']],
+      ['🔮 Prāta lasītāji', ['Viena puse anonīmi atbild, ko patiesībā domā (piem., „Kas pirmajā randiņā svarīgāks?”).', 'Otra puse min, ko izvēlējās vairākums. Uzminēja → pavelk.']],
+      ['🔨 Izsole', ['Puse redz uzdevumu no otras pasaules (piem., „Formula 1 komandas”) un sola, cik nosauks 40 sekundēs.', 'Pēc tam sauc skaļi, vadītājs skaita. Izdodas → velk 2 (solījums 8+ → 3). Neizdodas → 2 velk pretinieki.']],
+      ['Uzvara', ['Kas pirmais pievelk mezglu līdz savam galam. Ja raundi beidzas agrāk — uzvar tā puse, uz kuru virve pavilkta.']],
     ],
-    tips: ['Derē tikai tad, ja tiešām zini atbildi pats — citādi tas maksā punktus.', 'Mazie jautājumi ir droši; lielie ir tie, kur derības kļūst interesantas.'],
-    awards: 'Beigās: katras puses „svešās pasaules” procents, uzvarētās derības un kauna reizes.',
+    tips: ['Svešajā teritorijā skaitās katra balss — neatbildēts telefons velk jūsu procentu uz leju.', 'Izsolē nesoli par daudz: neizpildīts solījums dod virvi pretiniekiem.'],
+    awards: 'Beigās: svešās teritorijas precizitāte, uzvarēti dueļi, izlasītas domas un izpildīti solījumi katrai pusei.',
   },
 };

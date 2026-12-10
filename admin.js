@@ -251,24 +251,22 @@ const GAMES = {
 
   vs: {
     name: 'Vīrieši pret sievietēm', icon: '⚔️', min: 2, max: 30, autopilot: true,
-    quick: { betSeconds: 3, answerSeconds: 5, proveSeconds: 3 },
-    bot(b, S) {
+    quick: { answer: 6, duel: 6, poll: 6, bid: 5, name: 10, rounds: 4 },
+    bot(b, S, P) {
       if (S.phase === 'lobby') return lobbyTeams(b, S);
-      const my = (S.teams || []).find((t) => (t.members || []).some((m) => m.id === b.id));
-      if (!my) return;
-      const C = S.cur;
-      if (S.phase === 'pick' && S.turn === my.id && b.when('pick' + JSON.stringify(S.board), rint(1200, 3000))) {
-        const side = my.id === 't1' ? 'm' : 'f', free = [];
-        S.board[side].categories.forEach((c, ci) => c.tiles.forEach((q, qi) => { if (!q.used) free.push({ side, ci, qi }); }));
-        if (free.length) b.emit('vs:pick', rnd(free));
-      }
-      if (S.phase === 'bet' && C && C.expert === my.id && !C.bet && b.when('bet' + C.side + C.ci + C.qi, rint(800, 2500)) && chance(0.4)) b.emit('vs:bet');
+      const I = S.it; if (S.phase !== 'play' || !I) return;
+      const k = S.roundNo + '-' + S.idx + (I.stage || '');
+      if (S.type === 'izsole') { if (I.stage === 'bid' && b.when('bid' + k, rint(1000, 3000)) && chance(0.5)) b.emit('vs:bid', rint(2, 7)); return; }
+      if (S.type === 'duelis' && I.stage !== 'go') return;
+      if (P?.mine === undefined && b.when('a' + k, rint(800, 4000))) b.emit('vs:answer', S.type === 'prognoze' ? rint(0, 1) : rint(0, 3));
     },
     host(h, S) {
       if (S.phase === 'lobby') return teamLobby(h, S);
-      const C = S.cur, k = C ? C.side + C.ci + C.qi : '';
-      if ((S.phase === 'answer' || S.phase === 'prove') && h.when(S.phase + k, 2500)) h.emit('host:judge', chance(0.5));
-      if (S.phase === 'reveal' && h.when('rev' + k, 2500)) h.emit('host:next');
+      const I = S.it, k = S.roundNo + '-' + S.idx + (I?.stage || '');
+      if (S.phase === 'intro' && h.when('intro' + S.roundNo, 2500)) h.emit('host:next');
+      if (S.phase === 'play' && S.type === 'izsole' && I.stage === 'name' && h.when('tick' + k + I.count, 1500)) { if (I.count < I.bid + 1 && chance(0.7)) h.emit('host:extra', 1); else h.emit('host:reveal'); }
+      if (S.phase === 'play' && h.when('rv' + k, 12000)) h.emit('host:reveal');
+      if (S.phase === 'reveal' && h.when('next' + k, 3000)) h.emit('host:next');
     },
   },
   pilseta: {

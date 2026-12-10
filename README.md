@@ -192,11 +192,14 @@ Dziļa slēpto lomu spēle 5–15 spēlētājiem ar automātisku stāstnieku. Ad
 
 ## ⚔️ Vīrieši pret sievietēm
 
-Divas komandas: vīrieši un sievietes. Tāfelei ir divas puses: **vīriešu pasaule** (garāža, sports, spēles), uz kuru atbild sievietes, un **sieviešu pasaule** (kosmētika, drēbes, seriāli), uz kuru atbild vīrieši. Komandas izvēlas jautājumus pēc kārtas telefonā (sāk dāmas), atbildi saka skaļi, vadītājs nosaka, vai pareizi.
+Virves vilkšana starp dzimumiem. Uz TV ir virve ar mezglu; katrs uzvarēts mini-raunds pavelk to uz uzvarētāju pusi, un kas pievelk līdz galam, uzvar. Raundi mainās pēc kārtas (vadītājs var izvēlēties nākamo):
 
-- **😏 „Viņi to nezinās!”** — kad jautājums parādās, otra komanda var derēt telefonā. Ja atbildētāji tomēr zina → **×2**. Ja nezina → eksperti paši jāpierāda: zina **+vērtība**, nezina **−vērtība** un „KAUNS!” uz TV.
-- **Beigās** TV rāda, cik procentus svešās pasaules jautājumu katra puse zināja, derības un kauna reizes.
-- Jautājumi: `vs-jautajumi.json` (`sides.m` — atbild sievietes, `sides.f` — atbild vīrieši). Vadītājs: `/vs/host.html`, TV: `/vs/screen.html`, spēlētāji: `/vs/`.
+- **🗺️ Svešā teritorija**: visi vienlaikus telefonā atbild uz jautājumu no otras puses pasaules; velk puse ar lielāku pareizo atbilžu daļu.
+- **⚡ Duelis**: pa vienam no katras puses; kurš pirmais telefonā nospiež pareizo atbildi.
+- **🔮 Prāta lasītāji**: viena puse anonīmi balso par savu viedokli, otra min vairākumu.
+- **🔨 Izsole**: puse sola, cik lietas no otras pasaules nosauks 40 sekundēs (piem., F1 komandas, grima līdzekļi); vadītājs atzīmē nosauktos.
+
+Saturs: `vs-jautajumi.json` (`m` — vīriešu pasaule, uz to atbild sievietes; `f` — sieviešu pasaule). Vadītājs: `/vs/host.html`, TV: `/vs/screen.html`, spēlētāji: `/vs/`.
 
 ## 🛠️ Admin panelis (testa režīms ar botiem)
 
