@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Vīrieši pret sievietēm</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#120c1c"><meta property="og:type" content="website"><meta property="og:site_name" content="Spēļu vakars"><meta property="og:title" content="Vīrieši pret sievietēm — pievienojies spēlei"><meta property="og:description" content="Noskenē kodu, ievadi vārdu un esi ēterā. Spēle rādās uz TV, tavs telefons ir pults."><meta property="og:image" content="https://gameshows.onrender.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/party.css">
+<link rel="stylesheet" href="/app.css">
+<style>
+  .vs-q, .vs-pick { width: 100%; align-self: stretch; box-sizing: border-box; }
+  .vs-q { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin: 10px 0; }
+  .vs-q .cat { font: 700 .72rem/1 var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .vs-q .t { font-size: 1.25rem; font-weight: 700; line-height: 1.35; margin-top: 8px; }
+  .vs-q .a { margin-top: 10px; font-size: 1.1rem; color: var(--gold); font-weight: 800; }
+  .vs-pick h3 { margin: 14px 0 6px; font-size: .8rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .vs-row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .vs-row button { padding: 12px 0; font-weight: 800; border-radius: 12px; background: var(--c); color: #120c1c; border: 0; }
+  .vs-row button:disabled { background: transparent; color: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+  .betbtn { width: 100%; padding: 26px 12px; font-size: 1.35rem; font-weight: 800; border-radius: 20px; background: var(--gold); color: #120c1c; border: 0; animation: pulse 1.1s infinite; }
+  .ptimer { font: 600 2.4rem/1 var(--display); text-align: center; color: var(--gold); margin: 6px 0; }
+  .res { font-size: 1.6rem; font-weight: 800; text-align: center; margin: 12px 0; }
+</style>
+</head>
+<body class="phone">
+  <form id="join" class="center-box">
+    <div class="eyebrow">Pievienoties spēlei</div>
+    <h1>Vīrieši pret sievietēm</h1>
+    <p class="muted">Ievadi savu vārdu — tas parādīsies uz TV ekrāna.</p>
+    <input id="name" maxlength="20" placeholder="Tavs vārds" autocomplete="off" autofocus>
+    <button class="gold">Tālāk</button>
+    <div id="err"></div>
+    <a class="rules-link" href="/noteikumi.html?spele=vs" target="_blank">📖 Spēles noteikumi</a>
+  </form>
+  <div id="pick" class="center-box hidden">
+    <div class="eyebrow">Gandrīz gatavs</div>
+    <h1>Kurā pusē tu esi?</h1>
+    <div class="teams" id="teamList"></div>
+  </div>
+  <div id="game" class="hidden">
+    <div class="card"><div><div class="tn" id="tName"></div><div class="who" id="who"></div></div><div class="pts" id="tScore">0</div></div>
+    <div id="status"></div>
+    <div class="stage" id="stage"></div>
+    <div id="lb"></div>
+    <a class="rules-link" href="/noteikumi.html?spele=vs" target="_blank">📖 Spēles noteikumi</a>
+    <button class="link" id="changeTeam">Mainīt komandu</button>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/party.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const esc = VK.esc;
+let lastKey = null;
+const ph = Party.phone({ ns: '/vs', tokenKey: 'vs_token', render });
+const emit = (e, d) => { ph.socket.emit(e, d); navigator.vibrate?.(30); };
+ph.socket.on('fx', (f) => { if (f.type === 'bet') navigator.vibrate?.([60, 40, 60]); });
+
+function render(S, P, team) {
+  const C = S.cur, tn = (id) => S.teams.find((t) => t.id === id)?.name || '';
+  const mine = team.id;
+  let st = '', html = '', key = S.phase + (C ? C.side + C.ci + C.qi : '');
+  const qbox = (showA) => C ? `<div class="vs-q"><div class="cat">${esc(C.cat)} · ${C.value}${C.bet ? ' · ×2' : ''}</div><div class="t">${esc(C.q || '')}</div>${showA && C.a ? `<div class="a">${esc(C.a)}</div>` : ''}</div>` : '';
+
+  if (S.phase === 'lobby') st = 'Gaidām, kad vadītājs sāks spēli…';
+  else if (S.phase === 'pick') {
+    if (S.turn === mine) {
+      const side = mine === 't1' ? 'm' : 'f', B = S.board[side];
+      st = `Jūsu gājiens! Izvēlieties jautājumu no „${B.label}”.`;
+      html = `<div class="vs-pick" style="--c:${S.teams.find((t) => t.id !== mine).color}">${B.categories.map((c, ci) => `<h3>${esc(c.name)}</h3><div class="vs-row">${c.tiles.map((q, qi) => `<button data-pick="${side},${ci},${qi}" ${q.used ? 'disabled' : ''}>${q.value}</button>`).join('')}</div>`).join('')}</div>`;
+      key += JSON.stringify(B);
+    } else st = `${tn(S.turn)} izvēlas jautājumu no jūsu pasaules…`;
+  } else if (S.phase === 'bet') {
+    if (C.expert === mine) {
+      st = 'Tas taču elementāri! Vai viņi zinās?';
+      html = qbox() + `<button class="betbtn" id="bet">😏 Viņi to nezinās!</button><p class="rolehint">Ja viņi tomēr atbildēs — saņems <b>×2</b>. Ja nē — jums jāpierāda, ka zināt: <b>+${C.value}</b> vai kauns <b>−${C.value}</b>.</p><div class="ptimer" id="ptimer"></div>`;
+    } else { st = `Domājiet! ${tn(C.expert)} var derēt, ka nezināsiet.`; html = qbox() + '<div class="ptimer" id="ptimer"></div>'; }
+  } else if (S.phase === 'answer') {
+    key += C.bet;
+    if (C.answerer === mine) { st = C.bet ? `${C.betBy} derēja, ka nezināsiet. Pierādiet pretējo — ×2!` : 'Apspriedieties un sakiet atbildi skaļi vadītājam!'; html = qbox() + '<div class="ptimer" id="ptimer"></div>'; }
+    else { st = C.bet ? 'Jūs derējāt. Klusējiet un cerat 🤫' : 'Klusējiet! 🤫 Atbild otra komanda.'; html = qbox() + '<div class="ptimer" id="ptimer"></div>'; }
+  } else if (S.phase === 'prove') {
+    if (C.expert === mine) { st = 'Viņi nezināja. Tagad pierādiet, ka JŪS zināt! Sakiet atbildi skaļi.'; html = qbox() + '<div class="ptimer" id="ptimer"></div>'; }
+    else st = `${tn(C.expert)} tagad jāpierāda, ka paši zina…`, html = qbox();
+  } else if (S.phase === 'reveal') {
+    const d = C.delta[mine];
+    html = qbox(true) + `<div class="res" style="color:${d > 0 ? 'var(--green)' : d < 0 ? 'var(--red)' : 'var(--muted)'}">${d > 0 ? '+' + d : d < 0 ? '−' + Math.abs(d) + ' · kauns!' : '±0'}</div>`;
+  } else if (S.phase === 'end') {
+    st = 'Spēle beigusies!';
+    html = `<div class="biglabel">${!S.winner ? 'Neizšķirts!' : S.winner === mine ? 'Jūs uzvarējāt!' : 'Uzvarēja ' + esc(tn(S.winner))}</div>`;
+    key += S.winner;
+  }
+  if ($('status').textContent !== st) $('status').textContent = st;
+  if (key !== lastKey) {
+    lastKey = key;
+    $('stage').innerHTML = html;
+    if ($('bet')) $('bet').onclick = () => emit('vs:bet');
+    $('stage').querySelectorAll('[data-pick]').forEach((b) => (b.onclick = () => { const [side, ci, qi] = b.dataset.pick.split(','); emit('vs:pick', { side, ci, qi }); }));
+  }
+}
+
+(function tick() {
+  const t = VK.timer(), el = document.getElementById('ptimer');
+  if (el) el.textContent = t ? Math.ceil(t.left / 1000) : '';
+  VK.countdown(el ? t : null, 5, { vibrate: true });
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+{
+ "title": "Vīrieši pret sievietēm",
+ "sides": {
+  "m": {
+   "label": "Vīriešu pasaule",
+   "categories": [
+    {
+     "name": "Zem pārsega",
+     "questions": [
+      {
+       "value": 100,
+       "q": "Ar šo divu vārdu pārbaudi CSDD noskaidro, vai tava mašīna vispār drīkst braukt.",
+       "a": "Tehniskā apskate"
+      },
+      {
+       "value": 200,
+       "q": "Šis pedālis automātiskajām kārbām nav. Manuālajā tas ir pa kreisi no bremzes.",
+       "a": "Sajūgs"
+      },
+      {
+       "value": 300,
+       "q": "Ferrari emblēmā uz pakaļkājām stāv šis dzīvnieks.",
+       "a": "Zirgs"
+      },
+      {
+       "value": 400,
+       "q": "Ko nozīmē apzīmējums „4×4”?",
+       "a": "Pilnpiedziņa — dzen visi četri riteņi"
+      },
+      {
+       "value": 500,
+       "q": "Šī trīs burtu sistēma neļauj riteņiem nobloķēties, strauji bremzējot.",
+       "a": "ABS"
+      }
+     ]
+    },
+    {
+     "name": "Sporta kanāls",
+     "questions": [
+      {
+       "value": 100,
+       "q": "221 cm, Liepāja, NBA čempiona gredzens.",
+       "a": "Kristaps Porziņģis"
+      },
+      {
+       "value": 200,
+       "q": "Cik vienas komandas spēlētāju vienlaikus ir futbola laukumā?",
+       "a": "11"
+      },
+      {
+       "value": 300,
+       "q": "Cik minūšu ilgst viena hokeja trešdaļa?",
+       "a": "20"
+      },
+      {
+       "value": 400,
+       "q": "Cik bedrīšu ir pilnā golfa laukumā?",
+       "a": "18"
+      },
+      {
+       "value": 500,
+       "q": "Paskaidro, kas futbolā ir „ofsaids”.",
+       "a": "Uzbrucējs piespēles brīdī ir tuvāk pretinieku vārtiem nekā priekšpēdējais aizsargs (un bumba)"
+      }
+     ]
+    },
+    {
+     "name": "Džoistiks",
+     "questions": [
+      {
+       "value": 100,
+       "q": "Spēle, kurā viss ir no kubiem un pirmajā naktī jāizdzīvo līdz rītam.",
+       "a": "Minecraft"
+      },
+      {
+       "value": 200,
+       "q": "Šis japāņu uzņēmums ražo PlayStation.",
+       "a": "Sony"
+      },
+      {
+       "value": 300,
+       "q": "100 spēlētāju izlec no zila autobusa, uzvarētājs dejo.",
+       "a": "Fortnite"
+      },
+      {
+       "value": 400,
+       "q": "Ko datorā dara „GPU”?",
+       "a": "Grafikas procesors / videokarte — zīmē attēlu"
+      },
+      {
+       "value": 500,
+       "q": "Leģendārā „Counter-Strike” karte ar tuksneša pilsētu un bumbas punktiem A un B.",
+       "a": "Dust 2 (de_dust2)"
+      }
+     ]
+    }
+   ]
+  },
+  "f": {
+   "label": "Sieviešu pasaule",
+   "categories": [
+    {
+     "name": "Kosmētikas somiņa",
+     "questions": [
+      {
+       "value": 100,
+       "q": "Ar šo karsto ierīci cirtainus matus padara taisnus.",
+       "a": "Matu taisnotājs (gludeklis)"
+      },
+      {
+       "value": 200,
+       "q": "Ko nozīmē „SPF” uz krēma tūbiņas?",
+       "a": "Saules aizsardzības faktors"
+      },
+      {
+       "value": 300,
+       "q": "Nagi, kurus krāso ar speciālu laku un žāvē zem UV lampas.",
+       "a": "Gēla nagi (gellaka, šellaks)"
+      },
+      {
+       "value": 400,
+       "q": "Sakārto secībā: pūderis, praimeris, tonālais krēms.",
+       "a": "Praimeris → tonālais krēms → pūderis"
+      },
+      {
+       "value": 500,
+       "q": "Franču vārds („slaucīt”) matu krāsošanas tehnikai, kurā gali kļūst pakāpeniski gaišāki.",
+       "a": "Balayage"
+      }
+     ]
+    },
+    {
+     "name": "Skapī nav ko vilkt",
+     "questions": [
+      {
+       "value": 100,
+       "q": "Apģērbs, kurā krekls un bikses ir viens gabals.",
+       "a": "Kombinezons"
+      },
+      {
+       "value": 200,
+       "q": "Audums, no kura šuj džinsus.",
+       "a": "Denims"
+      },
+      {
+       "value": 300,
+       "q": "Itāliešu vārds („duncis”) kurpēm ar ļoti augstu, tievu papēdi.",
+       "a": "Stiletto"
+      },
+      {
+       "value": 400,
+       "q": "Maza vakara somiņa bez siksnas, ko tur rokā.",
+       "a": "Klačs (clutch)"
+      },
+      {
+       "value": 500,
+       "q": "Garderobe, kurā ir maz apģērbu, bet visi savstarpēji saderīgi.",
+       "a": "Kapsulas garderobe"
+      }
+     ]
+    },
+    {
+     "name": "Seriālu vakars",
+     "questions": [
+      {
+       "value": 100,
+       "q": "Šovs, kurā viens vīrietis dala rozes un meklē sievu.",
+       "a": "„Vecpuisis” (The Bachelor)"
+      },
+      {
+       "value": 200,
+       "q": "Četras draudzenes Ņujorkā; Kerija raksta sleju par attiecībām.",
+       "a": "„Sex and the City”"
+      },
+      {
+       "value": 300,
+       "q": "Teilores Sviftas rekordiem bagātā 2023.–2024. gada koncertturneja.",
+       "a": "The Eras Tour"
+      },
+      {
+       "value": 400,
+       "q": "Seriālā „Gilmoru meitenes” — kā sauc mammu?",
+       "a": "Lorelaja (Lorelai)"
+      },
+      {
+       "value": 500,
+       "q": "Kas seriālā „Bridžertoni” anonīmi raksta tenku lapu?",
+       "a": "Lēdija Vislduna (Lady Whistledown) — Penelope"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

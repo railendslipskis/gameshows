@@ -119,4 +119,23 @@ window.RULES = {
     tips: ['Labākie mājieni ir lietas, kuru krāsu visi iztēlojas vienādi: „Gurķis”, „Lavanda”, „Rūsa”.', 'Skaidrotājam palīdz ideju palīgs — tas iesaka asociācijas, kas ir tuvu izvēlētajam tonim.'],
     awards: 'Snaipers, Mājienu meistars, Fotogrāfiskā atmiņa, Vienmēr tuvumā.',
   },
+  vs: {
+    name: 'Vīrieši pret sievietēm', icon: '⚔️', meta: '2–30 spēlētāji · divas komandas · 20–40 min',
+    intro: 'Divas komandas — vīrieši un sievietes. Katrs atbild uz jautājumiem no <b>otras puses pasaules</b>: sievietes par garāžu, sportu un spēlēm, vīrieši par kosmētiku, drēbēm un seriāliem.',
+    sections: [
+      ['Gaita', [
+        'Tāfelei ir divas puses: <b>vīriešu pasaule</b> (atbild sievietes) un <b>sieviešu pasaule</b> (atbild vīrieši).',
+        'Komandas izvēlas jautājumus pēc kārtas telefonā. Sāk dāmas.',
+        'Komanda apspriežas un saka atbildi skaļi. Vadītājs nosaka, vai pareizi. Pareizi → jautājuma vērtība.',
+      ]],
+      ['😏 „Viņi to nezinās!”', [
+        'Kad jautājums parādās, otrai komandai (ekspertiem) ir dažas sekundes, lai telefonā derētu, ka atbildētāji nezinās.',
+        'Ja atbildētāji tomēr zina — viņi saņem <b>dubultu</b> vērtību.',
+        'Ja nezina — eksperti tūlīt <b>jāpierāda</b>, ka paši zina: pareizi <b>+vērtība</b>, nepareizi <b>−vērtība</b> un kauns uz TV.',
+      ]],
+      ['Uzvara', ['Kad tāfele tukša, uzvar komanda ar vairāk punktiem. Beigās TV rāda, cik procentus svešās pasaules jautājumu katra puse zināja.']],
+    ],
+    tips: ['Derē tikai tad, ja tiešām zini atbildi pats — citādi tas maksā punktus.', 'Mazie jautājumi ir droši; lielie ir tie, kur derības kļūst interesantas.'],
+    awards: 'Beigās: katras puses „svešās pasaules” procents, uzvarētās derības un kauna reizes.',
+  },
 };

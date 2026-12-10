@@ -249,6 +249,28 @@ const GAMES = {
     },
   },
 
+  vs: {
+    name: 'Vīrieši pret sievietēm', icon: '⚔️', min: 2, max: 30, autopilot: true,
+    quick: { betSeconds: 3, answerSeconds: 5, proveSeconds: 3 },
+    bot(b, S) {
+      if (S.phase === 'lobby') return lobbyTeams(b, S);
+      const my = (S.teams || []).find((t) => (t.members || []).some((m) => m.id === b.id));
+      if (!my) return;
+      const C = S.cur;
+      if (S.phase === 'pick' && S.turn === my.id && b.when('pick' + JSON.stringify(S.board), rint(1200, 3000))) {
+        const side = my.id === 't1' ? 'm' : 'f', free = [];
+        S.board[side].categories.forEach((c, ci) => c.tiles.forEach((q, qi) => { if (!q.used) free.push({ side, ci, qi }); }));
+        if (free.length) b.emit('vs:pick', rnd(free));
+      }
+      if (S.phase === 'bet' && C && C.expert === my.id && !C.bet && b.when('bet' + C.side + C.ci + C.qi, rint(800, 2500)) && chance(0.4)) b.emit('vs:bet');
+    },
+    host(h, S) {
+      if (S.phase === 'lobby') return teamLobby(h, S);
+      const C = S.cur, k = C ? C.side + C.ci + C.qi : '';
+      if ((S.phase === 'answer' || S.phase === 'prove') && h.when(S.phase + k, 2500)) h.emit('host:judge', chance(0.5));
+      if (S.phase === 'reveal' && h.when('rev' + k, 2500)) h.emit('host:next');
+    },
+  },
   pilseta: {
     name: 'Pilsētas noslēpums', icon: '🌘', min: 5, max: 15, autopilot: true,
     quick: { night: 20, vote: 6 },

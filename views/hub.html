@@ -270,6 +270,8 @@ const GAMES = [
     meta: ['2–8 spēlētāji', 'Blefošana', '15–30 min'], art: 'felt', isNew: true },
   { id: 'pilseta', name: 'Pilsētas noslēpums', kick: 'Nakts detektīvs', c: '#9aa4ff', desc: 'Dziļa slēpto lomu spēle ar 16 lomām. Naktīs Vilkacis medī, dienās pilsēta balso par nāvessodu. Informācija var būt saindēta.',
     meta: ['5–15 spēlētāji', 'Slēptās lomas', '45–90 min'], art: 'night', isNew: true },
+  { id: 'vs', name: 'Vīrieši pret sievietēm', kick: 'Dzimumu duelis', c: '#ff5e7e', desc: 'Sievietes atbild uz vīriešu jautājumiem, vīrieši — uz sieviešu. Derē „Viņi to nezinās!” — bet, ja viņi nezina, pierādi, ka zini pats.',
+    meta: ['2–30 spēlētāji', 'Divas komandas', '20–40 min'], art: 'vs', isNew: true },
 ];
 const art = {
   board: () => `<div class="mini-board">${Array.from({ length: 20 }, (_, i) => `<i class="${[2, 6, 13, 19].includes(i) ? 'u' : ''}" style="animation-delay:${(i % 5) * 50 + Math.floor(i / 5) * 60}ms">${(Math.floor(i / 5) + 1) * 100}</i>`).join('')}</div>`,
@@ -279,6 +281,7 @@ const art = {
   dossier: () => `<div class="kd">${['p', 'n', 'n', 'p', 'n'].map((t, i) => `<i class="${t}" style="--k:${i}"><b>${t === 'p' ? 'PROTOKOLS' : 'NOPLŪDE'}</b></i>`).join('')}</div><div class="kstamp">SLEPENI</div>`,
   felt: () => `<div class="bfa">${[['#e46a5e', '#3a1418', '†'], ['#e8c36a', '#1d3b2f', 'B'], ['#ff9fc8', '#3a1830', '?']].map(([c, b, t], k) => `<i style="--c2:${c};--bg2:${b};--k:${k}"><b>${t}</b></i>`).join('')}<span class="co" style="left:18%;top:62%"></span><span class="co" style="left:23%;top:52%"></span><span class="co" style="left:76%;top:66%"></span><span class="q">?!</span></div>`,
   night: () => { const h = [52, 70, 44, 100, 60, 48, 76, 40, 64, 56, 84, 46]; return `<div class="pna">${Array.from({ length: 22 }, (_, i) => `<span class="st" style="left:${(i * 37) % 100}%;top:${(i * 23) % 55}%"></span>`).join('')}<span class="mo"></span><span class="wolf">🐺</span><div class="sk">${h.map((v, i) => `<i class="${i === 3 ? 'sp' : ''}" style="height:${v}%">${i % 3 !== 1 && i !== 3 ? `<b style="left:30%;top:45%"></b>` : ''}${i % 2 ? '<b style="left:62%;top:65%"></b>' : ''}</i>`).join('')}</div></div>`; },
+  vs: () => `<div class="mini-board" style="grid-template-columns:repeat(6,1fr)">${Array.from({ length: 30 }, (_, i) => { const c = i % 6 < 3 ? '#4da3ff' : '#ff5e7e'; return `<i class="${[4, 9, 15, 26].includes(i) ? 'u' : ''}" style="${[4, 9, 15, 26].includes(i) ? '' : `background:${c};color:#120c1c;`}animation-delay:${(i % 6) * 50 + Math.floor(i / 6) * 60}ms">${(Math.floor(i / 6) + 1) * 100}</i>`; }).join('')}</div>`,
   cards: () => `<div class="wcard c1"><small>Darbības</small><b>Cept pankūkas</b></div><div class="wcard c2"><small>Filmas</small><b>Titāniks</b></div>`,
 };
 const QR_ICON = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/></svg>';

@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vīrieši pret sievietēm — ekrāns</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#120c1c">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/party.css">
+<link rel="stylesheet" href="/tv.css">
+<style>
+  :root { --men: #4da3ff; --women: #ff5e7e; }
+  /* Tāfele: divas pasaules */
+  #boardView { display: grid; grid-template-columns: 1fr 1fr; gap: 2.4vw; padding: 5vh 2vw 0; align-items: stretch; }
+  .world { display: flex; flex-direction: column; gap: 1.4vh; border-radius: 26px; padding: 2.2vh 1.4vw; border: 2px solid color-mix(in srgb, var(--c), transparent 70%);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c), transparent 88%), transparent); transition: opacity .3s, filter .3s; }
+  .world.idle { opacity: .45; filter: saturate(.5); }
+  .world .wh { text-align: center; }
+  .world .wh small { display: block; font: 700 1.6vh/1 var(--ui); letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+  .world .wh b { display: block; font: 400 4.6vh/1.1 var(--display); color: var(--c); margin-top: .8vh; }
+  .cols { flex: 1; display: grid; grid-template-columns: repeat(3, 1fr); gap: 1vw; }
+  .col { display: flex; flex-direction: column; gap: 1.1vh; }
+  .col h4 { margin: 0; min-height: 6vh; display: flex; align-items: center; justify-content: center; text-align: center; font: 700 1.9vh/1.25 var(--ui); letter-spacing: .1em; text-transform: uppercase; }
+  .tile { flex: 1; display: flex; align-items: center; justify-content: center; border-radius: 999px; font: 400 5vh/1 var(--display); color: #120c1c;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--c), #fff 25%), var(--c)); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 .6vh 1.4vh rgba(0,0,0,.3); }
+  .tile.used { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: transparent; }
+  .turnbar { grid-column: 1 / -1; text-align: center; font: 700 2.6vh/1 var(--ui); letter-spacing: .06em; }
+  .turnbar b { color: var(--c); }
+
+  /* Jautājums */
+  #qView { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 0 8vw; text-align: center; }
+  .qmeta { font: 700 2.4vh/1 var(--ui); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+  .qmeta b { color: var(--c); }
+  .qtext { font: 400 6.6vh/1.2 var(--display); max-width: 80vw; }
+  .qans { font: 800 6vh/1.1 var(--ui); color: var(--gold); animation: pop .4s both; }
+  .qstate { display: flex; flex-wrap: wrap; gap: 2vh 2vw; align-items: center; justify-content: center; min-height: 12vh; }
+  .betbadge { font: 800 4.2vh/1 var(--ui); padding: 1.6vh 2.4vw; border-radius: 999px; background: var(--gold); color: #120c1c; animation: pop .4s both; }
+  .bigtime { font: 600 10vh/1 var(--display); color: var(--c); min-width: 12vw; }
+  .bigtime.low { color: var(--red); animation: pulse .8s infinite; }
+  .hint { font-size: 2.8vh; color: var(--muted); }
+  .delta { display: flex; gap: 4vw; justify-content: center; }
+  .delta div { text-align: center; }
+  .delta span { display: block; font: 700 2.4vh/1 var(--ui); color: var(--c); letter-spacing: .1em; text-transform: uppercase; }
+  .delta b { font: 400 9vh/1.1 var(--display); }
+  .shame { flex-basis: 100%; text-align: center; font: 800 6vh/1.1 var(--ui); color: var(--red); letter-spacing: -.02em; animation: shake .5s both; }
+  @keyframes shake { 20%, 60% { transform: translateX(-1.2vw) rotate(-2deg); } 40%, 80% { transform: translateX(1.2vw) rotate(2deg); } }
+
+  /* Gaidīšana */
+  .vsl { display: grid; grid-template-columns: 1fr auto 1fr; gap: 2vw; align-items: start; }
+  .vsl .vsx { font: 400 9vh/1 var(--display); color: var(--gold); align-self: center; }
+  .vsl .tl h3 { color: var(--c); }
+
+  /* Beigas */
+  #endView { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
+  .bigtitle { font-size: 9vh; font-weight: 800; letter-spacing: -.04em; line-height: 1; text-align: center; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; }
+  .stat { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 3vh 2.6vw; min-width: 30vw; }
+  .stat h3 { margin: 0 0 1.6vh; color: var(--c); font-size: 4vh; }
+  .stat .big { font: 400 9vh/1 var(--display); }
+  .stat p { margin: 1vh 0 0; font-size: 2.6vh; color: var(--muted); }
+  #sound { position: fixed; right: 12px; top: 12px; display: flex; gap: 6px; z-index: 30; }
+  #sound button { font-size: 12px; padding: .5em .8em; opacity: .35; } #sound button:hover { opacity: 1; }
+  #sound .need { opacity: 1; background: var(--gold); color: var(--ink); }
+</style>
+</head>
+<body class="tv">
+  <header><h1>Vīrieši pret sievietēm</h1><span class="tag" id="tag"></span></header>
+  <main>
+    <div id="lobbyView" class="view lobby2">
+      <div class="l-main">
+        <div class="l-eyebrow">Pievienojies un izvēlies pusi</div>
+        <h2 class="l-title">Vīrieši pret sievietēm</h2>
+        <div class="l-join">Atver telefonā <b id="url"></b> vai noskenē QR kodu</div>
+        <div class="l-players"><div class="vsl" id="teamsLobby"></div></div>
+      </div>
+      <div class="l-qr"><img src="/qr.svg?path=/vs/" alt="QR kods"></div>
+    </div>
+    <div id="boardView" class="view hidden"></div>
+    <div id="qView" class="view hidden"></div>
+    <div id="endView" class="view hidden"></div>
+  </main>
+  <footer id="teams"></footer>
+  <div id="sound"><button id="soundBtn" class="need">Ieslēgt skaņu</button><button id="fs">Pilnekrāns</button></div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/music.js"></script>
+<script src="/party.js"></script>
+<script>
+const socket = io('/vs');
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+$('url').textContent = location.host + '/vs';
+function unlock() { VK.unlockAudio(); Music.resume(); $('soundBtn').classList.remove('need'); $('soundBtn').textContent = 'Skaņa'; }
+document.addEventListener('click', unlock, { once: true });
+$('soundBtn').onclick = unlock; $('fs').onclick = () => { unlock(); document.documentElement.requestFullscreen?.(); };
+
+let S = null, prevPhase = null, qKey = null;
+socket.on('connect', () => socket.emit('screen:join'));
+socket.on('fx', (f) => {
+  const snd = { ok: 'correct', no: 'wrong', shame: 'wrong', timeup: 'timeup', fanfare: 'fanfare', open: 'open', bet: 'dd', prove: 'buzz', start: 'open' }[f.type];
+  if (snd) VK.play(snd);
+  if (f.type === 'ok') VK.flash('ok');
+  if (f.type === 'no' || f.type === 'shame') VK.flash('bad');
+});
+
+socket.on('state', (s) => {
+  VK.tourStrip(s.phase === 'end' ? s.tour : null);
+  S = s; VK.setTimer(s.timer);
+  const ph = s.phase, C = s.cur, T = (id) => s.teams.find((t) => t.id === id);
+  show('lobbyView', ph === 'lobby');
+  show('boardView', ph === 'pick');
+  show('qView', ['bet', 'answer', 'prove', 'reveal'].includes(ph));
+  show('endView', ph === 'end');
+  Music.settings({ on: true, volume: 0.4 });
+  Music.setMood(ph === 'lobby' ? 'lobby' : ph === 'end' ? 'end' : ph === 'pick' ? 'board' : null);
+  $('tag').textContent = ph === 'pick' ? `Gājiens: ${T(s.turn).name}` : '';
+
+  if (ph === 'lobby') {
+    const [m, w] = s.teams, col = (t) => `<div class="tl" style="--c:${t.color}"><h3>${esc(t.name)}</h3><div class="m">${t.members.map((x) => `<span>${VK.chip(x.id)}${esc(x.name)}</span>`).join('') || '<span class="empty">Vēl neviena…</span>'}</div></div>`;
+    $('teamsLobby').innerHTML = col(m) + '<div class="vsx">pret</div>' + col(w) + (s.unassigned.length ? `<div class="unassigned" style="grid-column:1/-1">Izvēlas pusi: ${s.unassigned.map((u) => esc(u.name)).join(', ')}</div>` : '');
+  }
+  if (ph === 'pick') {
+    const world = (side) => {
+      const B = s.board[side], expert = side === 'm' ? T('t0') : T('t1'), ans = side === 'm' ? T('t1') : T('t0');
+      return `<div class="world ${s.turn === ans.id ? '' : 'idle'}" style="--c:${expert.color}"><div class="wh"><small>Atbild ${esc(ans.name.toLowerCase())}</small><b>${esc(B.label)}</b></div>
+        <div class="cols">${B.categories.map((c) => `<div class="col"><h4>${esc(c.name)}</h4>${c.tiles.map((q) => `<div class="tile ${q.used ? 'used' : ''}">${q.value}</div>`).join('')}</div>`).join('')}</div></div>`;
+    };
+    $('boardView').innerHTML = world('m') + world('f') + `<div class="turnbar" style="--c:${T(s.turn).color}">Izvēlas <b>${esc(T(s.turn).name)}</b> — telefonā</div>`;
+  }
+  if (C && ['bet', 'answer', 'prove', 'reveal'].includes(ph)) {
+    const A = T(C.answerer), E = T(C.expert);
+    const active = ph === 'prove' ? E : A;
+    document.body.style.setProperty('--c', active.color);
+    let state = '';
+    if (ph === 'bet') state = `<div class="bigtime" id="bigtime"></div><div class="hint"><b style="color:${E.color}">${esc(E.name)}</b>, vai viņi to zinās? Ja nē — spiediet telefonā „Viņi to nezinās!”</div>`;
+    if (ph === 'answer') state = (C.bet ? `<div class="betbadge">😏 ${esc(C.betBy)}: „Viņi to nezinās!” · ×2</div>` : '') + `<div class="bigtime" id="bigtime"></div><div class="hint">Atbild <b style="color:${A.color}">${esc(A.name)}</b></div>`;
+    if (ph === 'prove') state = `<div class="betbadge">Nezināja! Tagad pierādiet paši</div><div class="bigtime" id="bigtime"></div><div class="hint">Atbild <b style="color:${E.color}">${esc(E.name)}</b> · ±${C.value}</div>`;
+    if (ph === 'reveal') {
+      const d = C.delta;
+      state = (C.prove === 'no' ? `<div class="shame">KAUNS! ${esc(E.name)} nezina paši savu jautājumu</div>` : '')
+        + `<div class="delta">${s.teams.map((t) => `<div style="--c:${t.color}"><span>${esc(t.name)}</span><b style="color:${d[t.id] > 0 ? 'var(--green)' : d[t.id] < 0 ? 'var(--red)' : 'var(--muted)'}">${d[t.id] > 0 ? '+' + d[t.id] : d[t.id] < 0 ? '−' + Math.abs(d[t.id]) : '±0'}</b></div>`).join('')}</div>`;
+    }
+    const html = `<div class="qmeta"><b style="color:${E.color}">${esc(s.board[C.side].label)}</b> · ${esc(C.cat)} · ${C.value}</div><div class="qtext">${esc(C.q || '')}</div>${C.a ? `<div class="qans">${esc(C.a)}</div>` : ''}<div class="qstate">${state}</div>`;
+    const k = ph + html;
+    if (qKey !== k) { qKey = k; $('qView').innerHTML = html; }
+  }
+  if (ph === 'end' && prevPhase !== 'end') {
+    const W = s.winner && T(s.winner);
+    const card = (t, oppSide) => { const st = s.stats[t.id], ex = s.stats[t.id]; return `<div class="stat" style="--c:${t.color}"><h3>${esc(t.name)}</h3><div class="big">${t.score}</div>
+      <p>Svešajā pasaulē zināja <b style="color:var(--text)">${st.ok}/${st.asked}</b>${st.asked ? ` (${Math.round(st.ok / st.asked * 100)}%)` : ''}</p>
+      <p>Derības: ${ex.bets}, no tām uzvarētas ${ex.betsWon}</p><p>Kauns (nezināja paši savu): <b style="color:var(--red)">${ex.proveFail}</b></p></div>`; };
+    $('endView').innerHTML = `<div class="eyebrow-tv">Spēle beigusies</div><div class="bigtitle">${W ? `Uzvar <span style="color:${W.color}">${esc(W.name)}</span>` : 'Neizšķirts!'}</div><div class="stats">${s.teams.map((t) => card(t)).join('')}</div>`;
+    setTimeout(() => VK.confetti(160), 1200);
+  }
+  VK.help({
+    lobby: 'Pievienojies ar telefonu un izvēlies pusi. Sievietes atbild uz jautājumiem no vīriešu pasaules, vīrieši — no sieviešu.',
+    pick: 'Komanda, kuras gājiens, telefonā izvēlas jautājumu no otras puses pasaules. Gājieni mainās pēc katra jautājuma.',
+    bet: 'Eksperti (otra komanda) var derēt <b>„Viņi to nezinās!”</b>. Ja atbildētāji tomēr zina — <b>×2</b>. Ja nē — eksperti paši jāpierāda.',
+    answer: 'Komanda apspriežas un saka atbildi skaļi. Vadītājs nosaka, vai pareizi.',
+    prove: 'Derība uzvarēta — bet tagad eksperti jāpierāda, ka paši zina. Pareizi <b>+vērtība</b>, nepareizi <b>−vērtība</b>.',
+    reveal: 'Pareizā atbilde un punkti. Vadītājs spiež „Tālāk”.',
+  }[ph], s.help);
+  $('teams').innerHTML = ph === 'lobby' ? '' : Party.scoreboard(s, { activeId: ph === 'pick' ? s.turn : C && (ph === 'prove' ? C.expert : C.answerer) });
+  prevPhase = ph;
+});
+
+(function tick() {
+  const t = VK.timer(), el = document.getElementById('bigtime');
+  if (el) { el.textContent = t ? Math.ceil(t.left / 1000) : ''; el.classList.toggle('low', !!t && t.left < 5000); }
+  VK.countdown(el ? t : null, 5);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

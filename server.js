@@ -991,6 +991,8 @@ const kurmis = require('./kurmis')({ ioServer, HOST_PIN, tour });
 const blefs = require('./blefs')({ ioServer, HOST_PIN, tour });
 // 🌘 Pilsētas noslēpums
 const pilseta = require('./pilseta')({ ioServer, HOST_PIN, tour });
+// ⚔️ Vīrieši pret sievietēm
+const vs = require('./vs')({ ioServer, HOST_PIN, tour });
 // 🛠️ Admin panelis (testa režīms ar botiem) — tikai ar sākuma lapas paroli
 require('./admin')({ ioServer, PORT, HOST_PIN, tour, hubOkHeaders: (headers) => hubOk({ headers }) });
 app.get('/admin/questions.json', (req, res) => {
@@ -1013,7 +1015,7 @@ app.get('/api/status', (req, res) => {
     memais: memais.status(),
     tonis: tonis.status(),
     kurmis: kurmis.status(),
-    blefs: blefs.status(), pilseta: pilseta.status(),
+    blefs: blefs.status(), pilseta: pilseta.status(), vs: vs.status(),
     turnirs: tour.status(),
     awakeUntil: awakeUntil(),
   });
@@ -1027,5 +1029,5 @@ app.get('/vaditajs/', (req, res) => res.redirect('/'));
 
 server.listen(PORT, () => {
   console.log(`Viktorīna darbojas: http://localhost:${PORT}`);
-  console.log(`  Spēles: /jeopardy/, /dziesmas/, /alias/, /memais/, /tonis/, /kurmis/, /blefs/, /pilseta/, /turnirs/ (vadītāja PIN: ${HOST_PIN === '1234' ? '1234 — nomaini ar HOST_PIN' : 'iestatīts'})`);
+  console.log(`  Spēles: /jeopardy/, /dziesmas/, /alias/, /memais/, /tonis/, /kurmis/, /blefs/, /pilseta/, /vs/, /turnirs/ (vadītāja PIN: ${HOST_PIN === '1234' ? '1234 — nomaini ar HOST_PIN' : 'iestatīts'})`);
 });

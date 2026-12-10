@@ -190,6 +190,14 @@ Dziļa slēpto lomu spēle 5–15 spēlētājiem ar automātisku stāstnieku. Ad
 - **Stāstnieka panelis:** grimuārs (visas lomas, inde, aizsardzība, nakts izvēles; var izslēgt, ja vadītājs spēlē), pogas nakts/dienas/balsojuma beigšanai, nakts/balsojuma/dienas laiki.
 - Beigās visas lomas un apbalvojumi; uzvarētāju puse turnīrā saņem 1. vietas punktus.
 
+## ⚔️ Vīrieši pret sievietēm
+
+Divas komandas: vīrieši un sievietes. Tāfelei ir divas puses: **vīriešu pasaule** (garāža, sports, spēles), uz kuru atbild sievietes, un **sieviešu pasaule** (kosmētika, drēbes, seriāli), uz kuru atbild vīrieši. Komandas izvēlas jautājumus pēc kārtas telefonā (sāk dāmas), atbildi saka skaļi, vadītājs nosaka, vai pareizi.
+
+- **😏 „Viņi to nezinās!”** — kad jautājums parādās, otra komanda var derēt telefonā. Ja atbildētāji tomēr zina → **×2**. Ja nezina → eksperti paši jāpierāda: zina **+vērtība**, nezina **−vērtība** un „KAUNS!” uz TV.
+- **Beigās** TV rāda, cik procentus svešās pasaules jautājumu katra puse zināja, derības un kauna reizes.
+- Jautājumi: `vs-jautajumi.json` (`sides.m` — atbild sievietes, `sides.f` — atbild vīrieši). Vadītājs: `/vs/host.html`, TV: `/vs/screen.html`, spēlētāji: `/vs/`.
+
 ## 🛠️ Admin panelis (testa režīms ar botiem)
 
 `/admin` (atveras tikai ar sākuma lapas paroli).

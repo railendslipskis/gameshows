@@ -313,7 +313,7 @@ const PHASE = {
   turn: 'Gājiens', react: 'Reakcija', challenge: 'Apšaubīts', resolving: 'Izpilde', lose: 'Zaudē kārti', exchange: 'Maiņa', search: 'Pārmeklē',
   night: 'Nakts', dawn: 'Rītausma', day: 'Diena', execution: 'Sods',
 };
-const DEF_N = { jeopardy: 3, dziesmas: 3, alias: 4, memais: 4, tonis: 4, kurmis: 6, blefs: 4, pilseta: 7 };
+const DEF_N = { jeopardy: 3, dziesmas: 3, alias: 4, memais: 4, tonis: 4, kurmis: 6, blefs: 4, pilseta: 7, vs: 4 };
 const initials = (name) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
 const isLive = (ph) => ph && ph !== 'lobby' && ph !== 'end';
 const pill = (ph) => `<span class="pill ${isLive(ph) ? 'live' : ph === 'end' ? 'end' : ''}"><i></i>${esc(ph ? (PHASE[ph] || ph) : 'Nav aktīva')}</span>`;

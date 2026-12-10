@@ -13,6 +13,7 @@ const GAMES = {
   kurmis: { name: 'Kurmis', icon: '🕵️' },
   blefs: { name: 'Blefs', icon: '🃏' },
   pilseta: { name: 'Pilsētas noslēpums', icon: '🌘' },
+  vs: { name: 'Vīrieši pret sievietēm', icon: '⚔️' },
 };
 
 // Komandas/spēlētājus ar punktiem pārvērš vietās (vienādi punkti → viena vieta)

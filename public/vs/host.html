@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="lv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vīrieši pret sievietēm — vadītājs</title>
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#120c1c">
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/admin.css">
+<link rel="stylesheet" href="/party.css">
+<link rel="stylesheet" href="/app.css">
+<style>
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-top: 14px; }
+  #timerTxt { font-family: var(--display); color: var(--gold); font-size: 1.4rem; }
+  .worlds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 700px) { .worlds { grid-template-columns: 1fr; } }
+  .world h3 { margin: 0 0 8px; color: var(--c); }
+  .wcat { margin-bottom: 8px; } .wcat small { display: block; color: var(--muted); font-weight: 700; margin-bottom: 4px; }
+  .wrow { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+  .wrow button { padding: .55em 0; font-weight: 800; border-color: var(--c); }
+  .wrow button:disabled { opacity: .2; }
+  .qbig { font-size: 1.3rem; font-weight: 700; margin: 6px 0; }
+  .abig { font-size: 1.5rem; font-weight: 800; color: var(--gold); margin: 6px 0 12px; }
+</style>
+</head>
+<body>
+  <form id="login">
+    <h2>Vīrieši pret sievietēm — vadītājs</h2>
+    <input id="pin" type="password" placeholder="PIN" autofocus>
+    <button class="gold">Ieiet</button>
+    <div id="loginErr" class="err"></div>
+  </form>
+
+  <div id="app" class="hidden">
+    <section>
+      <div class="topbar">
+        <div><div class="eyebrow">Vadītāja panelis</div><h1>Vīrieši pret sievietēm</h1></div>
+        <div class="row">
+          <button id="startBtn" class="gold">Sākt spēli</button>
+          <button id="endBtn">Beigt spēli</button>
+          <button id="resetBtn" class="red">Jauna spēle</button>
+        </div>
+      </div>
+      <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+        <div class="links"><a href="/">← Visas spēles</a><a href="/vs/screen.html" target="_blank">TV ekrāns ↗</a><a href="/noteikumi.html?spele=vs" target="_blank">Noteikumi ↗</a><label class="helpchk"><input type="checkbox" id="helpChk"> Palīdzība uz TV</label><span>Spēlētāji: <a href="/vs/" target="_blank" id="pUrl"></a></span></div>
+      </div>
+    </section>
+
+    <section id="qSec" class="sticky hidden">
+      <div class="row" style="justify-content:space-between"><div class="eyebrow" id="qTitle"></div><div id="timerTxt"></div></div>
+      <div id="qBody"></div>
+    </section>
+
+    <section id="boardSec" class="hidden">
+      <div class="row" style="justify-content:space-between"><h2 style="margin:0" id="turnTxt"></h2><button id="turnBtn">Mainīt gājienu</button></div>
+      <p class="hint">Komanda izvēlas telefonā. Vari izvēlēties arī šeit.</p>
+      <div class="worlds" id="worlds"></div>
+    </section>
+
+    <section id="setSec">
+      <h2>Iestatījumi</h2>
+      <div class="grid" id="settings">
+        <label class="inline"><input type="checkbox" data-s="bets"> Derības „Viņi to nezinās!”</label>
+        <label>Laiks derībām (sek.)<input data-s="betSeconds" type="number" min="3" max="30"></label>
+        <label>Laiks atbildei (sek.)<input data-s="answerSeconds" type="number" min="5" max="120"></label>
+        <label>Laiks pierādīšanai (sek.)<input data-s="proveSeconds" type="number" min="3" max="60"></label>
+      </div>
+    </section>
+
+    <section>
+      <h2 style="margin:0 0 6px">Komandas</h2>
+      <p class="hint" style="margin:0 0 12px">Spēlētāji paši izvēlas pusi telefonā. Ja kāds kļūdās — pārcel ar izvēlni.</p>
+      <div class="teamsgrid" id="teams"></div>
+      <div id="unassigned" class="muted" style="margin-top:8px"></div>
+      <button id="teamAdd" class="hidden"></button><button id="autoTeams" class="hidden"></button>
+    </section>
+  </div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/common.js"></script>
+<script src="/party.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const show = (id, on) => $(id).classList.toggle('hidden', !on);
+const esc = VK.esc;
+$('pUrl').textContent = location.host + '/vs';
+const H = Party.host({ ns: '/vs', pinKey: 'vs_pin', onState: render });
+const emit = H.emit;
+$('startBtn').onclick = () => emit('host:start');
+$('endBtn').onclick = () => confirm('Beigt spēli un rādīt rezultātu?') && emit('host:end');
+$('resetBtn').onclick = () => confirm('Sākt jaunu spēli? Punkti tiks nodzēsti.') && emit('host:reset');
+$('turnBtn').onclick = () => emit('host:turn');
+$('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.type === 'checkbox' ? el.checked : Number(el.value) }); });
+$('worlds').addEventListener('click', (e) => { const b = e.target.closest('[data-pick]'); if (b) { const [side, ci, qi] = b.dataset.pick.split(','); emit('host:pick', { side, ci, qi }); } });
+$('qBody').addEventListener('click', (e) => { const b = e.target.closest('[data-act]'); if (b) emit(b.dataset.act, b.dataset.arg === undefined ? undefined : b.dataset.arg === '1'); });
+document.getElementById('helpChk').onchange = (e) => emit('host:help', e.target.checked);
+
+function render(s) {
+  VK.guide(guide(s), emit);
+  $('helpChk').checked = !!s.help;
+  const ph = s.phase, C = s.cur, T = (id) => s.teams.find((t) => t.id === id);
+  if (s.notice) $('loginErr').textContent = s.notice;
+  show('startBtn', ph === 'lobby' || ph === 'end');
+  show('endBtn', !['lobby', 'end'].includes(ph));
+  document.querySelectorAll('[data-s]').forEach((el) => { if (el === document.activeElement) return; const v = s.settings[el.dataset.s]; if (el.type === 'checkbox') el.checked = !!v; else el.value = v; });
+
+  show('boardSec', ph === 'pick');
+  if (ph === 'pick') {
+    $('turnTxt').innerHTML = `Izvēlas: <span style="color:${T(s.turn).color}">${esc(T(s.turn).name)}</span>`;
+    const html = ['m', 'f'].map((side) => {
+      const ans = side === 'm' ? 't1' : 't0', B = s.board[side];
+      return `<div class="world" style="--c:${T(side === 'm' ? 't0' : 't1').color};opacity:${s.turn === ans ? 1 : .45}"><h3>${esc(B.label)} <small class="muted">— atbild ${esc(T(ans).name.toLowerCase())}</small></h3>
+        ${B.categories.map((c, ci) => `<div class="wcat"><small>${esc(c.name)}</small><div class="wrow">${c.tiles.map((q, qi) => `<button data-pick="${side},${ci},${qi}" ${q.used || s.turn !== ans ? 'disabled' : ''}>${q.value}</button>`).join('')}</div></div>`).join('')}</div>`;
+    }).join('');
+    if ($('worlds').dataset.h !== html) { $('worlds').innerHTML = html; $('worlds').dataset.h = html; }
+  }
+  show('qSec', !!C && ['bet', 'answer', 'prove', 'reveal'].includes(ph));
+  if (C) {
+    const A = T(C.answerer), E = T(C.expert);
+    $('qTitle').innerHTML = `${esc(C.cat)} · ${C.value} · atbild <span style="color:${A.color}">${esc(A.name)}</span>${C.bet ? ' · <b style="color:var(--gold)">DERĪBA ×2</b>' : ''}`;
+    let h = `<div class="qbig">${esc(C.q || '')}</div><div class="abig">${esc(C.a || '')}</div>`;
+    if (ph === 'bet') h += `<p class="hint">${esc(E.name)} var derēt telefonā.</p><div class="row big"><button data-act="host:noBet">Bez derības — atbildēt ▶</button></div>`;
+    if (ph === 'answer') h += `<p class="hint">${esc(A.name)} saka atbildi skaļi. Vai pareizi?</p><div class="row big"><button class="gold" data-act="host:judge" data-arg="1">✓ Pareizi${C.bet ? ' (×2)' : ''}</button><button class="red" data-act="host:judge" data-arg="0">✕ Nepareizi</button></div>`;
+    if (ph === 'prove') h += `<p class="hint">Derība uzvarēta! Tagad ${esc(E.name)} jāpierāda, ka paši zina (±${C.value}).</p><div class="row big"><button class="gold" data-act="host:judge" data-arg="1">✓ Zina (+${C.value})</button><button class="red" data-act="host:judge" data-arg="0">✕ Kauns (−${C.value})</button></div>`;
+    if (ph === 'reveal') h += `<div class="row big"><button class="gold" data-act="host:next">Tālāk ▶</button></div>`;
+    if ($('qBody').dataset.h !== h) { $('qBody').innerHTML = h; $('qBody').dataset.h = h; }
+  }
+}
+(function tick() { const t = VK.timer(); $('timerTxt').textContent = t ? Math.ceil(t.left / 1000) + ' s' : ''; requestAnimationFrame(tick); })();
+
+function guide(s) {
+  const T = (id) => s.teams.find((t) => t.id === id) || {}, C = s.cur;
+  if (s.phase === 'lobby') {
+    const n = s.teams.reduce((a, t) => a + t.members.filter((m) => m.connected).length, 0) + (s.unassigned || []).length;
+    const both = s.teams.every((t) => t.members.length);
+    return VK.lobbyGuide({ screens: s.screens, n, min: 2, max: 30, game: 'vs', extra: [{ ok: both, text: both ? 'Abās pusēs ir spēlētāji' : 'Vajag vismaz vienu vīrieti un vienu sievieti' }] });
+  }
+  if (s.phase === 'pick') return { step: `${T(s.turn).name} izvēlas`, text: 'Komanda izvēlas jautājumu telefonā (vai tu — panelī).', actions: [] };
+  if (s.phase === 'bet') return { step: 'Derības', text: `${esc(T(C.expert).name)} var derēt „Viņi to nezinās!”.`, actions: [{ label: 'Bez derības ▶', ev: 'host:noBet' }] };
+  if (s.phase === 'answer') return { step: 'Atbilde', text: `Pareizā: <b>${esc(C.a || '')}</b>`, actions: [{ label: '✓ Pareizi', ev: 'host:judge', arg: true, gold: true }, { label: '✕ Nepareizi', ev: 'host:judge', arg: false, red: true }] };
+  if (s.phase === 'prove') return { step: 'Pierādiet!', text: `${esc(T(C.expert).name)} atbild. Pareizā: <b>${esc(C.a || '')}</b>`, actions: [{ label: '✓ Zina', ev: 'host:judge', arg: true, gold: true }, { label: '✕ Kauns', ev: 'host:judge', arg: false, red: true }] };
+  if (s.phase === 'reveal') return { step: 'Rezultāts', text: 'Punkti uz TV.', actions: [{ label: 'Tālāk ▶', ev: 'host:next', gold: true }] };
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Rezultāts un statistika uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
+  return null;
+}
+</script>
+</body>
+</html>
