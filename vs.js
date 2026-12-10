@@ -27,7 +27,9 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
   const settings = { ropeMax: 7, rounds: 8, answer: 20, duel: 15, poll: 20, bid: 20, name: 40 };
   const loadPools = () => {
     const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'vs-jautajumi.json'), 'utf8'));
-    return { teritorija: { m: shuffle([...d.teritorija.m]), f: shuffle([...d.teritorija.f]) }, duelis: shuffle([...d.duelis]), prognoze: { m: shuffle([...d.prognoze.m]), f: shuffle([...d.prognoze.f]) }, izsole: { m: shuffle([...d.izsole.m]), f: shuffle([...d.izsole.f]) } };
+    // atbilžu secību sajaucam katrā spēlē, lai pareizā nebūtu vienmēr vienā vietā
+    const mix = (q) => { const idx = shuffle(q.o.map((_, i) => i)); return { ...q, o: idx.map((i) => q.o[i]), a: idx.indexOf(q.a) }; };
+    return { teritorija: { m: shuffle(d.teritorija.m.map(mix)), f: shuffle(d.teritorija.f.map(mix)) }, duelis: shuffle(d.duelis.map(mix)), prognoze: { m: shuffle([...d.prognoze.m]), f: shuffle([...d.prognoze.f]) }, izsole: { m: shuffle([...d.izsole.m]), f: shuffle([...d.izsole.f]) } };
   };
   const fresh = () => ({ id: Date.now() + Math.random(), phase: 'lobby', rope: 0, roundNo: -1, seq: [...SEQ], type: null, items: [], idx: -1, it: null, winner: null, duelAt: { t0: 0, t1: 0 }, pulls: { t0: 0, t1: 0 }, pools: null, tourKey: null, stats: { t0: { terOk: 0, terN: 0, duels: 0, reads: 0, bids: 0 }, t1: { terOk: 0, terN: 0, duels: 0, reads: 0, bids: 0 } } });
   let G = fresh();

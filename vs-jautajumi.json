@@ -100,6 +100,306 @@
      "Game guide"
     ],
     "a": 0
+   },
+   {
+    "q": "Cik vienas komandas spēlētāju ir uz ledus hokejā (ar vārtsargu)?",
+    "o": [
+     "6",
+     "5",
+     "7",
+     "11"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kur sēž hokejists, kurš nopelnījis 2 minūšu sodu?",
+    "o": [
+     "Soda solā",
+     "Rezervistu solā",
+     "Ģērbtuvē",
+     "Aiz vārtiem"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Ko automašīnā dara ABS?",
+    "o": [
+     "Neļauj riteņiem nobloķēties, bremzējot",
+     "Pārslēdz ātrumus",
+     "Izšauj gaisa spilvenus",
+     "Pīkst, stāvot pie sienas"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „turbo” dzinējā?",
+    "o": [
+     "Detaļa, kas iespiež dzinējā vairāk gaisa",
+     "Papildu degvielas tvertne",
+     "Sporta izpūtējs",
+     "Īpaša motoreļļa"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Ko basketbolā nozīmē „triple-double”?",
+    "o": [
+     "Divciparu skaitlis trijos statistikas rādītājos",
+     "Trīs trīspunktu metieni pēc kārtas",
+     "Trīs uzvaras pēc kārtas",
+     "Trīs piezīmes vienā ceturtdaļā"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kurš futbolists ir pazīstams kā „CR7”?",
+    "o": [
+     "Kristiāno Ronaldu",
+     "Lionels Mesi",
+     "Kilians Mbapē",
+     "Neimārs"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kurā klubā Lionels Mesi spēlēja lielāko karjeras daļu?",
+    "o": [
+     "Barcelona",
+     "Real Madrid",
+     "PSG",
+     "Manchester United"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Cik ilgst futbola spēle bez papildlaika?",
+    "o": [
+     "90 minūtes",
+     "60 minūtes",
+     "80 minūtes",
+     "100 minūtes"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „Grand Theft Auto”?",
+    "o": [
+     "Videospēļu sērija",
+     "Sporta auto zīmols",
+     "Filmu sērija par sacīkstēm",
+     "Policijas seriāls"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kurš uzņēmums ražo Xbox?",
+    "o": [
+     "Microsoft",
+     "Sony",
+     "Nintendo",
+     "Apple"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir IPA?",
+    "o": [
+     "Rūgtāks alus ar daudz apiņu",
+     "Viskija zīmols",
+     "Kokteilis ar džinu",
+     "Sidra veids"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „stout” (piem., Guinness)?",
+    "o": [
+     "Tumšs, biezs alus",
+     "Gaišs lāgers",
+     "Ābolu sidrs",
+     "Īru viskijs"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kurš auto zīmols ir no Zviedrijas?",
+    "o": [
+     "Volvo",
+     "Škoda",
+     "Peugeot",
+     "Fiat"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kurš auto zīmols ir no Čehijas?",
+    "o": [
+     "Škoda",
+     "Dacia",
+     "Seat",
+     "Opel"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „pit stop” Formula 1 sacīkstēs?",
+    "o": [
+     "Īsa apstāšanās riepu maiņai",
+     "Sacīkšu starts",
+     "Soda punkts",
+     "Drošības auto izbraukšana"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas futbolā ir „penālis”?",
+    "o": [
+     "11 metru sitiens pret vārtiem",
+     "Sitiens no stūra",
+     "Spēles pagarinājums",
+     "Vārtsarga izspēle"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kā sauc šaha figūru, kas pārvietojas „L” burta formā?",
+    "o": [
+     "Zirdziņš",
+     "Laidnis",
+     "Tornis",
+     "Dāma"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir e-sports?",
+    "o": [
+     "Sacensības videospēlēs",
+     "Elektroauto sacīkstes",
+     "Sporta skatīšanās internetā",
+     "Šahs pret datoru"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Cik kilometru ir maratonā (aptuveni)?",
+    "o": [
+     "42",
+     "21",
+     "30",
+     "50"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kādā krāsā ir „Tour de France” līdera krekls?",
+    "o": [
+     "Dzeltenā",
+     "Sarkanā",
+     "Zilā",
+     "Zaļā"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Ko nozīmē steiks „medium rare”?",
+    "o": [
+     "Iekšā sārts, vidēji maz cepts",
+     "Pilnīgi izcepts",
+     "Cepts ar kaulu",
+     "Marinēts nakti"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir Steam?",
+    "o": [
+     "Datorspēļu veikals un platforma",
+     "Kafijas automāts",
+     "Elektroauto zīmols",
+     "Treniņu aplikācija"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas datorā ir RAM?",
+    "o": [
+     "Operatīvā atmiņa",
+     "Procesors",
+     "Barošanas bloks",
+     "Ventilators"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kurā gadā Latvija izcīnīja hokeja pasaules čempionāta bronzu?",
+    "o": [
+     "2023",
+     "2006",
+     "2016",
+     "2021"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kurā sporta veidā spēlē ar ripu?",
+    "o": [
+     "Hokejā",
+     "Golfā",
+     "Kērlingā",
+     "Polo"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „Call of Duty”?",
+    "o": [
+     "Šaušanas videospēle",
+     "Armijas seriāls",
+     "Mobilais operators",
+     "Rokgrupa"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Ar ko skrūvē sešstūra skrūves IKEA mēbelēm?",
+    "o": [
+     "Ar imbusa (sešstūra) atslēgu",
+     "Ar knaiblēm",
+     "Ar āmuru",
+     "Ar zāģi"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kurš NAV Formula 1 pilots?",
+    "o": [
+     "Kristiāno Ronaldu",
+     "Lūiss Hamiltons",
+     "Makss Verstapens",
+     "Šarls Leklērs"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „hat-trick” hokejā?",
+    "o": [
+     "Viens spēlētājs iemet trīs ripas vienā spēlē",
+     "Trīs sodi vienā trešdaļā",
+     "Trīs vārtsargi vienā spēlē",
+     "Uzvara pēcspēles metienos"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „Fortnite”?",
+    "o": [
+     "Videospēle, kurā 100 spēlētāju cīnās līdz pēdējam",
+     "Sporta kanāls",
+     "Ātrās ēdināšanas ķēde",
+     "Sporta apavu zīmols"
+    ],
+    "a": 0
    }
   ],
   "f": [
@@ -200,6 +500,306 @@
      "Konsīleris",
      "Praimeris",
      "Bronzeris"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir konsīleris?",
+    "o": [
+     "Līdzeklis, kas nosedz zilumus un pūtītes",
+     "Matu laka",
+     "Nagu bāze",
+     "Acu krēms"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „microblading”?",
+    "o": [
+     "Uzacu tetovēšanas tehnika",
+     "Mikroviļņu sejas maska",
+     "Skūšanās veids",
+     "Manikīra tehnika"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „ombré” matiem?",
+    "o": [
+     "Pakāpeniska pāreja no tumšiem uz gaišiem",
+     "Matu taisnošana",
+     "Īss matu griezums",
+     "Matu pagarināšana"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir Aperol Spritz?",
+    "o": [
+     "Oranžs itāļu kokteilis ar prosekko",
+     "Franču siers",
+     "Saules krēms",
+     "Jogas veids"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir prosekko?",
+    "o": [
+     "Itāļu dzirkstošais vīns",
+     "Spāņu sarkanvīns",
+     "Franču konjaks",
+     "Siera veids"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir pilates?",
+    "o": [
+     "Vingrošana ķermeņa centra muskuļiem",
+     "Itāļu ēdiens",
+     "Masāžas veids",
+     "Deja"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kā sauc Bijonsē fanus?",
+    "o": [
+     "Beyhive",
+     "Swifties",
+     "Little Monsters",
+     "Arianators"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kā sauc Teilores Sviftas fanus?",
+    "o": [
+     "Swifties",
+     "Beliebers",
+     "Directioners",
+     "Barbz"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kurā seriālā darbība notiek Sietlas slimnīcā?",
+    "o": [
+     "Grey's Anatomy",
+     "House",
+     "Scrubs",
+     "ER"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kurš spēlēja Kenu filmā „Barbija” (2023)?",
+    "o": [
+     "Raiens Goslings",
+     "Kriss Hemsvorts",
+     "Zaks Efrons",
+     "Timotē Šalamē"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kuras grupas dziesmas skan filmā „Mamma Mia!”?",
+    "o": [
+     "ABBA",
+     "Queen",
+     "The Beatles",
+     "Spice Girls"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „The Notebook”?",
+    "o": [
+     "Romantiska filma ar Raienu Goslingu",
+     "Netflix trilleris",
+     "Šausmu filma",
+     "Dokumentālā filma"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „scrunchie”?",
+    "o": [
+     "Auduma matu gumija",
+     "Mīksta čībiņa",
+     "Maza somiņa",
+     "Sejas masāžas rullītis"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „bralette”?",
+    "o": [
+     "Viegls krūšturis bez stīpām",
+     "Maza somiņa",
+     "Matu sprādze",
+     "Svārku veids"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir Dyson Airwrap?",
+    "o": [
+     "Matu veidošanas ierīce",
+     "Putekļusūcējs",
+     "Gaisa attīrītājs",
+     "Fēns bārdai"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „Stanley” krūze, par kuru visi trakoja 2024. gadā?",
+    "o": [
+     "Liela termokrūze ar rokturi un salmiņu",
+     "Kafijas automāts",
+     "Keramikas tējas krūze",
+     "Vīna glāze"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „K-beauty”?",
+    "o": [
+     "Korejiešu ādas kopšanas kosmētika",
+     "Skaistumkonkurss",
+     "Kanādas kosmētikas zīmols",
+     "Kosmētika no kaņepēm"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir retinols?",
+    "o": [
+     "A vitamīna atvasinājums ādas kopšanai",
+     "Smaržu sastāvdaļa",
+     "Matu krāsa",
+     "Pretsāpju līdzeklis"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kā sauc šovu, kurā viena sieviete izvēlas starp daudziem kandidātiem?",
+    "o": [
+     "The Bachelorette",
+     "The Bachelor",
+     "Love Island",
+     "Too Hot to Handle"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir Sephora?",
+    "o": [
+     "Kosmētikas veikalu ķēde",
+     "Apģērbu zīmols",
+     "Smaržas",
+     "Jogas studija"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir matcha?",
+    "o": [
+     "Japāņu zaļās tējas pulveris",
+     "Korejas kosmētika",
+     "Meksikas kokteilis",
+     "Jogas paklājs"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir Shein?",
+    "o": [
+     "Lētas ātrās modes interneta veikals",
+     "Luksusa modes nams",
+     "Kosmētikas aplikācija",
+     "Iepazīšanās lietotne"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir sausais šampūns?",
+    "o": [
+     "Pūderis vai sprejs, kas atsvaidzina matus bez mazgāšanas",
+     "Šampūns sausiem matiem",
+     "Matu krāsa",
+     "Bārdas eļļa"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir pedikīrs?",
+    "o": [
+     "Kāju nagu un pēdu kopšana",
+     "Roku nagu krāsošana",
+     "Sejas tīrīšana",
+     "Matu griešana"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „nude” lūpu krāsa?",
+    "o": [
+     "Dabīga, ādai līdzīga tonis",
+     "Spilgti sarkana",
+     "Melna",
+     "Caurspīdīgs spīdums ar mirdzumu"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „skincare” rutīna?",
+    "o": [
+     "Ikdienas ādas kopšanas soļi",
+     "Treniņu plāns",
+     "Diētas veids",
+     "Matu veidošanas plāns"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kāda ir „Bridžertonu” darbības laika aptuvenā epoha?",
+    "o": [
+     "19. gs. sākums, Anglija",
+     "Viduslaiki, Francija",
+     "1920. gadi, Ņujorka",
+     "Mūsdienas, Londona"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „Zara”?",
+    "o": [
+     "Spāņu apģērbu zīmols",
+     "Itāļu modes nams",
+     "Kosmētikas zīmols",
+     "Sociālais tīkls"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „hailaiteris”?",
+    "o": [
+     "Grims, kas izgaismo sejas augstākos punktus",
+     "Matu krāsa",
+     "Lūpu zīmulis",
+     "Nagu laka"
+    ],
+    "a": 0
+   },
+   {
+    "q": "Kas ir „Labubu”?",
+    "o": [
+     "Kolekcionējams plīša monstriņš ar zobiem",
+     "Korejas grima zīmols",
+     "Japāņu deserts",
+     "TikTok deja"
     ],
     "a": 0
    }
@@ -345,6 +945,366 @@
     "Kafijas veids"
    ],
    "a": 0
+  },
+  {
+   "q": "Kura planēta ir vistuvāk Saulei?",
+   "o": [
+    "Merkurs",
+    "Venera",
+    "Marss",
+    "Zeme"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Cik kāju ir zirneklim?",
+   "o": [
+    "8",
+    "6",
+    "10",
+    "12"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kāda krāsa rodas, sajaucot zilu un dzeltenu?",
+   "o": [
+    "Zaļa",
+    "Violeta",
+    "Oranža",
+    "Brūna"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kas uzrakstīja „Hariju Poteru”?",
+   "o": [
+    "Dž. K. Roulinga",
+    "Stīvens Kings",
+    "Rūalds Dāls",
+    "Dž. R. R. Tolkīns"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Cik sekunžu ir 3 minūtēs?",
+   "o": [
+    "180",
+    "120",
+    "300",
+    "360"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kura no šīm ir Pixar multfilma?",
+   "o": [
+    "Rotaļlietu stāsts",
+    "Šreks",
+    "Madagaskara",
+    "Ledus laikmets"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurā pilsētā ir Kolizejs?",
+   "o": [
+    "Romā",
+    "Atēnās",
+    "Milānā",
+    "Madridē"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Cik krāsu ir Latvijas karogā?",
+   "o": [
+    "2",
+    "3",
+    "1",
+    "4"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurš dzīvnieks lēkā un nēsā mazuli somā?",
+   "o": [
+    "Ķengurs",
+    "Koala",
+    "Pingvīns",
+    "Zaķis"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kas ir H₂O?",
+   "o": [
+    "Ūdens",
+    "Skābeklis",
+    "Sāls",
+    "Ogļskābā gāze"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kuru sauca par „popmūzikas karali”?",
+   "o": [
+    "Maiklu Džeksonu",
+    "Elvisu Presliju",
+    "Frediju Merkūriju",
+    "Prinsu"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurā mēnesī svin Jāņus?",
+   "o": [
+    "Jūnijā",
+    "Jūlijā",
+    "Maijā",
+    "Augustā"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kura ir Teilores Sviftas dziesma?",
+   "o": [
+    "Shake It Off",
+    "Rolling in the Deep",
+    "Bad Guy",
+    "Levitating"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurš uzņēmums ražo iPhone?",
+   "o": [
+    "Apple",
+    "Samsung",
+    "Google",
+    "Huawei"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurā sociālajā tīklā ir „Reels”?",
+   "o": [
+    "Instagram",
+    "LinkedIn",
+    "Reddit",
+    "Wikipedia"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Cik zvaigžņu ir Eiropas Savienības karogā?",
+   "o": [
+    "12",
+    "10",
+    "15",
+    "27"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kā sauc sievieti Brīvības pieminekļa augšā?",
+   "o": [
+    "Milda",
+    "Laima",
+    "Māra",
+    "Rasma"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kā sauc trīs viduslaiku namus Vecrīgā?",
+   "o": [
+    "Trīs brāļi",
+    "Trīs māsas",
+    "Trīs draugi",
+    "Trīs kaķi"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurš NAV Harija Potera draugs?",
+   "o": [
+    "Drako Malfojs",
+    "Rons",
+    "Hermione",
+    "Nevils"
+   ],
+   "a": 0
+  },
+  {
+   "q": "No kuras filmas ir frāze „I'll be back”?",
+   "o": [
+    "Terminators",
+    "Rembo",
+    "Matrikss",
+    "Rokijs"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kura Disneja princese ir nāriņa?",
+   "o": [
+    "Ariela",
+    "Bella",
+    "Žasmīna",
+    "Aurora"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurā sportā ir „slam dunk”?",
+   "o": [
+    "Basketbolā",
+    "Volejbolā",
+    "Tenisā",
+    "Handbolā"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kuram uzņēmumam pieder Instagram?",
+   "o": [
+    "Meta",
+    "Google",
+    "Apple",
+    "Microsoft"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kā sauc Minecraft galveno varoni?",
+   "o": [
+    "Stīvs",
+    "Mario",
+    "Links",
+    "Džeks"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kādā krāsā ir smaragds?",
+   "o": [
+    "Zaļā",
+    "Zilā",
+    "Sarkanā",
+    "Violetā"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Cik ir 15 × 4?",
+   "o": [
+    "60",
+    "45",
+    "75",
+    "50"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kā sauc kafejnīcu seriālā „Friends”?",
+   "o": [
+    "Central Perk",
+    "Starbucks",
+    "Moe's",
+    "Luke's"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kā sauc Šreka sievu?",
+   "o": [
+    "Fiona",
+    "Anna",
+    "Bella",
+    "Aurora"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kāds ir Zirnekļcilvēka īstais vārds?",
+   "o": [
+    "Pīters Pārkers",
+    "Brūss Veins",
+    "Klārks Kents",
+    "Tonijs Stārks"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurš NAV bijis „The Beatles” dalībnieks?",
+   "o": [
+    "Miks Džegers",
+    "Pols Makartnijs",
+    "Džons Lenons",
+    "Ringo Stārs"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurā valstī radās suši?",
+   "o": [
+    "Japānā",
+    "Ķīnā",
+    "Korejā",
+    "Taizemē"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurā pilsētā notiek Oktoberfest?",
+   "o": [
+    "Minhenē",
+    "Berlīnē",
+    "Vīnē",
+    "Prāgā"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurā pilsētā dzīvo Betmens?",
+   "o": [
+    "Gotemā",
+    "Metropolē",
+    "Ņujorkā",
+    "Čikāgā"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kā sauc Simpsonu ģimenes tēvu?",
+   "o": [
+    "Homērs",
+    "Bārts",
+    "Neds",
+    "Mo"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Kurš ir lielākais okeāns?",
+   "o": [
+    "Klusais",
+    "Atlantijas",
+    "Indijas",
+    "Ziemeļu Ledus"
+   ],
+   "a": 0
+  },
+  {
+   "q": "Cik dienu ir garajā gadā?",
+   "o": [
+    "366",
+    "365",
+    "364",
+    "360"
+   ],
+   "a": 0
   }
  ],
  "prognoze": {
@@ -386,6 +1346,104 @@
    },
    {
     "q": "Vai tu kādreiz esi slepeni lasījusi partnera sarakstes?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Pirmajā randiņā — kurš maksā?",
+    "o": [
+     "Viņš",
+     "Uz pusēm"
+    ]
+   },
+   {
+    "q": "Cik ilgi tu gatavojies iziešanai?",
+    "o": [
+     "Vairāk par stundu",
+     "Mazāk par stundu"
+    ]
+   },
+   {
+    "q": "Vai esi skatījusies sporta spēli tikai tāpēc, ka viņš skatījās?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Tetovējumi puisim:",
+    "o": [
+     "Plus",
+     "Mīnuss"
+    ]
+   },
+   {
+    "q": "Ko izvēlies?",
+    "o": [
+     "Garš puisis",
+     "Īss, bet ļoti smieklīgs"
+    ]
+   },
+   {
+    "q": "Vai pēc šķiršanās esi mainījusi frizūru?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Labāka dāvana:",
+    "o": [
+     "Ziedi",
+     "Šokolāde"
+    ]
+   },
+   {
+    "q": "Vai tu raudāji „Titānika” beigās?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Vai esi lietojusi bijušā Netflix vai Spotify kontu pēc šķiršanās?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Vai tavā somiņā vienmēr ir kāda uzkoda?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Iepazīšanās aplikācijā — vai raksti pirmā?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Vai skapī ir apģērbs ar birkām, ko neesi vilkusi?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Kas ir labāks atvaļinājums?",
+    "o": [
+     "Pludmale un kokteiļi",
+     "Pilsēta un muzeji"
+    ]
+   },
+   {
+    "q": "Vai tu kādreiz esi izlikusies, ka tev patīk viņa mūzika?",
     "o": [
      "Jā",
      "Nē"
@@ -433,6 +1491,104 @@
     "o": [
      "Jā, vienmēr pats",
      "Nē, es prasu"
+    ]
+   },
+   {
+    "q": "Vai esi izlicies, ka saproti, kas mainījies viņas matos?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Ko izvēlies?",
+    "o": [
+     "Jauns telefons",
+     "Nedēļas ceļojums"
+    ]
+   },
+   {
+    "q": "Vai esi lietojis viņas sejas krēmu?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Pirmajā randiņā — kurš maksā?",
+    "o": [
+     "Es",
+     "Uz pusēm"
+    ]
+   },
+   {
+    "q": "Kas vairāk biedē?",
+    "o": [
+     "Iepirkšanās ar viņu 4 stundas",
+     "Iepazīšanās ar viņas vecākiem"
+    ]
+   },
+   {
+    "q": "Vai raudāji, kad „Karalī Lauvā” nomira Mufasa?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Ko izvēlies?",
+    "o": [
+     "Hokeja finālspēle",
+     "Romantisks vakars"
+    ]
+   },
+   {
+    "q": "Tava ādas kopšana:",
+    "o": [
+     "Krēmi un serumi",
+     "Tikai ziepes"
+    ]
+   },
+   {
+    "q": "Bārda vai gludi noskūts?",
+    "o": [
+     "Bārda",
+     "Noskūts"
+    ]
+   },
+   {
+    "q": "Vai esi meklējis simptomus Google un nolēmis, ka mirsti?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Kas svarīgāk?",
+    "o": [
+     "Labs auto",
+     "Dzīvoklis centrā"
+    ]
+   },
+   {
+    "q": "Godīgi — vai tu klausies Teilori Sviftu?",
+    "o": [
+     "Jā",
+     "Nē"
+    ]
+   },
+   {
+    "q": "Ko tu dāvinātu pirmajā randiņā?",
+    "o": [
+     "Ziedus",
+     "Neko"
+    ]
+   },
+   {
+    "q": "Kurš vada auto, ja brauc kopā?",
+    "o": [
+     "Vienmēr es",
+     "Kurš nu grib"
     ]
    }
   ]
@@ -534,6 +1690,225 @@
      "Dendy",
      "NES / SNES"
     ]
+   },
+   {
+    "task": "Anglijas Premjerlīgas futbola klubi",
+    "answers": [
+     "Arsenal",
+     "Aston Villa",
+     "Bournemouth",
+     "Brentford",
+     "Brighton",
+     "Burnley",
+     "Chelsea",
+     "Crystal Palace",
+     "Everton",
+     "Fulham",
+     "Leeds United",
+     "Liverpool",
+     "Manchester City",
+     "Manchester United",
+     "Newcastle United",
+     "Nottingham Forest",
+     "Sunderland",
+     "Tottenham Hotspur",
+     "West Ham United",
+     "Wolverhampton",
+     "Leicester City",
+     "Southampton",
+     "Ipswich Town"
+    ]
+   },
+   {
+    "task": "Instrumenti instrumentu kastē",
+    "answers": [
+     "Āmurs",
+     "Skrūvgriezis",
+     "Uzgriežņu atslēga",
+     "Knaibles",
+     "Zāģis",
+     "Urbjmašīna",
+     "Skrūvmašīna",
+     "Mērlente",
+     "Līmeņrādis",
+     "Kalts",
+     "Imbusa atslēga",
+     "Skrūvspīles",
+     "Smilšpapīrs",
+     "Vīle",
+     "Lauznis",
+     "Griežamais nazis",
+     "Spailes"
+    ]
+   },
+   {
+    "task": "Latvijas hokejisti (izlase, jebkurš laiks)",
+    "answers": [
+     "Artūrs Šilovs",
+     "Elvis Merzļikins",
+     "Kristers Gudļevskis",
+     "Zemgus Girgensons",
+     "Rodrigo Ābols",
+     "Teodors Bļugers",
+     "Rūdolfs Balcers",
+     "Kaspars Daugaviņš",
+     "Sandis Ozoliņš",
+     "Artūrs Irbe",
+     "Kristiāns Rubīns",
+     "Uvis Balinskis",
+     "Dans Ločmelis",
+     "Eduards Tralmaks",
+     "Mārtiņš Dzierkals",
+     "Oskars Batņa",
+     "Roberts Bukarts",
+     "Ralfs Freibergs",
+     "Kārlis Čukste",
+     "Renārs Krastenbergs",
+     "Miķelis Rēdlihs",
+     "Lauris Dārziņš",
+     "Kārlis Skrastiņš",
+     "Herberts Vasiļjevs",
+     "Jānis Sprukts"
+    ]
+   },
+   {
+    "task": "Automašīnas detaļas",
+    "answers": [
+     "Riepa",
+     "Disks",
+     "Bremzes",
+     "Sajūgs",
+     "Ātrumkārba",
+     "Dzinējs",
+     "Akumulators",
+     "Radiators",
+     "Izpūtējs",
+     "Stūre",
+     "Lukturi",
+     "Spoguļi",
+     "Logu tīrītāji",
+     "Amortizatori",
+     "Aizdedzes svece",
+     "Gaisa filtrs",
+     "Ģenerators",
+     "Starteris",
+     "Katalizators",
+     "Degvielas tvertne",
+     "Turbīna",
+     "Kardāns"
+    ]
+   },
+   {
+    "task": "Pokemoni",
+    "answers": [
+     "Pikachu",
+     "Charmander",
+     "Charizard",
+     "Bulbasaur",
+     "Squirtle",
+     "Jigglypuff",
+     "Meowth",
+     "Psyduck",
+     "Snorlax",
+     "Eevee",
+     "Mewtwo",
+     "Mew",
+     "Gengar",
+     "Lucario",
+     "Magikarp",
+     "Gyarados",
+     "Onix",
+     "Geodude",
+     "Togepi",
+     "Vulpix",
+     "Ditto",
+     "Machamp",
+     "Lapras",
+     "Dragonite"
+    ]
+   },
+   {
+    "task": "Formula 1 piloti (jebkurš laiks)",
+    "answers": [
+     "Lūiss Hamiltons",
+     "Makss Verstapens",
+     "Šarls Leklērs",
+     "Lando Noriss",
+     "Oskars Piastri",
+     "Fernando Alonso",
+     "Karloss Sainss",
+     "Džordžs Rasels",
+     "Mihaels Šūmahers",
+     "Airtons Senna",
+     "Sebastians Fetels",
+     "Kimi Raikonens",
+     "Serhio Peress",
+     "Lenss Strolls",
+     "Pjērs Gaslī",
+     "Estebans Okons",
+     "Aleksandrs Albons",
+     "Niko Hilkenbergs",
+     "Valteri Botass",
+     "Niko Rosbergs",
+     "Džensons Batons",
+     "Kimi Antonelli",
+     "Olivers Bērmans",
+     "Liams Losons",
+     "Juki Cunoda",
+     "Franko Kolapinto",
+     "Gabriels Bortoleto",
+     "Izaks Hadžārs",
+     "Alēns Prosts",
+     "Niki Lauda"
+    ]
+   },
+   {
+    "task": "Alus veidi",
+    "answers": [
+     "Lāgers",
+     "Pilzenes",
+     "IPA",
+     "Porteris",
+     "Stauts",
+     "Kviešu alus",
+     "Eils",
+     "Boks",
+     "Skābais (sour)",
+     "Tumšais",
+     "Gaišais",
+     "Nefiltrētais",
+     "Bezalkoholiskais",
+     "APA",
+     "Radlers",
+     "Medalus",
+     "Belģu dubultais / trīskāršais"
+    ]
+   },
+   {
+    "task": "Sporta spēles ar bumbu",
+    "answers": [
+     "Futbols",
+     "Basketbols",
+     "Volejbols",
+     "Handbols",
+     "Teniss",
+     "Golfs",
+     "Regbijs",
+     "Beisbols",
+     "Amerikāņu futbols",
+     "Ūdenspolo",
+     "Galda teniss",
+     "Boulings",
+     "Biljards",
+     "Florbols",
+     "Krikets",
+     "Pludmales volejbols",
+     "Petanka",
+     "Skvošs",
+     "Pādelis",
+     "Futzāls",
+     "Softbols"
+    ]
    }
   ],
   "f": [
@@ -620,6 +1995,206 @@
      "Gumijas zābaki",
      "Čības",
      "Kurpes ar siksniņu"
+    ]
+   },
+   {
+    "task": "Disneja princeses",
+    "answers": [
+     "Sniegbaltīte",
+     "Pelnrušķīte",
+     "Aurora",
+     "Ariela",
+     "Bella",
+     "Žasmīna",
+     "Pokahonta",
+     "Mulāna",
+     "Tiāna",
+     "Rapunzele",
+     "Merida",
+     "Moana",
+     "Elza",
+     "Anna",
+     "Raja"
+    ]
+   },
+   {
+    "task": "Kosmētikas zīmoli",
+    "answers": [
+     "L'Oréal",
+     "Maybelline",
+     "MAC",
+     "NYX",
+     "Dior",
+     "Chanel",
+     "Estée Lauder",
+     "Clinique",
+     "Lancôme",
+     "Nivea",
+     "Garnier",
+     "Rimmel",
+     "Max Factor",
+     "Fenty Beauty",
+     "Rare Beauty",
+     "Kylie Cosmetics",
+     "Benefit",
+     "The Ordinary",
+     "Essence",
+     "Catrice",
+     "Charlotte Tilbury",
+     "Huda Beauty",
+     "Bourjois",
+     "Yves Saint Laurent"
+    ]
+   },
+   {
+    "task": "„Sex and the City” varoņi",
+    "answers": [
+     "Kerija",
+     "Samanta",
+     "Šarlote",
+     "Miranda",
+     "Misters Bigs",
+     "Aidans",
+     "Stīvs",
+     "Smits",
+     "Harijs",
+     "Stenfords",
+     "Treijs"
+    ]
+   },
+   {
+    "task": "Frizūras un matu griezumi",
+    "answers": [
+     "Bobs",
+     "Garais bobs",
+     "Piksija",
+     "Kaskāde",
+     "Bize",
+     "Franču bize",
+     "Zivs asakas bize",
+     "Zirgaste",
+     "Kukulītis",
+     "Šinjons",
+     "Lokas",
+     "Afro",
+     "Dredi",
+     "Mulets",
+     "Bretons (čelka)",
+     "Ombré",
+     "Balayage",
+     "Matu pagarinājumi"
+    ]
+   },
+   {
+    "task": "Ziedi",
+    "answers": [
+     "Roze",
+     "Tulpe",
+     "Lilija",
+     "Orhideja",
+     "Peonija",
+     "Magone",
+     "Saulespuķe",
+     "Margrietiņa",
+     "Narcise",
+     "Hiacinte",
+     "Krokuss",
+     "Gerbera",
+     "Krizantēma",
+     "Īriss",
+     "Lavanda",
+     "Magnolija",
+     "Ceriņi",
+     "Neļķe",
+     "Astere",
+     "Vijolīte",
+     "Gladiola",
+     "Dālija",
+     "Hortenzija",
+     "Maijpuķīte"
+    ]
+   },
+   {
+    "task": "Smaržu zīmoli",
+    "answers": [
+     "Chanel",
+     "Dior",
+     "Gucci",
+     "Prada",
+     "YSL",
+     "Lancôme",
+     "Calvin Klein",
+     "Hugo Boss",
+     "Versace",
+     "Armani",
+     "Dolce & Gabbana",
+     "Carolina Herrera",
+     "Rabanne",
+     "Givenchy",
+     "Tom Ford",
+     "Jo Malone",
+     "Marc Jacobs",
+     "Burberry",
+     "Viktor & Rolf",
+     "Valentino",
+     "Byredo",
+     "Le Labo",
+     "Kenzo",
+     "Lacoste"
+    ]
+   },
+   {
+    "task": "Romantiskās komēdijas",
+    "answers": [
+     "Notting Hill",
+     "Pretty Woman",
+     "Bridžitas Džonsas dienasgrāmata",
+     "Love Actually",
+     "The Proposal",
+     "10 Things I Hate About You",
+     "How to Lose a Guy in 10 Days",
+     "Crazy Rich Asians",
+     "27 Dresses",
+     "Mamma Mia!",
+     "The Holiday",
+     "Clueless",
+     "Sleepless in Seattle",
+     "When Harry Met Sally",
+     "Anyone But You",
+     "Crazy, Stupid, Love",
+     "13 Going on 30",
+     "Legally Blonde",
+     "Friends with Benefits",
+     "Just Go With It"
+    ]
+   },
+   {
+    "task": "Modes zīmoli",
+    "answers": [
+     "Chanel",
+     "Dior",
+     "Gucci",
+     "Prada",
+     "Louis Vuitton",
+     "Hermès",
+     "Zara",
+     "H&M",
+     "Mango",
+     "Reserved",
+     "Bershka",
+     "Pull&Bear",
+     "Stradivarius",
+     "Massimo Dutti",
+     "Balenciaga",
+     "Versace",
+     "Michael Kors",
+     "Guess",
+     "Calvin Klein",
+     "Ralph Lauren",
+     "Burberry",
+     "Shein",
+     "Victoria's Secret",
+     "Miu Miu"
     ]
    }
   ]
