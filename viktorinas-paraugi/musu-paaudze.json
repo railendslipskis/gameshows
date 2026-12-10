@@ -1,0 +1,115 @@
+{
+ "title": "Mūsu paaudzes viktorīna",
+ "answerSeconds": 10,
+ "buzzDelay": 1.5,
+ "finalSeconds": 30,
+ "categories": [
+  {
+   "name": "Mūsu sportisti",
+   "questions": [
+    { "value": 100, "q": "Ar kuru NBA komandu Kristaps Porziņģis 2024. gadā kļuva par čempionu?", "a": "Bostonas „Celtics”" },
+    { "value": 200, "q": "Kādu medaļu Latvijas hokeja izlase izcīnīja 2023. gada pasaules čempionātā?", "a": "Bronzu" },
+    { "value": 300, "q": "Kurā gadā Jeļena Ostapenko uzvarēja „French Open”?", "a": "2017. gadā" },
+    { "value": 400, "q": "Kādu medaļu Latvija izcīnīja 3x3 basketbolā Tokijas olimpiskajās spēlēs?", "a": "Zeltu" },
+    { "value": 500, "q": "Kuru vietu Latvija ieņēma savā pirmajā basketbola Pasaules kausā 2023. gadā?", "a": "5. vietu" }
+   ]
+  },
+  {
+   "name": "Eirovīzija",
+   "questions": [
+    { "value": 100, "q": "Kurā gadā Latvija uzvarēja Eirovīzijā?", "a": "2002. gadā (Marie N — „I Wanna”)" },
+    { "value": 200, "q": "Citi Zēni 2022. gadā aicināja Eiropu ēst šo", "a": "Salātus („Eat Your Salad”)" },
+    { "value": 300, "q": "Kuru vietu Prāta Vētra ieņēma Eirovīzijā 2000. gadā ar „My Star”?", "a": "3. vietu" },
+    { "value": 400, "q": "Ar kādu dziesmu Aminata 2015. gadā iekļuva finālā?", "a": "„Love Injected”" },
+    { "value": 500, "q": "Kurš 2024. gadā ar dziesmu „Hollow” pēc ilga pārtraukuma atkal ieveda Latviju finālā?", "a": "Dons" }
+   ]
+  },
+  {
+   "name": "Seriāli",
+   "questions": [
+    { "value": 100, "q": "„Friends”: kā sauc kafejnīcu, kurā viņi pavada pusi dzīves?", "a": "Central Perk" },
+    { "value": 200, "q": "„Breaking Bad”: Voltera Vaita pseidonīms", "a": "Heizenbergs" },
+    { "value": 300, "q": "„Squid Game”: kā sauc pirmo spēli?", "a": "„Sarkanā gaisma, zaļā gaisma”" },
+    { "value": 400, "q": "„The Office”: kā sauc papīra uzņēmumu?", "a": "Dunder Mifflin" },
+    { "value": 500, "q": "„Stranger Things”: kā sauc pilsētu, kurā viss notiek?", "a": "Hokinsa (Hawkins)", "dd": true }
+   ]
+  },
+  {
+   "name": "Internets atceras",
+   "questions": [
+    { "value": 100, "q": "Kuras dziesmas video tevi „rikrolo”?", "a": "Rick Astley — „Never Gonna Give You Up”" },
+    { "value": 200, "q": "Kurš jūtūberis uzbūvēja „Squid Game” realitātē un izdala miljonus?", "a": "MrBeast" },
+    { "value": 300, "q": "Kuras šķirnes suns ir „Doge” memē (un uz viņa balstīts Dogecoin)?", "a": "Šiba inu" },
+    { "value": 400, "q": "Pirmais YouTube video, kas sasniedza miljardu skatījumu", "a": "„Gangnam Style” (PSY)" },
+    { "value": 500, "q": "Kurā gadā YouTube tika augšupielādēts pirmais video „Me at the zoo”?", "a": "2005. gadā" }
+   ]
+  },
+  {
+   "name": "Spēles",
+   "questions": [
+    { "value": 100, "q": "Minecraft: zaļš, kluss, pieiet tuvāk un uzsprāgst", "a": "Krīpers (Creeper)" },
+    { "value": 200, "q": "Izdomātā GTA pilsēta, kuras pamatā ir Losandželosa", "a": "Los Santos" },
+    { "value": 300, "q": "Uzņēmums, kas radīja Fortnite", "a": "Epic Games" },
+    { "value": 400, "q": "Kā sākotnēji sauca Mario?", "a": "Jumpman" },
+    { "value": 500, "q": "Kurā valstī tika izgudrots Tetris?", "a": "PSRS (Maskavā, Krievijā)" }
+   ]
+  }
+ ],
+ "round2": [
+  {
+   "name": "Latvija ekrānā",
+   "questions": [
+    { "value": 200, "q": "LTV galvenās ziņas", "a": "„Panorāma”" },
+    { "value": 400, "q": "Latvijas Eirovīzijas atlases konkurss", "a": "„Supernova”" },
+    { "value": 600, "q": "Kurš režisors uzņēma Oskaru ieguvušo animācijas filmu „Straume”?", "a": "Gints Zilbalodis" },
+    { "value": 800, "q": "Latvijas nacionālā kino balva", "a": "„Lielais Kristaps”", "dd": true },
+    { "value": 1000, "q": "Kurš režisors uzņēma „Limuzīns Jāņu nakts krāsā”?", "a": "Jānis Streičs" }
+   ]
+  },
+  {
+   "name": "Latvietis internetā",
+   "questions": [
+    { "value": 200, "q": "Kur latvietis pērk lietotu auto, dzīvokli un kucēnu?", "a": "ss.lv (ss.com)" },
+    { "value": 400, "q": "Kur visi bija pirms Facebook?", "a": "draugiem.lv" },
+    { "value": 600, "q": "Ar ko latvietis paraksta dokumentus un ielogojas bankā? (Viens no diviem.)", "a": "Smart-ID vai eParaksts" },
+    { "value": 800, "q": "Kur latvietis deklarē ienākumus un saņem atpakaļ naudu par zobārstu?", "a": "VID EDS (Elektroniskās deklarēšanas sistēma)" },
+    { "value": 1000, "q": "Kurā gadā tika izveidots draugiem.lv?", "a": "2004. gadā" }
+   ]
+  },
+  {
+   "name": "Filmas",
+   "questions": [
+    { "value": 200, "q": "Kurā filmu sērijā Džonijs Deps spēlē kapteini Džeku Sperou?", "a": "„Karību jūras pirāti”" },
+    { "value": 400, "q": "Kurš aktieris Marvel filmās spēlē Dzelzs vīru?", "a": "Roberts Daunijs jaunākais" },
+    { "value": 600, "q": "Kā latviski sauc Harija Potera skolu?", "a": "Cūkkārpa" },
+    { "value": 800, "q": "Kurš režisors uzņēma „Oppenheimer” (2023)?", "a": "Kristofers Nolans" },
+    { "value": 1000, "q": "Par kuru filmu Leonardo DiKaprio beidzot saņēma Oskaru?", "a": "„The Revenant” (2016)" }
+   ]
+  },
+  {
+   "name": "Futbols, ko zina pat nefani",
+   "questions": [
+    { "value": 200, "q": "Kurš argentīnietis beidzot uzvarēja Pasaules kausā 2022. gadā?", "a": "Lionels Mesi" },
+    { "value": 400, "q": "Kurā valstī notika 2022. gada Pasaules kauss?", "a": "Katarā" },
+    { "value": 600, "q": "Ko kliedz Ronaldu, kad svin vārtus?", "a": "„Siuuu!”" },
+    { "value": 800, "q": "Kurš klubs visvairāk reižu uzvarējis Čempionu līgā?", "a": "Madrides „Real”", "dd": true },
+    { "value": 1000, "q": "Kura izlase uzvarēja „Euro 2024”?", "a": "Spānija" }
+   ]
+  },
+  {
+   "name": "Tuvplānā",
+   "questions": [
+    { "value": 200, "q": "Kas tas par zīmolu?", "a": "Rimi" },
+    { "value": 400, "q": "Kas tas par zīmolu?", "a": "airBaltic" },
+    { "value": 600, "q": "Kas tas par zīmolu?", "a": "Laima" },
+    { "value": 800, "q": "Kas tas par zīmolu?", "a": "Circle K" },
+    { "value": 1000, "q": "Kas tas par zīmolu?", "a": "Narvesen" }
+   ]
+  }
+ ],
+ "final": {
+  "category": "YouTube",
+  "q": "Visu laiku skatītākais YouTube video",
+  "a": "„Baby Shark Dance”"
+ }
+}
