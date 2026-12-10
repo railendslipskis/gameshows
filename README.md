@@ -46,6 +46,7 @@ Redaktora augšā ir viktorīnu saraksts: **＋ Jauna** (tukša vai kopija no pa
 ### Telefons kā pults
 - **Ekrāns neaizmieg** spēles laikā (Wake Lock). Android telefonā, nospiežot „Pievienoties”, lapa pāriet pilnekrānā; TV ekrānam pilnekrāns ar pogu vai taustiņu **F**.
 - **Ātra atgriešanās:** telefonam atbloķējoties, savienojums atjaunojas uzreiz un spēlētājs paliek savā vietā ar saviem punktiem. Ja serveris pa to laiku restartējies, telefons pats pievienojas ar to pašu vārdu.
+- **Godīga pogas spiešana** (Viktorīna, Uzmini dziesmu): serveris nepārtraukti mēra katra telefona tīkla aizturi un, kad kāds nospiež pogu, īsu brīdi (parasti 40–100 ms) pagaida, vai kāds nav nospiedis agrāk ar lēnāku savienojumu. Uzvar tas, kurš tiešām nospieda pirmais (kompensē līdz 250 ms aiztures).
 - **Selfijs (pēc izvēles):** pievienojoties var uzņemt selfiju — tas redzams uz TV lobijā, rezultātos un uzvarētāju pjedestālā. Foto tiek samazināts telefonā, glabājas tikai servera atmiņā (ne diskā, ne GitHub) un pazūd pēc servera restarta; telefons to atceras nākamajām spēlēm.
 
 ### Pastāvīga glabāšana (privāts GitHub repozitorijs)

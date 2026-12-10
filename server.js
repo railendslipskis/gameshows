@@ -469,6 +469,23 @@ function broadcast() {
 
 // ---------- Socket.IO ----------
 require('./photos').attach(io, broadcast);
+const fairBuzz = require('./fairbuzz');
+fairBuzz.track(io);
+const buzzJudge = fairBuzz.judge(io, {
+  factor: 1,
+  award(id, pressedAt) {
+    const p = state.players[id];
+    if (!p || state.phase !== 'question' || !state.buzzOpen || state.buzzed || state.lockedOut.includes(id)) return false;
+    state.buzzed = p.id;
+    state.buzzOpen = false;
+    state.buzzSeq++;
+    if (state.buzzOpenedAt && st(p.id)) st(p.id).react.push(Math.max(0, pressedAt - state.buzzOpenedAt));
+    startTimer(state.board.answerSeconds);
+    fx('buzz', { id: p.id });
+    broadcast();
+    return true;
+  },
+});
 io.on('connection', (socket) => {
   socket.on('screen:join', () => {
     socket.join('public');
@@ -510,13 +527,7 @@ io.on('connection', (socket) => {
     const p = myPlayer();
     if (!p || state.phase !== 'question' || !state.buzzOpen || state.buzzed) return;
     if (state.lockedOut.includes(p.id)) return;
-    state.buzzed = p.id;
-    state.buzzOpen = false;
-    state.buzzSeq++;
-    if (state.buzzOpenedAt && st(p.id)) st(p.id).react.push(Date.now() - state.buzzOpenedAt);
-    startTimer(state.board.answerSeconds);
-    fx('buzz', { id: p.id });
-    broadcast();
+    buzzJudge.press(socket, p.id); // uzvarētāju nosaka pēc tīkla aiztures kompensācijas
   });
 
   socket.on('player:ddWager', (n, cb = () => {}) => {

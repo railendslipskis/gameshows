@@ -96,6 +96,9 @@ const { buildAwards, secs } = require('./awards');
 module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) {
   const io = ioServer.of('/dziesmas');
   require('./photos').attach(io, () => broadcast());
+  const fairBuzz = require('./fairbuzz');
+  fairBuzz.track(io);
+  const buzzJudge = fairBuzz.judge(io, { factor: 0.5, award: (id, at) => awardBuzz(id, at) });
   let lib;
   try { lib = validate(JSON.parse(fs.readFileSync(SONGS_FILE, 'utf8'))); } catch (e) { console.error('songs.json:', e.message); lib = validate({ songs: [] }); }
   const BUILTIN_TAGS = new Map(lib.songs.filter((x) => x.tag).map((x) => [x.id, x.tag]));
@@ -247,6 +250,19 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     return { awards: aw, tour: tour ? tour.report('dziesmas', state.tourKey, { groups, awards: aw }) : null };
   }
 
+  function awardBuzz(id, pressedAt) {
+    const p = state.players[id], R = state.round;
+    if (!p || !p.teamId || !R || state.phase !== 'round' || !R.buzzOpen || R.buzzed || R.exhausted || R.locked.includes(p.teamId)) return false;
+    R.buzzed = p.teamId; R.buzzOpen = false; R.playing = false; R.buzzerId = p.id;
+    { const t = stat(p.id); if (t && R.stageAt) t.react.push(Math.max(0, pressedAt - R.stageAt)); }
+    R.draft = { title: '', artist: '', by: p.name };
+    playCmd('pause');
+    startTimer(lib.answerSeconds, submitAnswer);
+    fx('buzz', { teamId: p.teamId, by: p.name });
+    broadcast();
+    return true;
+  }
+
   function broadcast() {
     io.to('public').emit('state', snapshot(false));
     io.to('host').emit('state', snapshot(true));
@@ -374,13 +390,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     socket.on('player:buzz', () => {
       const p = me(), R = state.round;
       if (!p || !p.teamId || !R || state.phase !== 'round' || !R.buzzOpen || R.buzzed || R.exhausted || R.locked.includes(p.teamId)) return;
-      R.buzzed = p.teamId; R.buzzOpen = false; R.playing = false; R.buzzerId = p.id;
-      { const t = stat(p.id); if (t && R.stageAt) t.react.push(Date.now() - R.stageAt); }
-      R.draft = { title: '', artist: '', by: p.name };
-      playCmd('pause');
-      startTimer(lib.answerSeconds, submitAnswer);
-      fx('buzz', { teamId: p.teamId, by: p.name });
-      broadcast();
+      buzzJudge.press(socket, p.id); // uzvarētāju nosaka pēc tīkla aiztures kompensācijas
     });
     socket.on('player:draft', ({ title, artist } = {}) => {
       const p = me(), R = state.round;

@@ -86,6 +86,7 @@
     const s = orig.apply(this, args);
     if (s && !socks.has(s) && typeof s.on === 'function') {
       socks.add(s);
+      s.on('vk:ping', (cb) => { if (typeof cb === 'function') cb(); }); // aiztures mērījums godīgai pogas spiešanai
       s.on('photos', (v) => { if (v && typeof v === 'object') { window.__vkPhotos = { ns: (s.nsp || '').replace(/^\//, ''), v }; dispatchEvent(new CustomEvent('vk:photos')); } });
       // Spēlētāja pievienošanās: ja serveris pēc restarta žetonu vairs nepazīst, pievienojamies ar to pašu vārdu automātiski;
       // pēc veiksmīgas pievienošanās nosūtām selfiju (ja tāds ir).
