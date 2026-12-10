@@ -81,6 +81,17 @@
   .chips span.got { background: color-mix(in srgb, var(--green), transparent 70%); border-color: var(--green); }
   .chips span.miss { opacity: .45; }
 
+  .zib { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; }
+  .zib .side { align-items: center; text-align: center; }
+  .zib .zn { font: 400 18vh/1 var(--display); color: var(--c); }
+  .zib .zq { font-size: 2.6vh; color: var(--muted); min-height: 7vh; line-height: 1.35; }
+  .zib .zl.ok { color: var(--green); } .zib .zl.bad { color: var(--red); }
+  .numv { font: 400 9vh/1 var(--display); color: var(--c); }
+  .ping { display: grid; grid-template-columns: 1fr 1fr; gap: 3vw; }
+  .ping .side { align-items: center; text-align: center; transition: all .3s; }
+  .ping .side.on { box-shadow: 0 0 0 .6vh var(--c), 0 0 6vh color-mix(in srgb, var(--c), transparent 50%); transform: scale(1.03); }
+  .ping .side.off { opacity: .4; }
+  .ping .pn { font: 400 12vh/1 var(--display); color: var(--c); }
   /* ---------- Gaidīšana / beigas ---------- */
   .vsl { display: grid; grid-template-columns: 1fr auto 1fr; gap: 2vw; align-items: start; }
   .vsl .vsx { align-self: center; }
@@ -168,7 +179,7 @@ socket.on('state', (s) => {
   if (ph === 'end' && prevPhase !== 'end') {
     const W = s.winner && T(s.winner);
     const card = (t) => { const st = s.stats[t.id]; return `<div class="stat" style="--c:${t.color}"><h3>${esc(t.name)}</h3>
-      <p>Svešajā teritorijā pareizi: <b>${st.terN ? Math.round(st.terOk / st.terN * 100) : 0}%</b></p><p>Uzvarēti dueļi: <b>${st.duels}</b></p><p>Izlasītas domas: <b>${st.reads}</b></p><p>Izpildīti solījumi: <b>${st.bids}</b></p><p>Kopā pavilkts: <b>${s.pulls[t.id]}</b></p></div>`; };
+      <p>Svešajā teritorijā pareizi: <b>${st.terN ? Math.round(st.terOk / st.terN * 100) : 0}%</b></p><p>Uzvarēti dueļi: <b>${st.duels}</b></p><p>Izlasītas domas: <b>${st.reads}</b></p><p>Izpildīti solījumi: <b>${st.bids}</b></p><p>Vieni par visiem: <b>${st.solo || 0}</b> · Zibenī pareizi: <b>${st.zib || 0}</b></p><p>Padomē tuvāk: <b>${st.team || 0}</b> · Ping-pongā uzvaras: <b>${st.ping || 0}</b></p><p>Kopā pavilkts: <b>${s.pulls[t.id]}</b></p></div>`; };
     $('endView').innerHTML = `<div class="eyebrow-tv">Spēle beigusies</div><div class="bigtitle">${W ? `<span style="color:${W.color}">${esc(W.name)}</span> pievelk virvi!` : 'Neizšķirts — virve pa vidu!'}</div><div class="two">${s.teams.map(card).join('')}</div>`;
     setTimeout(() => VK.confetti(160), 1200);
   }
@@ -204,6 +215,25 @@ function play(s, I, T) {
         <div class="meta" style="justify-content:center;gap:2vw"><span style="color:${G.color}">${esc(G.name)} minēja:</span><b style="font-size:3.4vh;color:var(--text)">${I.pred === null ? 'nevarēja izlemt' : esc(I.q.o[I.pred])}</b>${I.majority === null ? '<span>· vairākuma nav — neizšķirts</span>' : ''}</div>`
       : `${ol({ o: I.q.o }, 'big grid')}<div class="meta" style="justify-content:center;gap:3vw"><span style="color:${P.color}">Nobalsojuši: ${I.answered[I.polled] || 0}/${P.members.length}</span><span style="color:${G.color}">Minējuši: ${I.answered[I.guess] || 0}/${G.members.length}</span></div>`}
       ${verdict()}`;
+  }
+  if (s.type === 'kapteinis') {
+    const col = (t) => { const team = T(t), q = I.q[t], pk = I.picks?.[t]; return `<div class="side" style="--c:${team.color}"><h3>🎯 ${esc(I.names[t] || '—')} atbild viens</h3><div class="sq">${esc(q.q)}</div>
+      <div class="ol">${q.o.map((o, i) => `<div class="${rv ? (i === q.a ? 'ok' : 'dim') : ''}"><i>${L[i]}</i>${esc(o)}${rv && pk === i && i !== q.a ? ' ✗' : ''}</div>`).join('')}</div>
+      <div class="meta">${rv ? `<span class="pct">${I.ok[t] ? '✅ pareizi' : pk === undefined ? '⌛ neatbildēja' : '❌ garām'}</span>` : `<span>${I.done[t] ? '🔒 atbildējis' : '🤔 domā…'}</span>`}</div></div>`; };
+    return `<div class="kick">🎯 Viens par visiem · ${s.idx + 1}/${s.nItems} · komanda klusē!</div><div class="two">${col('t0')}${col('t1')}</div>${verdict()}`;
+  }
+  if (s.type === 'zibens') {
+    const col = (t) => { const Z = I.z[t], team = T(t); return `<div class="side" style="--c:${team.color}"><h3>${esc(team.name)}</h3><div class="duelist"><div class="av" style="width:11vh;height:11vh;font-size:6vh">${VK.face(Z.pid, esc((Z.name || '?')[0]))}</div><b style="font-size:4.4vh">${esc(Z.name || '—')}</b></div><div class="zn">${Z.ok}</div><div class="zq">${Z.q ? esc(Z.q) : rv ? `${Z.n} mēģinājumi` : ''}</div></div>`; };
+    return `<div class="kick">⏱️ Zibens · ${s.idx + 1}/${s.nItems}</div>${I.stage === 'ready' && !rv ? '<div class="qt" style="font-size:5vh;color:var(--muted)">Gatavojas…</div>' : ''}<div class="zib">${col('t0')}${col('t1')}</div>${verdict()}`;
+  }
+  if (s.type === 'padome') {
+    const W = I.side === 'm' ? 'vīriešu' : 'sieviešu';
+    const col = (t) => { const team = T(t), tm = I.team[t]; return `<div class="side" style="--c:${team.color};align-items:center;text-align:center"><h3>${esc(team.name)}${t === I.guess ? ' · svešinieki' : ' · mājās'}</h3>${rv ? `<div class="numv">${tm.done ? tm.v : '—'}</div><div class="meta">${tm.done ? `iesūtīja ${esc(tm.by)} · starpība ${I.diff[t]}` : 'neiesūtīja'}</div>` : `<div class="numv">${tm.done ? '🔒' : '…'}</div><div class="meta">${tm.done ? 'Atbilde iesūtīta — vēl var mainīt' : 'Apspriežas…'}</div>`}</div>`; };
+    return `<div class="kick">🧮 Komandas padome · ${s.idx + 1}/${s.nItems} · jautājums no ${W} pasaules</div><div class="qt">${esc(I.q)}</div>${rv ? `<div class="qt" style="color:var(--gold)">${I.a}${I.u ? ' ' + esc(I.u) : ''}</div>` : ''}<div class="two">${col('t0')}${col('t1')}</div>${verdict()}`;
+  }
+  if (s.type === 'pingpongs') {
+    const col = (t) => { const team = T(t), on = !rv && I.turn === t, lost = rv && I.loser === t; return `<div class="side ${on ? 'on' : ''} ${lost ? 'off' : ''}" style="--c:${team.color}"><h3>${esc(team.name)}</h3><div class="pn">${I.said[t]}</div><div class="meta" style="justify-content:center">${on ? '🏓 SAUC!' : lost ? 'aizķērās' : ''}</div></div>`; };
+    return `<div class="kick">🏓 Ping-pongs · ${s.idx + 1}/${s.nItems} · pēc kārtas, bez atkārtošanās</div><div class="qt">${esc(I.cat)}</div><div class="ping">${col('t0')}${col('t1')}</div>${verdict()}`;
   }
   if (s.type === 'izsole') {
     const B = T(I.team), opp = T(I.team === 't0' ? 't1' : 't0');

@@ -68,6 +68,9 @@
         <label>Prāta lasītāji (sek.)<input data-s="poll" type="number" min="5" max="90"></label>
         <label>Izsole: solīšana (sek.)<input data-s="bid" type="number" min="5" max="60"></label>
         <label>Izsole: saukšana (sek.)<input data-s="name" type="number" min="10" max="180"></label>
+        <label>Zibens (sek.)<input data-s="zib" type="number" min="10" max="90"></label>
+        <label>Komandas padome (sek.)<input data-s="team" type="number" min="10" max="120"></label>
+        <label>Ping-pongs: gājiens (sek.)<input data-s="ping" type="number" min="3" max="30"></label>
       </div>
     </section>
 
@@ -127,13 +130,20 @@ function render(s) {
     if (s.type === 'teritorija') h = ['t0', 't1'].map((t) => `<div><b style="color:${T(t).color}">${esc(T(t).name)}:</b> <span class="qbig">${esc(I.q[t].q)}</span><div class="abig">${L[I.q[t].a]}: ${esc(I.q[t].o[I.q[t].a])} · atbildējuši ${I.answered[t]}/${T(t).members.length}${I.pct ? ` · ${I.pct[t]}%` : ''}</div></div>`).join('');
     if (s.type === 'duelis') h = `<div><b style="color:${T('t0').color}">${esc(I.names.t0 || '—')}</b> pret <b style="color:${T('t1').color}">${esc(I.names.t1 || '—')}</b></div><div class="qbig">${esc(I.q.q)}</div><div class="abig">${esc(s.it.q.o ? s.it.q.o[I.q.a] : '')}</div>`;
     if (s.type === 'prognoze') h = `<div class="qbig">${esc(I.q.q)}</div><p class="hint">${esc(T(I.polled).name)} balso (${I.answered[I.polled] || 0}/${T(I.polled).members.length}), ${esc(T(I.guess).name)} min (${I.answered[I.guess] || 0}/${T(I.guess).members.length}).</p>${I.split ? `<div class="abig">${esc(I.q.o[0])}: ${I.split[0]} · ${esc(I.q.o[1])}: ${I.split[1]}</div>` : ''}`;
+ if (s.type === 'kapteinis') h = ['t0', 't1'].map((t) => `<div><b style="color:${T(t).color}">${esc(T(t).name)} — ${esc(I.names[t] || '—')}:</b> <span class="qbig">${esc(I.q[t].q)}</span><div class="abig">${L[I.q[t].a]}: ${esc(I.q[t].o[I.q[t].a])} · ${I.picks && I.picks[t] !== undefined ? 'izvēlējās ' + L[I.picks[t]] : I.done[t] ? 'atbildējis' : 'domā…'}</div></div>`).join('');
+    if (s.type === 'zibens') h = ['t0', 't1'].map((t) => `<div><b style="color:${T(t).color}">${esc(I.z[t].name || '—')}</b>: <span class="cnt">${I.z[t].ok}</span> pareizi no ${I.z[t].n}</div>`).join('');
+    if (s.type === 'padome') h = `<div class="qbig">${esc(I.q)}</div><div class="abig">Pareizi: ${I.a}${I.u ? ' ' + esc(I.u) : ''}</div><p class="hint">${['t0', 't1'].map((t) => `${esc(T(t).name)}: ${I.team[t].done ? (I.team[t].v !== undefined ? I.team[t].v : 'iesūtīts') : '—'}`).join(' · ')}</p>`;
+    if (s.type === 'pingpongs') {
+      h = `<div class="qbig">${esc(I.cat)}</div><p class="hint">Klausies. Pareizi un neatkārtojas → ✓ (kārta pāriet). Atkārtojās, nav pareizi vai klusē → ✗.</p>`;
+      if (ph === 'play') h += `<div class="row big" style="align-items:center;gap:14px"><span class="cnt" style="color:${T(I.turn).color}">${esc(T(I.turn).name)}</span><button class="gold" data-act="host:ping" data-arg="1">✓ Pareizi (${I.n})</button><button class="red" data-act="host:ping" data-arg="0">✗ Zaudē</button></div>`;
+    }
     if (s.type === 'izsole') {
       h = `<div class="qbig">${esc(I.task)} <span class="muted">— sauc ${esc(T(I.team).name)}</span></div>`;
       if (I.stage === 'bid' && ph === 'play') h += `<p class="hint">Solījums: <b>${I.bid || '—'}</b>${I.bidder ? ' (' + esc(I.bidder) + ')' : ''}. Spēlētāji sola telefonā.</p><div class="row">${[3, 5, 7, 10].map((n) => `<button data-act="host:bid" data-arg="${n}">Solījums ${n}</button>`).join('')}</div>`;
       else h += `<div class="row" style="align-items:center;gap:14px"><span class="cnt">${I.count} / ${I.bid}</span><button data-act="host:extra" data-arg="1">+1 cits pareizs</button><button data-act="host:extra" data-arg="-1">−1</button></div>
         <p class="hint">Atzīmē nosauktos (ieskaita arī līdzīgus):</p><div class="ticks">${(I.answers || []).map((a, i) => `<button data-tick="${i}" class="${I.gotIdx.includes(i) ? 'on' : ''}">${esc(a)}</button>`).join('')}</div>`;
     }
-    if (ph === 'play') h += `<div class="row big" style="margin-top:10px">${s.type === 'izsole' && I.stage === 'bid' ? '<button class="gold" data-act="host:reveal">Sākt saukšanu ▶</button>' : `<button data-act="host:reveal">${s.type === 'izsole' ? 'Beigt saukšanu' : 'Atklāt tagad'}</button>`}</div>`;
+    if (ph === 'play' && s.type !== 'pingpongs') h += `<div class="row big" style="margin-top:10px">${s.type === 'izsole' && I.stage === 'bid' ? '<button class="gold" data-act="host:reveal">Sākt saukšanu ▶</button>' : `<button data-act="host:reveal">${s.type === 'izsole' ? 'Beigt saukšanu' : 'Atklāt tagad'}</button>`}</div>`;
     if (ph === 'reveal') h += `<p class="hint">${I.pull ? `${esc(T(I.pull.team).name)} pavelk ${I.pull.n}` : 'Virve nekustas'}.</p><div class="row big"><button class="gold" data-act="host:next">Tālāk ▶</button></div>`;
   }
   if ($('curBody').dataset.h !== h) { $('curBody').innerHTML = h; $('curBody').dataset.h = h; }
@@ -150,6 +160,8 @@ function guide(s) {
   if (s.phase === 'intro') return { step: `${TY.icon} ${TY.name}`, text: 'Paskaidro raundu, tad sāc.', actions: [{ label: 'Sākt raundu ▶', ev: 'host:next', gold: true }] };
   if (s.phase === 'play' && s.type === 'izsole' && I.stage === 'bid') return { step: 'Izsole', text: `${VK.esc(T(I.team).name)} sola telefonā. Solījums: <b>${I.bid || '—'}</b>`, actions: [{ label: 'Sākt saukšanu ▶', ev: 'host:reveal', gold: true }] };
   if (s.phase === 'play' && s.type === 'izsole') return { step: 'Saukšana', text: `Atzīmē panelī nosauktos. <b>${I.count} / ${I.bid}</b>`, actions: [{ label: '+1 cits', ev: 'host:extra', arg: 1 }, { label: 'Beigt', ev: 'host:reveal' }] };
+  if (s.phase === 'play' && s.type === 'pingpongs') return { step: 'Ping-pongs', text: `Kārta: <b>${VK.esc(T(I.turn).name)}</b>. Nosauca pareizi → ✓, aizķērās → ✗.`, actions: [{ label: '✓ Pareizi', ev: 'host:ping', arg: 1, gold: true }, { label: '✗ Zaudē', ev: 'host:ping', arg: 0 }] };
+  if (s.phase === 'play' && s.type === 'padome') return { step: 'Komandas padome', text: 'Komandas apspriežas un iesūta vienu skaitli. Kad abas gatavas — atklāj.', actions: [{ label: 'Atklāt', ev: 'host:reveal', gold: true }] };
   if (s.phase === 'play') return { step: TY.name, text: 'Spēlētāji atbild telefonos — atklāsies pats.', actions: [{ label: 'Atklāt tagad', ev: 'host:reveal' }] };
   if (s.phase === 'reveal') return { step: 'Rezultāts', text: I.pull ? `${VK.esc(T(I.pull.team).name)} pavelk virvi.` : 'Virve nekustas.', actions: [{ label: 'Tālāk ▶', ev: 'host:next', gold: true }] };
   if (s.phase === 'end') return { step: 'Beigas', text: 'Uzvarētāji uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };

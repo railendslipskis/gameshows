@@ -198,6 +198,10 @@ Virves vilkšana starp dzimumiem. Uz TV ir virve ar mezglu; katrs uzvarēts mini
 - **⚡ Duelis**: pa vienam no katras puses; kurš pirmais telefonā nospiež pareizo atbildi.
 - **🔮 Prāta lasītāji**: viena puse anonīmi balso par savu viedokli, otra min vairākumu.
 - **🔨 Izsole**: puse sola, cik lietas no otras pasaules nosauks 40 sekundēs (piem., F1 komandas, grima līdzekļi); vadītājs atzīmē nosauktos.
+- **🎯 Viens par visiem**: no katras puses viens atbild viens pats, komanda klusē; ja pareizi tikai viena puse — velk 2.
+- **⏱️ Zibens**: viens no katras puses, 30 s jautājumi cits pēc cita; kļūda — 2 s sods; vairāk pareizo velk 2.
+- **🧮 Komandas padome**: visa komanda iesūta vienu skaitli; tuvākais velk (svešinieki — 2, precīzi — +1).
+- **🏓 Ping-pongs**: puses pēc kārtas sauc lietas no kategorijas; kas aizķeras, zaudē; vadītājs tiesā.
 
 Saturs: `vs-jautajumi.json` (`m` — vīriešu pasaule, uz to atbild sievietes; `f` — sieviešu pasaule). Vadītājs: `/vs/host.html`, TV: `/vs/screen.html`, spēlētāji: `/vs/`.
 

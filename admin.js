@@ -251,12 +251,15 @@ const GAMES = {
 
   vs: {
     name: 'Vīrieši pret sievietēm', icon: '⚔️', min: 2, max: 30, autopilot: true,
-    quick: { answer: 6, duel: 6, poll: 6, bid: 5, name: 10, rounds: 4 },
+    quick: { answer: 6, duel: 6, poll: 6, bid: 5, name: 10, zib: 10, team: 8, ping: 4, rounds: 4 },
     bot(b, S, P) {
       if (S.phase === 'lobby') return lobbyTeams(b, S);
       const I = S.it; if (S.phase !== 'play' || !I) return;
       const k = S.roundNo + '-' + S.idx + (I.stage || '');
       if (S.type === 'izsole') { if (I.stage === 'bid' && b.when('bid' + k, rint(1000, 3000)) && chance(0.5)) b.emit('vs:bid', rint(2, 7)); return; }
+      if (S.type === 'zibens') { if (P?.zq && b.when('z' + k + P.zq.s, rint(2100, 3500))) b.emit('vs:zib', { a: rint(0, 3), s: P.zq.s }); return; }
+      if (S.type === 'padome') { if (b.when('pd' + k, rint(1000, 5000)) && chance(0.6)) b.emit('vs:team', rint(5, 2000)); return; }
+      if (S.type === 'pingpongs') return;
       if (S.type === 'duelis' && I.stage !== 'go') return;
       if (P?.mine === undefined && b.when('a' + k, rint(800, 4000))) b.emit('vs:answer', S.type === 'prognoze' ? rint(0, 1) : rint(0, 3));
     },
@@ -265,6 +268,7 @@ const GAMES = {
       const I = S.it, k = S.roundNo + '-' + S.idx + (I?.stage || '');
       if (S.phase === 'intro' && h.when('intro' + S.roundNo, 2500)) h.emit('host:next');
       if (S.phase === 'play' && S.type === 'izsole' && I.stage === 'name' && h.when('tick' + k + I.count, 1500)) { if (I.count < I.bid + 1 && chance(0.7)) h.emit('host:extra', 1); else h.emit('host:reveal'); }
+      if (S.phase === 'play' && S.type === 'pingpongs' && h.when('ping' + k + I.n, 1800)) h.emit('host:ping', chance(0.8) ? 1 : 0);
       if (S.phase === 'play' && h.when('rv' + k, 12000)) h.emit('host:reveal');
       if (S.phase === 'reveal' && h.when('next' + k, 3000)) h.emit('host:next');
     },

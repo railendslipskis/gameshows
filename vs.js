@@ -5,6 +5,10 @@
 //   ⚡ Duelis — pa vienam no katras puses; kurš pirmais telefonā nospiež pareizo atbildi.
 //   🔮 Prāta lasītāji — viena puse balso par savu viedokli, otra min, ko izvēlējās vairākums.
 //   🔨 Izsole — „Mēs varam nosaukt 7 Formula 1 komandas!” Puse sola, cik lietas no otras pasaules nosauks 40 sekundēs.
+//   🎯 Viens par visiem — no katras puses viens atbild viens pats, komanda klusē.
+//   ⏱️ Zibens — viens no katras puses, 30 s, jautājumi cits pēc cita; kurš vairāk pareizi.
+//   🧮 Komandas padome — visa komanda kopā izlemj vienu skaitli; tuvākais velk.
+//   🏓 Ping-pongs — puses pēc kārtas sauc lietas no kategorijas; kas aizķeras, zaudē.
 // t0 = Vīrieši (virves kreisais gals), t1 = Sievietes (labais gals). Virve > 0 → sievietes velk.
 const fs = require('fs');
 const path = require('path');
@@ -15,8 +19,12 @@ const TYPES = {
   duelis: { name: 'Duelis', icon: '⚡', desc: 'Viens pret vienu. Kurš pirmais telefonā nospiež pareizo atbildi, tas pavelk virvi. Nepareizi — vairs nedrīkst minēt.', items: 4 },
   prognoze: { name: 'Prāta lasītāji', icon: '🔮', desc: 'Viena puse anonīmi balso, ko tā patiesībā domā. Otra puse min, ko izvēlējās vairākums. Uzminēja — velk.', items: 4 },
   izsole: { name: 'Izsole', icon: '🔨', desc: 'Puse sola, cik lietas no otras pasaules tā nosauks 40 sekundēs. Izdodas — velk 2. Neizdodas — 2 velk pretinieki.', items: 2 },
+  kapteinis: { name: 'Viens par visiem', icon: '🎯', desc: 'No katras puses atbild viens spēlētājs — viens pats, komanda klusē! Ja pareizi atbild tikai viena puse, tā velk 2.', items: 3 },
+  zibens: { name: 'Zibens', icon: '⏱️', desc: 'Viens no katras puses, 30 sekundes, jautājumi no otras pasaules cits pēc cita. Kļūda — 2 sekundes sods. Kurš vairāk pareizi, velk 2.', items: 2 },
+  padome: { name: 'Komandas padome', icon: '🧮', desc: 'Visa komanda kopā izlemj vienu skaitli un iesūta telefonā. Tuvākā atbilde velk. Ja tuvāk bija „svešinieki”, velk 2.', items: 3 },
+  pingpongs: { name: 'Ping-pongs', icon: '🏓', desc: 'Puses pēc kārtas skaļi sauc pa vienai lietai no kategorijas. Aizķērās, atkārtojās vai laiks beidzās — zaudē, pretinieki velk 2.', items: 2 },
 };
-const SEQ = ['teritorija', 'duelis', 'prognoze', 'izsole', 'teritorija', 'duelis', 'prognoze', 'izsole'];
+const SEQ = ['teritorija', 'duelis', 'kapteinis', 'prognoze', 'zibens', 'padome', 'pingpongs', 'izsole'];
 const ANS = { m: 't1', f: 't0' }; // kurš atbild uz šīs pasaules jautājumiem
 const WORLD = { t1: 'm', t0: 'f' }; // no kuras pasaules jautājumus saņem komanda
 const other = (t) => (t === 't0' ? 't1' : 't0');
@@ -24,14 +32,18 @@ const other = (t) => (t === 't0' ? 't1' : 't0');
 module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
   const room = createRoom(ioServer, '/vs', { HOST_PIN, teams: ['Vīrieši', 'Sievietes'] });
   room.teams[0].color = '#4da3ff'; room.teams[1].color = '#ff5e7e';
-  const settings = { ropeMax: 7, rounds: 8, answer: 20, duel: 15, poll: 20, bid: 20, name: 40 };
+  const settings = { ropeMax: 9, rounds: 8, answer: 20, duel: 15, poll: 20, bid: 20, name: 40, zib: 30, team: 40, ping: 8 };
   const loadPools = () => {
     const d = JSON.parse(fs.readFileSync(path.join(__dirname, 'vs-jautajumi.json'), 'utf8'));
     // atbilžu secību sajaucam katrā spēlē, lai pareizā nebūtu vienmēr vienā vietā
     const mix = (q) => { const idx = shuffle(q.o.map((_, i) => i)); return { ...q, o: idx.map((i) => q.o[i]), a: idx.indexOf(q.a) }; };
-    return { teritorija: { m: shuffle(d.teritorija.m.map(mix)), f: shuffle(d.teritorija.f.map(mix)) }, duelis: shuffle(d.duelis.map(mix)), prognoze: { m: shuffle([...d.prognoze.m]), f: shuffle([...d.prognoze.f]) }, izsole: { m: shuffle([...d.izsole.m]), f: shuffle([...d.izsole.f]) } };
+    const pools = { teritorija: { m: shuffle(d.teritorija.m.map(mix)), f: shuffle(d.teritorija.f.map(mix)) }, duelis: shuffle(d.duelis.map(mix)), prognoze: { m: shuffle([...d.prognoze.m]), f: shuffle([...d.prognoze.f]) }, izsole: { m: shuffle([...d.izsole.m]), f: shuffle([...d.izsole.f]) },
+      padome: { m: shuffle([...(d.padome?.m || [])]), f: shuffle([...(d.padome?.f || [])]) }, pingpongs: shuffle([...(d.pingpongs || [])]) };
+    // jautājums no pasaules w; ja izsmelts — sajaucam no jauna (Zibens patērē daudz)
+    pools.draw = (w) => { if (!pools.teritorija[w].length) pools.teritorija[w] = shuffle(d.teritorija[w].map(mix)); return pools.teritorija[w].shift(); };
+    return pools;
   };
-  const fresh = () => ({ id: Date.now() + Math.random(), phase: 'lobby', rope: 0, roundNo: -1, seq: [...SEQ], type: null, items: [], idx: -1, it: null, winner: null, duelAt: { t0: 0, t1: 0 }, pulls: { t0: 0, t1: 0 }, pools: null, tourKey: null, stats: { t0: { terOk: 0, terN: 0, duels: 0, reads: 0, bids: 0 }, t1: { terOk: 0, terN: 0, duels: 0, reads: 0, bids: 0 } } });
+  const fresh = () => ({ id: Date.now() + Math.random(), phase: 'lobby', rope: 0, roundNo: -1, seq: [...SEQ], type: null, items: [], idx: -1, it: null, winner: null, duelAt: { t0: 0, t1: 0 }, pulls: { t0: 0, t1: 0 }, pools: null, tourKey: null, stats: { t0: { terOk: 0, terN: 0, duels: 0, reads: 0, bids: 0, solo: 0, zib: 0, team: 0, ping: 0 }, t1: { terOk: 0, terN: 0, duels: 0, reads: 0, bids: 0, solo: 0, zib: 0, team: 0, ping: 0 } } });
   let G = fresh();
   const P = (id) => room.players[id];
   const teamOf = (pid) => P(pid)?.teamId;
@@ -64,7 +76,10 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     const take = (arr) => (arr.length ? arr.shift() : null);
     G.items = [];
     for (let i = 0; i < T.items; i++) {
-      if (G.type === 'teritorija') { const a = take(pools.teritorija.m), b = take(pools.teritorija.f); if (a && b) G.items.push({ q: { t1: a, t0: b } }); }
+      if (G.type === 'teritorija' || G.type === 'kapteinis') G.items.push({ q: { t1: pools.draw('m'), t0: pools.draw('f') } });
+      if (G.type === 'zibens') G.items.push({});
+      if (G.type === 'padome') { const side = (i + G.roundNo) % 2 ? 'f' : 'm', q = take(pools.padome[side]); if (q) G.items.push({ q, side }); }
+      if (G.type === 'pingpongs') { const q = take(pools.pingpongs); if (q) G.items.push({ q, first: (i + G.roundNo) % 2 ? 't1' : 't0' }); }
       if (G.type === 'duelis') { const q = take(pools.duelis); if (q) G.items.push({ q }); }
       if (G.type === 'prognoze') { const side = i % 2 ? 'm' : 'f', q = take(pools.prognoze[side]); if (q) G.items.push({ q, side }); }
       if (G.type === 'izsole') { const side = i % 2 ? 'f' : 'm', q = take(pools.izsole[side]); if (q) G.items.push({ q, side }); }
@@ -80,9 +95,17 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     const base = G.items[G.idx];
     G.it = { ...base, pull: null, ans: {}, t0: Date.now() };
     G.phase = 'play';
+    const pick = (t) => { const m = live(t); if (!m.length) return null; const id = m[G.duelAt[t] % m.length]; G.duelAt[t]++; return id; };
     if (G.type === 'teritorija') room.startTimer(settings.answer, reveal);
+    if (G.type === 'kapteinis') { G.it.solo = { t0: pick('t0'), t1: pick('t1') }; room.startTimer(settings.answer, reveal); }
+    if (G.type === 'zibens') {
+      const z = (t) => ({ pid: pick(t), ok: 0, n: 0, s: 0, q: G.pools.draw(WORLD[t]), lock: 0, last: null });
+      G.it.z = { t0: z('t0'), t1: z('t1') }; G.it.stage = 'ready'; room.clearTimer();
+      later(3000, () => { if (G.it && G.it.z && G.it.stage === 'ready') { G.it.stage = 'go'; room.startTimer(settings.zib, reveal); room.fx('go'); } });
+    }
+    if (G.type === 'padome') { G.it.team = {}; room.startTimer(settings.team, reveal); }
+    if (G.type === 'pingpongs') { G.it.turn = G.it.first; G.it.said = []; G.it.loser = null; room.startTimer(settings.ping + 5, pingFail); }
     if (G.type === 'duelis') {
-      const pick = (t) => { const m = live(t); if (!m.length) return null; const id = m[G.duelAt[t] % m.length]; G.duelAt[t]++; return id; };
       G.it.duel = { t0: pick('t0'), t1: pick('t1') }; G.it.locked = []; G.it.winner = null;
       G.it.stage = 'ready'; room.clearTimer();
       later(3000, () => { if (G.it && G.it.stage === 'ready') { G.it.stage = 'go'; G.it.t0 = Date.now(); room.startTimer(settings.duel, reveal); room.fx('go'); } });
@@ -108,6 +131,11 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
       I.ans[pid] = idx;
       if (['t0', 't1'].every((tt) => live(tt).every((id) => I.ans[id] !== undefined))) later(400, () => { if (G.it === I) reveal(); });
     }
+    if (G.type === 'kapteinis') {
+      if (I.solo[t] !== pid || I.ans[pid] !== undefined || !I.q[t].o[idx]) return;
+      I.ans[pid] = idx;
+      if (['t0', 't1'].every((tt) => !I.solo[tt] || I.ans[I.solo[tt]] !== undefined)) later(400, () => { if (G.it === I) reveal(); });
+    }
     if (G.type === 'duelis') {
       if (I.stage !== 'go' || I.duel[t] !== pid || I.locked.includes(pid) || I.winner) return;
       if (idx === I.q.a) { I.winner = pid; I.ans[pid] = idx; reveal(); }
@@ -122,6 +150,30 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
       const all = ['t0', 't1'].every((tt) => live(tt).every((id) => (tt === polled ? I.ans : I.preds)[id] !== undefined));
       if (all) later(400, () => { if (G.it === I) reveal(); });
     }
+  }
+  function zib(pid, d = {}) {
+    const I = G.it, t = teamOf(pid);
+    if (G.phase !== 'play' || G.type !== 'zibens' || I.stage !== 'go' || !t) return;
+    const Z = I.z[t]; if (Z.pid !== pid || +d.s !== Z.s || Date.now() < Z.lock) return;
+    const a = +d.a; if (!Z.q.o[a]) return;
+    Z.n++;
+    if (a === Z.q.a) { Z.ok++; Z.last = 'ok'; } else { Z.last = 'bad'; Z.lock = Date.now() + 2000; }
+    Z.s++; Z.q = G.pools.draw(WORLD[t]);
+  }
+  function teamAnswer(pid, v) {
+    const I = G.it, t = teamOf(pid);
+    if (G.phase !== 'play' || G.type !== 'padome' || !t) return;
+    v = Number(String(v).replace(',', '.').replace(/\s/g, '')); if (!Number.isFinite(v) || Math.abs(v) > 1e9) return;
+    I.team[t] = { v, by: P(pid).name };
+  }
+  function pingOk() {
+    const I = G.it; if (G.phase !== 'play' || G.type !== 'pingpongs') return;
+    I.said.push(I.turn); I.turn = other(I.turn);
+    room.startTimer(settings.ping, pingFail); room.fx('tick');
+  }
+  function pingFail() {
+    const I = G.it; if (G.phase !== 'play' || G.type !== 'pingpongs') return;
+    I.loser = I.turn; reveal();
   }
   function bid(pid, n) {
     const I = G.it;
@@ -146,6 +198,30 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
       }
       const d = I.pct.t1 - I.pct.t0;
       if (d) pull(d > 0 ? 't1' : 't0', Math.abs(d) >= 75 ? 2 : 1, 'teritorija');
+    }
+    if (G.type === 'kapteinis') {
+      I.ok = {}; I.picks = {};
+      for (const t of ['t0', 't1']) { const id = I.solo[t]; I.picks[t] = I.ans[id]; I.ok[t] = !!id && I.ans[id] === I.q[t].a; if (I.ok[t]) G.stats[t].solo++; }
+      if (I.ok.t0 !== I.ok.t1) pull(I.ok.t0 ? 't0' : 't1', 2, 'kapteinis');
+    }
+    if (G.type === 'zibens') {
+      for (const t of ['t0', 't1']) G.stats[t].zib += I.z[t].ok;
+      const a = I.z.t0.ok, b = I.z.t1.ok;
+      if (a !== b) pull(a > b ? 't0' : 't1', 2, 'zibens');
+    }
+    if (G.type === 'padome') {
+      const A = I.q.a, guess = ANS[I.side];
+      I.diff = {};
+      for (const t of ['t0', 't1']) I.diff[t] = I.team[t] ? Math.abs(I.team[t].v - A) : Infinity;
+      if (I.diff.t0 !== I.diff.t1) {
+        const w = I.diff.t0 < I.diff.t1 ? 't0' : 't1';
+        G.stats[w].team++;
+        pull(w, (w === guess ? 2 : 1) + (I.diff[w] === 0 ? 1 : 0), 'padome');
+      }
+    }
+    if (G.type === 'pingpongs') {
+      if (!I.loser) I.loser = I.turn;
+      const w = other(I.loser); G.stats[w].ping++; pull(w, 2, 'pingpongs');
     }
     if (G.type === 'duelis') {
       if (I.winner) { const t = teamOf(I.winner); I.ms = Date.now() - I.t0; G.stats[t].duels++; pull(t, 1, 'duelis'); }
@@ -189,6 +265,17 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     const nAns = (t, book = I.ans) => room.members(t).filter((id) => book[id] !== undefined).length;
     const base = { pull: I.pull, stage: I.stage };
     if (G.type === 'teritorija') return { ...base, q: { t0: { q: I.q.t0.q, o: I.q.t0.o, a: rv ? I.q.t0.a : undefined }, t1: { q: I.q.t1.q, o: I.q.t1.o, a: rv ? I.q.t1.a : undefined } }, answered: { t0: nAns('t0'), t1: nAns('t1') }, pct: I.pct, okN: I.okN, nN: I.nN };
+    const nm = (id) => P(id)?.name;
+    if (G.type === 'kapteinis') return { ...base, q: { t0: { q: I.q.t0.q, o: I.q.t0.o, a: rv ? I.q.t0.a : undefined }, t1: { q: I.q.t1.q, o: I.q.t1.o, a: rv ? I.q.t1.a : undefined } }, solo: I.solo, names: { t0: nm(I.solo.t0), t1: nm(I.solo.t1) }, done: { t0: I.ans[I.solo.t0] !== undefined, t1: I.ans[I.solo.t1] !== undefined }, ok: I.ok, picks: G.phase === 'reveal' ? I.picks : forHost ? { t0: I.ans[I.solo.t0], t1: I.ans[I.solo.t1] } : undefined };
+    if (G.type === 'zibens') {
+      const z = (t) => { const Z = I.z[t]; return { pid: Z.pid, name: nm(Z.pid), ok: Z.ok, n: Z.n, q: G.phase === 'play' && I.stage === 'go' ? Z.q.q : null, last: Z.last, s: Z.s }; };
+      return { ...base, z: { t0: z('t0'), t1: z('t1') } };
+    }
+    if (G.type === 'padome') {
+      const showV = rv; const tm = (t) => I.team[t] ? { v: showV ? I.team[t].v : undefined, by: showV ? I.team[t].by : undefined, done: true } : { done: false };
+      return { ...base, q: I.q.q, u: I.q.u, side: I.side, guess: ANS[I.side], a: rv ? I.q.a : undefined, team: { t0: tm('t0'), t1: tm('t1') }, diff: G.phase === 'reveal' ? I.diff : undefined };
+    }
+    if (G.type === 'pingpongs') return { ...base, cat: I.q, turn: I.turn, said: { t0: I.said.filter((x) => x === 't0').length, t1: I.said.filter((x) => x === 't1').length }, n: I.said.length, loser: I.loser };
     if (G.type === 'duelis') return { ...base, q: { q: I.q.q, o: I.stage === 'go' || G.phase === 'reveal' ? I.q.o : null, a: rv ? I.q.a : undefined }, duel: I.duel, names: { t0: P(I.duel.t0)?.name, t1: P(I.duel.t1)?.name }, locked: I.locked, winner: I.winner, ms: I.ms, picks: G.phase === 'reveal' ? I.ans : undefined };
     if (G.type === 'prognoze') {
       const polled = ANS[I.side] === 't1' ? 't0' : 't1';
@@ -205,7 +292,11 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
   });
   room.private = (pid) => {
     const I = G.it; if (!I) return {};
-    return { mine: I.ans?.[pid] ?? I.preds?.[pid] };
+    const out = { mine: I.ans?.[pid] ?? I.preds?.[pid] };
+    const t = teamOf(pid);
+    if (G.type === 'zibens' && t && I.z[t].pid === pid) { const Z = I.z[t]; out.zq = I.stage === 'go' && G.phase === 'play' ? { q: Z.q.q, o: Z.q.o, s: Z.s } : null; out.zlock = Math.max(0, Z.lock - Date.now()); out.zlast = Z.last; out.zok = Z.ok; }
+    if (G.type === 'padome' && t) out.myTeam = I.team[t] || null;
+    return out;
   };
   room.onTeamsChanged = () => {};
 
@@ -214,13 +305,16 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     const act = (ev, fn) => socket.on(ev, (d) => { fn(d); room.broadcast(); });
     act('vs:answer', (i) => answer(me(), +i));
     act('vs:bid', (n) => bid(me(), n));
+    act('vs:zib', (d) => zib(me(), d));
+    act('vs:team', (v) => teamAnswer(me(), v));
 
     hostOn('host:settings', (s = {}) => {
-      for (const [k, lo, hi] of [['ropeMax', 3, 15], ['rounds', 1, 20], ['answer', 5, 90], ['duel', 5, 60], ['poll', 5, 90], ['bid', 5, 60], ['name', 10, 180]]) if (s[k] !== undefined) settings[k] = Math.max(lo, Math.min(hi, Math.round(+s[k]) || settings[k]));
+      for (const [k, lo, hi] of [['ropeMax', 3, 15], ['rounds', 1, 20], ['answer', 5, 90], ['duel', 5, 60], ['poll', 5, 90], ['bid', 5, 60], ['name', 10, 180], ['zib', 10, 90], ['team', 10, 120], ['ping', 3, 30]]) if (s[k] !== undefined) settings[k] = Math.max(lo, Math.min(hi, Math.round(+s[k]) || settings[k]));
     });
     hostOn('host:start', () => { G.notice = start(); });
     hostOn('host:next', () => next());
-    hostOn('host:reveal', () => { if (G.type === 'izsole' && G.it?.stage === 'bid') startNaming(); else reveal(); });
+    hostOn('host:reveal', () => { if (G.type === 'izsole' && G.it?.stage === 'bid') startNaming(); else if (G.type === 'pingpongs') pingFail(); else reveal(); });
+    hostOn('host:ping', (ok) => { if (ok) pingOk(); else pingFail(); });
     hostOn('host:nextType', (type) => { if (TYPES[type]) G.seq[(G.roundNo + 1) % G.seq.length] = type; });
     hostOn('host:skipRound', () => { if (['intro', 'play', 'reveal'].includes(G.phase)) { room.clearTimer(); nextRound(); } });
     hostOn('host:tick', (i) => { const I = G.it; if (G.type !== 'izsole' || I?.stage !== 'name' || G.phase !== 'play') return; i = +i; if (!I.q.answers[i]) return; I.got = I.got.includes(i) ? I.got.filter((x) => x !== i) : [...I.got, i]; room.fx('tick'); });

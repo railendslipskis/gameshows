@@ -2198,5 +2198,178 @@
     ]
    }
   ]
- }
+ },
+ "padome": {
+  "m": [
+   {
+    "q": "Cik metru garš ir standarta futbola laukums (FIFA ieteiktais)?",
+    "a": 105,
+    "u": "m"
+   },
+   {
+    "q": "Cik minūtes ilgst viena hokeja trešdaļa?",
+    "a": 20,
+    "u": "min"
+   },
+   {
+    "q": "Cik bedrīšu ir pilnā golfa laukumā?",
+    "a": 18,
+    "u": ""
+   },
+   {
+    "q": "Cik kilogramu sver vīriešu olimpiskā svarcelšanas stieņa grifs (bez ripām)?",
+    "a": 20,
+    "u": "kg"
+   },
+   {
+    "q": "Kāds ir lielākais iespējamais breiks snūkerā (punkti)?",
+    "a": 147,
+    "u": ""
+   },
+   {
+    "q": "Cik komandu spēlē NBA?",
+    "a": 30,
+    "u": ""
+   },
+   {
+    "q": "Cik sekundes NBA komandai ir uzbrukumam (šāvienu pulkstenis)?",
+    "a": 24,
+    "u": "s"
+   },
+   {
+    "q": "Kurā gadā Japānā iznāca pirmā PlayStation?",
+    "a": 1994,
+    "u": ""
+   },
+   {
+    "q": "Cik spēlētāju vienai komandai ir laukumā beisbolā?",
+    "a": 9,
+    "u": ""
+   },
+   {
+    "q": "Kurā gadā Latvijas hokeja izlase izcīnīja pasaules čempionāta bronzu?",
+    "a": 2023,
+    "u": ""
+   },
+   {
+    "q": "Cik kvadrātiņu ir šaha galdiņā?",
+    "a": 64,
+    "u": ""
+   },
+   {
+    "q": "Cik posmu bija Formula 1 2025. gada kalendārā?",
+    "a": 24,
+    "u": ""
+   },
+   {
+    "q": "Kurā gadā dibināts uzņēmums Ferrari (kā auto ražotājs)?",
+    "a": 1947,
+    "u": ""
+   },
+   {
+    "q": "Cik punktu ir vienā metienā „trīskāršais 20” šautriņu (darts) spēlē?",
+    "a": 60,
+    "u": ""
+   }
+  ],
+  "f": [
+   {
+    "q": "Kurā gadā tirgū parādījās pirmā Barbija?",
+    "a": 1959,
+    "u": ""
+   },
+   {
+    "q": "Cik sezonu bija seriālam „Sex and the City”?",
+    "a": 6,
+    "u": ""
+   },
+   {
+    "q": "Cik gadu bija Teilorei Sviftai, kad iznāca viņas pirmais albums?",
+    "a": 16,
+    "u": ""
+   },
+   {
+    "q": "Kurā gadā radītas smaržas Chanel No. 5?",
+    "a": 1921,
+    "u": ""
+   },
+   {
+    "q": "Cik nedēļu ilgst grūtniecība (pēc ārstu skaitīšanas)?",
+    "a": 40,
+    "u": ""
+   },
+   {
+    "q": "Cik meitu ir Krisai Dženerei (Kardašjanas un Dženeres kopā)?",
+    "a": 5,
+    "u": ""
+   },
+   {
+    "q": "Cik gadu bija princesei Diānai, kad viņa apprecējās ar princi Čārlzu?",
+    "a": 20,
+    "u": ""
+   },
+   {
+    "q": "Kurā gadā pirmo reizi demonstrēja „Sex and the City”?",
+    "a": 1998,
+    "u": ""
+   },
+   {
+    "q": "Cik dalībnieču bija grupā Spice Girls?",
+    "a": 5,
+    "u": ""
+   },
+   {
+    "q": "Kurā gadā Bijonsē izdeva dziesmu „Crazy in Love”?",
+    "a": 2003,
+    "u": ""
+   },
+   {
+    "q": "Cik gadu bija Džuljetai Šekspīra lugā „Romeo un Džuljeta”?",
+    "a": 13,
+    "u": ""
+   },
+   {
+    "q": "Kurā gadā iznāca filma „Titāniks”?",
+    "a": 1997,
+    "u": ""
+   },
+   {
+    "q": "Cik sezonu ir seriālam „Gilmoru meitenes” (bez 2016. g. turpinājuma)?",
+    "a": 7,
+    "u": ""
+   },
+   {
+    "q": "Kurā gadā iznāca pirmā filma „Mamma Mia!”?",
+    "a": 2008,
+    "u": ""
+   },
+   {
+    "q": "Kurā gadā iznāca pirmā „Bridžertonu” sezona?",
+    "a": 2020,
+    "u": ""
+   }
+  ]
+ },
+ "pingpongs": [
+  "Eiropas valstu galvaspilsētas",
+  "Latviešu dziedātāji un grupas",
+  "Dzīvnieki, kas dzīvo Latvijas mežos",
+  "Lietas, kas atrodas virtuvē",
+  "Auto zīmoli",
+  "Augļi un ogas",
+  "Eiropas valstis",
+  "Latvijas pilsētas",
+  "Profesijas",
+  "Lietas, kas ir dzeltenas",
+  "Disneja multfilmas",
+  "Sporta veidi",
+  "Ēdieni Jāņu galdā un ap to",
+  "Lietas, kas ir sarkanas",
+  "Lietas, ko ņem līdzi uz pludmali",
+  "Supervaroņi",
+  "Mūzikas instrumenti",
+  "Lietotnes telefonā",
+  "Saldumi un konfektes",
+  "Putni"
+ ]
 }
