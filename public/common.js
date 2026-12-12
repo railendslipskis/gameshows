@@ -91,8 +91,10 @@
       // Spēlētāja pievienošanās: ja serveris pēc restarta žetonu vairs nepazīst, pievienojamies ar to pašu vārdu automātiski;
       // pēc veiksmīgas pievienošanās nosūtām selfiju (ja tāds ir).
       const emit = s.emit.bind(s);
-      s.emit = function (ev, data, cb, ...rest) {
-        if (ev !== 'player:join' || typeof cb !== 'function' || !data || typeof data !== 'object') return emit(ev, data, cb, ...rest);
+      s.emit = function (ev, ...args) {
+        // Pārsūtām argumentus tieši tādus, kādi tie ir: emit('x', cb) bez datiem — cb jāpaliek atbildes funkcijai
+        const [data, cb, ...rest] = args;
+        if (ev !== 'player:join' || typeof cb !== 'function' || !data || typeof data !== 'object') return emit(ev, ...args);
         const ok = (res) => { if (res && !res.error) { s.__vkPlayer = res.id; sendFace(s); } };
         return emit(ev, data, (res) => {
           const saved = ls(NAME_KEY);
