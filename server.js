@@ -309,8 +309,44 @@ const state = {
   help: true,     // palīdzības josla uz TV
   stats: {},      // id -> statistika apbalvojumiem
   buzzOpenedAt: 0,
+  teamMode: false, // komandu režīms: punkti pieder komandām
+  teams: [],       // { id, name, color, score }
+  teamSeq: 0,
 };
 const { buildAwards, secs } = require('./awards');
+const { COLORS: TEAM_COLORS } = require('./party');
+const TEAM_NAMES = ['Sarkanie', 'Zilie', 'Dzeltenie', 'Zaļie', 'Violetie', 'Oranžie', 'Tirkīza', 'Rozā'];
+function addTeam() {
+  if (state.teams.length >= TEAM_COLORS.length) return null;
+  const used = new Set(state.teams.map((t) => t.color));
+  const i = TEAM_COLORS.findIndex((c) => !used.has(c));
+  const t = { id: 't' + state.teamSeq++, name: TEAM_NAMES[i] || `Komanda ${state.teams.length + 1}`, color: TEAM_COLORS[i], score: 0 };
+  state.teams.push(t);
+  return t;
+}
+addTeam(); addTeam();
+// Komandu režīma palīgi: "atslēga" ir komandas ID (komandās) vai spēlētāja ID (individuāli)
+const teamById = (tid) => state.teams.find((t) => t.id === tid) || null;
+const teamOf = (pid) => (state.players[pid] ? teamById(state.players[pid].teamId) : null);
+const keyOf = (pid) => (state.teamMode ? teamOf(pid)?.id || null : pid);
+const membersOf = (tid) => state.order.filter((id) => state.players[id].teamId === tid);
+const scoreOf = (pid) => (state.teamMode ? teamOf(pid)?.score ?? 0 : state.players[pid]?.score ?? 0);
+const canPlay = (pid) => !!state.players[pid] && (!state.teamMode || !!teamOf(pid));
+function addScore(pid, delta) {
+  const p = state.players[pid]; if (!p) return;
+  p.score += delta;
+  if (state.teamMode) { const t = teamOf(pid); if (t) t.score += delta; }
+}
+// Komandas vadību iedod pirmajam pieslēgtajam komandas biedram
+function teamLeader(tid) {
+  const m = membersOf(tid);
+  return m.find((id) => state.players[id].connected) || m[0] || null;
+}
+function autoAssign(pid) {
+  const p = state.players[pid]; if (!p || teamById(p.teamId) || !state.teams.length) return;
+  const size = (t) => membersOf(t.id).length;
+  p.teamId = [...state.teams].sort((a, b) => size(a) - size(b))[0].id;
+}
 function st(id) { const p = state.players[id]; if (!p) return null; return (state.stats[id] = state.stats[id] || { name: p.name, correct: 0, wrong: 0, react: [], bestGain: 0, minScore: 0 }); }
 function trackScore(id, delta) {
   const s = st(id), p = state.players[id]; if (!s || !p) return;
@@ -392,7 +428,9 @@ function endInfo() {
   if (state.phase !== 'end') return { awards: null, tour: null };
   const aw = awards();
   if (!state.tourKey) state.tourKey = Date.now();
-  const groups = tour.placeByScore(state.order.map((id) => ({ names: [state.players[id].name], score: state.players[id].score })));
+  const groups = tour.placeByScore(state.teamMode
+    ? state.teams.filter((t) => membersOf(t.id).length).map((t) => ({ names: membersOf(t.id).map((id) => state.players[id].name), score: t.score }))
+    : state.order.map((id) => ({ names: [state.players[id].name], score: state.players[id].score })));
   return { awards: aw, tour: tour.report('jeopardy', state.tourKey, { groups, awards: aw }) };
 }
 
@@ -419,11 +457,19 @@ function snapshot(forHost) {
       name: c.name,
       questions: c.questions.map((q) => ({ value: q.value, used: q.used, dd: forHost ? q.dd : undefined })),
     })),
-    players: state.order.map((id) => {
-      const p = state.players[id];
-      return { id: p.id, name: p.name, score: p.score, connected: p.connected };
-    }),
-    controller: state.controller,
+    teamMode: state.teamMode,
+    players: state.teamMode
+      ? state.teams.filter((t) => state.phase === 'lobby' || membersOf(t.id).length || t.score).map((t) => {
+        const members = membersOf(t.id).map((id) => ({ id, name: state.players[id].name, connected: state.players[id].connected }));
+        return { id: t.id, name: t.name, color: t.color, score: t.score, connected: members.some((m) => m.connected), members, team: true };
+      })
+      : state.order.map((id) => {
+        const p = state.players[id];
+        return { id: p.id, name: p.name, score: p.score, connected: p.connected };
+      }),
+    unassigned: state.teamMode ? state.order.filter((id) => !teamOf(id)).map((id) => ({ id, name: state.players[id].name, connected: state.players[id].connected })) : [],
+    controller: keyOf(state.controller),
+    controllerBy: state.players[state.controller] ? { id: state.controller, name: state.players[state.controller].name } : null,
     current: cq && {
       c: state.current.c,
       q: state.current.q,
@@ -436,10 +482,11 @@ function snapshot(forHost) {
       img: cq.imgUrl, audio: cq.audioUrl, video: cq.videoUrl,
       answer: forHost || state.phase === 'reveal' ? cq.a : null,
     },
-    dd: state.dd,
+    dd: state.dd && { playerId: keyOf(state.dd.playerId), by: state.dd.playerId, wager: state.dd.wager },
     buzzOpen: state.buzzOpen,
-    buzzed: state.buzzed,
-    lockedOut: state.lockedOut,
+    buzzed: keyOf(state.buzzed),
+    buzzedBy: state.players[state.buzzed] ? { id: state.buzzed, name: state.players[state.buzzed].name } : null,
+    lockedOut: [...new Set(state.lockedOut.map(keyOf).filter(Boolean))],
     buzzSeq: state.buzzSeq,
     timer: state.timer && { remaining: Math.max(0, state.timer.end - Date.now()), total: state.timer.total },
     final: F && {
@@ -475,13 +522,13 @@ const buzzJudge = fairBuzz.judge(io, {
   factor: 1,
   award(id, pressedAt) {
     const p = state.players[id];
-    if (!p || state.phase !== 'question' || !state.buzzOpen || state.buzzed || state.lockedOut.includes(id)) return false;
+    if (!p || !canPlay(id) || state.phase !== 'question' || !state.buzzOpen || state.buzzed || state.lockedOut.includes(id)) return false;
     state.buzzed = p.id;
     state.buzzOpen = false;
     state.buzzSeq++;
     if (state.buzzOpenedAt && st(p.id)) st(p.id).react.push(Math.max(0, pressedAt - state.buzzOpenedAt));
     startTimer(state.board.answerSeconds);
-    fx('buzz', { id: p.id });
+    fx('buzz', { id: keyOf(p.id), pid: p.id });
     broadcast();
     return true;
   },
@@ -509,7 +556,8 @@ io.on('connection', (socket) => {
       player = { id, token: crypto.randomBytes(16).toString('hex'), name, score: 0, connected: true };
       state.players[id] = player;
       state.order.push(id);
-      if (!state.controller) state.controller = id;
+      if (state.teamMode && state.phase !== 'lobby') autoAssign(id); // vēlu pienācējs — uzreiz komandā
+      if (!state.controller && canPlay(id)) state.controller = id;
     }
     player.connected = true;
     socket.data.playerId = player.id;
@@ -517,22 +565,35 @@ io.on('connection', (socket) => {
     const F = state.final;
     cb({
       id: player.id, token: player.token, name: player.name,
-      finalWager: F ? F.wagers[player.id] ?? null : null,
-      finalAnswer: F ? F.answers[player.id] ?? null : null,
+      finalWager: F ? F.wagers[keyOf(player.id)] ?? null : null,
+      finalAnswer: F ? F.answers[keyOf(player.id)] ?? null : null,
     });
+    broadcast();
+  });
+
+  // Komandas izvēle (lobijā var mainīt; spēles laikā — tikai, ja vēl nav komandas)
+  socket.on('player:team', (tid, cb = () => {}) => {
+    if (typeof cb !== 'function') cb = () => {};
+    const p = myPlayer();
+    if (!p || !state.teamMode) return cb({ error: 'Nav komandu režīma' });
+    if (!teamById(tid)) return cb({ error: 'Nav tādas komandas' });
+    if (state.phase !== 'lobby' && teamById(p.teamId)) return cb({ error: 'Komandu var mainīt tikai pirms spēles' });
+    p.teamId = tid;
+    if (!canPlay(state.controller)) state.controller = p.id;
+    cb({ ok: true });
     broadcast();
   });
 
   socket.on('player:buzz', () => {
     const p = myPlayer();
-    if (!p || state.phase !== 'question' || !state.buzzOpen || state.buzzed) return;
+    if (!p || !canPlay(p.id) || state.phase !== 'question' || !state.buzzOpen || state.buzzed) return;
     if (state.lockedOut.includes(p.id)) return;
     buzzJudge.press(socket, p.id); // uzvarētāju nosaka pēc tīkla aiztures kompensācijas
   });
 
   socket.on('player:ddWager', (n, cb = () => {}) => {
     const p = myPlayer();
-    if (!p || state.phase !== 'dd_wager' || state.dd?.playerId !== p.id) return cb({ error: 'Nevar' });
+    if (!p || state.phase !== 'dd_wager' || !state.dd || keyOf(state.dd.playerId) !== keyOf(p.id)) return cb({ error: 'Nevar' });
     applyDDWager(n);
     cb({ ok: true });
     broadcast();
@@ -541,9 +602,10 @@ io.on('connection', (socket) => {
   socket.on('player:finalWager', (n, cb = () => {}) => {
     const p = myPlayer();
     const F = state.final;
-    if (!p || state.phase !== 'final_wager' || !F.eligible.includes(p.id)) return cb({ error: 'Likmi vairs nevar mainīt' });
-    const w = Math.round(Math.min(Math.max(0, Number(n) || 0), Math.max(0, p.score)));
-    F.wagers[p.id] = w;
+    const k = p && keyOf(p.id);
+    if (!p || state.phase !== 'final_wager' || !F.eligible.includes(k)) return cb({ error: 'Likmi vairs nevar mainīt' });
+    const w = Math.round(Math.min(Math.max(0, Number(n) || 0), Math.max(0, scoreOf(p.id))));
+    F.wagers[k] = w;
     cb({ ok: true, wager: w });
     broadcast();
   });
@@ -551,8 +613,9 @@ io.on('connection', (socket) => {
   socket.on('player:finalAnswer', (text, cb = () => {}) => {
     const p = myPlayer();
     const F = state.final;
-    if (!p || state.phase !== 'final_q' || !F.eligible.includes(p.id)) return cb({ error: 'Laiks beidzies' });
-    F.answers[p.id] = str(text).slice(0, 120);
+    const k = p && keyOf(p.id);
+    if (!p || state.phase !== 'final_q' || !F.eligible.includes(k)) return cb({ error: 'Laiks beidzies' });
+    F.answers[k] = str(text).slice(0, 120);
     cb({ ok: true });
     broadcast();
   });
@@ -595,7 +658,45 @@ io.on('connection', (socket) => {
     });
 
   hostOn('host:start', () => {
-    if (state.phase === 'lobby') { state.phase = 'board'; state.tourKey = Date.now(); }
+    if (state.phase !== 'lobby') return;
+    if (state.teamMode) {
+      state.order.forEach(autoAssign); // nevienu neatstājam ārpus komandām
+      if (!canPlay(state.controller)) {
+        const t = state.teams.find((x) => membersOf(x.id).length);
+        state.controller = t ? teamLeader(t.id) : null;
+      }
+    }
+    state.phase = 'board'; state.tourKey = Date.now();
+  });
+
+  // --- Komandu režīms (maina tikai lobijā) ---
+  hostOn('host:mode', (m) => {
+    if (state.phase !== 'lobby') return;
+    state.teamMode = m === 'teams';
+    if (state.teamMode && state.teams.length < 2) { addTeam(); addTeam(); }
+    if (!canPlay(state.controller)) state.controller = state.order.find(canPlay) || null;
+  });
+  hostOn('host:teamAdd', () => { if (state.phase === 'lobby') addTeam(); });
+  hostOn('host:teamRemove', (tid) => {
+    if (state.phase !== 'lobby' || state.teams.length <= 2 || !teamById(tid)) return;
+    for (const id of membersOf(tid)) state.players[id].teamId = null;
+    state.teams = state.teams.filter((t) => t.id !== tid);
+  });
+  hostOn('host:teamRename', ({ id, name } = {}) => {
+    const t = teamById(id); name = str(name).slice(0, 20);
+    if (t && name) t.name = name;
+  });
+  hostOn('host:movePlayer', ({ id, teamId } = {}) => {
+    const p = state.players[id];
+    if (!p || (state.phase !== 'lobby' && !teamById(teamId))) return;
+    p.teamId = teamById(teamId) ? teamId : null;
+    if (!canPlay(state.controller)) state.controller = state.order.find(canPlay) || null;
+  });
+  hostOn('host:autoTeams', () => {
+    if (state.phase !== 'lobby' || !state.teams.length) return;
+    const ids = [...state.order].sort(() => Math.random() - 0.5);
+    ids.forEach((id, i) => { state.players[id].teamId = state.teams[i % state.teams.length].id; });
+    if (!canPlay(state.controller)) state.controller = state.order.find(canPlay) || null;
   });
 
   // 2. raunds: jauns laukums ar dubultām vērtībām; sāk spēlētājs ar mazāko punktu skaitu
@@ -603,8 +704,13 @@ io.on('connection', (socket) => {
     if (!state.board.round2 || state.boardRound === 2 || !['board', 'reveal'].includes(state.phase)) return;
     resetRound();
     state.boardRound = 2; state.phase = 'board';
-    const low = [...state.order].filter((id) => state.players[id].connected).sort((a, b) => state.players[a].score - state.players[b].score)[0];
-    if (low) state.controller = low;
+    if (state.teamMode) {
+      const t = state.teams.filter((x) => membersOf(x.id).some((id) => state.players[id].connected)).sort((a, b) => a.score - b.score)[0];
+      if (t) state.controller = teamLeader(t.id);
+    } else {
+      const low = [...state.order].filter((id) => state.players[id].connected).sort((a, b) => state.players[a].score - state.players[b].score)[0];
+      if (low) state.controller = low;
+    }
     fx('round2');
   });
 
@@ -651,33 +757,35 @@ io.on('connection', (socket) => {
   hostOn('host:correct', () => {
     const p = state.players[state.buzzed];
     if (state.phase !== 'question' || !p) return;
-    p.score += currentValue();
+    addScore(p.id, currentValue());
     trackScore(p.id, currentValue());
     state.controller = p.id;
     state.buzzOpen = false;
     state.phase = 'reveal';
     clearTimer();
     markUsed();
-    fx('correct', { id: p.id, delta: currentValue() });
+    fx('correct', { id: keyOf(p.id), pid: p.id, delta: currentValue() });
   });
 
   hostOn('host:wrong', () => {
     const p = state.players[state.buzzed];
     if (state.phase !== 'question' || !p) return;
     const v = currentValue();
-    p.score -= v;
+    addScore(p.id, -v);
     trackScore(p.id, -v);
     clearTimer();
-    fx('wrong', { id: p.id, delta: -v });
+    fx('wrong', { id: keyOf(p.id), pid: p.id, delta: -v });
     if (state.dd) {
       // Daily Double: atbild tikai viens — uzreiz rāda atbildi
       state.phase = 'reveal';
       markUsed();
       return;
     }
-    state.lockedOut.push(p.id);
+    // Komandās kļūda bloķē visu komandu
+    const out = state.teamMode && teamOf(p.id) ? membersOf(teamOf(p.id).id) : [p.id];
+    for (const id of out) if (!state.lockedOut.includes(id)) state.lockedOut.push(id);
     state.buzzed = null;
-    const remaining = state.order.filter((id) => state.players[id].connected && !state.lockedOut.includes(id));
+    const remaining = state.order.filter((id) => state.players[id].connected && canPlay(id) && !state.lockedOut.includes(id));
     state.buzzOpen = remaining.length > 0;
     state.buzzOpenedAt = Date.now();
   });
@@ -701,13 +809,17 @@ io.on('connection', (socket) => {
     if (cq) cq.used = !cq.used;
   });
 
-  hostOn('host:adjust', ({ id, delta }) => {
+  hostOn('host:adjust', ({ id, delta } = {}) => {
+    const d = Number(delta) || 0;
+    const t = teamById(id);
+    if (state.teamMode && t) { t.score += d; return; }
     const p = state.players[id];
-    if (p) p.score += Number(delta) || 0;
+    if (p) addScore(id, d);
   });
 
   hostOn('host:setController', (id) => {
-    if (state.players[id]) state.controller = id;
+    if (state.teamMode && teamById(id)) { const l = teamLeader(id); if (l) state.controller = l; return; }
+    if (canPlay(id)) state.controller = id;
   });
 
   hostOn('host:kick', (id) => {
@@ -720,7 +832,7 @@ io.on('connection', (socket) => {
     }
     delete state.players[id];
     state.order = state.order.filter((x) => x !== id);
-    if (state.controller === id) state.controller = state.order[0] || null;
+    if (state.controller === id) state.controller = state.order.find(canPlay) || null;
     if (state.buzzed === id) state.buzzed = null;
   });
 
@@ -740,8 +852,9 @@ io.on('connection', (socket) => {
   hostOn('host:finalStart', () => {
     if (!state.board.final) return;
     resetRound();
-    let eligible = state.order.filter((id) => state.players[id].score > 0);
-    if (!eligible.length) eligible = [...state.order];
+    const all = state.teamMode ? state.teams.filter((t) => membersOf(t.id).length) : state.order.map((id) => state.players[id]);
+    let eligible = all.filter((x) => x.score > 0).map((x) => x.id);
+    if (!eligible.length) eligible = all.map((x) => x.id);
     state.final = { eligible, wagers: {}, answers: {}, judged: {}, revealed: [], shown: null, answerShown: false };
     state.phase = 'final_wager';
     fx('dd');
@@ -770,11 +883,11 @@ io.on('connection', (socket) => {
 
   hostOn('host:finalMark', ({ id, correct }) => {
     const F = state.final;
-    const p = state.players[id];
+    const p = state.teamMode ? teamById(id) : state.players[id];
     if (!F || !p || !F.eligible.includes(id) || F.judged[id] != null) return;
     const w = F.wagers[id] ?? 0;
     p.score += correct ? w : -w;
-    if (w) trackScore(id, correct ? w : -w);
+    if (w && !state.teamMode) trackScore(id, correct ? w : -w);
     F.judged[id] = !!correct;
     if (!F.revealed.includes(id)) F.revealed.push(id);
     F.shown = id;
@@ -799,13 +912,14 @@ io.on('connection', (socket) => {
   hostOn('host:resetGame', () => {
     state.tourKey = null;
     for (const p of Object.values(state.players)) p.score = 0;
+    for (const t of state.teams) t.score = 0;
     state.stats = {};
     for (const c of [...state.board.categories, ...(state.board.round2 || [])]) for (const q of c.questions) q.used = false;
     state.boardRound = 1;
     resetRound();
     state.final = null;
     state.phase = 'lobby';
-    state.controller = state.order[0] || null;
+    state.controller = state.order.find(canPlay) || null;
   });
 
   socket.on('host:saveBoard', (json, cb = () => {}) => {
@@ -960,7 +1074,7 @@ function scheduleAutoOpen() {
 function applyDDWager(n) {
   const p = state.players[state.dd.playerId];
   if (!p) return;
-  const max = Math.max(p.score, maxBoardValue());
+  const max = Math.max(scoreOf(p.id), maxBoardValue());
   state.dd.wager = Math.round(Math.min(Math.max(0, Number(n) || 0), max));
   state.phase = 'question';
   state.buzzOpen = false;

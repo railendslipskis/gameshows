@@ -13,6 +13,9 @@ Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Tā ir aiz paroles, ko
 | **Vadītājs** | `/jeopardy/host.html` | Tavā telefonā vai datorā (PIN, pēc noklusējuma `1234`) |
 | **Jautājumu redaktors** | `/jeopardy/editor.html` | Datorā, pirms ballītes (tas pats PIN) |
 
+### 👥 Komandu režīms
+Vadītāja panelī (sadaļa „Spēlētāji”) lobijā izvēlies **👥 Komandās**. Pēc noklusējuma ir 2 komandas (var pievienot līdz 8, pārdēvēt, sadalīt nejauši vai pārvietot spēlētājus). Spēlētāji komandu izvēlas telefonā; kas nav izvēlējies, sākot spēli tiek ielikts mazākajā komandā. Punkti pieder komandai, pogu spiež jebkurš biedrs, nepareiza atbilde bloķē visu komandu, divkāršās likmes un fināla likmi/atbildi var ievadīt jebkurš komandas biedrs.
+
 ## Kā notiek spēle
 1. Viesi noskenē QR kodu un ievada vārdu. Pirmais pievienotais izvēlas pirmo jautājumu.
 2. Vadītājs spiež **▶ Sākt spēli**, un ekrānā viļņveidīgi parādās laukums.

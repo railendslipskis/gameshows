@@ -133,7 +133,22 @@
     </section>
 
     <section>
-      <h2>Spēlētāji</h2>
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <h2 id="plTitle" style="margin:0">Spēlētāji</h2>
+        <div class="row" id="modeRow">
+          <span class="muted">Režīms:</span>
+          <button data-mode="solo" id="modeSolo">👤 Katrs par sevi</button>
+          <button data-mode="teams" id="modeTeams">👥 Komandās</button>
+        </div>
+      </div>
+      <div id="teamTools" class="hidden" style="margin:10px 0">
+        <div class="row">
+          <button id="autoTeams">🎲 Sadalīt nejauši</button>
+          <button id="addTeam">＋ Komanda</button>
+          <span class="muted" style="font-size:.85rem">Spēlētāji paši izvēlas komandu telefonā; pārvieto ar izvēlni pie vārda. Komandas nosaukumu var labot.</span>
+        </div>
+        <div id="teamList" style="margin-top:10px"></div>
+      </div>
       <table id="players"></table>
     </section>
 
@@ -237,6 +252,20 @@ $('board').addEventListener('contextmenu', (e) => {
   emit('host:toggleUsed', { c: +cell.dataset.c, q: +cell.dataset.q });
 });
 
+$('modeRow').addEventListener('click', (e) => { const b = e.target.closest('button[data-mode]'); if (b) emit('host:mode', b.dataset.mode); });
+$('autoTeams').onclick = () => emit('host:autoTeams');
+$('addTeam').onclick = () => emit('host:teamAdd');
+$('teamList').addEventListener('change', (e) => {
+  const sel = e.target.closest('select[data-pid]');
+  if (sel) emit('host:movePlayer', { id: sel.dataset.pid, teamId: sel.value || null });
+  const inp = e.target.closest('input[data-tname]');
+  if (inp) emit('host:teamRename', { id: inp.dataset.tname, name: inp.value });
+});
+$('teamList').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.rm && confirm('Noņemt komandu? Tās spēlētāji būs jāpārdala.')) emit('host:teamRemove', b.dataset.rm);
+  if (b.dataset.kick && confirm('Izmest spēlētāju?')) emit('host:kick', b.dataset.kick);
+});
 $('players').addEventListener('click', (e) => {
   const btn = e.target.closest('button'); if (!btn) return;
   const id = btn.closest('tr').dataset.id;
@@ -306,6 +335,7 @@ function renderCurrent() {
   if (!inQ) return;
   const c = S.current;
   const buzzed = S.players.find((p) => p.id === S.buzzed);
+  const buzzedLbl = buzzed && (S.teamMode && S.buzzedBy ? `${S.buzzedBy.name} (${buzzed.name})` : buzzed.name);
   $('curMeta').innerHTML = `${esc(c.category)} · ${c.value}${c.dd ? ` <span class="dd-badge">Divkāršā likme · bāze ${c.baseValue}</span>` : ''}`;
   $('curText').textContent = c.text;
   $('curAns').textContent = c.answer;
@@ -320,7 +350,7 @@ function renderCurrent() {
   if (ph === 'dd_wager') info = `${pname(S.dd.playerId)} ievada likmi telefonā… (jautājums ekrānā vēl nav redzams)`;
   else if (ph === 'reveal') info = 'Atbilde parādīta. Spied "Uz laukumu".';
   else if (S.dd) info = `${pname(S.dd.playerId)} atbild, likme ${S.dd.wager}. Nolasi jautājumu!`;
-  else if (buzzed) info = `${buzzed.name} spieda pirmais`;
+  else if (buzzed) info = `${buzzedLbl} spieda pirmais`;
   else if (S.buzzOpen) info = 'Pogas atvērtas — gaidām…';
   else if (S.autoOpenAt != null) info = 'Pogas atvērsies automātiski…';
   else info = 'Pogas aizvērtas. Nolasi jautājumu un atver pogas.';
@@ -362,19 +392,45 @@ function renderFinal() {
     </tr>`).join('');
 }
 
+function renderTeams() {
+  const lobby = S.phase === 'lobby';
+  $('modeSolo').className = S.teamMode ? '' : 'gold';
+  $('modeTeams').className = S.teamMode ? 'gold' : '';
+  $('modeSolo').disabled = $('modeTeams').disabled = !lobby;
+  $('plTitle').textContent = S.teamMode ? 'Komandas' : 'Spēlētāji';
+  show('teamTools', S.teamMode);
+  if (!S.teamMode) return;
+  $('autoTeams').disabled = $('addTeam').disabled = !lobby;
+  const ae = document.activeElement;
+  if (ae && ae.closest && ae.closest('#teamList') && ae.tagName !== 'BUTTON') return;
+  const opts = (cur) => (lobby ? `<option value="" ${cur ? '' : 'selected'}>— bez komandas —</option>` : '') + S.players.map((t) => `<option value="${t.id}" ${t.id === cur ? 'selected' : ''}>${esc(t.name)}</option>`).join('');
+  const person = (m, tid) => `<div class="row" style="gap:6px;margin:4px 0 4px 14px;flex-wrap:nowrap">
+      <span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${m.connected ? 'var(--green)' : 'var(--line-2)'}"></span>
+      <span style="min-width:90px">${esc(m.name)}</span>
+      <select data-pid="${m.id}" style="max-width:150px">${opts(tid)}</select>
+      <button data-kick="${m.id}" class="red" title="Izmest">✕</button></div>`;
+  const html = S.players.map((t) => `<div style="border-left:5px solid ${t.color};padding:6px 10px;margin:8px 0;border-radius:8px;background:color-mix(in srgb, ${t.color}, transparent 90%)">
+      <div class="row" style="gap:8px"><input data-tname="${t.id}" value="${esc(t.name)}" maxlength="20" style="width:150px;font-weight:700">
+      <span class="muted">${t.members.length} sp.</span>${lobby && S.players.length > 2 ? `<button data-rm="${t.id}" title="Noņemt komandu">🗑</button>` : ''}</div>
+      ${t.members.map((m) => person(m, t.id)).join('') || '<div class="muted" style="margin-left:14px">tukša</div>'}</div>`).join('')
+    + (S.unassigned.length ? `<div style="padding:6px 10px"><b>Bez komandas</b> <span class="muted">(sākot spēli, tiks sadalīti automātiski)</span>${S.unassigned.map((m) => person(m, null)).join('')}</div>` : '');
+  if ($('teamList').dataset.h !== html) { $('teamList').innerHTML = html; $('teamList').dataset.h = html; }
+}
+
 function renderPlayers() {
+  renderTeams();
   const ae = document.activeElement;
   if (ae && ae.tagName === 'INPUT' && ae.closest('#players')) return;
   const html = S.players.map((p) => `
     <tr data-id="${p.id}">
-      <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${p.connected ? 'var(--green)' : 'var(--line-2)'}"></span><b>${esc(p.name)}</b> ${p.id === S.controller ? '<span class="badge">izvēlas</span>' : ''}</td>
+      <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;background:${p.team ? p.color : p.connected ? 'var(--green)' : 'var(--line-2)'}"></span><b>${esc(p.name)}</b> ${p.id === S.controller ? '<span class="badge">izvēlas</span>' : ''}${p.team ? `<div class="muted" style="font-size:.8rem">${p.members.map((m) => esc(m.name)).join(', ') || 'tukša'}</div>` : ''}</td>
       <td class="sc">${p.score}</td>
       <td><div class="row">
         <input type="number" value="100" step="100">
         <button data-act="adj" data-sign="1">+</button>
         <button data-act="adj" data-sign="-1">−</button>
         <button data-act="ctrl">Dot izvēli</button>
-        <button data-act="kick" class="red">Izmest</button>
+        ${p.team ? '' : '<button data-act="kick" class="red">Izmest</button>'}
       </div></td>
     </tr>`).join('') || '<tr><td class="muted">Vēl neviens nav pievienojies.</td></tr>';
   if ($('players').dataset.h !== html) { $('players').innerHTML = html; $('players').dataset.h = html; }
@@ -392,8 +448,8 @@ document.getElementById('helpChk').onchange = (e) => emit('host:help', e.target.
 // ---- Ko darīt tagad (vadītāja josla) ----
 function guide(s) {
   const nm = (id) => (s.players.find((p) => p.id === id) || {}).name || '—';
-  const n = s.players.filter((p) => p.connected).length;
-  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: 1, max: 12, game: 'jeopardy' });
+  const n = s.teamMode ? s.players.reduce((a, t) => a + t.members.filter((m) => m.connected).length, 0) + s.unassigned.length : s.players.filter((p) => p.connected).length;
+  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: s.teamMode ? 2 : 1, max: s.teamMode ? 30 : 12, game: 'jeopardy' });
   if (s.phase === 'board') {
     const free = s.categories.reduce((a, c) => a + c.questions.filter((q) => !q.used).length, 0);
     if (!free) {
@@ -407,7 +463,7 @@ function guide(s) {
   }
   if (s.phase === 'dd_wager') return { step: 'Divkāršā likme', text: `${VK.esc(nm(s.dd?.playerId))} liek likmi telefonā (vai ievadi to panelī).` };
   if (s.phase === 'question') {
-    if (s.buzzed) return { step: 'Atbilde', text: `Atbild <b>${VK.esc(nm(s.buzzed))}</b>. Pareiza atbilde ir redzama panelī.`, actions: [{ label: '✓ Pareizi', ev: 'host:correct', gold: true }, { label: '✗ Nepareizi', ev: 'host:wrong', red: true }] };
+    if (s.buzzed) return { step: 'Atbilde', text: `Atbild <b>${VK.esc(s.teamMode && s.buzzedBy ? s.buzzedBy.name + ' (' + nm(s.buzzed) + ')' : nm(s.buzzed))}</b>. Pareiza atbilde ir redzama panelī.`, actions: [{ label: '✓ Pareizi', ev: 'host:correct', gold: true }, { label: '✗ Nepareizi', ev: 'host:wrong', red: true }] };
     if (!s.buzzOpen) return { step: 'Jautājums', text: 'Nolasi jautājumu skaļi, tad atver pogas.', actions: [{ label: 'Atvērt pogas ▶', ev: 'host:openBuzz', gold: true }, { label: 'Rādīt atbildi', ev: 'host:reveal' }] };
     return { step: 'Jautājums', text: 'Pogas atvērtas — gaidām, kurš nospiedīs pirmais.', actions: [{ label: 'Neviens nezina → atbilde', ev: 'host:reveal' }] };
   }

@@ -254,8 +254,8 @@
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const GAMES = [
-  { id: 'jeopardy', name: 'Viktorīna', kick: 'Zināšanu šovs', c: '#a48bff', desc: 'Izvēlies kategoriju un vērtību, spied pogu pirmais un atbildi. Ar divkāršām likmēm un finālu.',
-    meta: ['2–12 spēlētāji', 'Individuāli', '20–40 min'], art: 'board' },
+  { id: 'jeopardy', name: 'Viktorīna', kick: 'Zināšanu šovs', c: '#a48bff', desc: 'Izvēlies kategoriju un vērtību, spied pogu pirmais un atbildi. Individuāli vai komandās, ar divkāršām likmēm un finālu.',
+    meta: ['2–30 spēlētāji', 'Individuāli vai komandās', '20–40 min'], art: 'board' },
   { id: 'dziesmas', name: 'Uzmini dziesmu', kick: 'Mūzikas šovs', c: '#39d17a', desc: 'Dziesma skan arvien garākos fragmentos — jo ātrāk uzmini nosaukumu un izpildītāju, jo vairāk punktu.',
     meta: ['2–20 spēlētāji', 'Komandās vai individuāli', '20–40 min'], warn: 'Vajag Spotify Premium', art: 'disc' },
   { id: 'alias', name: 'Alias', kick: 'Vārdu spēle', c: '#ff5e7e', desc: 'Skaidro vārdus savai komandai, nesakot pašu vārdu, un virzies pa laukumu līdz finišam.',

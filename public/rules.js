@@ -1,7 +1,7 @@
 // Visu spēļu noteikumi vienā vietā (lapa /noteikumi.html?spele=<id>).
 window.RULES = {
   jeopardy: {
-    name: 'Viktorīna', icon: '🧠', meta: '2–12 spēlētāji · individuāli · 20–40 min',
+    name: 'Viktorīna', icon: '🧠', meta: '2–30 spēlētāji · individuāli vai komandās · 20–40 min',
     intro: 'Uz TV ir laukums ar kategorijām un vērtībām. Jo lielāka vērtība, jo grūtāks jautājums. Kurš pirmais nospiež pogu telefonā — tas atbild.',
     sections: [
       ['Gaita', [
@@ -9,6 +9,12 @@ window.RULES = {
         'Jautājums parādās uz TV. Pēc īsa brīža telefonos atveras <b>poga</b> — kurš pirmais nospiež, tas atbild skaļi.',
         'Pareizi → <b>+vērtība</b> un kontrole pār nākamo izvēli. Nepareizi → <b>−vērtība</b>, un pārējie var mēģināt vēlreiz.',
         'Ja nospiedi pogu pirms tās atvēršanas — nekas nenotiek, tāpēc gaidi signālu.',
+      ]],
+      ['Komandu režīms', [
+        'Vadītājs lobijā var ieslēgt <b>👥 Komandās</b>. Pievienojoties telefonā izvēlies komandu (lobijā to vēl var mainīt).',
+        'Punkti pieder <b>visai komandai</b>. Pogu drīkst spiest jebkurš komandas biedrs — kurš pirmais nospieda, tas atbild komandas vārdā.',
+        'Nepareiza atbilde bloķē <b>visu komandu</b> uz šo jautājumu — tad iespēja pārējām komandām.',
+        'Divkāršajā likmē un finālā komanda vienojas: likmi un atbildi var ievadīt jebkurš biedrs, skaitās pēdējā iesniegtā.',
       ]],
       ['Divkāršā likme', [
         'Daži lauciņi slēpj <b>divkāršo likmi</b>. Uz to atbild tikai izvēlētājs, bet vispirms viņš izvēlas, cik punktu likt uz spēles.',
