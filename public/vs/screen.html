@@ -11,7 +11,7 @@
 <style>
   :root { --men: #4da3ff; --women: #ff5e7e; }
   /* ---------- Virve ---------- */
-  #ropeBar { flex: none; height: 12vh; padding: 0 1vw; display: grid; grid-template-columns: 14vw 1fr 14vw; align-items: center; gap: 1.6vw; z-index: 5; }
+  #ropeBar { flex: none; height: 15vh; padding: 0 1vw; display: grid; grid-template-columns: 14vw 1fr 14vw; align-items: center; gap: 1.6vw; z-index: 5; }
   #ropeBar.hidden { display: none; }
   .rteam { text-align: center; }
   .rteam b { display: block; font: 400 4.4vh/1 var(--display); color: var(--c); }
@@ -92,6 +92,18 @@
   .ping .side.on { box-shadow: 0 0 0 .6vh var(--c), 0 0 6vh color-mix(in srgb, var(--c), transparent 50%); transform: scale(1.03); }
   .ping .side.off { opacity: .4; }
   .ping .pn { font: 400 12vh/1 var(--display); color: var(--c); }
+  .rteam .jk { display: flex; justify-content: center; gap: .6vw; margin-top: .9vh; font: 700 1.9vh/1 var(--ui); }
+  .rteam .jk span { padding: .35em .5em; border-radius: .8vh; background: var(--surface); border: 1px solid var(--line); }
+  .rteam .jk span.used { opacity: .2; }
+  .rteam .jk span.armed { background: var(--gold); color: #120c1c; border-color: var(--gold); box-shadow: 0 0 2vh var(--gold); animation: pulse 1s infinite; }
+  .rteam .fire { font-size: 2vh; color: var(--gold); margin-top: .5vh; min-height: 2.2vh; }
+  #jtoast { position: fixed; left: 0; right: 0; margin: 0 auto; width: fit-content; max-width: 70vw; top: 14vh; z-index: 40; padding: 2vh 3vw; border-radius: 2.4vh; font: 800 4.4vh/1.1 var(--ui); background: var(--ink, #120c1c); border: .4vh solid var(--c, var(--gold)); color: var(--c, var(--gold)); box-shadow: 0 2vh 6vh rgba(0,0,0,.6); text-align: center; }
+  #jtoast small { display: block; font: 600 2.4vh/1.3 var(--ui); color: var(--muted); margin-top: 1vh; }
+  #jtoast.hidden { display: none; }
+  #jtoast.show { animation: pop .5s both; }
+  .ol div.gone { opacity: .12; text-decoration: line-through; }
+  .vnote { text-align: center; font: 700 2.6vh/1.3 var(--ui); color: var(--gold); }
+  .betn { font: 400 12vh/1 var(--display); color: var(--c); text-align: center; }
   /* ---------- Gaidīšana / beigas ---------- */
   .vsl { display: grid; grid-template-columns: 1fr auto 1fr; gap: 2vw; align-items: start; }
   .vsl .vsx { align-self: center; }
@@ -124,10 +136,11 @@
     <div id="endView" class="view hidden"></div>
   </main>
   <div id="ropeBar" class="hidden">
-    <div class="rteam" id="rL" style="--c:var(--men)"><b>Vīrieši</b><small></small></div>
+    <div class="rteam" id="rL" style="--c:var(--men)"><b>Vīrieši</b><small></small><div class="jk"></div><div class="fire"></div></div>
     <div class="track" id="track"></div>
-    <div class="rteam" id="rR" style="--c:var(--women)"><b>Sievietes</b><small></small></div>
+    <div class="rteam" id="rR" style="--c:var(--women)"><b>Sievietes</b><small></small><div class="jk"></div><div class="fire"></div></div>
   </div>
+  <div id="jtoast" class="hidden"></div>
   <div id="sound"><button id="soundBtn" class="need">Ieslēgt skaņu</button><button id="fs">Pilnekrāns</button></div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -151,6 +164,10 @@ socket.on('fx', (f) => {
   if (snd) VK.play(snd);
   if (f.type === 'pull') { const k = document.querySelector('.knot'); if (k) VK.restart(k, 'jolt'); VK.flash('ok'); }
   if (f.type === 'miss') VK.flash('bad');
+  if (f.type === 'joker' && S) { const d = S.jdef[f.k], t = S.teams.find((x) => x.id === f.team); toast(`${d.icon} ${esc(t.name)}: ${esc(d.name)}!`, `${esc(f.by)} izmantoja jokeru · ${esc(d.desc)}`, t.color); VK.play('dd'); }
+  if (f.type === 'blocked' && S) { const t = S.teams.find((x) => x.id === f.team); toast(`🛡️ Vairogs!`, `${esc(t.name)} noturēja virvi`, t.color); VK.play('wrong'); }
+  if (f.type === 'pull' && f.hot && S) toast('🔥 Karstā sērija!', 'Trīs pēc kārtas — +1 bonusa solis', S.teams.find((x) => x.id === f.team).color);
+
 });
 
 socket.on('state', (s) => {
@@ -161,7 +178,7 @@ socket.on('state', (s) => {
   show('ropeBar', ph !== 'lobby');
   Music.settings({ on: true, volume: 0.4 });
   Music.setMood(ph === 'lobby' ? 'lobby' : ph === 'end' ? 'end' : ph === 'intro' ? 'board' : null);
-  $('tag').textContent = ph === 'lobby' || ph === 'end' ? '' : `${s.roundNo + 1}. raunds no ${s.rounds}${TY ? ' · ' + TY.icon + ' ' + TY.name : ''}`;
+  $('tag').textContent = ph === 'lobby' || ph === 'end' ? '' : s.type === 'finals' ? '🎲 Fināls · viss vai nekas' : `${s.roundNo + 1}. raunds no ${s.rounds}${TY ? ' · ' + TY.icon + ' ' + TY.name : ''}`;
   renderRope(s);
 
   if (ph === 'lobby') {
@@ -170,7 +187,7 @@ socket.on('state', (s) => {
   }
   if (ph === 'intro') {
     const k = 'intro' + s.roundNo;
-    if (viewKey !== k) { viewKey = k; $('introView').innerHTML = `<div class="rk">${s.roundNo + 1}. raunds no ${s.rounds}</div><div class="ricon">${TY.icon}</div><div class="rname">${esc(TY.name)}</div><div class="rdesc">${esc(TY.desc)}</div>`; }
+    if (viewKey !== k) { viewKey = k; $('introView').innerHTML = `<div class="rk">${s.type === 'finals' ? 'Raundi beigušies — neviens nav uzvarējis' : `${s.roundNo + 1}. raunds no ${s.rounds}`}</div><div class="ricon">${TY.icon}</div><div class="rname">${esc(TY.name)}</div><div class="rdesc">${esc(TY.desc)}</div>`; }
   }
   if ((ph === 'play' || ph === 'reveal') && I) {
     const html = play(s, I, T);
@@ -191,12 +208,31 @@ socket.on('state', (s) => {
   prevPhase = ph;
 });
 
+let toastT = null;
+function toast(title, sub, color) {
+  const el = $('jtoast'); el.innerHTML = title + (sub ? `<small>${sub}</small>` : ''); el.style.setProperty('--c', color || 'var(--gold)');
+  el.classList.remove('hidden'); VK.restart(el, 'show'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hidden'), 3200);
+}
 function play(s, I, T) {
   const rv = s.phase === 'reveal';
-  const verdict = () => rv ? (I.pull ? `<div class="verdict" style="--c:${T(I.pull.team).color}">${esc(T(I.pull.team).name)} pavelk virvi${I.pull.n > 1 ? ' ×' + I.pull.n : ''}!</div>` : '<div class="verdict none">Virve nekustas</div>') : '<div class="timer" id="timer"></div>';
+  const verdict = () => {
+    if (!rv) return '<div class="timer" id="timer"></div>';
+    const p = I.pull; if (!p) return '<div class="verdict none">Virve nekustas</div>';
+    if (p.blocked) { const o = T(p.team === 't0' ? 't1' : 't0'); return `<div class="verdict" style="--c:${o.color}">🛡️ ${esc(o.name)} vairogs aptur vilcienu!</div>`; }
+    const notes = [p.x2 ? '×2 jokers' : '', p.hot ? '🔥 karstā sērija +1' : '', p.second ? `💪 otrā elpa: ${esc(T(p.second).name)} saņem vairogu` : ''].filter(Boolean).join(' · ');
+    return `<div class="verdict" style="--c:${T(p.team).color}">${esc(T(p.team).name)} pavelk virvi${p.n > 1 ? ' ×' + p.n : ''}!</div>${notes ? `<div class="vnote">${notes}</div>` : ''}`;
+  };
   const ol = (q, cls = '') => `<div class="ol ${cls}">${q.o.map((o, i) => `<div class="${rv && q.a !== undefined ? (i === q.a ? 'ok' : 'dim') : ''}"><i>${L[i]}</i>${esc(o)}</div>`).join('')}</div>`;
+  const olh = (q, t) => `<div class="ol">${q.o.map((o, i) => `<div class="${rv && q.a !== undefined ? (i === q.a ? 'ok' : 'dim') : (I.half && I.half[t] || []).includes(i) ? 'gone' : ''}"><i>${L[i]}</i>${esc(o)}</div>`).join('')}</div>`;
+  if (s.type === 'finals') {
+    const col = (t) => { const team = T(t), q = I.q[t], b = I.bets[t], r = I.res && I.res[t];
+      const body = I.stage === 'bet' && !rv ? `<div class="sq">${esc(q.q)}</div><div class="betn">${b ? '🔒' : '?'}</div><div class="meta" style="justify-content:center">${b ? 'Likme izvēlēta' : 'Izvēlas likmi 0–3…'}</div>`
+        : `<div class="sq">${esc(q.q)}</div>${q.o ? `<div class="ol">${q.o.map((o, i) => `<div class="${rv ? (i === q.a ? 'ok' : r && r.pick === i ? '' : 'dim') : ''}"><i>${L[i]}</i>${esc(o)}${rv && r && r.pick === i && i !== q.a ? ' ✗' : ''}</div>`).join('')}</div>` : ''}<div class="meta"><span>Likme: <b style="color:var(--text)">${b && b.v !== undefined ? b.v : '🔒'}</b></span><span>${rv ? (r.ok ? '✅ pareizi' : r.pick === undefined ? '⌛ neatbildēja' : '❌ garām') : I.done[t] ? '🔒 atbildējuši' : '🤔 apspriežas…'}</span></div>`;
+      return `<div class="side" style="--c:${team.color}"><h3>${esc(team.name)}</h3>${body}</div>`; };
+    return `<div class="kick">🎲 Fināls · viss vai nekas · ${I.stage === 'bet' && !rv ? 'liek likmes' : 'atbild komanda'}</div><div class="two">${col('t0')}${col('t1')}</div>${verdict()}`;
+  }
   if (s.type === 'teritorija') {
-    const col = (t) => { const team = T(t), q = I.q[t], n = team.members.length; return `<div class="side" style="--c:${team.color}"><h3>${esc(team.name)} atbild</h3><div class="sq">${esc(q.q)}</div>${ol(q)}
+    const col = (t) => { const team = T(t), q = I.q[t], n = team.members.length; return `<div class="side" style="--c:${team.color}"><h3>${esc(team.name)} atbild</h3><div class="sq">${esc(q.q)}</div>${olh(q, t)}
       <div class="meta">${rv ? `<span>${I.okN[t]}/${I.nN[t]} pareizi</span><span class="pct">${I.pct[t]}%</span>` : `<span>Atbildējuši: ${I.answered[t]}/${n}</span>`}</div></div>`; };
     return `<div class="kick">🗺️ Svešā teritorija · ${s.idx + 1}/${s.nItems}</div><div class="two">${col('t0')}${col('t1')}</div>${verdict()}`;
   }
@@ -218,7 +254,7 @@ function play(s, I, T) {
   }
   if (s.type === 'kapteinis') {
     const col = (t) => { const team = T(t), q = I.q[t], pk = I.picks?.[t]; return `<div class="side" style="--c:${team.color}"><h3>🎯 ${esc(I.names[t] || '—')} atbild viens</h3><div class="sq">${esc(q.q)}</div>
-      <div class="ol">${q.o.map((o, i) => `<div class="${rv ? (i === q.a ? 'ok' : 'dim') : ''}"><i>${L[i]}</i>${esc(o)}${rv && pk === i && i !== q.a ? ' ✗' : ''}</div>`).join('')}</div>
+      <div class="ol">${q.o.map((o, i) => `<div class="${rv ? (i === q.a ? 'ok' : 'dim') : (I.half && I.half[t] || []).includes(i) ? 'gone' : ''}"><i>${L[i]}</i>${esc(o)}${rv && pk === i && i !== q.a ? ' ✗' : ''}</div>`).join('')}</div>
       <div class="meta">${rv ? `<span class="pct">${I.ok[t] ? '✅ pareizi' : pk === undefined ? '⌛ neatbildēja' : '❌ garām'}</span>` : `<span>${I.done[t] ? '🔒 atbildējis' : '🤔 domā…'}</span>`}</div></div>`; };
     return `<div class="kick">🎯 Viens par visiem · ${s.idx + 1}/${s.nItems} · komanda klusē!</div><div class="two">${col('t0')}${col('t1')}</div>${verdict()}`;
   }
@@ -257,6 +293,12 @@ function renderRope(s) {
   const away = (n) => n <= 0 ? 'uzvar!' : `līdz uzvarai: ${n}`;
   $('rL').querySelector('small').textContent = away(max + s.rope);
   $('rR').querySelector('small').textContent = away(max - s.rope);
+  for (const [t, el] of [['t0', $('rL')], ['t1', $('rR')]]) {
+    const J = s.jokers[t], A = s.armed[t] || {};
+    const jh = s.settings.jokers ? Object.entries(s.jdef).map(([k, d]) => `<span class="${A[k] ? 'armed' : J[k] ? '' : 'used'}" title="${esc(d.name)}">${d.icon}${J[k] > 1 ? '×' + J[k] : ''}</span>`).join('') : '';
+    if (el.querySelector('.jk').innerHTML !== jh) el.querySelector('.jk').innerHTML = jh;
+    el.querySelector('.fire').textContent = s.streak && s.streak.team === t && s.streak.n >= 2 ? '🔥'.repeat(s.streak.n) + (s.streak.n === 2 ? ' vēl viens — bonuss!' : '') : '';
+  }
 }
 
 (function tick() {

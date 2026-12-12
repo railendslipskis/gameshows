@@ -131,9 +131,12 @@ window.RULES = {
       ['⏱️ Zibens', ['Viens no katras puses, 30 sekundes. Telefonā jautājumi no otras pasaules nāk cits pēc cita.', 'Kļūda — 2 sekundes sods. Kurš vairāk pareizi, velk 2.']],
       ['🧮 Komandas padome', ['Jautājums ar skaitli (piem., „Kurā gadā parādījās Barbija?”). Visa komanda apspriežas un iesūta vienu atbildi — skaitās pēdējā iesūtītā.', 'Tuvākā atbilde velk 1. Ja tuvāk bija puse, kurai tā ir svešā pasaule, — velk 2. Precīzi trāpīts → +1.']],
       ['🏓 Ping-pongs', ['Kategorija (piem., „Eiropas valstis”). Puses pēc kārtas skaļi sauc pa vienai lietai — 8 sekundes gājienam.', 'Atkārtojās, nepareizi vai laiks beidzās — zaudē, pretinieki velk 2. Vadītājs tiesā.']],
+      ['🃏 Jokeri', ['Katrai pusei ir trīs vienreizēji jokeri telefonā — izmantot var jebkurš komandas biedrs:', '<b>×2 Dubultā virve</b> — ja šajā jautājumā pavelkat, pavelkat divreiz vairāk. <b>🛡️ Vairogs</b> — ja šajā jautājumā pavelk pretinieki, virve nekustas. <b>✂️ 50/50</b> — noņem divas nepareizās atbildes (svešajā teritorijā un „viens par visiem”).', 'Jokers derīgs tikai vienam jautājumam — izmantots velti ir izmantots.']],
+      ['🔥 Sērija un otrā elpa', ['Trīs uzvaras pēc kārtas → karstā sērija, +1 bonusa solis. Pretinieku vairogs sēriju pārtrauc.', 'Kura puse pirmoreiz nonāk 3 soļu attālumā no zaudējuma, saņem papildu vairogu.']],
+      ['🎲 Fināls „Viss vai nekas”', ['Ja pēc visiem raundiem neviens nav pievilcis virvi līdz galam, notiek fināls.', 'Katra puse liek likmi 0–3 soļi, tad kopā atbild uz jautājumu no otras pasaules. Pareizi — pavelk likmi, nepareizi — likmi pavelk pretinieki. Jokeri finālā nedarbojas.']],
       ['Uzvara', ['Kas pirmais pievelk mezglu līdz savam galam. Ja raundi beidzas agrāk — uzvar tā puse, uz kuru virve pavilkta.']],
     ],
-    tips: ['Svešajā teritorijā skaitās katra balss — neatbildēts telefons velk jūsu procentu uz leju.', 'Izsolē nesoli par daudz: neizpildīts solījums dod virvi pretiniekiem.'],
+    tips: ['Vairogu taupi brīdim, kad pretinieki ir spēcīgi — piemēram, viņu „mājas” jautājumam padomē.', 'Svešajā teritorijā skaitās katra balss — neatbildēts telefons velk jūsu procentu uz leju.', 'Izsolē nesoli par daudz: neizpildīts solījums dod virvi pretiniekiem.'],
     awards: 'Beigās: katras puses statistika visos astoņos raundu veidos.',
   },
 };

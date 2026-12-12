@@ -257,6 +257,12 @@ const GAMES = {
       const I = S.it; if (S.phase !== 'play' || !I) return;
       const k = S.roundNo + '-' + S.idx + (I.stage || '');
       if (S.type === 'izsole') { if (I.stage === 'bid' && b.when('bid' + k, rint(1000, 3000)) && chance(0.5)) b.emit('vs:bid', rint(2, 7)); return; }
+      if (S.type === 'finals') {
+        if (I.stage === 'bet' && b.when('fb' + k, rint(1000, 4000))) b.emit('vs:fbet', rint(0, 3));
+        if (I.stage === 'answer' && b.when('fa' + k, rint(1500, 5000))) b.emit('vs:fans', rint(0, 3));
+        return;
+      }
+      if (S.settings?.jokers && b.when('jk' + k, rint(1000, 3000)) && chance(0.06)) b.emit('vs:joker', rnd(['x2', 'shield', 'half']));
       if (S.type === 'zibens') { if (P?.zq && b.when('z' + k + P.zq.s, rint(2100, 3500))) b.emit('vs:zib', { a: rint(0, 3), s: P.zq.s }); return; }
       if (S.type === 'padome') { if (b.when('pd' + k, rint(1000, 5000)) && chance(0.6)) b.emit('vs:team', rint(5, 2000)); return; }
       if (S.type === 'pingpongs') return;

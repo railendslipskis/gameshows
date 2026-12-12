@@ -203,6 +203,8 @@ Virves vilkšana starp dzimumiem. Uz TV ir virve ar mezglu; katrs uzvarēts mini
 - **🧮 Komandas padome**: visa komanda iesūta vienu skaitli; tuvākais velk (svešinieki — 2, precīzi — +1).
 - **🏓 Ping-pongs**: puses pēc kārtas sauc lietas no kategorijas; kas aizķeras, zaudē; vadītājs tiesā.
 
+Taktika: katrai pusei 3 vienreizēji jokeri (×2, 🛡️ vairogs, ✂️ 50/50), 🔥 karstā sērija (3 pēc kārtas → +1), otrā elpa (3 soļu attālumā no zaudējuma → papildu vairogs) un 🎲 fināls „Viss vai nekas” ar likmēm 0–3, ja raundi beigušies bez uzvarētāja. Abus var izslēgt iestatījumos.
+
 Saturs: `vs-jautajumi.json` (`m` — vīriešu pasaule, uz to atbild sievietes; `f` — sieviešu pasaule). Vadītājs: `/vs/host.html`, TV: `/vs/screen.html`, spēlētāji: `/vs/`.
 
 ## 🛠️ Admin panelis (testa režīms ar botiem)
