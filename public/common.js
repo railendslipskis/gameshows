@@ -77,6 +77,16 @@
   const ls = (k) => { try { return localStorage.getItem(k) || ''; } catch (_) { return ''; } };
   window.__vkPhotos = { ns: '', v: {} };
   function sendFace(s) { const f = ls(FACE_KEY); if (f) s.emit('player:photo', f, () => {}); }
+  // Selfija maiņa jau spēles laikā: nosūta jauno (vai null — noņemt) visiem savienojumiem, kur esam pievienojušies
+  window.__vkFace = {
+    joined: () => [...socks].some((s) => s.__vkPlayer && s.connected),
+    send: (data) => new Promise((done) => {
+      const list = [...socks].filter((s) => s.__vkPlayer && s.connected);
+      if (!list.length) return done({ error: 'Vispirms pievienojies spēlei' });
+      let left = list.length, err = null;
+      for (const s of list) s.emit('player:photo', data, (r) => { if (r && r.error) err = r.error; if (!--left) done(err ? { error: err } : { ok: true }); });
+    }),
+  };
   const wrapped = function (...args) {
     if (typeof args[0] === 'string' || args.length === 0) {
       if (args.length < 2 || typeof args[1] !== 'object' || !args[1]) args[1] = { ...FAST };
@@ -420,6 +430,21 @@ window.VK = (() => {
 .vk-selfie .del{font:500 12px/1 'Space Grotesk',system-ui,sans-serif;padding:8px 10px;border-radius:8px;opacity:.7;display:none}
 .vk-selfie.has .del{display:block}
 .vk-selfie .err{color:#ff6b55}
+#vkMe{position:fixed;z-index:8999;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;padding:0;border:2px solid rgba(242,233,216,.45);background:rgba(18,12,28,.75);color:#f2e9d8;font-size:20px;display:grid;place-items:center;overflow:hidden;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.4)}
+#vkMe.has{border-color:#ff4a32}
+#vkMe[hidden]{display:none}
+#vkMeSheet{position:fixed;z-index:9001;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+#vkMeSheet[hidden]{display:none}
+#vkMeSheet .in{width:100%;max-width:460px;box-sizing:border-box;background:#1c1428;color:#f2e9d8;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;font-family:'Space Grotesk',system-ui,sans-serif;animation:vkUp .25s both}
+@keyframes vkUp{from{transform:translateY(40%);opacity:0}}
+#vkMeSheet .top{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+#vkMeSheet .top .ph{width:64px;height:64px;border-radius:50%;overflow:hidden;display:grid;place-items:center;font-size:28px;background:rgba(242,233,216,.08);flex:none}
+#vkMeSheet .top b{display:block;font-size:17px}
+#vkMeSheet .top small{opacity:.65;font-size:13px}
+#vkMeSheet button{font:600 16px/1 'Space Grotesk',system-ui,sans-serif;padding:16px;border-radius:14px;border:1px solid rgba(242,233,216,.2);background:rgba(242,233,216,.06);color:inherit;cursor:pointer}
+#vkMeSheet button.go{background:#f2e9d8;color:#120c1c;border-color:#f2e9d8}
+#vkMeSheet .msg{min-height:18px;font-size:13px;text-align:center;opacity:.8}
+#vkMeSheet .msg.err{color:#ff6b55;opacity:1}
 #vkFs{position:fixed;z-index:9000;bottom:2.2vh;right:2.2vh;width:5vh;height:5vh;border-radius:1.2vh;border:1px solid rgba(242,233,216,.22);background:rgba(18,12,28,.55);color:#f2e9d8;display:grid;place-items:center;cursor:pointer;backdrop-filter:blur(6px);transition:opacity .4s;opacity:0;pointer-events:none}
 #vkFs.tv.show{opacity:.85;pointer-events:auto}
 #vkFs svg{width:2.6vh;height:2.6vh}`;
@@ -456,6 +481,7 @@ window.VK = (() => {
       sm.textContent = f ? 'Pieskaries, lai nomainītu' : 'Pēc izvēles · tava seja uz TV';
       sm.classList.remove('err');
     }
+    box.addEventListener('vk:repaint', paint);
     box.querySelector('.pick').onclick = () => file.click();
     box.querySelector('.del').onclick = () => { try { localStorage.removeItem(FACE_KEY); } catch (_) {} paint(); };
     file.onchange = async () => {
@@ -466,6 +492,57 @@ window.VK = (() => {
       catch (_) { paint(); sm.textContent = 'Šo attēlu neizdevās nolasīt — pamēģini vēlreiz'; sm.classList.add('err'); }
     };
     paint();
+  }
+
+  // Selfija maiņa jau spēlē esot: maza apaļa poga apakšējā kreisajā stūrī (redzama, kad pievienošanās forma ir paslēpta)
+  function selfieChanger() {
+    const form = document.getElementById('join');
+    if (!form || isScreen) return;
+    const btn = document.createElement('button');
+    btn.id = 'vkMe'; btn.type = 'button'; btn.hidden = true; btn.title = 'Mainīt selfiju'; btn.setAttribute('aria-label', 'Mainīt selfiju');
+    const sheet = document.createElement('div'); sheet.id = 'vkMeSheet'; sheet.hidden = true;
+    sheet.innerHTML = '<div class="in"><div class="top"><span class="ph"></span><span><b>Tavs selfijs</b><small>Redzams uz TV pie tava vārda</small></span></div><button type="button" class="go">📷 Uzņemt jaunu / izvēlēties bildi</button><button type="button" class="rm">Noņemt selfiju</button><button type="button" class="x">Aizvērt</button><div class="msg"></div><input type="file" accept="image/*" capture="user" hidden></div>';
+    document.body.append(btn, sheet);
+    const ph = sheet.querySelector('.ph'), msg = sheet.querySelector('.msg'), file = sheet.querySelector('input'), rm = sheet.querySelector('.rm');
+    const say = (t, err) => { msg.textContent = t || ''; msg.classList.toggle('err', !!err); };
+    function paint() {
+      const f = getFace();
+      btn.classList.toggle('has', !!f);
+      btn.innerHTML = f ? `<img class="vk-face" src="${f}" alt="">` : '📷';
+      ph.innerHTML = f ? `<img class="vk-face" src="${f}" alt="">` : '📷';
+      rm.hidden = !f;
+      const fp = form.querySelector('.vk-selfie'); if (fp) fp.dispatchEvent(new Event('vk:repaint'));
+    }
+    const sync = () => {
+      const formHidden = form.classList.contains('hidden') || form.offsetParent === null;
+      btn.hidden = !(formHidden && window.__vkFace && window.__vkFace.joined()) || !sheet.hidden;
+    };
+    btn.onclick = () => { paint(); say(''); sheet.hidden = false; sync(); };
+    const close = () => { sheet.hidden = true; sync(); };
+    sheet.querySelector('.x').onclick = close;
+    sheet.addEventListener('click', (e) => { if (e.target === sheet) close(); });
+    sheet.querySelector('.go').onclick = () => file.click();
+    rm.onclick = async () => {
+      try { localStorage.removeItem(FACE_KEY); } catch (_) {}
+      paint(); say('Noņem…');
+      const r = await window.__vkFace.send(null);
+      say(r.error ? r.error : 'Selfijs noņemts ✔', !!r.error);
+    };
+    file.onchange = async () => {
+      const f = file.files && file.files[0]; file.value = '';
+      if (!f) return;
+      say('Apstrādā…');
+      let d;
+      try { d = await shrink(f); } catch (_) { return say('Šo attēlu neizdevās nolasīt — pamēģini vēlreiz', true); }
+      try { localStorage.setItem(FACE_KEY, d); } catch (_) {}
+      paint(); say('Sūta uz TV…');
+      const r = await window.__vkFace.send(d);
+      if (r.error && /Pārāk bieži/.test(r.error)) { await new Promise((ok) => setTimeout(ok, 1600)); Object.assign(r, await window.__vkFace.send(d)); }
+      say(r.error ? r.error : 'Selfijs nomainīts — redzams uz TV ✔', !!r.error);
+      if (!r.error) setTimeout(close, 1200);
+    };
+    paint();
+    setInterval(sync, 700);
   }
 
   // Pilnekrāns: telefonā (kur pārlūks atļauj) un uz TV ekrāna (poga parādās, pakustinot peli; arī taustiņš F)
@@ -515,7 +592,7 @@ window.VK = (() => {
       addEventListener('mousemove', wake, { passive: true });
     }
   }
-  const init = () => { selfie(); fullscreen(); };
+  const init = () => { selfie(); selfieChanger(); fullscreen(); };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 
