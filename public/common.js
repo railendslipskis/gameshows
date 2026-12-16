@@ -218,20 +218,65 @@ window.VK = (() => {
   }
 
   // --- Konfeti ---
+  // Konfeti: viens canvas ar fiziku (gravitācija, gaisa pretestība, 3D griešanās, plīvošana).
+  // Šāvieni no apakšējiem stūriem + lietus no augšas. Lēti arī vājā TV pārlūkā.
+  let cf = null;
   function confetti(n = 120) {
     if (document.hidden) return;
-    const colors = ['#ffd0a0', '#9d45ff', '#ff5ea8', '#5ee2ff', '#7dffb0', '#fff36b'];
-    for (let i = 0; i < n; i++) {
-      const d = document.createElement('div');
-      d.className = 'confetti';
-      d.style.left = Math.random() * 100 + 'vw';
-      d.style.background = colors[i % colors.length];
-      d.style.animationDuration = 2.5 + Math.random() * 2.5 + 's';
-      d.style.animationDelay = Math.random() * 1.5 + 's';
-      d.style.transform = `rotate(${Math.random() * 360}deg)`;
-      document.body.appendChild(d);
-      setTimeout(() => d.remove(), 6500);
+    const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    n = Math.min(reduce ? 30 : 260, Math.round(n * 1.2));
+    if (!cf) {
+      const c = document.createElement('canvas');
+      c.className = 'vk-confetti';
+      document.body.appendChild(c);
+      cf = { c, x: c.getContext('2d'), p: [], raf: 0 };
+      const fit = () => { const d = Math.min(window.devicePixelRatio || 1, innerWidth > 1600 ? 1 : 2); cf.d = d; c.width = innerWidth * d; c.height = innerHeight * d; };
+      fit(); addEventListener('resize', fit);
     }
+    const W = innerWidth, H = innerHeight, u = Math.max(H, 500) / 900;
+    const colors = ['#ffd04d', '#ff4a32', '#ff5ea8', '#5ee2ff', '#7dffb0', '#f2e9d8', '#9d6bff', '#ffb347'];
+    const shoot = (x, dir, k) => {
+      for (let i = 0; i < k; i++) {
+        const a = (-90 + dir * (12 + Math.random() * 38)) * Math.PI / 180, v = (14 + Math.random() * 13) * u;
+        add(x, H + 10, Math.cos(a) * v, Math.sin(a) * v, Math.random() * 0.25);
+      }
+    };
+    const add = (x, y, vx, vy, delay) => cf.p.push({
+      x, y, vx, vy, t: -delay * 60, life: 0,
+      w: (7 + Math.random() * 7) * u, h: (11 + Math.random() * 9) * u,
+      rot: Math.random() * 6.28, vr: (Math.random() - .5) * .3, tilt: Math.random() * 6.28, vt: .08 + Math.random() * .14,
+      wob: Math.random() * 6.28, col: colors[(Math.random() * colors.length) | 0], shape: Math.random() < .25 ? 1 : Math.random() < .15 ? 2 : 0,
+    });
+    const side = Math.round(n * 0.35);
+    shoot(-10, 1, side); shoot(W + 10, -1, side);
+    for (let i = 0; i < n - 2 * side; i++) add(Math.random() * W, -20 - Math.random() * H * .4, (Math.random() - .5) * 3 * u, (2 + Math.random() * 3) * u, Math.random() * 1.2);
+    if (cf.raf) return;
+    let last = performance.now();
+    const step = (now) => {
+      const dt = Math.min(2.5, (now - last) / 16.67); last = now;
+      const { x: g, d } = cf, Wd = innerWidth, Hd = innerHeight;
+      g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, Wd, Hd);
+      cf.p = cf.p.filter((q) => {
+        q.t += dt; if (q.t < 0) return true;
+        q.life += dt;
+        q.vy += 0.32 * u * dt; q.vx *= Math.pow(0.985, dt); q.vy *= Math.pow(0.985, dt);
+        if (q.vy > 4.5 * u) q.vy = 4.5 * u; // plīvojoša krišana, nevis akmens
+        q.wob += 0.07 * dt; q.x += (q.vx + Math.sin(q.wob) * 1.2 * u) * dt; q.y += q.vy * dt;
+        q.rot += q.vr * dt; q.tilt += q.vt * dt;
+        if (q.y > Hd + 40) return false;
+        const sy = Math.cos(q.tilt), fade = Math.min(1, (Hd + 40 - q.y) / 120);
+        g.save(); g.translate(q.x, q.y); g.rotate(q.rot); g.scale(1, sy);
+        g.globalAlpha = fade; g.fillStyle = q.col;
+        if (q.shape === 1) { g.beginPath(); g.arc(0, 0, q.w * .45, 0, 6.28); g.fill(); }
+        else if (q.shape === 2) { g.fillRect(-q.w * .15, -q.h, q.w * .3, q.h * 2); } // serpentīna strēmele
+        else { g.fillRect(-q.w / 2, -q.h / 2, q.w, q.h); g.fillStyle = 'rgba(255,255,255,' + (0.35 * Math.max(0, sy)) + ')'; g.fillRect(-q.w / 2, -q.h / 2, q.w, q.h * .3); }
+        g.restore();
+        return true;
+      });
+      if (cf.p.length) cf.raf = requestAnimationFrame(step);
+      else { cf.raf = 0; g.clearRect(0, 0, Wd, Hd); }
+    };
+    cf.raf = requestAnimationFrame(step);
   }
 
   // --- Jautājumu rezerves kopija vadītāja pārlūkā (IndexedDB — der arī lieliem failiem) ---
@@ -301,23 +346,84 @@ window.VK = (() => {
     setTimeout(() => d.remove(), 1000);
   }
   function restart(el, cls) { if (!el) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); }
+  // Gaidīšanas ekrāna baloni — zīmēti SVG ar gaismu, mezgliņu un viļņotu auklu
+  let balloonN = 0;
   function balloon() {
+    const cols = [['#ff6b5a', '#c4271a'], ['#ffd04d', '#d18b00'], ['#9d6bff', '#5a2bc4'], ['#5ee2ff', '#1689b8'], ['#ff7ad9', '#b8238f'], ['#7dffb0', '#1f9e5c']];
+    const [a, b] = cols[Math.floor(Math.random() * cols.length)], id = 'vkb' + (balloonN++);
     const d = document.createElement('div');
     d.className = 'balloon';
-    d.textContent = ['🎈', '🎈', '🎉', '🎁', '🎂', '✨'][Math.floor(Math.random() * 6)];
+    d.innerHTML = `<svg viewBox="0 0 60 130" aria-hidden="true"><defs><radialGradient id="${id}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff" stop-opacity=".9"/><stop offset=".18" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></radialGradient></defs>
+      <path d="M30 70 q-6 12 2 22 q8 10 -2 22 q-8 10 2 16" fill="none" stroke="rgba(242,233,216,.55)" stroke-width="1.2"/>
+      <path d="M30 2C13 2 3 17 3 32c0 20 15 34 27 38 12-4 27-18 27-38C57 17 47 2 30 2z" fill="url(#${id})"/>
+      <path d="M26 69l4 5 4-5z" fill="${b}"/><ellipse cx="19" cy="20" rx="5" ry="9" fill="#fff" opacity=".35" transform="rotate(-25 19 20)"/></svg>`;
     d.style.left = Math.random() * 95 + 'vw';
     d.style.setProperty('--dx', (Math.random() * 20 - 10) + 'vw');
-    d.style.setProperty('--rot', (Math.random() * 60 - 30) + 'deg');
-    d.style.animationDuration = 8 + Math.random() * 6 + 's';
+    d.style.setProperty('--rot', (Math.random() * 30 - 15) + 'deg');
+    d.style.setProperty('--s', (0.7 + Math.random() * 0.6).toFixed(2));
+    d.style.animationDuration = 10 + Math.random() * 7 + 's';
     document.body.appendChild(d);
-    setTimeout(() => d.remove(), 15000);
+    setTimeout(() => d.remove(), 18000);
   }
 
   // ---------- Vakara apbalvojumi (beigu ekrāni) ----------
+  // Apbalvojumu medaļas: metāla disks ar lentēm; biežākajām ikonām — pašu zīmēts iegravēts simbols,
+  // pārējām — emoji, kas ar filtru "iekalts" metālā (vienots stils, nevis krāsaina uzlīme).
+  const AW_ICON = {
+    '🎯': '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.5"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 12l8-8m0 0h-3.5M20 4v3.5"/>',
+    '⚡': '<path d="M13.5 2L5 13.5h6L9.5 22 19 10h-6.2z" fill="currentColor" stroke="none"/>',
+    '🧠': '<path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3 2.5 2.5 0 0 0 3-1V5a2.5 2.5 0 0 0-3-1zM15 4a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3 2.5 2.5 0 0 1-3-1"/><path d="M8 9.5c1 .5 2 .5 2.5 0M8.5 14.5c1-.6 2-.4 2.5.3M16 9.5c-1 .5-2 .5-2.5 0M15.5 14.5c-1-.6-2-.4-2.5.3"/>',
+    '🎭': '<path d="M3 4c3 1.5 7 1.5 10 0v6c0 4-2.5 6.5-5 6.5S3 14 3 10z"/><path d="M5.5 8.5h1.5M9 8.5h1.5M6 12c1.2 1 2.8 1 4 0"/><path d="M13.5 9.5c2.5 1 5 1 7.5-.5v5.5c0 3.5-2.2 5.8-4.4 5.8-1.6 0-3-1.2-3.7-3"/><path d="M15.5 13h1.2M18.5 13h1.2M16 17c1-.8 2.3-.8 3.3 0"/>',
+    '🏎️': '<path d="M4 17a8 8 0 1 1 16 0"/><path d="M12 17l4.5-5.5"/><circle cx="12" cy="17" r="1.6" fill="currentColor"/><path d="M6.5 12.5l1 .8M12 9v1.3M17.5 12.5l-1 .8"/>',
+    '🔥': '<path d="M12 22c4 0 7-2.7 7-6.8C19 10 14 8 14 3c-3 2-6 5.5-5 9-1.2-.6-2-1.8-2-3.3C5.5 10.5 5 13 5 15.2 5 19.3 8 22 12 22z" fill="currentColor" stroke="none"/><path d="M12 22c-1.8 0-3-1.3-3-3.1 0-2.2 2-3.3 3-5.4 1 2.1 3 3.2 3 5.4 0 1.8-1.2 3.1-3 3.1z" fill="var(--aw-disc,#b07a10)" stroke="none"/>',
+    '💥': '<path d="M12 2l2 6 5.5-3-2.5 5.8L23 12l-6 1.8 2.6 5.7-5.6-2.7L12 23l-2-6.2-5.6 2.7L7 13.8 1 12l6-1.2L4.5 5 10 8z" fill="currentColor" stroke="none"/>',
+    '🚀': '<path d="M14 4c3-1.5 5.5-1.5 6-1 .5.5.5 3-1 6l-6.5 6.5-4-4z"/><path d="M8.5 11.5l-3.5.5-2 2.5 4 .8M12.5 15.5l-.5 3.5-2.5 2-.8-4"/><circle cx="15.5" cy="8.5" r="1.4"/><path d="M6 18c-1 1-1.5 2.5-1.5 2.5S6 20 7 19"/>',
+    '🎵': '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.6" fill="currentColor"/><circle cx="17.5" cy="16" r="2.6" fill="currentColor"/>',
+    '🎧': '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="2.5" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/><rect x="17" y="14" width="4.5" height="7" rx="1.5" fill="currentColor"/>',
+    '🎤': '<rect x="9" y="2.5" width="6" height="11" rx="3" fill="currentColor"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21m-3.5 0h7"/>',
+    '🎨': '<path d="M12 3a9 9 0 1 0 0 18c1.5 0 2-1 2-2s-1-1.6-1-2.6c0-1.2 1-2 2.3-2H18c2 0 3-1.3 3-3.4C21 6.6 17 3 12 3z"/><circle cx="7.5" cy="11" r="1.4" fill="currentColor"/><circle cx="10" cy="7" r="1.4" fill="currentColor"/><circle cx="15" cy="7" r="1.4" fill="currentColor"/>',
+    '🕵️': '<path d="M3 11h18M6 11l1.5-6h9L18 11"/><circle cx="8" cy="16" r="3"/><circle cx="16" cy="16" r="3"/><path d="M11 16h2"/>',
+    '🔍': '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+    '🔎': '<circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/>',
+    '⚖️': '<path d="M12 3v18M7 21h10M4 7h16"/><path d="M6 7l-3 7a3 3 0 0 0 6 0zM18 7l-3 7a3 3 0 0 0 6 0z"/>',
+    '🛡️': '<path d="M12 2.5l8 3v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10v-6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+    '🔮': '<circle cx="12" cy="10" r="7"/><path d="M6 20h12l-2-3H8z" fill="currentColor"/><path d="M9 7.5a3.5 3.5 0 0 1 3-2"/>',
+    '⚔️': '<path d="M4 4l11 11M20 4L9 15"/><path d="M13 17l4 4M11 17l-4 4M17 13l3 3-1 1-3-3M7 13l-3 3 1 1 3-3"/>',
+    '🗡️': '<path d="M19 3l-9 9M20 4l-1-1-3 0 0 3"/><path d="M7 11l6 6M9 15l-4.5 4.5M4 18l2 2"/>',
+    '🏹': '<path d="M4 20L20 4M15 4h5v5"/><path d="M6 13a9 9 0 0 0 5 5M4 20l3-.5M4 20l.5-3"/>',
+    '🃏': '<rect x="5" y="3" width="12" height="17" rx="2" transform="rotate(-8 11 11)"/><path d="M11 8.5l1.2 2.5 2.6.3-1.9 1.8.5 2.6-2.4-1.3-2.4 1.3.5-2.6-1.9-1.8 2.6-.3z" fill="currentColor" stroke="none"/>',
+    '💰': '<path d="M9 3h6l-1.5 3h-3z"/><path d="M10.5 6C6 8 4 12 4 15.5 4 19 7 21 12 21s8-2 8-5.5C20 12 18 8 13.5 6z"/><path d="M14 11.5c-.5-.8-1.3-1-2-1-1.2 0-2 .6-2 1.5 0 2 4 1 4 3 0 .9-.9 1.5-2 1.5-.8 0-1.6-.3-2-1M12 9v1.5M12 16.5V18"/>',
+    '🙈': '<circle cx="12" cy="12" r="8.5"/><path d="M5 10.5c2-1 4.5-1 7 0 2.5-1 5-1 7 0v2.5c-2 1-4.5 1-7 0-2.5 1-5 1-7 0z" fill="currentColor"/><path d="M9 17c2 1.2 4 1.2 6 0"/>',
+    '⏱️': '<circle cx="12" cy="13.5" r="7.5"/><path d="M12 13.5V9.5M10 2.5h4M12 2.5V6M18.5 6.5l1.5-1.5"/>',
+    '🎲': '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1.3" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1.3" fill="currentColor"/>',
+    '🌘': '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" fill="currentColor"/>',
+    '🌒': '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" fill="currentColor"/>',
+    '🗣️': '<circle cx="9" cy="8" r="4"/><path d="M2.5 21c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M17 6c1.2 1 1.8 2.3 1.8 3.8S18.2 12.6 17 13.6M19.5 3.5c2 1.7 3 3.8 3 6.3s-1 4.6-3 6.3"/>',
+    '🐺': '<path d="M4 3l3.5 5h9L20 3l1 8-3 4-2 6h-8l-2-6-3-4z"/><path d="M9 12h1.5M13.5 12H15M10.5 17h3l-1.5 1.5z"/>',
+    '🧮': '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9h17M3.5 15h17"/><circle cx="8" cy="9" r="1.6" fill="currentColor"/><circle cx="14" cy="9" r="1.6" fill="currentColor"/><circle cx="11" cy="15" r="1.6" fill="currentColor"/><circle cx="16.5" cy="15" r="1.6" fill="currentColor"/>',
+  };
+  const AW_RIB = [['#ff4a32', '#a3200f'], ['#4da3ff', '#1d5fae'], ['#9d6bff', '#5a2bc4'], ['#3ee0d0', '#14857b'], ['#ff7ad9', '#a8247f'], ['#ffd04d', '#b07a10']];
+  let awN = 0;
+  function medal(icon, i = 0) {
+    const id = 'vkm' + (awN++), [r1, r2] = AW_RIB[i % AW_RIB.length];
+    const key = String(icon || '').trim(), svg = AW_ICON[key] || AW_ICON[key.replace(/\uFE0F/g, '')] || AW_ICON[key + '\uFE0F'];
+    const inner = svg
+      ? `<svg class="mi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${svg}</svg>`
+      : `<span class="me">${esc(icon)}</span>`;
+    return `<span class="vk-medal"><svg class="mf" viewBox="0 0 100 124" aria-hidden="true"><defs>
+      <linearGradient id="${id}r" x1="0" x2="1"><stop offset="0" stop-color="${r2}"/><stop offset=".5" stop-color="${r1}"/><stop offset="1" stop-color="${r2}"/></linearGradient>
+      <radialGradient id="${id}d" cx="38%" cy="30%" r="80%"><stop offset="0" stop-color="#fff6c8"/><stop offset=".35" stop-color="#ffd45a"/><stop offset=".75" stop-color="#d79a12"/><stop offset="1" stop-color="#8a5a00"/></radialGradient>
+      <linearGradient id="${id}e" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5a00"/><stop offset="1" stop-color="#ffe08a"/></linearGradient></defs>
+      <path d="M22 0h22l14 44H36z" fill="url(#${id}r)"/><path d="M78 0H56L42 44h22z" fill="url(#${id}r)" opacity=".92"/>
+      <path d="M22 0h22l-2 6H24zM56 0h22l-2 6H58z" fill="rgba(0,0,0,.25)"/>
+      <circle cx="50" cy="80" r="40" fill="url(#${id}e)"/><circle cx="50" cy="80" r="35.5" fill="url(#${id}d)"/>
+      <circle cx="50" cy="80" r="29" fill="none" stroke="rgba(110,70,0,.45)" stroke-width="1.2" stroke-dasharray="2.5 2.5"/>
+      <path d="M22 66a32 32 0 0 1 40-20" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="3" stroke-linecap="round"/></svg>${inner}</span>`;
+  }
   function awardsHtml(list, { me, delay = 0, title = 'Vakara apbalvojumi' } = {}) {
     if (!list || !list.length) return '';
-    return `<div class="vk-awards-wrap"><div class="vk-awards-h">${esc(title)}</div><div class="vk-awards">${list.map((a, i) => `<div class="vk-aw ${me && (a.ids || []).includes(me) ? 'mine' : ''}" style="animation-delay:${(delay + i * 0.18).toFixed(2)}s">
-      <span class="ai">${esc(a.icon)}</span><small>${esc(a.title)}</small><b>${(a.names || []).map(esc).join(', ')}</b><span class="aw-v">${esc(a.value || '')}</span></div>`).join('')}</div></div>`;
+    return `<div class="vk-awards-wrap"><div class="vk-awards-h">${esc(title)}</div><div class="vk-awards">${list.map((a, i) => `<div class="vk-aw ${me && (a.ids || []).includes(me) ? 'mine' : ''}" style="--d:${(delay + i * 0.22).toFixed(2)}s">
+      <span class="ai">${medal(a.icon, i)}</span><small>${esc(a.title)}</small><b>${(a.names || []).map(esc).join(', ')}</b><span class="aw-v">${esc(a.value || '')}</span></div>`).join('')}</div></div>`;
   }
   // ---------- Palīdzības josla uz TV ----------
   let helpEl = null;
@@ -384,7 +490,7 @@ window.VK = (() => {
   }
   // Mazs apaļš selfijs pirms vārda (tikai ja foto ir)
   const chip = (id) => face(id, '', 'vk-face vk-chip');
-  return { face, chip, guide, lobbyGuide, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, postBoard, postJson, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
+  return { medal, face, chip, guide, lobbyGuide, awardsHtml, help, tourStrip, countdown, audioCtx, countUp, flash, restart, balloon, esc, applyTheme, backupSave, backupLoad, syncBoard, postBoard, postJson, setTimer, timer, sorted, rankOf, unlockAudio, play, confetti };
 })();
 
 // Telefons kā pults: ekrāns neaizmieg spēles laikā, vārds tiek atcerēts starp spēlēm
