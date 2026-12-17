@@ -21,9 +21,9 @@ const TYPES = {
   teritorija: { name: 'Svešā teritorija', icon: '🗺️', desc: 'Visi vienlaikus atbild telefonā uz jautājumu no otras puses pasaules. Velk tā puse, kurā pareizi atbildēja lielāka daļa.', items: 3 },
   duelis: { name: 'Duelis', icon: '⚡', desc: 'Viens pret vienu. Kurš pirmais telefonā nospiež pareizo atbildi, tas pavelk virvi. Nepareizi — vairs nedrīkst minēt.', items: 4 },
   prognoze: { name: 'Prāta lasītāji', icon: '🔮', desc: 'Viena puse anonīmi balso, ko tā patiesībā domā. Otra puse min, ko izvēlējās vairākums. Uzminēja — velk.', items: 4 },
-  izsole: { name: 'Izsole', icon: '🔨', desc: 'Puse sola, cik lietas no otras pasaules tā nosauks 40 sekundēs. Izdodas — velk 2. Neizdodas — 2 velk pretinieki.', items: 2 },
+  izsole: { name: 'Izsole', icon: '🔨', desc: 'Puse sola, cik lietu no otras pasaules tā nosauks noteiktajā laikā. Izdodas — velk 2. Neizdodas — pretinieki velk 2.', items: 2 },
   kapteinis: { name: 'Viens par visiem', icon: '🎯', desc: 'No katras puses atbild viens spēlētājs — viens pats, komanda klusē! Ja pareizi atbild tikai viena puse, tā velk 2.', items: 3 },
-  zibens: { name: 'Zibens', icon: '⏱️', desc: 'Viens no katras puses, 30 sekundes, jautājumi no otras pasaules cits pēc cita. Kļūda — 2 sekundes sods. Kurš vairāk pareizi, velk 2.', items: 2 },
+  zibens: { name: 'Zibens', icon: '⏱️', desc: 'Viens no katras puses; jautājumi no otras pasaules nāk cits pēc cita. Par kļūdu — 2 sekunžu sods. Kurš vairāk pareizi, velk 2.', items: 2 },
   padome: { name: 'Komandas padome', icon: '🧮', desc: 'Visa komanda kopā izlemj vienu skaitli un iesūta telefonā. Tuvākā atbilde velk. Ja tuvāk bija „svešinieki”, velk 2.', items: 3 },
   pingpongs: { name: 'Ping-pongs', icon: '🏓', desc: 'Puses pēc kārtas skaļi sauc pa vienai lietai no kategorijas. Aizķērās, atkārtojās vai laiks beidzās — zaudē, pretinieki velk 2.', items: 2 },
 };
@@ -31,7 +31,7 @@ TYPES.finals = { name: 'Fināls: viss vai nekas', icon: '🎲', desc: 'Katra pus
 const JOKERS = {
   x2: { name: 'Dubultā virve', icon: '×2', desc: 'Ja šajā jautājumā pavelkat, pavelkat divreiz vairāk.' },
   shield: { name: 'Vairogs', icon: '🛡️', desc: 'Ja šajā jautājumā pretinieki pavelk, virve nekustas.' },
-  half: { name: '50/50', icon: '✂️', desc: 'Noņem divas nepareizās atbildes (svešā teritorija un viens par visiem).' },
+  half: { name: '50/50', icon: '✂️', desc: 'Noņem divas nepareizās atbildes (svešajā teritorijā un raundā „Viens par visiem”).' },
 };
 const SEQ = ['teritorija', 'duelis', 'kapteinis', 'prognoze', 'zibens', 'padome', 'pingpongs', 'izsole'];
 const ANS = { m: 't1', f: 't0' }; // kurš atbild uz šīs pasaules jautājumiem
@@ -82,6 +82,7 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     if (!settings.jokers || !t || !JOKERS[k] || G.type === 'finals' || !['intro', 'play', 'reveal'].includes(G.phase) || !(G.jokers[t][k] > 0)) return;
     if (k === 'half') {
       if (G.phase !== 'play' || !['teritorija', 'kapteinis'].includes(G.type) || !I) return;
+      if (G.type === 'kapteinis' && (!I.solo[t] || I.ans[I.solo[t]] !== undefined)) return;
       I.half = I.half || {}; if (I.half[t]) return;
       const q = I.q[t]; I.half[t] = shuffle(q.o.map((_, i) => i).filter((i) => i !== q.a)).slice(0, 2);
     } else { if (G.armed[t][k]) return; G.armed[t][k] = true; }
@@ -93,8 +94,7 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
   // ---------- Raundi ----------
   function start() {
     if (!room.members('t0').length || !room.members('t1').length) return 'Abās pusēs vajag vismaz vienu spēlētāju.';
-    const seq = G.seq;
-    G = fresh(); G.seq = seq; G.pools = loadPools();
+    G = fresh(); G.pools = loadPools();
     room.locked = true;
     room.fx('start');
     nextRound();
@@ -106,8 +106,8 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
       if (settings.finale && !G.finaleDone && Math.abs(G.rope) < settings.ropeMax) return startFinale();
       return finish();
     }
+    if (G.toFinale) return startFinale();
     G.type = G.seq[G.roundNo % G.seq.length];
-    if (G.type === 'finals') return startFinale();
     const T = TYPES[G.type], pools = G.pools;
     const take = (arr) => (arr.length ? arr.shift() : null);
     G.items = [];
@@ -126,7 +126,9 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     room.fx('round', { type: G.type });
   }
   function startFinale() {
-    G.type = 'finals'; G.finaleDone = true; G.armed = { t0: {}, t1: {} };
+    G.type = 'finals'; G.finaleDone = true;
+    for (const t of ['t0', 't1']) for (const k of Object.keys(G.armed[t])) G.jokers[t][k]++; // finālā jokeri nedarbojas — atdodam
+    G.armed = { t0: {}, t1: {} };
     G.items = [{ q: { t1: G.pools.draw('m'), t0: G.pools.draw('f') } }];
     G.idx = -1; G.it = null; G.phase = 'intro';
     room.clearTimer();
@@ -151,7 +153,7 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     if (G.type === 'zibens') {
       const z = (t) => ({ pid: pick(t), ok: 0, n: 0, s: 0, q: G.pools.draw(WORLD[t]), lock: 0, last: null });
       G.it.z = { t0: z('t0'), t1: z('t1') }; G.it.stage = 'ready'; room.clearTimer();
-      later(3000, () => { if (G.it && G.it.z && G.it.stage === 'ready') { G.it.stage = 'go'; room.startTimer(settings.zib, reveal); room.fx('go'); } });
+      const I = G.it; later(3000, () => { if (G.it === I && G.phase === 'play' && I.stage === 'ready') { I.stage = 'go'; room.startTimer(settings.zib, reveal); room.fx('go'); } });
     }
     if (G.type === 'padome') { G.it.team = {}; room.startTimer(settings.team, reveal); }
     if (G.type === 'finals') { G.it.stage = 'bet'; G.it.bets = {}; G.it.team = {}; room.startTimer(settings.bid, finalAnswers); }
@@ -159,7 +161,7 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     if (G.type === 'duelis') {
       G.it.duel = { t0: pick('t0'), t1: pick('t1') }; G.it.locked = []; G.it.winner = null;
       G.it.stage = 'ready'; room.clearTimer();
-      later(3000, () => { if (G.it && G.it.stage === 'ready') { G.it.stage = 'go'; G.it.t0 = Date.now(); room.startTimer(settings.duel, reveal); room.fx('go'); } });
+      const I = G.it; later(3000, () => { if (G.it === I && G.phase === 'play' && I.stage === 'ready') { I.stage = 'go'; I.t0 = Date.now(); room.startTimer(settings.duel, reveal); room.fx('go'); } });
     }
     if (G.type === 'prognoze') { G.it.preds = {}; room.startTimer(settings.poll, reveal); }
     if (G.type === 'izsole') { G.it.stage = 'bid'; G.it.bid = null; G.it.bidder = null; G.it.got = []; G.it.extra = 0; room.startTimer(settings.bid, startNaming); }
@@ -318,7 +320,7 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     room.fx(I.pull && !I.pull.blocked ? 'win' : 'none', { team: I.pull?.team });
   }
   function next() {
-    if (G.phase === 'intro') return nextItem();
+    if (G.phase === 'intro') return Math.abs(G.rope) >= settings.ropeMax ? finish() : nextItem();
     if (G.phase === 'reveal') { if (Math.abs(G.rope) >= settings.ropeMax || G.type === 'finals') return finish(); return nextItem(); }
   }
   function finish() {
@@ -369,7 +371,7 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     phase: G.phase, settings, rope: G.rope, jokers: G.jokers, armed: G.armed, jdef: JOKERS, streak: G.streak, jlog: G.jlog.slice(-6), roundNo: G.roundNo, rounds: settings.rounds, type: G.type, types: TYPES, seq: G.seq,
     idx: G.idx, nItems: G.items.length, it: pubItem(forHost), winner: G.winner, pulls: G.pulls, stats: G.stats,
     teams: room.publicTeams(), unassigned: room.unassigned(), timer: room.timer(),
-    tour: tourInfo(), notice: forHost ? G.notice : undefined,
+    tour: tourInfo(), notice: forHost ? G.notice : undefined, toFinale: !!G.toFinale,
   });
   room.private = (pid) => {
     const I = G.it; if (!I) return {};
@@ -400,7 +402,7 @@ module.exports = function setupVs({ ioServer, HOST_PIN, tour }) {
     hostOn('host:next', () => next());
     hostOn('host:reveal', () => { if (G.type === 'izsole' && G.it?.stage === 'bid') startNaming(); else if (G.type === 'finals' && G.it?.stage === 'bet') finalAnswers(); else if (G.type === 'pingpongs') pingFail(); else reveal(); });
     hostOn('host:ping', (ok) => { if (ok) pingOk(); else pingFail(); });
-    hostOn('host:nextType', (type) => { if (TYPES[type]) G.seq[(G.roundNo + 1) % G.seq.length] = type; });
+    hostOn('host:nextType', (type) => { if (type === 'finals') { if (['intro', 'play', 'reveal'].includes(G.phase) && settings.finale) G.toFinale = true; } else if (TYPES[type]) { G.toFinale = false; G.seq[(G.roundNo + 1) % G.seq.length] = type; } });
     hostOn('host:skipRound', () => { if (['intro', 'play', 'reveal'].includes(G.phase)) { room.clearTimer(); nextRound(); } });
     hostOn('host:tick', (i) => { const I = G.it; if (G.type !== 'izsole' || I?.stage !== 'name' || G.phase !== 'play') return; i = +i; if (!I.q.answers[i]) return; I.got = I.got.includes(i) ? I.got.filter((x) => x !== i) : [...I.got, i]; room.fx('tick'); });
     hostOn('host:extra', (d) => { const I = G.it; if (G.type !== 'izsole' || I?.stage !== 'name') return; I.extra = Math.max(0, I.extra + (d > 0 ? 1 : -1)); if (d > 0) room.fx('tick'); });

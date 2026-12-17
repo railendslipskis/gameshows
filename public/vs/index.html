@@ -22,7 +22,20 @@
   .opts button.sel { background: var(--gold); color: #120c1c; }
   .opts button.ok { background: var(--green); color: #120c1c; }
   .opts button.bad { background: var(--red); color: #fff; }
-  .opts.two button { text-align: center; padding: 26px 12px; font-size: 1.2rem; }
+  .opts.two { grid-template-columns: 1fr 1fr; }
+  .opts.two button { text-align: center; padding: 24px 10px; font-size: 1.1rem; }
+  #game { padding-bottom: 84px; } /* vieta apakšējai kameras pogai */
+  .jok button { min-height: 64px; }
+  .jok button .vs-art { width: 30px; height: 30px; }
+  .jok button.armed .vs-art { animation: jarm 1s ease-in-out infinite; }
+  @keyframes jarm { 50% { transform: scale(1.15); } }
+  .rhead { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 8px 0 4px; }
+  .rhead .vs-art { width: 104px; height: 104px; animation: medal .8s cubic-bezier(.2,1.5,.4,1) both; filter: drop-shadow(0 8px 16px rgba(0,0,0,.5)); }
+  @keyframes medal { from { transform: scale(.2) rotate(-160deg); opacity: 0; } }
+  .zrow { display: flex; justify-content: space-between; align-items: center; width: 100%; box-sizing: border-box; padding: 12px 16px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); margin: 6px 0; font-weight: 700; gap: 10px; }
+  .zrow b { font: 400 2rem/1 var(--display); }
+  .zrow span { min-width: 0; overflow-wrap: anywhere; }
+  @media (prefers-reduced-motion: reduce) { .rhead .vs-art, .jok button.armed .vs-art { animation: none; } }
   .bidbox { display: flex; align-items: center; justify-content: center; gap: 18px; margin: 14px 0; }
   .bidbox button { width: 64px; height: 64px; border-radius: 50%; font-size: 1.8rem; font-weight: 800; }
   .bidbox b { font: 400 4rem/1 var(--display); min-width: 90px; text-align: center; }
@@ -72,10 +85,12 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/common.js"></script>
 <script src="/party.js"></script>
+<script src="/vs/art.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = VK.esc;
 let lastKey = null, myBid = 5;
+const JL = { x2: '×2', shield: 'Vairogs', half: '50/50' };
 const ph = Party.phone({ ns: '/vs', tokenKey: 'vs_token', render });
 const emit = (e, d) => { ph.socket.emit(e, d); navigator.vibrate?.(30); };
 ph.socket.on('fx', (f) => { if (f.type === 'go') navigator.vibrate?.([80, 40, 80]); });
@@ -84,6 +99,8 @@ function render(S, P, team, me) {
   const I = S.it, mine = team.id, opp = mine === 't0' ? 't1' : 't0', tn = (id) => S.teams.find((t) => t.id === id)?.name || '';
   const T = S.type && S.types[S.type];
   $('tScore').textContent = '';
+  // garu komandu sarakstu neliekam — tikai savs vārds un komandas lielums
+  const nT = team.members.length; $('who').textContent = `${me.name} · komandā ${nT} ${nT % 10 === 1 && nT % 100 !== 11 ? 'spēlētājs' : 'spēlētāji'}`;
   $('knot').style.left = `calc(14px + (100% - 28px) * ${(S.rope + S.settings.ropeMax) / (2 * S.settings.ropeMax)})`;
   let st = '', html = '', key = [S.phase, S.type, S.roundNo, S.idx, I?.stage, P.mine, JSON.stringify(I?.half || '')].join('|');
   const gone = (I && I.half && I.half[mine]) || [];
@@ -101,11 +118,11 @@ function render(S, P, team, me) {
   };
 
   if (S.phase === 'lobby') st = 'Gaidām, kad vadītājs sāks spēli…';
-  else if (S.phase === 'intro') { st = S.type === 'finals' ? 'Pēdējā iespēja!' : `${S.roundNo + 1}. raunds no ${S.rounds}`; html = `<div class="big">${T.icon} ${esc(T.name)}</div><p class="rolehint">${esc(T.desc)}</p>`; }
+  else if (S.phase === 'intro') { st = S.type === 'finals' ? 'Pēdējā iespēja!' : `${S.roundNo + 1}. raunds no ${S.rounds}`; html = `<div class="rhead">${VSArt.round(S.type)}<div class="big" style="margin:0">${esc(T.name)}</div></div><p class="rolehint">${esc(T.desc)}</p>`; }
   else if (S.phase === 'end') { st = 'Spēle beigusies!'; html = `<div class="big">${!S.winner ? 'Neizšķirts!' : S.winner === mine ? '🏆 Jūs pievilkāt virvi!' : 'Uzvarēja ' + esc(tn(S.winner))}</div>`; }
   else if (S.type === 'teritorija') {
     const q = I.q[mine];
-    st = S.phase === 'play' ? (P.mine === undefined ? 'Atbildi pats — tavs balss skaitās komandas procentos!' : 'Atbilde iesūtīta. Gaidām pārējos…') : '';
+    st = S.phase === 'play' ? (P.mine === undefined ? 'Atbildi pats — tava balss skaitās komandas procentos!' : 'Atbilde iesūtīta. Gaidām pārējos…') : '';
     html = `<div class="qcard w100"><div class="k">🗺️ Svešā teritorija</div><div class="t">${esc(q.q)}</div></div>` + opts(q) + (S.phase === 'reveal' ? `<p class="rolehint">Jūsu puse: <b>${I.pct[mine]}%</b> · ${esc(tn(opp))}: <b>${I.pct[opp]}%</b></p>` + pullTxt() : '<div class="ptimer" id="ptimer"></div>');
   } else if (S.type === 'duelis') {
     const isMe = I.duel[mine] === me.id;
@@ -118,7 +135,7 @@ function render(S, P, team, me) {
   } else if (S.type === 'prognoze') {
     const polled = I.polled === mine;
     if (S.phase === 'play') {
-      st = polled ? 'Atbildi godīgi — neviens neredzēs, ko tieši tu izvēlējies.' : `Ko izvēlējās vairākums ${tn(opp) === 'Sievietes' ? 'sieviešu' : 'vīriešu'}? Min!`;
+      st = polled ? 'Atbildi godīgi — neviens neredzēs, ko tieši tu izvēlējies.' : `Ko izvēlējās lielākā daļa ${opp === 't1' ? 'sieviešu' : 'vīriešu'}? Mini!`;
       html = `<div class="qcard w100"><div class="k">🔮 ${polled ? 'Tavs viedoklis' : 'Ko viņi atbildēs?'}</div><div class="t">${esc(I.q.q)}</div></div>` + opts({ o: I.q.o }, 'two') + '<div class="ptimer" id="ptimer"></div>';
     } else {
       const tot = I.split[0] + I.split[1] || 1;
@@ -128,7 +145,7 @@ function render(S, P, team, me) {
     const q = I.q[mine];
     if (S.phase === 'play' && I.stage === 'bet') {
       st = 'Vienojieties par likmi! Iesūtīt var jebkurš — skaitās pēdējā.';
-      html = `<div class="qcard w100"><div class="k">🎲 Fināls · jūsu tēma</div><div class="t">${esc(q.q)}</div></div><p class="rolehint">Cik soļus liekat uz spēles? Pareizi — pavelkat tik. Nepareizi — tik pavelk pretinieki.</p><div class="bets w100">${[0, 1, 2, 3].map((n) => `<button data-fb="${n}" class="${P.myBet && P.myBet.v === n ? 'sel' : ''}">${n}</button>`).join('')}</div><p class="rolehint">${P.myBet ? `Komandas likme: <b>${P.myBet.v}</b> (${esc(P.myBet.by)})` : 'Likme vēl nav izvēlēta (bez likmes — 1)'}</p><div class="ptimer" id="ptimer"></div>`;
+      html = `<div class="qcard w100"><div class="k">🎲 Fināls · jūsu tēma</div><div class="t">${esc(q.q)}</div></div><p class="rolehint">Cik soļu liekat uz spēles? Pareizi — pavelkat tik. Nepareizi — tik pavelk pretinieki.</p><div class="bets w100">${[0, 1, 2, 3].map((n) => `<button data-fb="${n}" class="${P.myBet && P.myBet.v === n ? 'sel' : ''}">${n}</button>`).join('')}</div><p class="rolehint">${P.myBet ? `Komandas likme: <b>${P.myBet.v}</b> (${esc(P.myBet.by)})` : 'Likme vēl nav izvēlēta (bez likmes — 1)'}</p><div class="ptimer" id="ptimer"></div>`;
       key += P.myBet?.v + P.myBet?.by;
     } else if (S.phase === 'play') {
       st = 'Apspriedieties un atzīmējiet komandas atbildi — skaitās pēdējā.';
@@ -146,12 +163,12 @@ function render(S, P, team, me) {
     } else html = `<div class="qcard w100"><div class="t">${esc(q.q)}</div></div><div class="big" style="color:var(--gold)">${esc(q.o[q.a])}</div><p class="rolehint">${esc(I.names[mine] || '—')}: ${I.ok[mine] ? '✅ pareizi' : '❌ garām'} · ${esc(I.names[opp] || '—')}: ${I.ok[opp] ? '✅ pareizi' : '❌ garām'}</p>` + pullTxt();
   } else if (S.type === 'zibens') {
     const Z = I.z[mine], isMe = Z.pid === me.id;
-    if (S.phase === 'play' && I.stage === 'ready') html = isMe ? `<div class="big">⏱️ Tu esi zibenī!</div><p class="rolehint">${S.settings.zib} sekundes, jautājumi cits pēc cita. Kļūda — 2 sekundes sods.</p>` : `<div class="big">⏱️ ${esc(Z.name || '—')} pret ${esc(I.z[opp].name || '—')}</div>`;
+    if (S.phase === 'play' && I.stage === 'ready') html = isMe ? `<div class="big">⏱️ Tu esi zibenī!</div><p class="rolehint">${S.settings.zib} sekundes, jautājumi cits pēc cita. Par kļūdu — 2 sekunžu sods.</p>` : `<div class="big">⏱️ ${esc(Z.name || '—')} pret ${esc(I.z[opp].name || '—')}</div>`;
     else if (S.phase === 'play' && isMe && P.zq) {
       st = '';
       html = `<div class="zcount">${P.zok}</div><div class="qcard w100"><div class="t">${esc(P.zq.q)}</div></div><div class="opts w100">${P.zq.o.map((o, i) => `<button data-z="${i}" data-s="${P.zq.s}">${esc(o)}</button>`).join('')}</div>${P.zlock > 0 ? '<div class="lock" id="zlock">Kļūda! Pagaidi 2 sekundes…</div>' : ''}<div class="ptimer" id="ptimer"></div>`;
       key += P.zq.s + '|' + (P.zlock > 0);
-    } else if (S.phase === 'play') { st = 'Skaties TV!'; html = `<div class="big">${esc(Z.name || '—')}: ${Z.ok} pareizi</div><div class="big muted">${esc(I.z[opp].name || '—')}: ${I.z[opp].ok}</div><div class="ptimer" id="ptimer"></div>`; key += Z.ok + '|' + I.z[opp].ok; }
+    } else if (S.phase === 'play') { st = 'Skaties TV — atbild jūsu pārstāvis!'; html = `<div class="zrow" style="color:${S.teams.find((t) => t.id === mine).color}"><span>${esc(Z.name || '—')}</span><b>${Z.ok}</b></div><div class="zrow" style="color:${S.teams.find((t) => t.id === opp).color}"><span>${esc(I.z[opp].name || '—')}</span><b>${I.z[opp].ok}</b></div><div class="ptimer" id="ptimer"></div>`; key += Z.ok + '|' + I.z[opp].ok; }
     else html = `<div class="big">${esc(tn(mine))}: ${Z.ok} · ${esc(tn(opp))}: ${I.z[opp].ok}</div>` + pullTxt();
   } else if (S.type === 'padome') {
     if (S.phase === 'play') {
@@ -169,7 +186,7 @@ function render(S, P, team, me) {
     const bidders = I.team === mine;
     if (S.phase === 'play' && I.stage === 'bid') {
       if (bidders) {
-        st = 'Cik jūs varat nosaukt 40 sekundēs? Solījumu var mainīt jebkurš no jums.';
+        st = `Cik lietu jūs nosauksiet ${S.settings.name} sekundēs? Solījumu var mainīt jebkurš no jums.`;
         html = `<div class="qcard w100"><div class="k">🔨 Izsole</div><div class="t">${esc(I.task)}</div></div><div class="bidbox"><button id="bm">−</button><b id="bv">${myBid}</b><button id="bp">+</button></div><button class="gold w100" id="bidGo" style="padding:18px;font-size:1.15rem">Solīt ${myBid}</button><p class="rolehint">Pašreizējais solījums: <b>${I.bid ? I.bid + ' (' + esc(I.bidder) + ')' : '—'}</b></p><div class="ptimer" id="ptimer"></div>`;
         key += I.bid;
       } else { st = `${tn(I.team)} sola, cik nosauks…`; html = `<div class="qcard w100"><div class="k">🔨 Izsole</div><div class="t">${esc(I.task)}</div></div><div class="big">${I.bid ? 'Solījums: ' + I.bid : ''}</div>`; key += I.bid; }
@@ -185,8 +202,8 @@ function render(S, P, team, me) {
   $('jok').classList.toggle('hidden', !jOn);
   if (jOn) {
     const halfOk = S.phase === 'play' && ['teritorija', 'kapteinis'].includes(S.type) && !(I && I.half && I.half[mine]);
-    const jh = Object.entries(S.jdef).map(([k, d]) => { const armed = !!A[k], n = J[k] || 0, can = n > 0 && !armed && (k !== 'half' || halfOk); return `<button data-j="${k}" class="${armed ? 'armed' : ''}" ${can ? '' : 'disabled'} title="${esc(d.desc)}"><b>${d.icon}</b>${armed ? 'AKTĪVS' : esc(d.name) + ' · ' + n}</button>`; }).join('');
-    if ($('jok').dataset.h !== jh) { $('jok').innerHTML = jh; $('jok').dataset.h = jh; $('jok').querySelectorAll('[data-j]').forEach((b) => (b.onclick = () => { const d = S.jdef[b.dataset.j]; if (confirm(`${d.icon} ${d.name}\n${d.desc}\n\nIzmantot visas komandas vārdā? To var tikai vienreiz.`)) emit('vs:joker', b.dataset.j); })); }
+    const jh = Object.entries(S.jdef).map(([k, d]) => { const armed = !!A[k], n = J[k] || 0, can = n > 0 && !armed && (k !== 'half' || halfOk); return `<button data-j="${k}" class="${armed ? 'armed' : ''}" ${can ? '' : 'disabled'} title="${esc(d.desc)}">${VSArt.joker(k)}${armed ? 'Aktīvs' : `${JL[k]} · ${n}`}</button>`; }).join('');
+    if ($('jok').dataset.h !== jh) { $('jok').innerHTML = jh; $('jok').dataset.h = jh; $('jok').querySelectorAll('[data-j]').forEach((b) => (b.onclick = () => { const d = S.jdef[b.dataset.j]; const when = b.dataset.j === 'half' ? '' : S.phase === 'reveal' ? '\n\nDarbosies NĀKAMAJĀ jautājumā.' : S.phase === 'intro' ? '\n\nDarbosies raunda pirmajā jautājumā.' : '\n\nDarbosies šajā jautājumā.'; if (confirm(`${d.name}\n${d.desc}${when}\n\nIzmantot visas komandas vārdā? Katru jokeru var izmantot tikai vienreiz.`)) emit('vs:joker', b.dataset.j); })); }
   }
   if ($('teamAns')) $('teamAns').innerHTML = P.myTeam ? `Komandas atbilde: <b>${esc(P.myTeam.v)}${I.u ? ' ' + esc(I.u) : ''}</b> (iesūtīja ${esc(P.myTeam.by)})` : 'Komanda vēl nav iesūtījusi atbildi.';
   if ($('status').textContent !== st) $('status').textContent = st;

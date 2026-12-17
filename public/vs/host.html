@@ -40,6 +40,7 @@
           <button id="endBtn">Beigt spēli</button>
           <button id="resetBtn" class="red">Jauna spēle</button>
         </div>
+        <div id="notice" class="err" style="flex-basis:100%"></div>
       </div>
       <div class="topbar" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
         <div class="links"><a href="/">← Visas spēles</a><a href="/vs/screen.html" target="_blank">TV ekrāns ↗</a><a href="/noteikumi.html?spele=vs" target="_blank">Noteikumi ↗</a><label class="helpchk"><input type="checkbox" id="helpChk"> Palīdzība uz TV</label><span>Spēlētāji: <a href="/vs/" target="_blank" id="pUrl"></a></span></div>
@@ -55,7 +56,7 @@
     <section id="flowSec" class="hidden">
       <h2 style="margin:0 0 8px">Raundu secība</h2>
       <div class="seq" id="seq"></div>
-      <div class="row" style="margin-top:10px;flex-wrap:wrap"><span class="muted">Nākamais raunds:</span><span id="nextTypes" class="row" style="flex-wrap:wrap"></span>
+      <div class="row" style="margin-top:10px;flex-wrap:wrap"><span class="muted">Nākamais raunds (var nomainīt):</span><span id="nextTypes" class="row" style="flex-wrap:wrap"></span>
         <button id="skipRound">Izlaist šo raundu</button><button id="ropeL">◀ Virve vīriešiem</button><button id="ropeR">Virve sievietēm ▶</button></div>
     </section>
 
@@ -114,14 +115,15 @@ function render(s) {
   VK.guide(guide(s), emit);
   $('helpChk').checked = !!s.help;
   const ph = s.phase, I = s.it, T = (id) => s.teams.find((t) => t.id === id), TY = s.type && s.types[s.type];
-  if (s.notice) $('loginErr').textContent = s.notice;
+  $('notice').textContent = ph === 'lobby' && s.notice ? s.notice : '';
   show('startBtn', ph === 'lobby' || ph === 'end'); show('endBtn', !['lobby', 'end'].includes(ph));
   document.querySelectorAll('[data-s]').forEach((el) => { if (el !== document.activeElement) el.value = s.settings[el.dataset.s]; });
 
   show('flowSec', !['lobby', 'end'].includes(ph));
   const seqH = Array.from({ length: s.rounds }, (_, i) => { const t = s.types[s.seq[i % s.seq.length]]; return `<span class="${i === s.roundNo && s.type !== 'finals' ? 'cur' : ''}">${i + 1}. ${t.icon} ${esc(t.name)}</span>`; }).join('') + (s.settings.finale ? `<span class="${s.type === 'finals' ? 'cur' : ''}">+ 🎲 Fināls (ja vajag)</span>` : '');
   if ($('seq').innerHTML !== seqH) $('seq').innerHTML = seqH;
-  const ntH = Object.entries(s.types).map(([k, t]) => `<button data-type="${k}">${t.icon} ${esc(t.name)}</button>`).join('');
+  const nxt = s.toFinale ? 'finals' : s.seq[(s.roundNo + 1) % s.seq.length];
+  const ntH = Object.entries(s.types).filter(([k]) => k !== 'finals' || s.settings.finale).map(([k, t]) => `<button data-type="${k}" class="${k === nxt ? 'gold' : ''}">${t.icon} ${esc(k === 'finals' ? 'Uzreiz uz finālu' : t.name)}</button>`).join('');
   if ($('nextTypes').dataset.h !== ntH) { $('nextTypes').innerHTML = ntH; $('nextTypes').dataset.h = ntH; }
 
   show('curSec', ['intro', 'play', 'reveal'].includes(ph));
@@ -153,8 +155,8 @@ function render(s) {
     if (ph === 'play' && s.type !== 'pingpongs' && !(s.type === 'finals' && I.stage === 'bet')) h += `<div class="row big" style="margin-top:10px">${s.type === 'izsole' && I.stage === 'bid' ? '<button class="gold" data-act="host:reveal">Sākt saukšanu ▶</button>' : `<button data-act="host:reveal">${s.type === 'izsole' ? 'Beigt saukšanu' : 'Atklāt tagad'}</button>`}</div>`;
     if (ph === 'reveal') h += `<p class="hint">${I.pull ? `${esc(T(I.pull.team).name)} pavelk ${I.pull.n}` : 'Virve nekustas'}.</p><div class="row big"><button class="gold" data-act="host:next">Tālāk ▶</button></div>`;
   }
-  const jn = (t) => Object.entries(s.jdef).map(([k, d]) => `${d.icon}${s.armed[t][k] ? '(aktīvs)' : ''}×${s.jokers[t][k]}`).join(' ');
-  $('jokInfo').innerHTML = s.settings.jokers ? `Jokeri — <b style="color:${T('t0').color}">${esc(T('t0').name)}</b>: ${jn('t0')} · <b style="color:${T('t1').color}">${esc(T('t1').name)}</b>: ${jn('t1')}${s.streak && s.streak.n >= 2 ? ` · 🔥 ${esc(T(s.streak.team).name)} sērijā ${s.streak.n}` : ''}` : '';
+  const jn = (t) => Object.entries(s.jdef).map(([k, d]) => `${esc(d.name)} ${s.armed[t][k] ? '<b>(aktīvs)</b>' : s.jokers[t][k]}`).join(', ');
+  $('jokInfo').innerHTML = s.settings.jokers ? `Jokeri — <b style="color:${T('t0').color}">${esc(T('t0').name)}</b>: ${jn('t0')} · <b style="color:${T('t1').color}">${esc(T('t1').name)}</b>: ${jn('t1')}${s.streak && s.streak.n >= 2 ? ` · 🔥 ${esc(T(s.streak.team).name)}: ${s.streak.n} uzvaras pēc kārtas` : ''}` : '';
   if ($('curBody').dataset.h !== h) { $('curBody').innerHTML = h; $('curBody').dataset.h = h; }
 }
 (function tick() { const t = VK.timer(); $('timerTxt').textContent = t ? Math.ceil(t.left / 1000) + ' s' : ''; requestAnimationFrame(tick); })();
@@ -170,10 +172,10 @@ function guide(s) {
   if (s.phase === 'play' && s.type === 'izsole' && I.stage === 'bid') return { step: 'Izsole', text: `${VK.esc(T(I.team).name)} sola telefonā. Solījums: <b>${I.bid || '—'}</b>`, actions: [{ label: 'Sākt saukšanu ▶', ev: 'host:reveal', gold: true }] };
   if (s.phase === 'play' && s.type === 'izsole') return { step: 'Saukšana', text: `Atzīmē panelī nosauktos. <b>${I.count} / ${I.bid}</b>`, actions: [{ label: '+1 cits', ev: 'host:extra', arg: 1 }, { label: 'Beigt', ev: 'host:reveal' }] };
   if (s.phase === 'play' && s.type === 'pingpongs') return { step: 'Ping-pongs', text: `Kārta: <b>${VK.esc(T(I.turn).name)}</b>. Nosauca pareizi → ✓, aizķērās → ✗.`, actions: [{ label: '✓ Pareizi', ev: 'host:ping', arg: 1, gold: true }, { label: '✗ Zaudē', ev: 'host:ping', arg: 0 }] };
-  if (s.phase === 'play' && s.type === 'finals' && I.stage === 'bet') return { step: 'Fināls: likmes', text: 'Puses telefonā izvēlas likmi 0–3. Kad gatavas — rādi jautājumu atbildēm.', actions: [{ label: 'Uz atbildēm ▶', ev: 'host:reveal', gold: true }] };
+  if (s.phase === 'play' && s.type === 'finals' && I.stage === 'bet') return { step: 'Fināls: likmes', text: 'Puses telefonā izvēlas likmi 0–3. Kad abas gatavas, atver atbilžu variantus.', actions: [{ label: 'Uz atbildēm ▶', ev: 'host:reveal', gold: true }] };
   if (s.phase === 'play' && s.type === 'finals') return { step: 'Fināls: atbildes', text: 'Komandas apspriežas un atzīmē vienu atbildi.', actions: [{ label: 'Atklāt', ev: 'host:reveal', gold: true }] };
   if (s.phase === 'play' && s.type === 'padome') return { step: 'Komandas padome', text: 'Komandas apspriežas un iesūta vienu skaitli. Kad abas gatavas — atklāj.', actions: [{ label: 'Atklāt', ev: 'host:reveal', gold: true }] };
-  if (s.phase === 'play') return { step: TY.name, text: 'Spēlētāji atbild telefonos — atklāsies pats.', actions: [{ label: 'Atklāt tagad', ev: 'host:reveal' }] };
+  if (s.phase === 'play') return { step: TY.name, text: 'Spēlētāji atbild telefonos. Kad visi būs atbildējuši, rezultāts atklāsies pats.', actions: [{ label: 'Atklāt tagad', ev: 'host:reveal' }] };
   if (s.phase === 'reveal') return { step: 'Rezultāts', text: I.pull ? `${VK.esc(T(I.pull.team).name)} pavelk virvi.` : 'Virve nekustas.', actions: [{ label: 'Tālāk ▶', ev: 'host:next', gold: true }] };
   if (s.phase === 'end') return { step: 'Beigas', text: 'Uzvarētāji uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
   return null;
