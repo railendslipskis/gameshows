@@ -11,6 +11,8 @@ const COLORS = ['#ff5e7e', '#4da3ff', '#ffd04d', '#5fe08a', '#c77dff', '#ff9f43'
 const DEFAULT_TEAMS = ['Sarkanie', 'Zilie'];
 
 const str = (v) => (v == null ? '' : String(v).trim());
+// 1 / 21 → vienskaitlis, citādi daudzskaitlis (latviešu skaitļa vārdu saskaņa)
+const pl = (n, one, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : many}`;
 const num = (v, d, min = 0, max = 1e9) => (Number.isFinite(Number(v)) && v !== '' && v != null ? Math.min(max, Math.max(min, Number(v))) : d);
 
 // ---------- Atbilžu salīdzināšana ----------
@@ -142,17 +144,17 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     return { decades: dec, tags: tag, size: pool().length, noYear: lib.songs.filter((s) => !s.year).length };
   }
   const AWARD_DEFS = [
-    { icon: '🎧', title: 'Muzikālā enciklopēdija', get: (s) => s.titles + s.artists, fmt: (v) => v + ' uzminēti nosaukumi un izpildītāji' },
+    { icon: '🎧', title: 'Muzikālā enciklopēdija', get: (s) => s.titles + s.artists, fmt: (v) => pl(v, 'pareizs minējums', 'pareizi minējumi') },
     { icon: '⚡', title: 'No pirmajām notīm', get: (s) => s.first, fmt: (v) => v + '× jau pirmajā fragmentā' },
     { icon: '🏎️', title: 'Ātrākā poga', low: true, get: (s) => (s.react.length >= 2 ? s.react.reduce((a, b) => a + b, 0) / s.react.length : null), fmt: (v) => 'vidēji ' + secs(v) + ' līdz pogai' },
-    { icon: '🎤', title: 'Izpildītāju eksperts', get: (s) => s.artists, min: 2, fmt: (v) => v + ' izpildītāji' },
-    { icon: '🗓️', title: 'Laika mašīna', get: (s) => s.yearPts, min: 50, fmt: (v) => '+' + v + ' par gadu minēšanu' },
-    { icon: '🤔', title: 'Drosmīgākais minētājs', get: (s) => s.wrong, min: 2, fmt: (v) => v + ' neveiksmīgi minējumi' },
+    { icon: '🎤', title: 'Izpildītāju eksperts', get: (s) => s.artists, min: 2, fmt: (v) => pl(v, 'uzminēts izpildītājs', 'uzminēti izpildītāji') },
+    { icon: '⏱️', title: 'Laika mašīna', get: (s) => s.yearPts, min: 50, fmt: (v) => '+' + v + ' par gadu minēšanu' },
+    { icon: '🎲', title: 'Drosmīgākais minētājs', get: (s) => s.wrong, min: 2, fmt: (v) => pl(v, 'neveiksmīgs minējums', 'neveiksmīgi minējumi') },
   ];
   function awards() {
     const list = buildAwards(state.stats, AWARD_DEFS, { max: 5 });
     const m = state.missed[0];
-    if (m) list.push({ icon: '🕳️', title: 'Neviens neuzminēja', ids: [], names: [m.title], value: m.artist + (state.missed.length > 1 ? ` (+${state.missed.length - 1} vēl)` : '') });
+    if (m) list.push({ icon: '🎵', title: 'Neviens neuzminēja', ids: [], names: [m.title], value: m.artist + (state.missed.length > 1 ? ` (un vēl ${state.missed.length - 1})` : '') });
     return list;
   }
   let teamSeq = DEFAULT_TEAMS.length;
@@ -223,7 +225,7 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
         stage: R.stage, playing: R.playing, buzzOpen: R.buzzOpen, buzzed: R.buzzed, locked: R.locked,
         answer: R.answer, draft: forHost ? R.draft : undefined, judged: R.judged,
         titleBy: R.titleBy, artistBy: R.artistBy, log: R.log,
-        attempts: R.attempts, exhausted: R.exhausted,
+        attempts: R.attempts, exhausted: R.exhausted, playFailed: R.playFailed || null,
         need: { title: !R.titleBy, artist: !R.artistBy },
         known: s && { title: R.titleBy ? s.title : null, artist: R.artistBy ? s.artist : null },
         autoNextIn: autoNext ? Math.max(0, autoNext.at - Date.now()) : null,
@@ -312,11 +314,13 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     R.stage = stage;
     R.playing = true;
     R.stageAt = Date.now();
-    R.buzzed = null; R.answer = null; R.draft = null; R.judged = null;
+    R.buzzed = null; R.answer = null; R.draft = null; R.judged = null; R.playFailed = null;
     // jaunā fragmentā visi atkal var minēt (līdz N mēģinājumiem); atkārtojot to pašu — skaitītājs paliek
     if (!replay) { R.locked = []; R.attempts = 0; R.exhausted = false; }
     R.buzzOpen = !R.exhausted && state.teams.some((t) => !R.locked.includes(t.id));
     if (R.exhausted) stageExhausted();
+    // TV ekrāns nav atvērts — nav, kas atskaņo; nekavējamies "skan…" stāvoklī
+    if (!io.adapter.rooms.get('screen')?.size) { R.playing = false; R.playFailed = 'TV ekrāns nav atvērts'; io.to('host').emit('notice', 'TV ekrāns nav atvērts — fragments neskanēja. Atver TV ekrānu un spied „Atkārtot fragmentu”'); return; }
     playCmd('fragment', { seconds: lib.fragments[stage] });
   }
 
@@ -369,7 +373,12 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
       let p = token && Object.values(state.players).find((x) => x.token === token);
       if (!p) {
         if (!name) return cb({ error: 'Ievadi vārdu' });
-        if (Object.values(state.players).some((x) => x.name.toLowerCase() === name.toLowerCase())) return cb({ error: 'Šāds vārds jau ir aizņemts' });
+        const same = Object.values(state.players).find((x) => x.name.toLowerCase() === name.toLowerCase());
+        // tas pats cilvēks no cita telefona / pēc pārlūka datu dzēšanas — atgriežas savā vietā ar saviem punktiem
+        if (same && !same.connected) p = same;
+        else if (same) return cb({ error: 'Šāds vārds jau ir aizņemts — pievieno, piemēram, uzvārda pirmo burtu' });
+      }
+      if (!p) {
         p = { id: crypto.randomBytes(4).toString('hex'), token: crypto.randomBytes(16).toString('hex'), name, teamId: null, connected: true };
         state.players[p.id] = p; state.order.push(p.id);
       }
@@ -378,12 +387,15 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
       socket.join('public');
       syncSolo();
       cb({ id: p.id, token: p.token, name: p.name });
+      // pārlādēja telefonu, kamēr komanda raksta atbildi — atdodam jau ierakstīto
+      const R = state.round;
+      if (R && p.teamId && R.buzzed === p.teamId && R.draft && !R.answer) socket.emit('draftRestore', { title: R.draft.title, artist: R.draft.artist });
       broadcast();
     });
     socket.on('player:team', (teamId) => {
       const p = me();
       if (!p || state.mode === 'solo' || !state.teams.some((t) => t.id === teamId)) return;
-      if (state.round && state.round.buzzed === p.teamId) return; // nevar pārbēgt atbildes laikā
+      if (p.teamId && state.round && state.round.buzzed === p.teamId) return; // nevar pārbēgt atbildes laikā (bez komandas esošais drīkst izvēlēties vienmēr)
       p.teamId = teamId;
       broadcast();
     });
@@ -437,8 +449,8 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     });
     socket.on('screen:playFailed', ({ seq, error } = {}) => {
       if (!socket.data.isScreen || seq !== state.playSeq || !state.round) return;
-      state.round.playing = false;
-      io.to('host').emit('notice', `Fragments neatskanēja (${str(error).slice(0, 120)}) — spied „🔁 Atkārtot fragmentu”`);
+      state.round.playing = false; state.round.playFailed = str(error).slice(0, 120) || 'nezināma kļūda';
+      io.to('host').emit('notice', `Fragments neatskanēja (${str(error).slice(0, 120)}) — spied „↻ Atkārtot fragmentu”`);
       broadcast();
     });
     socket.on('screen:notFound', (id) => {
@@ -500,8 +512,12 @@ module.exports = function setupDziesmas({ ioServer, HOST_PIN, tour, mediaUrl }) 
     });
     hostOn('host:kick', (id) => {
       for (const s of io.sockets.values()) if (s.data.playerId === id) { s.emit('kicked'); s.data.playerId = null; }
+      const tid = state.players[id]?.teamId;
       delete state.players[id]; state.order = state.order.filter((x) => x !== id);
       syncSolo();
+      // izmestais (individuālajā režīmā) tieši atbildēja — atbrīvojam pogu citiem
+      const R = state.round;
+      if (R && R.buzzed && R.buzzed === tid && !state.teams.some((t) => t.id === tid)) { clearTimer(); R.buzzed = null; R.answer = null; R.draft = null; R.buzzOpen = state.phase === 'round' && R.stage >= 0 && !R.exhausted; }
     });
 
     hostOn('host:opts', (o = {}) => {

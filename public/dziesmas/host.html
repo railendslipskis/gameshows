@@ -23,6 +23,7 @@
   .team { background: rgba(0,0,0,.18); border: 1px solid var(--line); border-top: 3px solid var(--c); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
   .team input.nm { color: var(--c); font-weight: 800; padding: .45em .6em; }
   .team .sc { font-family: var(--display); color: var(--text); font-size: 1.5rem; min-width: 60px; }
+  .team .chip select { max-width: 120px; }
   #timerTxt { font-family: var(--display); color: var(--gold); font-size: 1.3rem; }
   .seg { display: inline-flex; border: 1px solid var(--line-2); border-radius: 10px; overflow: hidden; }
   .seg button { border: 0; border-radius: 0; background: transparent; }
@@ -73,7 +74,7 @@
       <p class="muted" style="margin:0 0 10px">Izvēlies pirms spēles. Nekas nav atzīmēts — klasiskā spēle ar visām dziesmām.</p>
       <label class="helpchk" style="display:flex;gap:8px;align-items:center;flex-direction:row"><input type="checkbox" id="yearChk"> 🗓️ <b>Uzmini gadu</b> — pēc katras dziesmas visi telefonā min izdošanas gadu (precīzi +300, ±2 gadi +150, ±5 gadi +50)</label>
       <div style="margin-top:12px" id="tagWrap"><b>Kategorijas</b> <span class="muted">— kā Alias paketes: izvēlies vienu vai vairākas, spēlē būs dziesmas no jebkuras izvēlētās</span><div id="tagChips"></div></div>
-      <details style="margin-top:12px" id="decWrap"><summary class="muted" style="cursor:pointer">Pēc precīza izdošanas gada <span id="decHint"></span></summary><div class="chips" id="decChips"></div></details>
+      <details style="margin-top:12px" id="decWrap"><summary class="muted" style="cursor:pointer">Atlase pēc desmitgades <span id="decHint"></span></summary><div class="chips" id="decChips"></div></details>
       <div style="margin-top:10px;font-weight:600" id="poolTxt"></div>
     </section>
 
@@ -171,7 +172,8 @@ $('teams').addEventListener('click', (e) => {
 // Īsinājumtaustiņi: atstarpe — nākamais fragments, R — atkārtot, A — atklāt, N — nākamā dziesma
 document.addEventListener('keydown', (e) => {
   if (!S || ['INPUT', 'SELECT', 'TEXTAREA'].includes(document.activeElement.tagName)) return;
-  if (S.phase === 'round' && e.code === 'Space') { e.preventDefault(); emit('host:play', S.round.stage + 1); }
+  // kamēr kāds atbild, atstarpe nedrīkst nejauši pārtraukt atbildi
+  if (S.phase === 'round' && e.code === 'Space') { e.preventDefault(); if (!S.round.buzzed && S.round.stage < S.fragments.length - 1) emit('host:play', S.round.stage + 1); }
   if (S.phase === 'round' && e.key === 'r') emit('host:play', S.round.stage);
   if (S.phase === 'round' && e.key === 'a') emit('host:reveal');
   if ((S.phase === 'reveal') && e.key === 'n') emit('host:next');
@@ -191,7 +193,7 @@ socket.on('state', (s) => {
   const sp = s.screen;
   $('spInfo').innerHTML = sp.spotify === 'gatavs'
     ? `<span class="ok">● Spotify gatavs · ${esc(sp.device || '?')}</span>${sp.error ? ` <span class="err">(${esc(sp.error)})</span>` : ''}`
-    : `<span class="err">● TV ekrāns: ${esc(sp.error || { login: 'Spotify nav pieslēgts — TV ekrānā spied "Pieslēgties Spotify"', nav: 'TV ekrāns nav atvērts vai Spotify nav iestatīts', savienojas: 'savienojas…' }[sp.spotify] || sp.spotify)}</span>`;
+    : `<span class="err">● TV ekrāns: ${esc(sp.error || { login: 'Spotify nav pieslēgts — TV ekrānā spied „Pieslēgties Spotify”', nav: 'TV ekrāns nav atvērts vai Spotify nav iestatīts', savienojas: 'savienojas…' }[sp.spotify] || sp.spotify)}</span>`;
   renderOpts();
   renderRound();
   renderTeams();
@@ -243,7 +245,8 @@ function renderRound() {
   if (ph === 'reveal') info = R.titleBy ? `Uzminēja ${team(R.titleBy)?.name}` : 'Neviens neuzminēja — spied „Nākamā dziesma”';
   else if (R.exhausted) info = R.lastStage ? 'Mēģinājumi beigušies — tūlīt atklāsies dziesma' : 'Mēģinājumi beigušies — pēc 3 s automātiski skanēs nākamais fragments';
   else if (bz) info = R.answer ? `${bz.name} atbildēja — novērtē:` : `${bz.name} (${R.draft?.by || ''}) raksta… ${R.draft && (R.draft.title || R.draft.artist) ? `„${esc(R.draft.title)}” / „${esc(R.draft.artist)}”` : ''}`;
-  else if (R.stage < 0) info = '▶ Spied pirmo fragmentu (vai atstarpi)';
+  else if (R.stage < 0) info = '▶ Atskaņo pirmo fragmentu (vai spied atstarpi)';
+  else if (R.playFailed) info = `<span class="err">⚠ Fragments neatskanēja (${esc(R.playFailed)}) — spied „↻ Atkārtot fragmentu”</span>`;
   else if (R.playing) info = 'Skan fragments…';
   else info = `Gaidām pogu… (mēģinājums ${R.attempts + 1}/${S.attemptsPerFragment}) Ja neviens nezina — spied nākamo fragmentu.${R.locked.length ? ' Šajā fragmentā jau minēja: ' + R.locked.map((id) => team(id)?.name).join(', ') : ''}`;
   const known = [R.titleBy && `nosaukumu uzminēja ${team(R.titleBy)?.name}`, R.artistBy && `izpildītāju uzminēja ${team(R.artistBy)?.name}`].filter(Boolean).join(' · ');
@@ -310,7 +313,7 @@ function guide(s) {
   const n = s.teams.reduce((a, t) => a + t.members.filter((m) => m.connected).length, 0) + (s.unassigned || []).length;
   if (s.phase === 'lobby') {
     const sp = s.screen || {};
-    const extra = [{ ok: sp.spotify === 'gatavs', text: sp.spotify === 'gatavs' ? 'Spotify TV ekrānā gatavs' : 'TV ekrānā pieslēdz <b>Spotify</b> un uzspied ekrānu (pārlūks citādi neļauj skanēt)' }];
+    const extra = [{ ok: sp.spotify === 'gatavs', text: sp.spotify === 'gatavs' ? 'Spotify TV ekrānā ir gatavs' : 'TV ekrānā pieslēdz <b>Spotify</b> un uzklikšķini uz ekrāna (citādi pārlūks neļauj atskaņot skaņu)' }];
     if (s.mode !== 'solo' && (s.unassigned || []).length) extra.push({ ok: false, text: `${s.unassigned.length} spēlētāji vēl bez komandas — spied „Sadalīt nejauši” vai lai izvēlas telefonā` });
     extra.push({ ok: (s.pool?.size || 0) > 0, text: `Dziesmas atlasē: <b>${s.pool?.size || 0}</b> (kategorijas vari izvēlēties augšā)` });
     const g = VK.lobbyGuide({ screens: s.screens, n, min: 1, max: 20, game: 'dziesmas', extra });
@@ -319,21 +322,32 @@ function guide(s) {
   }
   const R = s.round;
   if (s.phase === 'round' && R) {
-    if (R.stage < 0) return { step: `Dziesma ${s.roundNo}`, text: 'Kad visi gatavi — atskaņo pirmo fragmentu.', actions: [{ label: '▶ Atskaņot fragmentu', ev: 'host:play', arg: 0, gold: true }] };
-    if (R.answer && !R.judged) return { step: 'Atbilde', text: `<b>${VK.esc(tname(R.buzzed))}</b> atbildēja — novērtē panelī (nosaukums / izpildītājs).`, actions: [{ label: '✓ Abi pareizi', ev: 'host:judge', arg: { title: true, artist: true }, gold: true }, { label: '✗ Nepareizi', ev: 'host:judge', arg: { title: false, artist: false }, red: true }] };
+    if (R.stage < 0) return { step: `Dziesma ${s.roundNo}`, text: 'Kad visi ir gatavi, atskaņo pirmo fragmentu.', actions: [{ label: '▶ Atskaņot fragmentu', ev: 'host:play', arg: 0, gold: true }] };
+    if (R.answer && !R.judged) {
+      // galvenā poga apstiprina to, kas atzīmēts panelī (sākumā — automātiskais ieteikums), nevis vienmēr „abi pareizi”
+      const jT = $('jT'), jA = $('jA');
+      const t = R.need.title && (jT ? jT.checked : !!R.suggest?.title), a = R.need.artist && (jA ? jA.checked : !!R.suggest?.artist);
+      const part = [R.need.title && `dziesma ${t ? '✓' : '✗'}`, R.need.artist && `izpildītājs ${a ? '✓' : '✗'}`].filter(Boolean).join(', ');
+      return { step: 'Atbilde', text: `<b>${VK.esc(tname(R.buzzed))}</b>: „${VK.esc(R.answer.title || '—')}” / „${VK.esc(R.answer.artist || '—')}”`, actions: [
+        { label: `Apstiprināt (${part})`, fn: () => emit('host:judge', { title: t, artist: a }), gold: true },
+        { label: '✓ Viss pareizi', ev: 'host:judge', arg: { title: true, artist: true } },
+        { label: '✗ Viss nepareizi', ev: 'host:judge', arg: { title: false, artist: false }, red: true }] };
+    }
     if (R.buzzed) return { step: 'Atbilde', text: `<b>${VK.esc(tname(R.buzzed))}</b> raksta atbildi telefonā…` };
-    if (R.exhausted) return { step: `Dziesma ${s.roundNo}`, text: 'Mēģinājumi beigušies — tūlīt skanēs garāks fragments.' };
+    if (R.exhausted) return { step: `Dziesma ${s.roundNo}`, text: R.lastStage ? 'Mēģinājumi beigušies — tūlīt tiks atklāta dziesma.' : 'Mēģinājumi beigušies — tūlīt skanēs garāks fragments.' };
+    if (R.playFailed) return { step: `Dziesma ${s.roundNo}`, text: `Fragments neatskanēja: ${VK.esc(R.playFailed)}`, actions: [{ label: '↻ Atkārtot fragmentu', ev: 'host:play', arg: R.stage, gold: true }, { label: 'Atklāt atbildi', ev: 'host:reveal' }] };
     const last = R.stage >= (s.fragments || []).length - 1;
     return { step: `Dziesma ${s.roundNo} · fragments ${R.stage + 1}`, text: R.playing ? 'Skan fragments — gaidām pogu.' : 'Neviens nenospieda? Atskaņo garāku fragmentu vai atklāj atbildi.', actions: [last ? null : { label: '▶ Garāks fragments', ev: 'host:play', arg: R.stage + 1, gold: !R.playing }, { label: 'Atklāt atbildi', ev: 'host:reveal' }].filter(Boolean) };
   }
   if (s.phase === 'reveal' && R) {
-    if (R.year?.open) return { step: 'Gada bonuss', text: 'Komandas min izdošanas gadu telefonā.', actions: [{ label: 'Noslēgt minēšanu', ev: 'host:yearClose', gold: true }] };
+    if (R.year?.open) return { step: 'Gada bonuss', text: s.mode === 'solo' ? 'Spēlētāji telefonā min dziesmas izdošanas gadu.' : 'Komandas telefonā min dziesmas izdošanas gadu.', actions: [{ label: 'Noslēgt minēšanu', ev: 'host:yearClose', gold: true }] };
     return { step: 'Atbilde', text: 'Dziesma atklāta.', actions: [{ label: 'Nākamā dziesma ▶', ev: 'host:next', gold: true }] };
   }
-  if (s.phase === 'end') return { step: 'Beigas', text: 'Spēle beigusies — uzvarētāji uz TV.', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Spēle beigusies — uzvarētāji redzami TV ekrānā.', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
   return null;
 }
 socket.on('state', (s) => VK.guide(guide(s), emit));
+$('answerBox').addEventListener('change', () => S && VK.guide(guide(S), emit));
 // ---- /Ko darīt tagad ----
 </script>
 </body>

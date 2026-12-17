@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Uzmini dziesmu</title>
-<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#120c1c"><meta property="og:type" content="website"><meta property="og:site_name" content="Spēļu vakars"><meta property="og:title" content="Uzmini dziesmu — pievienojies spēlei"><meta property="og:description" content="Noskenē kodu, ievadi vārdu un esi ēterā. Spēle rādās uz TV, tavs telefons ir pults."><meta property="og:image" content="https://gameshows.onrender.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/icon-32.png"><link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png"><link rel="apple-touch-icon" href="/icons/icon-180.png"><link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#120c1c"><meta property="og:type" content="website"><meta property="og:site_name" content="Spēļu vakars"><meta property="og:title" content="Uzmini dziesmu — pievienojies spēlei"><meta property="og:description" content="Noskenē kodu, ievadi vārdu un esi ēterā. Spēle redzama TV ekrānā, tavs telefons ir pults."><meta property="og:image" content="https://gameshows.onrender.com/og.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/app.css">
 <style>
@@ -121,7 +121,14 @@ $('teamList').onclick = (e) => { const b = e.target.closest('button'); if (!b) r
 
 function buzz() { if ($('buzzBtn') && !$('buzzBtn').disabled) { socket.emit('player:buzz'); navigator.vibrate?.(60); } }
 
-let draftT = null;
+let draftT = null, restore = null;
+socket.on('draftRestore', (d) => { restore = d; fillRestore(); });
+function fillRestore() {
+  if (!restore || !$('aTitle')) return;
+  if (!$('aTitle').value) $('aTitle').value = restore.title || '';
+  if (!$('aArtist').value) $('aArtist').value = restore.artist || '';
+  restore = null;
+}
 function sendDraft() { clearTimeout(draftT); draftT = setTimeout(() => { if ($('aTitle')) socket.emit('player:draft', { title: $('aTitle').value, artist: $('aArtist').value }); }, 250); }
 
 function render() {
@@ -130,7 +137,7 @@ function render() {
   const inPick = picking || !team;
   show('pick', inPick); show('game', !inPick);
   if (inPick) {
-    $('teamList').innerHTML = S.teams.map((t) => `<button data-id="${t.id}" class="${team?.id === t.id ? 'sel' : ''}" style="--tc:${t.color}"><b>${esc(t.name)}</b><span>${t.members.length} ${t.members.length === 1 ? 'spēlētājs' : 'spēlētāji'}</span></button>`).join('');
+    $('teamList').innerHTML = S.teams.map((t) => `<button data-id="${t.id}" class="${team?.id === t.id ? 'sel' : ''}" style="--tc:${t.color}"><b>${esc(t.name)}</b><span>${t.members.length} ${t.members.length % 10 === 1 && t.members.length % 100 !== 11 ? 'spēlētājs' : 'spēlētāji'}</span></button>`).join('');
     return;
   }
   document.body.style.setProperty('--c', team.color);
@@ -154,7 +161,7 @@ function render() {
     html = `<form class="ans" id="ansForm"><h2>${solo ? 'Tava' : 'Jūsu'} atbilde</h2>
       ${R.need.title ? '<input id="aTitle" placeholder="Dziesmas nosaukums" autocomplete="off" maxlength="80">' : `<div class="result">✓ Dziesma jau uzminēta: <b>${esc(k.title)}</b></div><input id="aTitle" type="hidden">`}
       ${R.need.artist ? '<input id="aArtist" placeholder="Izpildītājs" autocomplete="off" maxlength="80">' : `<div class="result">✓ Izpildītājs jau uzminēts: <b>${esc(k.artist)}</b></div><input id="aArtist" type="hidden">`}
-      <div class="timerbar" id="tb"><div></div></div>
+      <div class="timerbar" id="tb"><div></div></div><div class="muted" id="tSec" style="text-align:center;font-size:.85rem"></div>
       <button class="gold">Iesniegt atbildi</button></form>`;
   } else if (ph === 'reveal' && R?.year?.open) {
     const g = R.year.guesses[team.id];
@@ -169,7 +176,7 @@ function render() {
   } else if (ph === 'reveal' || ph === 'end') {
     key = 'rev' + S.roundNo + ph;
     html = ph === 'end' ? `<div class="result"><div class="big">${rankText(team)}</div></div>${S.awards && S.awards.length ? `<div class="phone-aw">${VK.awardsHtml(S.awards, { me: me.id, delay: 0.4 })}</div>` : ''}`
-      : `<div class="result"><b>${esc(R?.song?.title || '')}</b><br>${esc(R?.song?.artist || '')}${R?.song?.year ? ` (${R.song.year})` : ''}${R?.titleBy === team.id ? '<div class="big">+ punkti!</div>' : ''}${yearRes(R, team)}</div>`;
+      : `<div class="result"><b>${esc(R?.song?.title || '')}</b><br>${esc(R?.song?.artist || '')}${R?.song?.year ? ` (${R.song.year})` : ''}${gainedNow(R, team)}${yearRes(R, team)}</div>`;
   } else {
     key = 'buzz';
     html = `<button id="buzzBtn" disabled>SPIED</button>`;
@@ -186,6 +193,7 @@ function render() {
     if ($('ansForm')) {
       (R.need.title ? $('aTitle') : $('aArtist')).focus();
       $('aTitle').oninput = $('aArtist').oninput = sendDraft;
+      fillRestore();
       $('ansForm').onsubmit = (e) => { e.preventDefault(); clearTimeout(draftT); socket.emit('player:answer', { title: $('aTitle').value, artist: $('aArtist').value }); };
     }
   }
@@ -195,16 +203,17 @@ function render() {
   let st = '';
   if (ph === 'lobby') st = 'Gaidām, kad vadītājs sāks spēli…';
   else if (ph === 'round') {
-    if (myBuzz && R.answer) st = 'Atbilde nosūtīta — gaidām vadītāju…';
+    if (myBuzz && R.answer) st = 'Atbilde nosūtīta — gaidām vadītāja vērtējumu…';
     else if (myBuzz) st = '';
     else if (buzzedTeam) st = `${buzzedTeam.name} atbild…`;
     else if (R.exhausted) st = R.lastStage ? 'Mēģinājumi beigušies — atklājam dziesmu…' : 'Mēģinājumi beigušies — tūlīt skanēs garāks fragments';
-    else if (locked) st = lastLog && lastLog.stage === R.stage ? `${lastLog.title || lastLog.artist ? 'Daļēji pareizi' : 'Nepareizi'} — šajā fragmentā vairs minēt nevar, gaidiet nākamo.` : 'Šajā fragmentā vairs minēt nevar';
-    else if (R.stage < 0) st = 'Gatavojieties klausīties…';
+    else if (locked) st = lastLog && lastLog.stage === R.stage ? `${lastLog.title || lastLog.artist ? 'Daļēji pareizi' : 'Nepareizi'} — šajā fragmentā vairs minēt nevar, ${solo ? 'gaidi' : 'gaidiet'} nākamo.` : 'Šajā fragmentā vairs minēt nevar';
+    else if (R.stage < 0) st = solo ? 'Gatavojies klausīties…' : 'Gatavojieties klausīties…';
+    else if (R.playFailed) st = `Fragments neatskanēja — vadītājs to atkārtos. ${solo ? 'Ja zini, drīksti spiest.' : 'Ja zināt, drīkstat spiest.'}`;
     else {
       const left = [R.need.title && 'nosaukums', R.need.artist && 'izpildītājs'].filter(Boolean).join(' un ');
       const known = [R.known?.title && `„${R.known.title}”`, R.known?.artist && `${R.known.artist}`].filter(Boolean).join(' · ');
-      st = (R.playing ? 'Skan…' : 'Zināt? Spiediet!') + ` Jāmin: ${left}` + (known ? ` (jau zināms: ${known})` : '');
+      st = (R.playing ? 'Skan…' : solo ? 'Zini? Spied!' : 'Zināt? Spiediet!') + ` Jāmin: ${left}` + (known ? ` (jau zināms: ${known})` : '');
     }
   } else if (ph === 'reveal' && R.year?.open) st = '🗓️ Bonuss: uzmini izdošanas gadu!';
   else if (ph === 'reveal') st = R.titleBy ? `Uzminēja: ${S.teams.find((t) => t.id === R.titleBy)?.name}` : 'Neviens neuzminēja';
@@ -218,17 +227,23 @@ let yearDraft = 2000;
 function yearRes(R, team) {
   const x = R?.year?.result?.find((r) => r.teamId === team.id);
   if (!x) return '';
-  return `<div style="margin-top:10px">🗓️ ${x.guess ? `Minējāt ${x.guess}` : 'Gadu neminējāt'}${x.pts ? `<div class="big">+${x.pts}</div>` : ''}</div>`;
+  return `<div style="margin-top:10px">🗓️ ${x.guess ? `${S.mode === 'solo' ? 'Tavs minējums' : 'Jūsu minējums'}: ${x.guess}` : (S.mode === 'solo' ? 'Gadu neminēji' : 'Gadu neminējāt')}${x.pts ? `<div class="big">+${x.pts}</div>` : ''}</div>`;
+}
+// Šajā dziesmā nopelnītie punkti (nosaukums/izpildītājs)
+function gainedNow(R, team) {
+  const g = (R?.log || []).filter((l) => l.teamId === team.id).reduce((a, l) => a + (l.gained || 0), 0);
+  return g ? `<div class="big">+${g}</div>` : '';
 }
 function rankText(team) {
   const r = 1 + S.teams.filter((t) => t.score > team.score).length;
-  if (r === 1) { VK.confetti(80); return 'Jūs uzvarējāt!'; }
+  if (r === 1) { VK.confetti(80); return S.mode === 'solo' ? 'Tu uzvarēji!' : 'Jūs uzvarējāt!'; }
   return `${r}. vieta`;
 }
 
 (function tick() {
   const t = VK.timer(), tb = document.querySelector('#tb > div');
   if (tb && t && t.total) { tb.style.width = t.left / t.total * 100 + '%'; tb.parentElement.classList.toggle('low', t.left / t.total < 0.3); }
+  const ts = document.getElementById('tSec'); if (ts) { const n = t && t.total ? Math.ceil(t.left / 1000) : 0; ts.textContent = n ? `${n % 10 === 1 && n % 100 !== 11 ? 'Atlikusi' : 'Atlikušas'} ${n} s` : ''; }
   requestAnimationFrame(tick);
 })();
 </script>

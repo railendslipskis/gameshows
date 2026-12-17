@@ -51,12 +51,12 @@
       <div class="grid">
         <label>Spēles nosaukums<input data-f="title"></label>
         <label>Dziesmas vienā spēlē<input data-f="songsPerGame" type="number" min="1"></label>
-        <label>Laiks atbildes ierakstīšanai (sek., 0 = bez)<input data-f="answerSeconds" type="number" min="0"></label>
+        <label>Laiks atbildes ierakstīšanai (sek.; 0 — bez ierobežojuma)<input data-f="answerSeconds" type="number" min="0"></label>
         <label>Fragmentu garumi (sek.)<input id="frags" placeholder="2, 5, 10, 20"></label>
         <label>Punkti par katru fragmentu<input id="pts" placeholder="500, 300, 200, 100"></label>
         <label>Mēģinājumi katrā fragmentā<input data-f="attemptsPerFragment" type="number" min="1" max="10"></label>
       </div>
-      <p class="hint">Par pareizu dziesmas nosaukumu saņem fragmenta punktus, par izpildītāju — pusi no tiem. Katrā fragmentā var minēt N reizes pēc kārtas (katru reizi cita komanda/spēlētājs). Ja kāds uzmin tikai vienu daļu, nākamie min tikai atlikušo. Ja mēģinājumi beidzas, automātiski skan nākamais, garākais fragments.</p>
+      <p class="hint">Par pareizu dziesmas nosaukumu saņem fragmenta punktus, par izpildītāju — pusi no tiem. Katrā fragmentā var minēt N reizes pēc kārtas (katru reizi cita komanda/spēlētājs). Ja kāds uzmin tikai vienu daļu, nākamie min tikai atlikušo. Ja mēģinājumi beidzas, automātiski skan nākamais, garāks fragments.</p>
     </section>
 
     <section>
@@ -278,7 +278,7 @@ $('mFile').onchange = async (e) => {
   const data = await new Promise((r) => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
   addSong({ title: $('mTitle').value.trim(), artist: $('mArtist').value.trim(), year: Number($('mYear').value) || null, audio: data });
   $('mTitle').value = $('mArtist').value = $('mYear').value = '';
-  renderSongs(); changed(); toast('Pievienots — nespied aizmirst „Saglabāt”');
+  renderSongs(); changed(); toast('Pievienots — saraksts saglabāsies automātiski');
 };
 $('resolveAll').onclick = async () => {
   if (!SP.loggedIn()) return alert('Vispirms pieslēdzies Spotify (augstāk)');
