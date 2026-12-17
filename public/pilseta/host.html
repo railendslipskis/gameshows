@@ -24,6 +24,8 @@
   .status { font-size: 1.15rem; font-weight: 700; } .status small { display: block; color: var(--muted); font-weight: 500; font-size: .9rem; margin-top: 4px; }
   .klog { max-height: 320px; overflow-y: auto; font-size: .9rem; line-height: 1.6; color: var(--muted); }
   h1 { font-family: var(--deco); color: var(--moon); }
+  .say { margin-top: 12px; padding: 12px 14px; border-left: 3px solid var(--amber); border-radius: 0 12px 12px 0; background: rgba(255,181,71,.08); font: italic 500 1.08rem/1.45 var(--prose, Georgia), serif; }
+  .say:empty { display: none; } .say b { font-style: normal; } .say .lbl { display: block; font: 700 .7rem var(--ui); letter-spacing: .14em; text-transform: uppercase; color: var(--amber); font-style: normal; margin-bottom: 3px; }
   .bl { display: flex; gap: 14px; align-items: center; font-size: 8px; flex-wrap: wrap; } .bl span { font: 600 13px var(--ui); }
 </style>
 </head>
@@ -42,8 +44,10 @@
     </section>
     <section id="ctlSec" class="sticky hidden">
       <div class="status" id="status"></div>
-      <div class="row" style="margin-top:12px" id="ctl"></div>
+      <div class="say" id="say"></div>
     </section>
+    <section id="grimSec" class="hidden"><h2>📖 Grimuārs</h2><div id="grimTop" style="margin-bottom:10px"></div><div class="plist" id="grim"></div></section>
+    <section><h2>Spēlētāji</h2><p class="hint" style="margin:0 0 10px">5–15 spēlētāji. Sēdvietu secību nosaka nejauši — palūdz visus apsēsties tādā secībā, kādā vārdi redzami uz TV.</p><div class="plist" id="players"></div></section>
     <section>
       <h2>Iestatījumi</h2>
       <div class="grid" id="settings">
@@ -54,8 +58,6 @@
         <label class="opt"><input type="checkbox" data-s="grim"><div><b>📖 Grimuārs vadītājam</b><span>Rādīt šeit visu lomas, indi, aizsardzību un nakts izvēles. Izslēdz, ja vadītājs pats spēlē!</span></div></label>
       </div>
     </section>
-    <section id="grimSec" class="hidden"><h2>📖 Grimuārs</h2><div id="grimTop" style="margin-bottom:10px"></div><div class="plist" id="grim"></div></section>
-    <section><h2>Spēlētāji</h2><p class="hint" style="margin:0 0 10px">5–15 spēlētāji. Sēdvietu secību nosaka nejauši — palūdz visus apsēsties tādā secībā kā uz TV.</p><div class="plist" id="players"></div></section>
     <section id="logSec" class="hidden"><h2>Žurnāls</h2><div class="klog" id="log"></div></section>
   </div>
 <script src="/socket.io/socket.io.js"></script>
@@ -81,8 +83,7 @@ $('startBtn').onclick = () => emit('host:start');
 $('endBtn').onclick = () => confirm('Beigt spēli? Visas lomas tiks atklātas.') && emit('host:end');
 $('resetBtn').onclick = () => confirm('Sākt jaunu spēli? Pašreizējā tiks dzēsta.') && emit('host:reset');
 $('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.checked }); if (el.dataset.n) emit('host:settings', { [el.dataset.n]: +el.value }); });
-$('players').onclick = (e) => { const b = e.target.closest('[data-kick]'); if (b && confirm('Izmest spēlētāju?')) emit('host:kick', b.dataset.kick); };
-$('ctl').onclick = (e) => { const b = e.target.closest('[data-ev]'); if (b && (!b.dataset.q || confirm(b.dataset.q))) emit(b.dataset.ev); };
+$('players').onclick = (e) => { const b = e.target.closest('[data-kick]'); if (b && confirm(`Izmest spēlētāju ${(S.players.find((p) => p.id === b.dataset.kick) || {}).name || ''}?`)) emit('host:kick', b.dataset.kick); };
 let S = null;
 socket.on('state', (s) => {
   S = s;
@@ -94,30 +95,18 @@ socket.on('state', (s) => {
   document.querySelectorAll('[data-s]').forEach((el) => { el.checked = !!s.settings[el.dataset.s]; });
   document.querySelectorAll('[data-n]').forEach((el) => { if (el !== document.activeElement) el.value = String(s.settings[el.dataset.n]); });
   show('ctlSec', !idle);
-  if (!idle) {
-    const d = s.nightDone;
-    const st = {
-      night: [`${PN.roman(s.nightNo)}. nakts`, `Izvēlējušies ${d ? d.done : 0} no ${d ? d.total : 0}`, '<button class="gold" data-ev="host:nightEnd" data-q="Beigt nakti tagad? Kas nav izvēlējies — paliek bez darbības.">Beigt nakti</button>'],
-      resolving: ['Nakts tiek atrisināta…', '', ''],
-      dawn: ['Rīts', s.deaths.length ? 'Mira: ' + s.deaths.map(nm).join(', ') : 'Neviens nemira', '<button class="gold" data-ev="host:dawnEnd">Sākt dienu</button>'],
-      day: [`${PN.roman(s.dayNo)}. diena`, s.block && s.block.pid ? `Uz ešafota: ${nm(s.block.pid)} (${s.block.votes} balsis)` : `Ešafots tukšs · sodam vajag ${s.need} balsis`, `<button class="red" data-ev="host:dayEnd" data-q="Beigt dienu? ${s.block && s.block.pid ? nmRaw(s.block.pid) + ' tiks sodīts.' : 'Neviens netiks sodīts.'}">Beigt dienu → ${s.block && s.block.pid ? 'sodīt ' + nm(s.block.pid) : 'bez soda'}</button>`],
-      vote: [s.nom ? `Nominēts: ${nm(s.nom.target)} (nominēja: ${nm(s.nom.by)})` : 'Balsojums', s.nom && s.nom.stage === 'voting' ? `Nobalsojuši ${s.nom.voted.length}` : s.nom ? `${s.nom.count} balsis no ${s.nom.need}` : '', s.nom && s.nom.stage === 'voting' ? '<button data-ev="host:closeVote">Slēgt balsošanu</button>' : ''],
-      execution: ['Vakars', s.execd && s.execd.pid ? (s.execd.pardoned ? nm(s.execd.pid) + ' apžēlots' : nm(s.execd.pid) + ' sodīts') : 'Bez soda', ''],
-    }[ph] || ['', '', ''];
-    set('status', `${st[0]}<small>${st[1]}</small>`);
-    set('ctl', st[2]);
-  }
+  if (!idle) { const st = narr(s); set('status', `${st.title}<small>${st.sub}</small>`); set('say', st.say ? `<span class="lbl">Saki skaļi</span>${st.say}` : ''); }
   const g = s.grim;
   show('grimSec', !!g && !idle);
   if (g && !idle) {
-    set('grimTop', `<div class="bl"><span>Vilkača blefi:</span>${g.bluffs.map((b) => PN.medal(b) + `<span>${esc(PN.ROLE[b].name)}</span>`).join('')}${g.rage ? '<span>💐 Mīluļa dusmas: šonakt 2 upuri</span>' : ''}</div>`);
+    set('grimTop', `<div class="bl"><span>Vilkača blefi:</span>${g.bluffs.length ? '' : '<span>nav (visas labās lomas ir spēlē)</span>'}${g.bluffs.map((b) => PN.medal(b) + `<span>${esc(PN.ROLE[b].name)}</span>`).join('')}${g.rage ? '<span>💐 Mīluļa dusmas: šonakt 2 upuri</span>' : ''}</div>`);
     set('grim', s.seats.map((x) => {
       const r = g.seats[x.id], role = PN.ROLE[r.role], evil = ['minion', 'demon'].includes(role.type);
       const tags = [];
       if (g.poison === x.id) tags.push('<span class="tg p">🧪 saindēts</span>');
       if (g.protect === x.id) tags.push('<span class="tg s">🩺 sargāts</span>');
       if (ph === 'night') tags.push(r.done ? `<span class="tg d">✔ ${r.real ? esc(r.choice.join(', ')) : 'pieskāries'}</span>` : '<span class="tg">gaida…</span>');
-      return `<div class="pr ${x.alive ? '' : 'dead'} ${evil ? 'evil' : ''}">${PN.medal(r.role)}<span class="n"><b>${esc(x.name)}</b><small style="color:${PN.color(r.role)}">${esc(role.name)}${r.fake ? ` — domā, ka ir ${esc(PN.ROLE[r.fake].name)}` : ''}${x.alive ? '' : ' · miris' + (x.ghost ? ' (spoka balss ir)' : '')}</small></span>${tags.join('')}</div>`;
+      return `<div class="pr ${x.alive ? '' : 'dead'} ${evil ? 'evil' : ''}">${PN.medal(r.role)}<span class="n"><b>${esc(x.name)}</b><small style="color:${PN.color(r.role)}">${esc(role.name)}${r.fake ? ` — domā, ka ir ${esc(PN.ROLE[r.fake].name)}` : ''}${x.alive ? '' : ' · miris' + (x.ghost ? ' (spoka balss vēl ir)' : '')}</small></span>${tags.join('')}</div>`;
     }).join(''));
   }
   const rows = (s.seats.length ? s.seats : s.players).map((x) => {
@@ -128,21 +117,47 @@ socket.on('state', (s) => {
   show('logSec', s.log.length > 0);
   set('log', s.log.slice().reverse().map((e) => PN.logLine(e, nmRaw)).filter(Boolean).map((t) => `<div>${esc(t)}</div>`).join(''));
 });
+// ---- Stāstnieka teksts: kas notiek un ko teikt ----
+const plural = (n, one, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : many}`;
+function narr(s) {
+  const nm = (id) => `<b>${esc((s.seats.find((x) => x.id === id) || {}).name || '—')}</b>`;
+  const list = (ids) => ids.map(nm).join(', ');
+  const d = s.nightDone, nom = s.nom, b = s.block;
+  switch (s.phase) {
+    case 'night': return { title: `${PN.roman(s.nightNo)}. nakts`, sub: `Izvēli izdarījuši: ${d ? d.done : 0} no ${d ? d.total : 0}`,
+      say: s.nightNo === 1 ? '«Pilsēta aizmieg. Visi paņemiet telefonus un izvēlieties kādu vārdu — arī tie, kam nav darba. Nerunājiet un neskatieties kaimiņa ekrānā! Šonakt neviens nemirst — ļaunie tikai iepazīstas.»' : '«Pilsēta aizmieg. Vilkacis dodas medībās… Visi skatieties telefonā un izvēlieties.»' };
+    case 'resolving': return { title: 'Visi izvēlējušies', sub: 'Pēc mirkļa ataust rīts…', say: '' };
+    case 'dawn': return { title: 'Rīts', sub: s.deaths.length ? 'Naktī mira: ' + list(s.deaths) : 'Naktī neviens nemira',
+      say: (s.deaths.length ? `«Rīts ataust… un pilsēta atrod ${s.deaths.length > 1 ? 'mirušus' : 'mirušu'}: ${list(s.deaths)}.` : '«Rīts ataust, un — brīnums — šonakt neviens nemira.') + ' Paskatieties telefonā, ko uzzinājāt naktī.»' };
+    case 'day': return { title: `${PN.roman(s.dayNo)}. diena`,
+      sub: b && b.pid ? `Uz ešafota: ${nm(b.pid)} (${plural(b.votes, 'balss', 'balsis')})` : b && b.tie ? `Neizšķirts (${plural(b.votes, 'balss', 'balsis')}) — ešafots tukšs` : `Ešafots tukšs · sodam vajag ${plural(s.need, 'balsi', 'balsis')}`,
+      say: b && b.pid ? `«Uz ešafota ir ${nm(b.pid)}. Ja kāds cits saņems vismaz ${b.votes + 1} balsis, viņš ieņems tā vietu. Vai vēl kāds grib nominēt?»` : '«Sākas diena. Runājiet, stāstiet, ko zināt — vai melojiet! Kad esat gatavi, nominējiet telefonā.»' };
+    case 'vote': return nom && nom.stage === 'voting'
+      ? { title: 'Balsošana', sub: `Nobalsojuši: ${nom.voted.length}`, say: `«${nm(nom.by)} nominē ${nm(nom.target)}. ${nm(nom.target)}, tev vārds aizstāvībai! Visi balsojiet telefonā — vajag ${plural(nom.need, 'balsi', 'balsis')}.»` }
+      : { title: 'Balsu skaitīšana', sub: nom ? `${nom.count} no vajadzīgajām ${nom.need}` : '', say: nom ? (nom.res === 'block' ? `«${nm(nom.target)} nonāk uz ešafota!»` : nom.res === 'tie' ? '«Neizšķirts — ešafots paliek tukšs.»' : '«Nepietiek balsu.»') : '' };
+    case 'execution': { const e = s.execd || {};
+      return { title: 'Vakars', sub: e.pid ? (e.pardoned ? nm(e.pid) + ' apžēlots' : nm(e.pid) + ' sodīts') : 'Šodien bez soda',
+        say: e.pid ? (e.pardoned ? `«Tiesnese apžēlo ${nm(e.pid)}. Šodien neviens nemirst.»` : `«Pilsēta ir nolēmusi: ${nm(e.pid)} tiek sodīts. Kas viņš bija — to uzzināsim tikai spēles beigās.»`) : '«Šodien neviens netiek sodīts. Krēsla sabiezē…»' }; }
+    default: return { title: '', sub: '', say: '' };
+  }
+}
 // ---- Ko darīt tagad (vadītāja josla) ----
 function guide(s) {
   const n = s.players.filter((p) => p.connected).length;
-  const nm = (id) => (s.seats.find((x) => x.id === id) || {}).name || '—';
-  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: 5, max: 15, game: 'pilseta' });
-  if (s.phase === 'night') {
-    const g = s.grim?.seats ? Object.values(s.grim.seats) : null, alive = s.seats.filter((x) => x.alive).length;
-    return { step: `${s.nightNo}. nakts`, text: `Visi aizver acis — spēlētāji izvēlas telefonā${g ? ` (gatavi ${g.filter((x) => x.done).length}/${alive})` : ''}.`, actions: [{ label: 'Beigt nakti tagad', ev: 'host:nightEnd', confirm: 'Beigt nakti? Kas nav izvēlējies — izlaidīs.' }] };
-  }
-  if (s.phase === 'resolving') return { step: 'Rītausma', text: 'Nakts notikumi tiek atklāti…' };
-  if (s.phase === 'dawn') return { step: 'Rītausma', text: 'Paziņojiet, kas notika naktī (redzams uz TV).', actions: [{ label: 'Sākt dienu ▶', ev: 'host:dawnEnd', gold: true }] };
-  if (s.phase === 'day') return { step: `${s.dayNo}. diena`, text: 'Apspriešanās. Spēlētāji nominē telefonā. Kad apspriests — beidz dienu.', actions: [{ label: 'Beigt dienu → nakts', ev: 'host:dayEnd', confirm: 'Beigt dienu un sākt nakti?' }] };
-  if (s.phase === 'vote') return { step: 'Balsošana', text: s.nom ? `Balsojums par <b>${VK.esc(nm(s.nom.target))}</b>.` : 'Balsojums.', actions: [{ label: 'Noslēgt balsošanu', ev: 'host:closeVote' }] };
-  if (s.phase === 'execution') return { step: 'Sods', text: 'Rezultāts uz TV…' };
-  if (s.phase === 'end') return { step: 'Beigas', text: 'Visas lomas atklātas uz TV.', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
+  const nm = (id) => VK.esc((s.seats.find((x) => x.id === id) || {}).name || '—');
+  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: 5, max: 15, game: 'pilseta', extra: [{ ok: true, text: 'Palūdz visus apsēsties aplī tādā secībā, kādā vārdi būs redzami uz TV' }] });
+  if (s.phase === 'night') { const d = s.nightDone || { done: 0, total: 0 };
+    return { step: `${PN.roman(s.nightNo)}. nakts`, text: `Gaidām izvēles: <b>${d.done} no ${d.total}</b>. Kad visi izvēlēsies, rīts ataust pats.`, actions: [{ label: 'Beigt nakti tagad', ev: 'host:nightEnd', confirm: 'Beigt nakti tagad? Kas vēl nav izvēlējies, šonakt paliks bez darbības.' }] }; }
+  if (s.phase === 'resolving') return { step: 'Rītausma', text: 'Visi izvēlējušies — rīts ataust pēc mirkļa…' };
+  if (s.phase === 'dawn') return { step: 'Rīts', text: 'Paziņo, kas notika naktī (redzams arī uz TV). Diena sāksies pati.', actions: [{ label: 'Sākt dienu ▶', ev: 'host:dawnEnd', gold: true }] };
+  if (s.phase === 'day') { const b = s.block;
+    return { step: `${PN.roman(s.dayNo)}. diena`, text: b && b.pid ? `Uz ešafota: <b>${nm(b.pid)}</b>. Kad apspriešanās beigusies — beidz dienu.` : 'Spēlētāji runā un nominē telefonā. Kad apspriešanās beigusies — beidz dienu.',
+      actions: [{ label: b && b.pid ? `Beigt dienu → sodīt ${(s.seats.find((x) => x.id === b.pid) || {}).name}` : 'Beigt dienu bez soda', ev: 'host:dayEnd', red: !!(b && b.pid), confirm: b && b.pid ? `Beigt dienu? ${(s.seats.find((x) => x.id === b.pid) || {}).name} tiks sodīts.` : 'Beigt dienu? Šodien neviens netiks sodīts.' }] }; }
+  if (s.phase === 'vote') return s.nom && s.nom.stage === 'voting'
+    ? { step: 'Balsošana', text: `Balsojums par <b>${nm(s.nom.target)}</b>: nobalsojuši ${s.nom.voted.length}.`, actions: [{ label: 'Slēgt balsošanu', ev: 'host:closeVote' }] }
+    : { step: 'Balsu skaitīšana', text: 'Rādītājs uz TV skaita balsis…' };
+  if (s.phase === 'execution') return { step: 'Vakars', text: 'Sprieduma brīdis uz TV — pēc tam pilsēta aizmieg pati.' };
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Visas lomas atklātas uz TV.', actions: [{ label: 'Spēlēt vēlreiz ▶', ev: 'host:start', gold: true }, { label: 'Uz sākumu (var pievienoties vēl)', ev: 'host:reset' }] };
   return null;
 }
 socket.on('state', (s) => VK.guide(guide(s), emit));

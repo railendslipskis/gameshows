@@ -33,6 +33,10 @@
   .rolecard.hid > :not(.cover) { visibility: hidden; }
   .rolecard .cover { position: absolute; inset: 0; border-radius: 18px; display: none; place-items: center; align-content: center; gap: 8px; background: repeating-linear-gradient(135deg, #12153a 0 10px, #0e1030 10px 20px); font: 700 1rem var(--cap); letter-spacing: .1em; color: rgba(233,230,255,.75); }
   .rolecard.hid .cover { display: grid; }
+  .rolecard .cover .cb { width: 64px; height: 64px; margin: 0 auto; filter: drop-shadow(0 6px 14px rgba(0,0,0,.5)); animation: float 5s ease-in-out infinite; }
+  .rolecard .cover small { display: block; font: 500 .78rem var(--ui); letter-spacing: 0; opacity: .6; }
+  .rolecard:not(.hid) .medal { animation: reveal .7s cubic-bezier(.2,1.4,.4,1) both; } @keyframes reveal { from { transform: rotateY(90deg) scale(.7); opacity: 0; } }
+  .endico { width: 96px; height: 96px; margin: 0 auto; animation: reveal .9s cubic-bezier(.2,1.4,.4,1) both; filter: drop-shadow(0 0 22px rgba(255,220,150,.45)); }
   .rolecard.evil { border-color: rgba(255,59,85,.45); background: linear-gradient(170deg, rgba(90,18,36,.6), rgba(20,6,14,.9)); }
   .mates { font-size: .95rem; line-height: 1.5; text-align: left; width: 100%; padding: 10px 12px; border-radius: 12px; background: rgba(255,59,85,.1); border: 1px solid rgba(255,59,85,.3); }
   .bluffs { display: flex; gap: 10px; justify-content: center; font-size: 11px; margin-top: 6px; }
@@ -78,6 +82,8 @@
   #join input { width: 100%; font-size: 1.15rem; padding: 16px; text-align: center; }
   #err { color: var(--blood-hi); min-height: 1.3em; font-size: .92rem; font-weight: 600; text-align: center; }
   .wait { animation: pulse 1.8s infinite; }
+  #toast { position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translate(-50%, 30px); opacity: 0; pointer-events: none; z-index: 50; max-width: calc(100% - 32px); padding: 12px 18px; border-radius: 14px; background: #2a0e18; border: 1px solid var(--blood-hi); color: #ffd3d9; font: 600 .95rem var(--ui); text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.5); transition: opacity .25s, transform .25s; }
+  #toast.on { opacity: 1; transform: translate(-50%, 0); }
 </style>
 </head>
 <body class="phone">
@@ -91,8 +97,9 @@
   </form>
   <div id="app" class="screen hidden">
     <div class="top"><div class="avt" id="avt"></div><div class="nm" id="nm"></div><button class="tbtn" id="rolesBtn">Lomas</button></div>
-    <div id="view" class="screen" style="min-height:0"></div>
+    <div id="view" class="screen" style="min-height:0;width:100%"></div>
   </div>
+  <div id="toast" role="alert"></div>
   <div class="sheet hidden" id="sheet"><div class="sh"><b class="cap" style="font-size:1.1rem">Visas lomas</b><button class="tbtn" id="sheetClose">Aizvērt</button></div><div id="sheetBody"></div></div>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -107,9 +114,11 @@ const vib = (p) => { try { navigator.vibrate && navigator.vibrate(p); } catch (_
 let me = null, S = null, P = {}, viewKey = null, hid = true, sel = [], seenInfo = 0;
 ['click', 'touchstart'].forEach((ev) => document.addEventListener(ev, () => VK.unlockAudio(), { passive: true }));
 socket.on('kicked', () => { try { localStorage.removeItem(TK); } catch (_) {} location.reload(); });
-socket.on('state', (s) => { const was = S && S.phase; S = s; VK.setTimer(s.timer); if (was && was !== s.phase) { sel = []; if (s.phase === 'night' || s.phase === 'vote') vib([80, 60, 80]); } render(); });
+socket.on('state', (s) => { const was = S && S.phase; S = s; VK.setTimer(s.timer); if (was && was !== s.phase) { sel = []; if (!['day', 'vote'].includes(s.phase)) ui.mode = null; if (s.phase === 'night' || s.phase === 'vote') vib([80, 60, 80]); } render(); });
 socket.on('private', (p) => { P = p || {}; render(); });
-const emit = (ev, d, ok) => socket.emit(ev, d, (r) => { if (r && r.error) { alert(r.error); return; } ok && ok(r); });
+let toastT = null;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 3500); vib(120); }
+const emit = (ev, d, ok) => socket.emit(ev, d, (r) => { if (r && r.error) { toast(r.error); return; } ok && ok(r); });
 const nmRaw = (id) => (S && (S.seats.find((x) => x.id === id) || S.players.find((x) => x.id === id)) || {}).name || '';
 const nm = (id) => esc(nmRaw(id) || '—');
 
@@ -144,11 +153,11 @@ function roleCard() {
   if (P.mates) {
     const m = P.mates;
     mates = `<div class="mates">🐺 Vilkacis: <b>${nm(m.demon)}</b>${m.minions && m.minions.length ? `<br>😈 Ļaundari: ${m.minions.map((x) => `<b>${nm(x)}</b>`).join(', ')}` : ''}</div>`;
-    if (m.bluffs && m.bluffs.length) mates += `<div class="hint">Šo lomu spēlē nav — droši vari teikt, ka esi kāda no tām:</div><div class="bluffs">${m.bluffs.map((b) => `<div>${PN.medal(b)}${esc(PN.ROLE[b].name)}</div>`).join('')}</div>`;
+    if (m.bluffs && m.bluffs.length) mates += `<div class="hint">Šīs lomas spēlē nav — droši vari teikt, ka esi kāda no tām:</div><div class="bluffs">${m.bluffs.map((b) => `<div>${PN.medal(b)}${esc(PN.ROLE[b].name)}</div>`).join('')}</div>`;
   }
   return `<div class="card rolecard ${P.evil ? 'evil' : ''} ${hid ? 'hid' : ''}" id="rc">
     ${PN.medal(P.role)}<div class="rt" style="color:${t.c}">${t.name} · ${P.evil ? 'ļaunais' : 'labais'}</div><div class="rn" style="color:${t.c}">${esc(r.name)}</div><div class="rx">${esc(r.text)}</div>${mates}
-    <div class="cover"><span style="font-size:2rem">🂠</span>Pieskaries, lai redzētu savu lomu</div></div>`;
+    <div class="cover"><span class="cb">${PN.icon('card')}</span>Pieskaries, lai redzētu savu lomu<small>Pārliecinies, ka neviens neskatās!</small></div></div>`;
 }
 const bindRole = () => { const c = $('rc'); if (c) c.onclick = () => { hid = !hid; viewKey = null; render(); }; };
 function infoHtml(latestOnly) {
@@ -183,13 +192,13 @@ function render() {
   if (ph === 'end') {
     const win = S.winner && (S.winner === 'evil') === !!(my && my.evil);
     const real = my && my.role;
-    return setView('end' + S.winner, `<div style="height:16px"></div><div style="font-size:4rem;text-align:center">${S.winner ? (win ? '🏆' : '🥀') : '🌘'}</div><h1 class="t">${S.winner ? (win ? 'Uzvara!' : 'Zaudējums') : 'Spēle beigta'}</h1><p class="lead">${esc(S.winReason || '')}</p>
-      ${real ? `<div class="card rolecard">${PN.medal(real)}<div class="rn" style="color:${PN.color(real)}">${esc(PN.ROLE[real].name)}</div>${my.fake ? `<div class="rx">Tu biji Sapņotājs — domāji, ka esi ${esc(PN.ROLE[my.fake].name)}. Tava informācija bija sapnis!</div>` : ''}</div>` : ''}
+    return setView('end' + S.winner, `<div style="height:16px"></div><div class="endico">${PN.icon(S.winner ? (S.winner === 'good' ? 'sun' : 'werewolf') : 'moon')}</div><h1 class="t">${S.winner ? (win ? 'Uzvara!' : 'Zaudējums') : 'Spēle beigta'}</h1><p class="lead">${esc(S.winReason || 'Stāstnieks spēli pārtrauca — lūk, kas tu biji.')}</p>
+      ${real ? `<div class="card rolecard">${PN.medal(real)}<div class="rn" style="color:${PN.color(real)}">${esc(PN.ROLE[real].name)}</div>${my.fake ? `<div class="rx">Tu biji Sapņotājs — domāji, ka esi ${esc(PN.ROLE[my.fake].name)}. Tava informācija bija tikai sapnis!</div>` : ''}</div>` : ''}
       <div class="phone-aw">${VK.awardsHtml(S.awards)}</div>`);
   }
-  if (!P.inGame) return setView('spect' + ph, `<h2 class="t" style="margin-top:30px">Spēle jau notiek</h2><p class="lead">Tu vari vērot TV. Nākamajā spēlē tiksi iekšā!</p>`);
+  if (!P.inGame) return setView('spect' + ph, `<h2 class="t" style="margin-top:30px">Spēle jau notiek</h2><p class="lead">Vari vērot TV — nākamajā spēlē tiksi iekšā!</p>`);
   const dead = !P.alive;
-  const ghost = dead ? `<div class="ghostbar">👻 Tu esi miris — vari runāt, bet naktī negulēsi līdzi. ${P.ghost ? 'Tev ir <b>viena spoka balss</b> līdz spēles beigām.' : 'Spoka balss jau izlietota.'}</div>` : '';
+  const ghost = dead ? `<div class="ghostbar">👻 Tu esi miris — vari runāt un spriest līdzi, bet naktīs tev vairs nav darba. ${P.ghost ? 'Tev ir <b>viena spoka balss</b> līdz spēles beigām.' : 'Spoka balss jau izlietota.'}</div>` : '';
 
   if (ph === 'night' || ph === 'resolving') {
     const pr = P.prompt;
@@ -209,10 +218,10 @@ function render() {
   if (ph === 'vote' && S.nom && S.nom.stage === 'voting') {
     const v = P.vote;
     if (!v) return setView('vw' + S.nom.target, `${ghost}<h2 class="t">Balsojums</h2><p class="lead">Nominēts: <b>${nm(S.nom.target)}</b> <span style="opacity:.7">(nominēja: ${nm(S.nom.by)})</span></p><p class="hint">${dead ? 'Tava spoka balss jau izlietota — vari tikai vērot.' : ''}</p>`);
-    return setView('v' + S.nom.target + v.mine, `<h2 class="t">Nāvessods?</h2><p class="lead">Nominēts: <b>${nm(S.nom.target)}</b> <span style="opacity:.7">(nominēja: ${nm(S.nom.by)})</span>${S.nom.target === me.id ? ' — tevi!' : ''}</p>${tbar()}
+    return setView('v' + S.nom.target + v.mine, `<h2 class="t">Nāvessods?</h2><p class="lead">Nominēts: <b>${nm(S.nom.target)}</b> <span style="opacity:.7">(nominēja: ${nm(S.nom.by)})</span>${S.nom.target === me.id ? ' — tas esi tu!' : ''}</p>${tbar()}
       ${v.ghostOnly ? '<div class="ghostbar">👻 Balsojot PAR, tu izlieto savu vienīgo spoka balsi.</div>' : ''}
       <div class="votes"><button class="y ${v.mine === true ? 'on' : v.mine === false ? 'dim' : ''}" id="vy">PAR</button><button class="n ${v.mine === false ? 'on' : v.mine === true ? 'dim' : ''}" id="vn">PRET</button></div>
-      <p class="hint">Vajag ${S.nom.need} balsis. Balsis atklās uz TV visas reizē. Vari pārdomāt, kamēr laiks nav beidzies.</p>`, () => {
+      <p class="hint">Vajag ${S.nom.need} ${S.nom.need % 10 === 1 && S.nom.need % 100 !== 11 ? 'balsi' : 'balsis'}. Visas balsis uz TV atklās reizē. Vari pārdomāt, kamēr laiks nav beidzies.</p>`, () => {
       $('vy').onclick = () => { vib(40); emit('pn:vote', true); };
       $('vn').onclick = () => { vib(20); emit('pn:vote', false); };
     });
@@ -222,14 +231,16 @@ function render() {
   let acts = '';
   if (ph === 'day' && !dead) {
     acts += P.canNominate ? '<button class="big red" id="nomBtn">☝️ Nominēt uz nāvessodu</button>' : '<p class="hint">Šodien tu jau nominēji.</p>';
-    if (P.hunter && P.hunter.can) acts += '<button class="big ghost" id="shootBtn">🏹 Šaut (Mednieks, vienreiz)</button>';
+    if (P.hunter && P.hunter.can) acts += '<button class="big ghost" id="shootBtn">🏹 Šaut (Mednieka spēja — tikai vienreiz)</button>';
     if (P.judge && P.judge.can) acts += `<button class="big ghost" id="pardonBtn">⚖️ Apžēlot ${nm(S.block.pid)} (vienreiz)</button>`;
   }
+  if (ui.mode === 'nom' && (dead || !P.canNominate)) ui.mode = null;
+  if (ui.mode === 'shoot' && !(P.hunter && P.hunter.can)) ui.mode = null;
   const mode = ui.mode;
   if (ph === 'day' && mode) {
     const ids = S.seats.filter((x) => x.alive && x.id !== me.id).map((x) => x.id);
     const isNom = mode === 'nom';
-    return setView('pick' + mode + sel.join(), `<h2 class="t">${isNom ? 'Kuru nominēt?' : 'Uz kuru šaut?'}</h2><p class="hint">${isNom ? 'Nominēt vari vienreiz dienā; katru spēlētāju var nominēt vienreiz dienā.' : 'Šāviens ir publisks. Ja trāpi Vilkacim — viņš mirst.'}</p>
+    return setView('pick' + mode + sel.join(), `<h2 class="t">${isNom ? 'Kuru nominēt?' : 'Uz kuru šaut?'}</h2><p class="hint">${isNom ? 'Tu vari nominēt vienu reizi dienā, un katru spēlētāju dienā var nominēt tikai vienreiz.' : 'Šāviens ir publisks. Ja trāpi Vilkacim — viņš mirst.'}</p>
       ${playerGrid(ids, { selected: sel, disabled: (id) => isNom && S.seats.find((x) => x.id === id).nominated, sub: (id) => (isNom && S.seats.find((x) => x.id === id).nominated ? 'jau nominēts' : '') })}
       <button class="big ${isNom ? 'red' : 'gold'}" id="ok" ${sel.length ? '' : 'disabled'}>${isNom ? 'Nominēt' : 'Šaut!'}</button><button class="big ghost" id="cancel">Atcelt</button>`, () => {
       document.querySelectorAll('[data-p]').forEach((b) => (b.onclick = () => { sel = [b.dataset.p]; viewKey = null; render(); }));

@@ -13,7 +13,13 @@
   .tv header { position: relative; z-index: 5; }
   .tv header h1 { font: 900 3.4vh/1 var(--deco); letter-spacing: .08em; color: var(--moon); text-shadow: 0 0 2vh rgba(200,190,255,.4); }
   .tv header .tag { border-color: rgba(233,230,255,.3); color: var(--moon); font-family: var(--cap); letter-spacing: .15em; }
-  main { position: relative; z-index: 2; }
+  main { position: relative; z-index: 2; overflow: hidden; }
+  #sound { position: fixed; right: 12px; top: 12px; display: flex; gap: 6px; z-index: 30; }
+  .tv .vk-help { max-width: 24vw; font-size: 1.65vh; }
+  .lobby2 .l-title { font-size: 9.5vh; }
+  .lobby2 .l-sub { font-size: 2.8vh; }
+  .lobby2.many .names span { font-size: 2.2vh; padding: .35em .9em; }
+  .lobby2.many .l-players { margin-top: .5vh; }
 
   /* ---------- Lobby ---------- */
   .lobby2 .l-eyebrow { font: 700 2.2vh/1 var(--cap); letter-spacing: .5em; color: var(--amber); }
@@ -38,11 +44,18 @@
     background: radial-gradient(circle at 35% 30%, #3a3f7a, #171a40 60%, #0b0d24); box-shadow: 0 0 0 .35vh #c9b98a, 0 0 0 .7vh rgba(10,12,30,.9), 0 1vh 2.5vh rgba(0,0,0,.6); transition: box-shadow .4s, transform .4s; }
   .tok .ini { font: 900 4.4vh/1 var(--deco); color: var(--moon); }
   .tok .nm { font: 700 2vh/1 var(--cap); letter-spacing: .06em; color: #fff; background: rgba(8,10,28,.78); padding: .55vh 1.2vh; border-radius: 99px; white-space: nowrap; border: .1vh solid rgba(233,230,255,.2); }
-  .tok .bdg { position: absolute; top: -1vh; right: -1.4vh; display: flex; gap: .3vh; font-size: 2.2vh; }
+  .tok .bdg { position: absolute; top: -1vh; left: calc(50% + 2.6vh); display: flex; gap: .3vh; font-size: 2.2vh; }
   .tok .bdg span { width: 3.3vh; height: 3.3vh; border-radius: 50%; display: grid; place-items: center; background: #0b0d24; box-shadow: 0 0 0 .2vh rgba(233,230,255,.4); }
   .tok.off .nm { opacity: .5; }
+  #toks.crowd .tok .disc { width: 8vh; height: 8vh; } #toks.crowd .tok .ini { font-size: 3.7vh; }
+  #toks.crowd .tok .nm { font-size: 1.7vh; white-space: normal; max-width: 15vh; text-align: center; line-height: 1.15; }
   .tok.dead .disc { filter: grayscale(1) brightness(.55); box-shadow: 0 0 0 .35vh #555, 0 1vh 2.5vh rgba(0,0,0,.6); }
-  .tok.dead .disc::after { content: '👻'; position: absolute; font-size: 4.6vh; opacity: .85; animation: haunt 4s ease-in-out infinite; }
+  .tok .gh { position: absolute; inset: 1.2vh; opacity: .9; animation: haunt 4s ease-in-out infinite; }
+  .tok .gh .pni { width: 100%; height: 100%; filter: drop-shadow(0 0 1vh rgba(200,195,255,.6)); }
+  .tok .vt { position: absolute; top: -5.2vh; width: 4.6vh; height: 5.4vh; display: none; filter: drop-shadow(0 0 1.4vh rgba(255,190,90,.9)); }
+  .tok .vt .pni { width: 100%; height: 100%; }
+  .tok.yes .vt { display: block; animation: torch .45s cubic-bezier(.2,1.8,.4,1) both; }
+  @keyframes torch { from { transform: translateY(2vh) scale(.2) rotate(-25deg); opacity: 0; } }
   .tok.dead .ini { opacity: .25; }
   .tok.dead .nm { text-decoration: line-through; text-decoration-color: rgba(255,255,255,.4); color: rgba(255,255,255,.6); }
   @keyframes haunt { 50% { transform: translateY(-.8vh); } }
@@ -50,21 +63,24 @@
   @keyframes zz { from { transform: translate(0, 0); opacity: 0; } 40% { opacity: 1; } to { transform: translate(1vh, -2.5vh); opacity: 0; } }
   .tok.woke .disc { box-shadow: 0 0 0 .35vh #c9b98a, 0 0 0 .7vh rgba(10,12,30,.9), 0 0 3vh rgba(255,199,102,.35); }
   .tok.block .disc { box-shadow: 0 0 0 .45vh var(--blood-hi), 0 0 0 .9vh rgba(80,0,10,.8), 0 0 5vh rgba(255,60,80,.6); animation: thr 1.4s ease-in-out infinite; }
+  #toks.intro .tok { animation: tokIn .9s cubic-bezier(.2,1.3,.4,1) both; animation-delay: calc(var(--i) * 70ms); }
+  @keyframes tokIn { from { opacity: 0; transform: translate(-50%, -50%) scale(.3); filter: blur(6px); } }
+  .count.bump { animation: cbump .35s cubic-bezier(.2,1.8,.4,1); } @keyframes cbump { 40% { transform: scale(1.25); } }
   @keyframes thr { 50% { transform: scale(1.06); } }
   .tok.target .disc { box-shadow: 0 0 0 .45vh var(--amber), 0 0 0 .9vh rgba(60,30,0,.8), 0 0 5vh rgba(255,181,71,.7); transform: scale(1.12); }
   .tok.yes .disc { box-shadow: 0 0 0 .45vh #ffe08a, 0 0 4vh rgba(255,224,138,.9); }
-  .tok.yes .disc::before { content: '✋'; position: absolute; top: -3.4vh; font-size: 3.6vh; animation: pop .35s cubic-bezier(.2,1.8,.4,1) both; }
   .tok.passed .disc { opacity: .55; }
   @keyframes pop { from { transform: scale(0); } }
 
-  .center { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: 40vw; display: flex; flex-direction: column; align-items: center; gap: 1.3vh; text-align: center; z-index: 2; }
+  .center { position: absolute; left: 50%; top: 46%; transform: translate(-50%, -50%); width: max-content; max-width: 34vw; display: flex; flex-direction: column; align-items: center; gap: 1.3vh; text-align: center; z-index: 2; }
   .phase { font: 900 6vh/1 var(--deco); color: var(--moon); text-shadow: 0 0 3vh rgba(190,180,255,.5); }
-  .sub { font: italic 600 2.8vh/1.3 var(--prose); color: rgba(233,230,255,.88); max-width: 36vw; }
+  .sub { font: italic 600 2.8vh/1.3 var(--prose); color: rgba(233,230,255,.88); max-width: 34vw; }
   .sub b { font-style: normal; font-family: var(--cap); color: #fff; letter-spacing: .04em; }
   .chip { display: inline-flex; gap: 1vh; align-items: center; padding: .9vh 2vh; border-radius: 99px; background: rgba(8,10,28,.75); border: .15vh solid rgba(233,230,255,.25); font: 700 2vh var(--cap); letter-spacing: .08em; }
   .chip.red { border-color: var(--blood-hi); color: #ffd3d9; box-shadow: 0 0 3vh rgba(255,60,80,.35); }
   .bar { width: 26vw; height: 1vh; border-radius: 99px; background: rgba(233,230,255,.15); overflow: hidden; }
   .bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--amber), #ffe08a); border-radius: 99px; transition: width .6s; }
+  .crow { display: flex; align-items: center; gap: 2vh; } .crow .tring { width: 7.5vh; height: 7.5vh; }
   .tring { width: 9vh; height: 9vh; position: relative; }
   .tring svg { width: 100%; height: 100%; transform: rotate(-90deg); }
   .tring circle { fill: none; stroke-width: 2.6; } .tring .bg { stroke: rgba(233,230,255,.15); } .tring .fg { stroke: var(--amber); stroke-dasharray: 97.4; stroke-linecap: round; }
@@ -78,14 +94,15 @@
   .hand { position: absolute; height: .5vh; left: 50%; top: 46%; transform-origin: 0 50%; background: linear-gradient(90deg, rgba(255,224,138,.1), #ffe08a); border-radius: 99px; box-shadow: 0 0 2vh rgba(255,224,138,.8); z-index: 1; transition: transform .3s ease-out, width .3s; opacity: 0; }
   .hand.on { opacity: 1; }
   .hand::after { content: ''; position: absolute; right: -1vh; top: 50%; width: 2vh; height: 2vh; border-radius: 50%; background: #ffe08a; transform: translateY(-50%); box-shadow: 0 0 2vh #ffe08a; }
-  .logbox { position: absolute; left: 1.6vw; bottom: 2vh; width: 26vw; padding: 1vh 1.4vh; border-radius: 1.2vh; background: rgba(8,10,28,.6); font: 500 1.75vh/1.5 var(--ui); color: rgba(233,230,255,.82); z-index: 3; text-shadow: 0 .2vh .5vh #000; }
+  .logbox { position: absolute; left: 1.2vw; bottom: 1vh; width: 23vw; max-height: 10vh; overflow: hidden; padding: 1vh 1.4vh; border-radius: 1.2vh; background: rgba(8,10,28,.6); font: 500 1.75vh/1.5 var(--ui); color: rgba(233,230,255,.82); z-index: 3; text-shadow: 0 .2vh .5vh #000; }
+  .logbox div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .logbox div:not(:last-child) { opacity: .55; }
-  .counts { position: absolute; right: 1.6vw; bottom: 2vh; display: flex; gap: 1.4vh; z-index: 3; }
-  .counts span { display: flex; flex-direction: column; align-items: center; gap: .4vh; padding: 1vh 1.2vh; font-size: 1.15vh !important; border-radius: 1.2vh; background: rgba(8,10,28,.7); border: .1vh solid rgba(233,230,255,.15); font: 700 1.4vh var(--cap); letter-spacing: .1em; }
-  .counts b { font: 900 3vh/1 var(--deco); }
+  .counts { position: absolute; right: 1.2vw; bottom: 3.6vh; display: flex; gap: 1.4vh; z-index: 3; }
+  .counts span { display: flex; flex-direction: column; align-items: center; gap: .4vh; padding: .7vh 1vh; font-size: 1.15vh !important; border-radius: 1.2vh; background: rgba(8,10,28,.7); border: .1vh solid rgba(233,230,255,.15); font: 700 1.4vh var(--cap); letter-spacing: .1em; }
+  .counts b { font: 900 2.6vh/1 var(--deco); }
 
   /* ---------- Pārklājumi ---------- */
-  .ov { position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; background: radial-gradient(circle, rgba(7,8,26,.72), rgba(3,3,12,.94)); backdrop-filter: blur(5px); animation: fadeUp .4s both; }
+  .ov { position: fixed; inset: 0; overflow: hidden; z-index: 30; display: grid; place-items: center; background: radial-gradient(circle, rgba(7,8,26,.72), rgba(3,3,12,.94)); backdrop-filter: blur(5px); animation: fadeUp .4s both; }
   .ov.gone { display: none; }
   .ov-in { display: flex; flex-direction: column; align-items: center; gap: 2.4vh; text-align: center; }
   .ov h2 { margin: 0; font: 900 8vh/1 var(--deco); color: var(--moon); text-shadow: 0 0 4vh rgba(190,180,255,.5); }
@@ -99,19 +116,39 @@
   .grave b { position: absolute; left: 0; right: 0; top: 42%; font: 900 3vh/1.1 var(--cap); color: #1b1d2c; letter-spacing: .04em; padding: 0 1.4vh; overflow-wrap: anywhere; }
   .grave small { position: absolute; left: 0; right: 0; top: 30%; font: 700 1.6vh var(--cap); color: #3b3d50; letter-spacing: .3em; }
   @keyframes rise { from { transform: translateY(18vh); opacity: 0; } }
-  .bigicon { font-size: 16vh; line-height: 1; filter: drop-shadow(0 0 4vh rgba(255,255,255,.3)); animation: pop .6s cubic-bezier(.2,1.6,.4,1) both; }
-  .arrow { font-size: 10vh; animation: fly 1.2s cubic-bezier(.5,0,.2,1) both; }
-  @keyframes fly { from { transform: translateX(-60vw) rotate(45deg); } to { transform: translateX(0) rotate(45deg); } }
+  .bigicon { width: 18vh; height: 18vh; filter: drop-shadow(0 0 4vh rgba(255,230,180,.35)); animation: pop .6s cubic-bezier(.2,1.6,.4,1) both; }
+  .bigicon .pni { width: 100%; height: 100%; }
+  .bigicon.dove { animation: doveIn 1.6s cubic-bezier(.2,.9,.3,1) both; } @keyframes doveIn { from { transform: translate(-40vw, 14vh) rotate(-18deg) scale(.5); opacity: 0; } 60% { opacity: 1; } }
+  .bigicon.bell { transform-origin: 50% 8%; animation: pop .5s both, swing 1.6s ease-in-out .3s 2; } @keyframes swing { 25% { transform: rotate(14deg); } 75% { transform: rotate(-14deg); } }
+  .bigicon.scales { animation: pop .6s cubic-bezier(.2,1.6,.4,1) both, tilt 2.4s ease-in-out .6s; } @keyframes tilt { 30% { transform: rotate(-9deg); } 70% { transform: rotate(6deg); } }
+  .ov .rays { position: absolute; left: 50%; top: 50%; width: 140vh; height: 140vh; margin: -70vh 0 0 -70vh; pointer-events: none; z-index: -1; opacity: .45;
+    background: repeating-conic-gradient(from 0deg, rgba(255,230,170,.16) 0 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(closest-side, #000 20%, transparent 75%); mask: radial-gradient(closest-side, #000 20%, transparent 75%); animation: spin 40s linear infinite; }
+  .ov .rays.red { background: repeating-conic-gradient(from 0deg, rgba(255,60,80,.18) 0 6deg, transparent 6deg 18deg); }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .ov .title-card { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
+  .ov .title-card .bigicon { width: 16vh; height: 16vh; animation: moonRise 1.4s cubic-bezier(.2,.9,.3,1) both; filter: drop-shadow(0 0 5vh rgba(200,195,255,.7)); }
+  @keyframes moonRise { from { transform: translateY(16vh) scale(.6); opacity: 0; } }
+  .ov .title-card h2 { animation: letter 1.2s cubic-bezier(.2,.9,.3,1) .2s both; } @keyframes letter { from { letter-spacing: .6em; opacity: 0; filter: blur(8px); } }
+  .ov .title-card p { animation: fadeUp .8s .6s both; }
+  .arrow { width: 12vh; height: 12vh; animation: fly 1.2s cubic-bezier(.5,0,.2,1) both; } .arrow .pni { width: 100%; height: 100%; }
+  @keyframes fly { from { transform: translateX(-60vw) rotate(38deg); } to { transform: translateX(0) rotate(38deg); } }
   .shake { animation: shake .5s; } @keyframes shake { 20%, 60% { transform: translateX(-1.5vh); } 40%, 80% { transform: translateX(1.5vh); } }
 
   /* ---------- Beigas ---------- */
-  #endView:not(.hidden) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh; padding: 2vh 4vw 6vh; overflow: hidden; min-height: 86vh; }
-  #endView .bigicon { font-size: 12vh; }
-  #endView h2 { margin: 0; font: 900 9vh/1 var(--deco); text-align: center; }
-  #endView .why { font: italic 600 3vh var(--prose); color: rgba(233,230,255,.9); }
-  .reveal { display: flex; flex-wrap: wrap; gap: 1.6vh 2.2vh; justify-content: center; max-width: 92vw; font-size: 1.25vh; }
-  .rv { display: flex; flex-direction: column; align-items: center; gap: .6vh; width: 13vh; animation: fadeUp .6s both; }
-  .rv b { font: 700 1.8vh var(--cap); text-align: center; }
+  #endView:not(.hidden) { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh; padding: 0 3vw 3vh; overflow: hidden; }
+  #endView .bigicon { width: 11vh; height: 11vh; animation: emblem 1.2s cubic-bezier(.2,1.3,.4,1) both; }
+  @keyframes emblem { from { transform: scale(.2) rotate(-120deg); opacity: 0; filter: blur(10px); } }
+  #endView .eh { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1vh; }
+  #endView h2 { margin: 0; font: 900 7.5vh/1 var(--deco); text-align: center; animation: letter 1.1s cubic-bezier(.2,.9,.3,1) .15s both; }
+  #endView .why { font: italic 600 2.8vh var(--prose); color: rgba(233,230,255,.9); animation: fadeUp .7s .5s both; }
+  .reveal { display: grid; grid-template-columns: repeat(var(--cols), var(--rw)); gap: 1.4vh 1.4vw; justify-content: center; max-width: 94vw; font-size: 1.2vh; perspective: 120vh; }
+  .rv { display: flex; flex-direction: column; align-items: center; gap: .5vh; width: var(--rw); animation: flipIn .8s cubic-bezier(.2,1.2,.4,1) both; min-width: 0; }
+  @keyframes flipIn { from { transform: rotateY(90deg) translateY(2vh); opacity: 0; } 50% { opacity: 1; } }
+  .rv.win .medal { animation: winGlow 2.4s ease-in-out 1.5s 2; } @keyframes winGlow { 50% { filter: brightness(1.35) drop-shadow(0 0 1.6vh #ffe08a); } }
+  #endAwards { width: 100%; } #endAwards .vk-awards-wrap { font-size: 1.75vh; }
+  .rv { padding: .8vh .4vw 1vh; border-radius: 1.2vh; background: rgba(8,10,28,.62); box-shadow: 0 .6vh 2vh rgba(0,0,0,.35); }
+  .rv small { text-shadow: 0 .1vh .4vh #000; }
+  .rv b { color: #fff; font: 700 1.75vh/1.15 var(--cap); text-align: center; overflow-wrap: anywhere; max-width: 100%; }
   .rv small { font: 600 1.5vh var(--ui); color: rgba(233,230,255,.7); text-align: center; line-height: 1.2; }
   .rv.evil .medal { box-shadow: 0 0 0 .14em #6e0f1d, 0 0 0 .3em rgba(255,59,85,.5), 0 0 2em rgba(255,59,85,.6); }
   .rv.dead { opacity: .6; }
@@ -239,23 +276,23 @@ socket.on('fx', (f) => {
   if (!S) return;
   if (f.type === 'dawn') {
     const d = f.deaths || [];
-    overlay(d.length ? `<div class="eyebrow">Rīts ataust</div><h2 class="red">Šonakt mira</h2><div class="graves">${d.map(grave).join('')}</div>`
-      : `<div class="eyebrow">Rīts ataust</div><div class="bigicon">🕊️</div><h2 class="gold">Neviens nemira</h2><p>Šī nakts pagāja mierīgi… vai arī kāds tika paglābts.</p>`, d.length ? 8500 : 5500);
+    overlay(d.length ? `<div class="rays red"></div><div class="eyebrow">Rīts ataust</div><h2 class="red">Šonakt mira</h2><div class="graves">${d.map(grave).join('')}</div>`
+      : `<div class="rays"></div><div class="eyebrow">Rīts ataust</div><div class="bigicon dove">${PN.icon('dove')}</div><h2 class="gold">Neviens nemira</h2><p>Nakts pagāja mierīgi… vai arī kāds tika izglābts.</p>`, d.length ? 8500 : 5500);
     d.length ? AMB.bell(d.length) : AMB.owl();
   }
   if (f.type === 'nominate') { AMB.heart(); }
   if (f.type === 'tally') sweep(f.yes || []);
   if (f.type === 'execution') {
-    if (f.pid && f.pardoned) { overlay(`<div class="bigicon">🕊️</div><h2 class="gold">Apžēlots!</h2><p>Tiesnese izmanto savu tiesību — <b>${nm(f.pid)}</b> paliek dzīvs.</p>`, 5000); AMB.gavel(); }
-    else if (f.pid) { overlay(`<div class="eyebrow">Pilsēta sprieda</div><h2 class="red">${nm(f.pid)}</h2><div class="graves">${grave(f.pid, 0)}</div><p>Vai tas bija Vilkacis? Pilsēta to neuzzinās… vēl.</p>`, 8500); AMB.gong(); }
-    else { overlay(`<div class="bigicon">🔔</div><h2>Bez soda</h2><p>${f.tie ? 'Balsis dalījās vienādi — šodien neviens netiek sodīts.' : 'Šodien neviens netiek sodīts.'}</p>`, 4500); AMB.bell(1); }
+    if (f.pid && f.pardoned) { overlay(`<div class="rays"></div><div class="bigicon scales">${PN.icon('judge')}</div><h2 class="gold">Apžēlots!</h2><p>Tiesnese izmanto savas tiesības — <b>${nm(f.pid)}</b> paliek dzīvs.</p>`, 5000); AMB.gavel(); }
+    else if (f.pid) { overlay(`<div class="rays red"></div><div class="eyebrow">Pilsēta ir spriedusi</div><h2 class="red">${nm(f.pid)}</h2><div class="graves">${grave(f.pid, 0)}</div><p>Vai tas bija Vilkacis? To pilsēta uzzinās tikai spēles beigās.</p>`, 8500); AMB.gong(); }
+    else { overlay(`<div class="bigicon bell">${PN.icon('bell')}</div><h2>Bez soda</h2><p>${f.tie ? 'Balsis dalījās vienādi — šodien neviens netiek sodīts.' : 'Šodien neviens netiek sodīts.'}</p>`, 4500); AMB.bell(1); }
   }
   if (f.type === 'shot') {
-    overlay(`<div class="eyebrow">Mednieks šauj</div><div class="vs"><span class="a">${ini(f.id)}</span><span class="arrow">🏹</span><span class="a t">${ini(f.target)}</span></div><h2 id="shotH">${nm(f.id)} ➝ ${nm(f.target)}</h2>`, 6000);
+    overlay(`<div class="eyebrow">Mednieks šauj</div><div class="vs"><span class="a">${ini(f.id)}</span><span class="arrow">${PN.icon('hunter')}</span><span class="a t">${ini(f.target)}</span></div><h2 id="shotH">${nm(f.id)} ➝ ${nm(f.target)}</h2>`, 6000);
     AMB.arrow();
-    setTimeout(() => { const h = $('shotH'); if (!h) return; if (f.hit) { h.className = 'red'; h.textContent = 'Trāpīts! Vilkacis krīt!'; AMB.hit(); AMB.howl(); VK.flash('bad'); } else { h.textContent = 'Garām…'; $('ovIn').insertAdjacentHTML('beforeend', '<p>Bulta trāpīja — bet nekas nenotika.</p>'); } }, 1600);
+    setTimeout(() => { const h = $('shotH'); if (!h) return; if (f.hit) { h.className = 'red'; h.textContent = 'Trāpīts! Vilkacis krīt!'; AMB.hit(); AMB.howl(); VK.flash('bad'); } else { h.textContent = 'Garām…'; $('ovIn').insertAdjacentHTML('beforeend', '<p>Bulta trāpīja mērķī — bet nekas nenotika.</p>'); } }, 1600);
   }
-  if (f.type === 'judge') { overlay(`<div class="bigicon">⚖️</div><h2 class="gold">Tiesnese runā</h2><p><b>${nm(f.id)}</b> lūdz apžēlot <b>${nm(f.target)}</b>. Vai tas stāsies spēkā — redzēsim vakarā.</p>`, 5000); AMB.gavel(); }
+  if (f.type === 'judge') { overlay(`<div class="bigicon scales">${PN.icon('judge')}</div><h2 class="gold">Tiesnese runā</h2><p><b>${nm(f.id)}</b> lūdz apžēlot <b>${nm(f.target)}</b>. Vai lūgums stāsies spēkā — redzēsim vakarā.</p>`, 5000); AMB.gavel(); }
   if (f.type === 'win') { f.team === 'good' ? AMB.win() : (AMB.howl(), AMB.lose()); }
 });
 
@@ -275,7 +312,7 @@ function sweep(yes) {
     const cx = sq.width / 2, cy = sq.height * .46, x = r.left - sq.left + r.width / 2, y = r.top - sq.top + r.height / 2;
     hand.style.width = Math.max(0, Math.hypot(x - cx, y - cy) - r.width * .55) + 'px';
     hand.style.transform = `rotate(${Math.atan2(y - cy, x - cx)}rad)`;
-    if (yes.includes(id)) { t.classList.add('yes'); cnt++; AMB.yes(); const c2 = $('cnt'); if (c2) c2.firstChild.textContent = cnt; } else { t.classList.add('passed'); AMB.tick(); }
+    if (yes.includes(id)) { t.classList.add('yes'); cnt++; AMB.yes(); const c2 = $('cnt'); if (c2) { c2.firstChild.textContent = cnt; VK.restart(c2, 'bump'); } } else { t.classList.add('passed'); AMB.tick(); }
   }, 700 + k * 350)));
   sweepT.push(setTimeout(() => { hand.classList.remove('on'); const r = $('res'); if (r) r.style.visibility = 'visible'; }, 900 + voters.length * 350));
 }
@@ -288,23 +325,29 @@ socket.on('state', (s) => {
   VK.tourStrip(s.phase === 'end' ? s.tour : null);
   const ph = s.phase, inGame = !['lobby', 'end'].includes(ph);
   document.body.className = `tv ph-${ph}${ph === 'end' ? (s.winner === 'evil' ? ' evilwin' : ' goodwin') : ''}${['night', 'resolving', 'lobby', 'dawn'].includes(ph) ? ' lit' : ''}`;
-  if (ph !== lastPhase) { AMB.phase(ph); if (ph === 'night') { hideOv(); AMB.howl(); } if (ph === 'day') hideOv(); }
+  if (ph !== lastPhase) {
+    AMB.phase(ph);
+    if (ph === 'night') { AMB.howl(); overlay(`<div class="title-card"><div class="bigicon">${PN.icon('moon')}</div><div class="eyebrow">Pilsēta aizmieg</div><h2>${PN.roman(s.nightNo)}. nakts</h2><p>${s.nightNo === 1 ? 'Paskatieties telefonā savu slepeno lomu.' : 'Visi skatās telefonā. Kaut kur klīst Vilkacis…'}</p></div>`, 2800); }
+    if (ph === 'day') hideOv();
+    if (['night', 'day'].includes(ph) && ['lobby', 'end', null].includes(lastPhase)) { $('toks').classList.add('intro'); setTimeout(() => $('toks').classList.remove('intro'), 2600); }
+  }
   show('lobbyView', ph === 'lobby'); show('gameView', inGame); show('endView', ph === 'end');
   Music.setMood?.(null);
   $('tag').textContent = ph === 'night' || ph === 'resolving' ? `${PN.roman(s.nightNo)}. nakts` : inGame ? `${PN.roman(s.dayNo)}. diena` : '';
   VK.help({
     lobby: 'Noskenē QR kodu un ievadi vārdu. 5–15 spēlētāji. Ieteicams sēdēt aplī.',
-    night: 'Visi skatās telefonā un kaut ko izvēlas — arī tie, kam nav darba. Neviens nerunā un neskatās kaimiņa ekrānā!',
-    resolving: 'Nakts noslēpumi tiek atrisināti…',
-    dawn: 'Pilsēta mostas. Telefonā skaties, ko uzzināji naktī.',
-    day: 'Runājiet, blefojiet, apsūdziet! Katrs dzīvais var vienreiz dienā nominēt. Mirušajiem ir viena balss līdz spēles beigām.',
-    vote: 'Balsojiet telefonā: PAR vai PRET nāvessodu. Mirušie var balsot PAR tikai vienu reizi visā spēlē.',
+    night: 'Visi izvēlas telefonā — arī tie, kam nav darba. Nerunājiet un neskatieties kaimiņa ekrānā!',
+    resolving: 'Nakts noslēpumi atklājas…',
+    dawn: 'Pilsēta mostas. Telefonā redzi, ko uzzināji naktī.',
+    day: 'Runājiet un apsūdziet! Katrs dzīvais drīkst nominēt reizi dienā. Mirušajiem ir viena balss līdz spēles beigām.',
+    vote: 'Balsojiet telefonā: PAR vai PRET. Mirušais PAR var nobalsot tikai vienreiz visā spēlē.',
     execution: 'Pilsētas spriedums.',
   }[ph] || '', s.help);
   if (ph === 'lobby') {
     const n = s.players.filter((p) => p.connected).length;
     set('lobbyPlayers', s.players.map((p) => `<span class="${p.connected ? '' : 'off'}">${VK.chip(p.id)}${esc(p.name)}</span>`).join(''));
-    $('need').textContent = n < 5 ? `vajag vismaz 5 (tagad ${n})` : n > 15 ? 'par daudz (max. 15)' : `${n} iedzīvotāji — gatavi!`;
+    $('need').textContent = n < 5 ? `vajag vismaz 5 (tagad ${n})` : n > 15 ? 'par daudz (ne vairāk kā 15)' : `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'iedzīvotājs' : 'iedzīvotāji'} — gatavi!`;
+    $('lobbyView').classList.toggle('many', s.players.length > 9);
   }
   if (inGame) render(s);
   if (ph === 'end' && lastPhase !== 'end') renderEnd(s);
@@ -317,8 +360,13 @@ function render(s) {
   const cx = W / 2, cy = H * .46, rx = W * .35, ry = H * .37;
   const nom = s.nom, voting = s.phase === 'vote' && nom && nom.stage === 'voting';
   const tally = nom && nom.stage === 'tally';
+  // Vienmērīgi pa elipses loka garumu (citādi sānos žetoni saspiežas)
+  const K = 720, cum = [0];
+  for (let k = 1; k <= K; k++) { const a0 = -Math.PI / 2 + (k - 1) / K * 2 * Math.PI, a1 = a0 + 2 * Math.PI / K; cum.push(cum[k - 1] + Math.hypot(rx * (Math.cos(a1) - Math.cos(a0)), ry * (Math.sin(a1) - Math.sin(a0)))); }
+  const angle = (i) => { if (n <= 12) return -Math.PI / 2 + (i / n) * Math.PI * 2; const t = (i / n) * cum[K]; let k = 1; while (k < K && cum[k] < t) k++; return -Math.PI / 2 + (k / K) * 2 * Math.PI; };
+  $('toks').classList.toggle('crowd', n > 12);
   const html = s.seats.map((x, i) => {
-    const a = -Math.PI / 2 + (i / n) * Math.PI * 2;
+    const a = angle(i);
     const left = cx + Math.cos(a) * rx, top = cy + Math.sin(a) * ry;
     const cls = ['tok', x.alive ? '' : 'dead', x.connected ? '' : 'off'];
     if ((s.phase === 'night' || s.phase === 'resolving') && x.alive) cls.push('sleep');
@@ -328,7 +376,7 @@ function render(s) {
     if (s.phase === 'day' || s.phase === 'vote') { if (x.nominator) b.push('<span title="jau nominēja">☝️</span>'); if (x.nominated) b.push('<span title="jau nominēts">⚖️</span>'); }
     if (!x.alive) b.push(x.ghost ? '<span title="spoka balss">🕯️</span>' : '<span title="balss izlietota" style="opacity:.4">🕯️</span>');
     if (voting && nom.voted.includes(x.id)) b.push('<span>✔️</span>');
-    return `<div class="${cls.join(' ')}" data-id="${x.id}" style="left:${left}px;top:${top}px"><div class="disc">${VK.face(x.id, `<span class="ini">${esc((x.name || '?')[0].toUpperCase())}</span>`)}</div><div class="nm">${esc(x.name)}</div><div class="bdg">${b.join('')}</div></div>`;
+    return `<div class="${cls.join(' ')}" data-id="${x.id}" style="left:${left}px;top:${top}px;--i:${i}"><div class="disc">${VK.face(x.id, `<span class="ini">${esc((x.name || '?')[0].toUpperCase())}</span>`)}${x.alive ? '' : `<span class="gh">${PN.icon('ghost')}</span>`}<span class="vt">${PN.icon('torch')}</span></div><div class="nm">${esc(x.name)}</div><div class="bdg">${b.join('')}</div></div>`;
   }).join('');
   // Taluma laikā nepārzīmē (lai neizdzēstu ✋)
   if (!tally) set('toks', html);
@@ -338,13 +386,13 @@ function render(s) {
   if (s.phase === 'night' || s.phase === 'resolving') {
     const d = s.nightDone || { done: 0, total: 1 };
     c = `<div class="phase">${PN.roman(s.nightNo)}. nakts</div><div class="sub">${s.nightNo === 1 ? 'Katrs uzzina savu lomu. Ļaunie iepazīstas. Neviens šonakt nemirst… vēl.' : 'Pilsēta guļ. Kaut kur pa ielām klīst Vilkacis…'}</div>
-      <div class="bar"><i style="width:${(d.done / d.total) * 100}%"></i></div><div class="chip">🌙 ${d.done} / ${d.total} izdarījuši izvēli</div>${s.phase === 'night' ? ring() : ''}`;
+      <div class="bar"><i style="width:${(d.done / d.total) * 100}%"></i></div><div class="crow"><div class="chip">🌙 Izvēlējušies ${d.done} no ${d.total}</div>${s.phase === 'night' ? ring() : ''}</div>`;
   } else if (s.phase === 'dawn') {
     c = `<div class="phase">Rīts</div><div class="sub">Pilsēta mostas…</div>`;
   } else if (s.phase === 'day' || (s.phase === 'vote' && nom && nom.stage === 'done')) {
     const bl = s.block && s.block.pid ? `<div class="chip red">⚖️ Uz ešafota: ${nm(s.block.pid)} · ${s.block.votes} balsis</div>` : s.block && s.block.tie ? `<div class="chip">⚖️ Neizšķirts (${s.block.votes}) — ešafots tukšs</div>` : '';
     const dead = s.deaths && s.deaths.length ? `<div class="sub" style="font-size:2.2vh">Šonakt mira: ${s.deaths.map((id) => `<b>${nm(id)}</b>`).join(', ')}</div>` : '';
-    c = `<div class="phase">${PN.roman(s.dayNo)}. diena</div>${dead}<div class="sub">Runājiet un nominējiet telefonā. ${s.block && s.block.pid ? `Lai uz ešafota nonāktu kāds cits, vajag vismaz <b>${s.block.votes + 1}</b> balsis.` : s.block && s.block.tie ? `Lai kādu sodītu, vajag vismaz <b>${s.block.votes + 1}</b> balsis.` : `Sodam vajag vismaz <b>${s.need}</b> balsis.`}</div>${bl}${s.timer ? ring() : ''}`;
+    c = `<div class="phase">${PN.roman(s.dayNo)}. diena</div>${dead}<div class="sub">Runājiet un nominējiet telefonā. ${s.block && s.block.pid ? `Lai uz ešafota nonāktu kāds cits, vajag vismaz <b>${s.block.votes + 1}</b> balsis.` : s.block && s.block.tie ? `Lai kādu sodītu, vajag vismaz <b>${s.block.votes + 1}</b> balsis.` : `Sodam vajag vismaz <b>${s.need}</b> ${s.need % 10 === 1 && s.need % 100 !== 11 ? 'balsi' : 'balsis'}.`}</div>${bl}${s.timer ? ring() : ''}`;
   } else if (s.phase === 'vote' && nom) {
     const voters = s.seats.filter((x) => x.alive || x.ghost).length;
     if (nom.stage === 'voting') c = `<div class="vs"><span class="a">${ini(nom.by)}</span>➝<span class="a t">${ini(nom.target)}</span></div><div class="sub">Nominēts: <b>${nm(nom.target)}</b><br><span style="font-size:2.1vh">(nominēja: ${nm(nom.by)})</span></div><div class="chip">🗳️ Nobalsojuši ${nom.voted.length} / ${voters}</div>${ring()}<div class="sub" style="font-size:2.2vh">Vajag ${nom.need}${s.block && s.block.pid ? ` (uz ešafota jau ${nm(s.block.pid)} ar ${s.block.votes})` : ''}</div>`;
@@ -353,7 +401,7 @@ function render(s) {
     c = `<div class="phase">Vakars</div><div class="sub">${s.execd && s.execd.pid ? (s.execd.pardoned ? `<b>${nm(s.execd.pid)}</b> apžēlots` : `<b>${nm(s.execd.pid)}</b> sodīts`) : 'Šodien bez soda'}</div>`;
   }
   if (!(tally && $('cnt'))) set('center', c);
-  set('log', s.log.slice(-5).map((e) => PN.logLine(e, nmRaw)).filter(Boolean).map((t) => `<div>${esc(t)}</div>`).join(''));
+  set('log', (tally ? s.log.filter((e, i, l) => !(i === l.length - 1 && e.type === 'vote')) : s.log).slice(-3).map((e) => PN.logLine(e, nmRaw)).filter(Boolean).map((t) => `<div>${esc(t)}</div>`).join(''));
   const alive = s.seats.filter((x) => x.alive).length;
   const dst = s.dist || [0, 0, 0, 1];
   set('counts', `<span>Dzīvi<b>${alive}</b></span>${['town', 'out', 'minion', 'demon'].map((t, i) => `<span style="color:${PN.TYPE[t].c}">${PN.TYPE[t].many}<b>${dst[i]}</b></span>`).join('')}`);
@@ -362,9 +410,10 @@ function render(s) {
 function renderEnd(s) {
   hideOv();
   const good = s.winner === 'good';
-  $('endView').innerHTML = `<div class="bigicon">${s.winner ? (good ? '🌞' : '🐺') : '🌘'}</div><h2 style="color:${good ? '#ffe08a' : 'var(--blood-hi)'}">${s.winner ? (good ? 'Uzvar labie' : 'Uzvar ļaunie') : 'Spēle beigta'}</h2><div class="why">${esc(s.winReason || '')}</div>
-    <div class="reveal">${s.seats.map((x, i) => { const r = PN.ROLE[x.role] || {}; const win = s.winner && (s.winner === 'evil') === !!x.evil;
-      return `<div class="rv ${x.evil ? 'evil' : ''} ${x.alive ? '' : 'dead'} ${win ? 'win' : ''}" style="animation-delay:${.5 + i * .12}s">${PN.medal(x.role)}<b>${esc(x.name)}</b><small style="color:${PN.color(x.role)}">${esc(r.name || '')}${x.fake ? `<br>(domāja: ${esc(PN.ROLE[x.fake].name)})` : ''}${s.promoted === x.id ? '<br>(kļuva par Vilkaci)' : ''}</small></div>`; }).join('')}</div>
+  const n = s.seats.length, rows = n > 9 ? 2 : 1, cols = Math.ceil(n / rows);
+  $('endView').innerHTML = `<div class="eh"><div class="bigicon">${PN.icon(s.winner ? (good ? 'sun' : 'werewolf') : 'moon')}</div><h2 style="color:${good ? '#ffe08a' : s.winner ? 'var(--blood-hi)' : 'var(--moon)'}">${s.winner ? (good ? 'Uzvar labie' : 'Uzvar ļaunie') : 'Spēle beigta'}</h2><div class="why">${esc(s.winReason || 'Stāstnieks spēli pārtrauca. Lūk, kas bija kas.')}</div></div>
+    <div class="reveal" style="--cols:${cols};--rw:min(13vh, calc((92vw - ${cols - 1} * 1.4vw) / ${cols}))">${s.seats.map((x, i) => { const r = PN.ROLE[x.role] || {}; const win = s.winner && (s.winner === 'evil') === !!x.evil;
+      return `<div class="rv ${x.evil ? 'evil' : ''} ${x.alive ? '' : 'dead'} ${win ? 'win' : ''}" style="animation-delay:${.6 + i * .09}s">${PN.medal(x.role)}<b>${esc(x.name)}</b><small style="color:${PN.color(x.role)}">${esc(r.name || '')}${x.fake ? `<br>(domāja: ${esc(PN.ROLE[x.fake].name)})` : ''}${s.promoted === x.id ? '<br>(kļuva par Vilkaci)' : ''}</small></div>`; }).join('')}</div>
     <div id="endAwards">${VK.awardsHtml(s.awards, { delay: 2.5 })}</div>`;
   setTimeout(() => { if (good) { VK.play('fanfare'); VK.confetti(160); } }, 700);
 }

@@ -8,14 +8,14 @@ const { buildAwards } = require('./awards');
 const ROLES = {
   // Pilsētnieki
   seer: { name: 'Zīlniece', type: 'town', icon: '🔮', text: 'Katru nakti izvēlies 2 spēlētājus — uzzini, cik no viņiem ir ļauni (0, 1 vai 2).' },
-  postman: { name: 'Pastnieks', type: 'town', icon: '✉️', text: 'Pirmajā naktī uzzini 2 spēlētājus — viens no viņiem ir noteikts pilsētnieks.' },
+  postman: { name: 'Pastnieks', type: 'town', icon: '✉️', text: 'Pirmajā naktī uzzini divus spēlētājus un pilsētnieka lomu — viens no viņiem ir tieši šī loma.' },
   archivist: { name: 'Arhivāre', type: 'town', icon: '📜', text: 'Pirmajā naktī uzzini 3 labās lomas, kuru spēlē nav.' },
   neighbour: { name: 'Kaimiņiene', type: 'town', icon: '🏡', text: 'Katru nakti uzzini, cik no taviem 2 tuvākajiem dzīvajiem kaimiņiem ir ļauni.' },
   gravedigger: { name: 'Kapracis', type: 'town', icon: '⚰️', text: 'Katru nakti (no otrās) uzzini, vai dienā sodītais bija labs vai ļauns.' },
-  doctor: { name: 'Ārsts', type: 'town', icon: '🩺', text: 'Katru nakti (no otrās) izvēlies citu spēlētāju — Vilkacis viņu šonakt nevar nogalināt.' },
+  doctor: { name: 'Ārsts', type: 'town', icon: '🩺', text: 'Katru nakti (no otrās) izvēlies kādu citu spēlētāju — Vilkacis viņu šonakt nevar nogalināt.' },
   widow: { name: 'Atraitne', type: 'town', icon: '🕯️', text: 'Katru nakti izvēlies spēlētāju. Ja tu šonakt mirsti — uzzini viņa lomu.' },
-  hunter: { name: 'Mednieks', type: 'town', icon: '🏹', text: 'Vienreiz spēlē, dienā, publiski šauj uz spēlētāju. Ja tas ir Vilkacis — viņš mirst.' },
-  judge: { name: 'Tiesnese', type: 'town', icon: '⚖️', text: 'Vienreiz spēlē, dienā, vari apžēlot to, kuram draud nāvessods.' },
+  hunter: { name: 'Mednieks', type: 'town', icon: '🏹', text: 'Vienreiz spēlē dienas laikā vari publiski šaut uz kādu spēlētāju. Ja tas ir Vilkacis — viņš mirst.' },
+  judge: { name: 'Tiesnese', type: 'town', icon: '⚖️', text: 'Vienreiz spēlē dienas laikā vari apžēlot to, kurš ir uz ešafota.' },
   // Savādnieki (labie, bet traucē)
   dreamer: { name: 'Sapņotājs', type: 'out', icon: '💤', text: 'Tu domā, ka esi pilsētnieks — bet tava informācija ir sapnis un var būt nepatiesa. Tu to nezini!' },
   oddball: { name: 'Dīvainis', type: 'out', icon: '🌀', text: 'Tu esi labs, bet citiem var izskatīties ļauns.' },
@@ -32,6 +32,8 @@ const evilType = (t) => t === 'minion' || t === 'demon';
 const byType = (t) => Object.keys(ROLES).filter((r) => ROLES[r].type === t);
 // Lomu sadalījums: [pilsētnieki, savādnieki, ļaundari, dēmons]
 const DIST = { 5: [3, 0, 1, 1], 6: [3, 1, 1, 1], 7: [5, 0, 1, 1], 8: [5, 1, 1, 1], 9: [5, 2, 1, 1], 10: [7, 0, 2, 1], 11: [7, 1, 2, 1], 12: [7, 2, 2, 1], 13: [9, 0, 3, 1], 14: [9, 1, 3, 1], 15: [9, 2, 3, 1] };
+const SECRET_LOG = new Set(['saved', 'promote']);
+const pl = (n, one, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : many}`;
 const rnd = (a) => a[Math.floor(Math.random() * a.length)];
 
 module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
@@ -61,13 +63,14 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
 
   // ---------- Sākums ----------
   function start() {
+    if (G.phase !== 'lobby' && G.phase !== 'end') return null; // dubultklikšķis nedrīkst pārstartēt spēli
     const ids = room.order.filter((id) => P(id).connected);
     if (ids.length < 5) return 'Vajag vismaz 5 spēlētājus.';
     if (ids.length > 15) return 'Ne vairāk kā 15 spēlētāji.';
     G = fresh();
     let [t, o, m] = DIST[ids.length];
     const minions = shuffle(byType('minion')).slice(0, m);
-    const outs = shuffle(byType('out')).slice(0, o);
+    const outs = shuffle(byType('out').filter((r) => r !== 'dreamer' || t < byType('town').length)).slice(0, o); // Sapņotājam vajag brīvu pilsētnieka lomu
     const towns = shuffle(byType('town')).slice(0, t);
     const roles = shuffle([...towns, ...outs, ...minions, 'werewolf']);
     G.seats = shuffle(ids);
@@ -89,7 +92,7 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
   function promptFor(id) {
     const r = eff(id), first = G.nightNo === 1, others = living().filter((x) => x !== id);
     const pick = (n, label, opts = {}) => ({ n, label, options: opts.options || others, real: true, ...opts });
-    const dummy = { n: 1, label: 'Šonakt tev nav darba. Pieskaries jebkuram vārdam — lai blakussēdētājs nenojauš, kam ir loma.', options: G.seats.filter((x) => x !== id), real: false };
+    const dummy = { n: 1, label: 'Šonakt tev nav darba. Pieskaries jebkuram vārdam — lai blakussēdētāji nenojaustu, kam ir darbs.', options: G.seats.filter((x) => x !== id), real: false };
     if (r === 'witch') return pick(1, 'Kuru saindēt šonakt?', { options: living() });
     if (r === 'spy') return pick(1, 'Kura spēlētāja lomu gribi uzzināt?');
     if (r === 'seer') return pick(2, 'Izvēlies 2 spēlētājus — uzzināsi, cik no viņiem ir ļauni.', { options: living() });
@@ -100,7 +103,7 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
   }
   function startNight() {
     G.nightNo++; G.phase = 'night'; G.choice = {}; G.done = {}; G.prompts = {}; G.poison = null; G.protect = null; G.deaths = [];
-    G.rageNow = G.rage; G.rage = false; G.nom = null; G.block = null; G.pardon = false;
+    G.rageNow = G.rage; G.rage = false; G.nom = null; G.block = null; G.pardon = null;
     for (const id of living()) G.prompts[id] = promptFor(id);
     log('night', { n: G.nightNo });
     room.startTimer(settings.night, resolveNight);
@@ -109,7 +112,7 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
     if (G.phase !== 'night' || !G.prompts[id] || G.done[id]) return;
     const pr = G.prompts[id];
     picks = [...new Set((Array.isArray(picks) ? picks : [picks]).map(String))].filter((x) => pr.options.includes(x));
-    if (picks.length !== pr.n) return `Izvēlies ${pr.n}`;
+    if (picks.length !== pr.n) return pr.n === 1 ? 'Izvēlies vienu spēlētāju' : `Izvēlies ${pr.n} spēlētājus`;
     G.choice[id] = picks; G.done[id] = true;
     if (living().every((x) => G.done[x])) { room.clearTimer(); later(1500, resolveNight); G.phase = 'resolving'; }
   }
@@ -169,7 +172,7 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
         const inPlay = new Set(Object.values(G.role)), fakes = new Set(Object.values(G.fake));
         let list = shuffle([...byType('town'), ...byType('out')].filter((x) => !inPlay.has(x) && !fakes.has(x) && x !== 'archivist'));
         if (!ok) list = shuffle([...byType('town'), ...byType('out')].filter((x) => x !== 'archivist'));
-        tell(id, `📜 Šo lomu spēlē nav: ${list.slice(0, 3).map(roleName).join(', ')}.`);
+        tell(id, list.length ? `📜 ${list.length > 1 ? 'Šīs lomas' : 'Šī loma'} spēlē nav: ${list.slice(0, 3).map(roleName).join(', ')}.` : '📜 Šonakt arhīvs klusē — visas labās lomas ir spēlē.');
       }
       if (r === 'postman' && first) {
         const towns = G.seats.filter((x) => x !== id && ROLES[G.role[x]].type === 'town');
@@ -185,7 +188,7 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
       const dem = G.seats.find((x) => G.role[x] === 'werewolf'), mins = G.seats.filter((x) => G.role[x] !== 'werewolf' && isEvil(x));
       for (const mm of mins) { G.evil[mm] = { demon: dem, minions: mins }; tell(mm, `🐺 Tavs Vilkacis: ${name(dem)}.${mins.length > 1 ? ` Citi ļaundari: ${mins.filter((x) => x !== mm).map(name).join(', ')}.` : ''}`, 'evil'); }
       G.evil[dem] = { demon: dem, minions: mins, bluffs: G.bluffs };
-      tell(dem, `🐺 Tavi palīgi: ${mins.map(name).join(', ') || '—'}. Droši blefot: ${G.bluffs.map(roleName).join(', ')}.`, 'evil');
+      tell(dem, `🐺 Tavi palīgi: ${mins.map(name).join(', ') || '—'}. ${G.bluffs.length ? `Droši vari uzdoties par: ${G.bluffs.map(roleName).join(', ')}.` : 'Visas labās lomas ir spēlē — blefo uzmanīgi!'}`, 'evil');
     }
     log('dawn', { deaths: [...G.deaths] });
     for (const id of living()) st(id).survived++;
@@ -205,7 +208,7 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
       const f = G.seats.find((x) => G.alive[x] && G.role[x] === 'follower');
       if (f && aliveBefore >= 5) {
         G.role[f] = 'werewolf'; G.promoted = f; log('promote', {});
-        tell(f, '🌒 Vilkacis krita — TU tagad esi Vilkacis! No nākamās nakts tu nogalini.', 'evil');
+        tell(f, '🌒 Vilkacis ir kritis — tagad TU esi Vilkacis! No nākamās nakts tu izvēlies upuri.', 'evil');
         G.evil[f] = { ...(G.evil[f] || {}), demon: f };
       }
     }
@@ -225,17 +228,17 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
   // ---------- Diena ----------
   function startDay() {
     if (G.phase === 'end') return;
-    G.dayNo = G.nightNo; G.phase = 'day'; G.nominated = []; G.nominators = []; G.nom = null; G.block = null; G.pardon = false; G.execd = null;
+    G.dayNo = G.nightNo; G.phase = 'day'; G.nominated = []; G.nominators = []; G.nom = null; G.block = null; G.pardon = null; G.execd = null;
     if (settings.day > 0) room.startTimer(settings.day * 60, endDay); else room.clearTimer();
   }
   const voters = () => G.seats.filter((id) => G.alive[id] || G.ghost[id]);
   const needed = () => Math.ceil(living().length / 2);
   function nominate(by, target) {
     if (G.phase !== 'day') return 'Tagad nevar nominēt';
-    if (!G.alive[by]) return 'Mirušie nenominē';
+    if (!G.alive[by]) return 'Mirušie nevar nominēt';
     if (G.nominators.includes(by)) return 'Šodien tu jau nominēji';
     if (!G.alive[target]) return 'Var nominēt tikai dzīvos';
-    if (G.nominated.includes(target)) return 'Šis spēlētājs šodien jau nominēts';
+    if (G.nominated.includes(target)) return 'Šis spēlētājs šodien jau ir nominēts';
     G.nominators.push(by); G.nominated.push(target); st(target).nominated++;
     if (!isEvil(by)) st(by)[isEvil(target) ? 'goodNoms' : 'badNoms']++;
     G.nom = { by, target, votes: {}, stage: 'voting' };
@@ -271,9 +274,9 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
     const b = G.block;
     G.phase = 'execution';
     if (b && b.pid && G.alive[b.pid]) {
-      if (G.pardon) { G.execd = { pid: b.pid, pardoned: true }; log('pardon', { id: b.pid }); G.lastExec = null; }
+      if (G.pardon === b.pid) { G.execd = { pid: b.pid, pardoned: true }; log('pardon', { id: b.pid }); G.lastExec = null; }
       else {
-        G.execd = { pid: b.pid, role: G.role[b.pid] }; die(b.pid, 'exec'); G.lastExec = b.pid;
+        G.execd = { pid: b.pid }; die(b.pid, 'exec'); G.lastExec = b.pid;
         if (G.role[b.pid] === 'darling' && !poisoned(b.pid)) G.rage = true;
       }
     } else { G.execd = { pid: null, tie: !!(b && b.tie) }; G.lastExec = null; log('noexec', {}); }
@@ -291,19 +294,19 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
   function pardon(id) {
     if (G.phase !== 'day' || !G.alive[id] || eff(id) !== 'judge' || G.judgeUsed[id] || !G.block || !G.block.pid) return;
     G.judgeUsed[id] = true;
-    if (reliable(id)) G.pardon = true;
+    if (reliable(id)) G.pardon = G.block.pid;
     log('judge', { id, target: G.block.pid });
     room.fx('judge', { id, target: G.block.pid });
   }
 
   // ---------- Beigas ----------
   const AWARD_DEFS = [
-    { icon: '🐺', title: 'Nakts plēsoņa', get: (s) => s.kills, fmt: (v) => v + ' upuri' },
+    { icon: '🐺', title: 'Nakts plēsoņa', get: (s) => s.kills, fmt: (v) => pl(v, 'upuris', 'upuri') },
     { icon: '🏹', title: 'Trāpīgā roka', get: (s) => s.shot, fmt: () => 'nošāva Vilkaci' },
     { icon: '🩺', title: 'Eņģeļa spārni', get: (s) => s.saves, fmt: (v) => v + '× izglāba dzīvību' },
-    { icon: '🎯', title: 'Asā mēle', get: (s) => s.goodNoms, fmt: (v) => v + ' ļaundari nominēti' },
-    { icon: '🗳️', title: 'Taisnīgā tiesa', get: (s) => s.goodVotes, min: 2, fmt: (v) => v + ' balsis pret ļaunajiem' },
-    { icon: '🙈', title: 'Nevainīgo bende', get: (s) => s.badVotes, min: 3, fmt: (v) => v + ' balsis pret labajiem' },
+    { icon: '🎯', title: 'Asā mēle', get: (s) => s.goodNoms, fmt: (v) => pl(v, 'ļaundaris nominēts', 'ļaundari nominēti') },
+    { icon: '🗳️', title: 'Taisnīgā tiesa', get: (s) => s.goodVotes, min: 2, fmt: (v) => pl(v, 'balss', 'balsis') + ' pret ļaunajiem' },
+    { icon: '🙈', title: 'Nevainīgo bende', get: (s) => s.badVotes, min: 3, fmt: (v) => pl(v, 'balss', 'balsis') + ' pret labajiem' },
     { icon: '👀', title: 'Visu aizdomās', get: (s) => s.nominated, min: 2, fmt: (v) => v + '× nominēts' },
   ];
   const awards = () => buildAwards(G.stats, AWARD_DEFS, { max: 6 });
@@ -328,8 +331,8 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
       nightDone: G.phase === 'night' || G.phase === 'resolving' ? { done: living().filter((x) => G.done[x]).length, total: living().length } : null,
       deaths: G.phase === 'dawn' || G.phase === 'day' || G.phase === 'vote' ? G.deaths : [],
       nom: nom && { by: nom.by, target: nom.target, stage: nom.stage, voted: Object.keys(nom.votes), yes: nom.stage !== 'voting' ? nom.yes : undefined, count: nom.count, need: nom.need ?? needed(), res: nom.res },
-      need: needed(), block: G.block, execd: G.execd, pardon: G.phase === 'execution' ? G.pardon : undefined,
-      log: G.log.slice(-60), winner: G.winner, winReason: G.winReason, promoted: ended ? G.promoted : undefined,
+      need: needed(), block: G.block, execd: G.execd, pardon: G.phase === 'execution' ? !!G.pardon : undefined,
+      log: (ended || forHost ? G.log : G.log.filter((e) => !SECRET_LOG.has(e.type))).slice(-60), winner: G.winner, winReason: G.winReason, promoted: ended ? G.promoted : undefined,
       bluffs: ended ? G.bluffs : undefined,
       awards: ended ? awards() : undefined, tour: ended ? tourInfo() : undefined,
       timer: room.timer(), notice: forHost ? G.notice : undefined,
@@ -365,6 +368,7 @@ module.exports = function setupPilseta({ ioServer, HOST_PIN, tour }) {
 
     hostOn('host:settings', (s = {}) => {
       for (const k of ['help', 'grim']) if (s[k] !== undefined) settings[k] = !!s[k];
+      room.help = settings.help;
       if (s.night !== undefined) settings.night = Math.max(20, Math.min(180, Math.round(+s.night) || 60));
       if (s.vote !== undefined) settings.vote = Math.max(5, Math.min(40, Math.round(+s.vote) || 12));
       if (s.day !== undefined) settings.day = Math.max(0, Math.min(20, Math.round(+s.day) || 0));
