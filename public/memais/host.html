@@ -26,6 +26,7 @@
   .rv-row .w { flex: 1; min-width: 140px; font-weight: 700; }
   .rv-row .opts { display: flex; gap: 4px; flex-wrap: wrap; }
   .rv-row .opts button { padding: .4em .7em; font-size: .82rem; border-radius: 8px; opacity: .55; }
+  .warn-line { margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.4); color: #fecaca; font-weight: 600; }
   .rv-row .opts button.on { opacity: 1; box-shadow: 0 0 0 2px var(--c, var(--text)); background: color-mix(in srgb, var(--c, #888), transparent 70%); color: var(--text); }
 </style>
 </head>
@@ -121,9 +122,11 @@ function render(s) {
     ? `<span style="color:${T.color}">${esc(T.name)}</span> (${esc(R.actorName || '—')}) pret <span style="color:${team(R.vsTeamId).color}">${esc(team(R.vsTeamId).name)}</span> (${esc(R.vsActorName || '—')})`
     : `<span style="color:${T.color}">${esc(T.name)}</span> · rāda ${esc(R.actorName || '—')}${s.settings.mode === 'three' ? ' · ' + esc(s.stages[s.stage].name) + ` · kaudzē ${s.pileLeft}` : ''}`;
   let h = '';
-  if (ph === 'ready') h = `<p class="hint">Aktieris spiež „Sākt” savā telefonā. Vari sākt arī no šejienes.</p>
-    <div class="row big"><button class="gold" data-act="host:startRound">Sākt kārtu</button>${s.settings.mode !== 'duel' ? '<button data-act="host:nextActor">Cits aktieris</button>' : ''}</div>`;
-  if (ph === 'round') h = `<div class="cur-word">${esc(R.word || '')}</div><p class="hint">${esc(R.cat || '')} · uzminēti: ${R.count}</p>
+  const offN = [R.actor && !R.actorOn && R.actorName, R.vsActor && !R.vsActorOn && R.vsActorName].filter(Boolean);
+  const offWarn = offN.length && ['ready', 'round'].includes(ph) ? `<p class="warn-line">⚠ ${esc(offN.join(' un '))} nav savienots — vari atzīmēt vārdus šeit${ph === 'ready' ? ' vai izvēlēties citu aktieri' : ''}.</p>` : '';
+  if (ph === 'ready') h = `<p class="hint">Aktieris spiež „Sākt” savā telefonā. Vari sākt arī no šejienes.</p>${offWarn}
+    <div class="row big"><button class="gold" data-act="host:startRound">Sākt kārtu</button><button data-act="host:nextActor">${s.settings.mode === 'duel' ? 'Citi aktieri' : 'Cits aktieris'}</button></div>`;
+  if (ph === 'round') h = `<div class="cur-word">${esc(R.word || '')}</div><p class="hint">${esc(R.cat || '')} · uzminēti: ${R.count}. Parasti vārdus atzīmē aktieris telefonā — pogas šeit ir rezervei.</p>${offWarn}
     <div class="row big">${s.settings.mode === 'duel'
       ? `<button class="green" data-act="mem:ok" data-arg="${R.teamId}">Uzminēja ${esc(T.name)}</button><button class="green" data-act="mem:ok" data-arg="${R.vsTeamId}">Uzminēja ${esc(team(R.vsTeamId).name)}</button>`
       : '<button class="green" data-act="mem:ok">✓ Uzminēja</button>'}<button data-act="mem:skip">Izlaist</button><button data-act="host:endRound">Beigt kārtu agrāk</button></div>`;
@@ -150,7 +153,7 @@ function guide(s) {
   const n = s.teams.reduce((a, t) => a + t.members.filter((m) => m.connected).length, 0) + (s.unassigned || []).length;
   const withPlayers = s.teams.filter((t) => t.members.length).length;
   const extra = [];
-  if ((s.unassigned || []).length) extra.push({ ok: false, text: `${s.unassigned.length} spēlētāji vēl bez komandas` });
+  if ((s.unassigned || []).length) extra.push({ ok: false, text: `${s.unassigned.length} ${Party.pl(s.unassigned.length, 'spēlētājs', 'spēlētāji')} vēl bez komandas` });
   else extra.push({ ok: withPlayers >= 2, text: withPlayers >= 2 ? 'Komandas sadalītas' : 'Vajag vismaz 2 komandas ar spēlētājiem' });
   const g = VK.lobbyGuide({ screens: s.screens, n, min: 4, max: 20, game: 'memais', extra });
   if ((s.unassigned || []).length || withPlayers < 2) g.actions.unshift({ label: 'Sadalīt komandas nejauši', ev: 'host:autoTeams', gold: n >= 2 });
@@ -158,8 +161,8 @@ function guide(s) {
   if (n >= 2 && n < 4) g.actions[g.actions.length - 1].off = withPlayers < 2;
   return g;
   }
-  if (s.phase === 'ready' && R) return { step: `${tname(R.teamId)} gājiens`, text: R.actorName ? `Rāda <b>${VK.esc(R.actorName)}</b>${R.vsActorName ? ' un <b>' + VK.esc(R.vsActorName) + '</b>' : ''}. Raundu sāk aktieris telefonā — vai tu šeit.` : 'Komandai nav aktiera.', actions: [{ label: 'Sākt raundu ▶', ev: 'host:startRound', gold: true }, { label: 'Cits aktieris', ev: 'host:nextActor' }] };
-  if (s.phase === 'round') return { step: 'Raunds notiek', text: 'Aktieris atzīmē vārdus telefonā. Tev nekas nav jādara.', actions: [{ label: 'Beigt raundu agrāk', ev: 'host:endRound', confirm: 'Beigt raundu tagad?' }] };
+  if (s.phase === 'ready' && R) return { step: `${tname(R.teamId)} gājiens`, text: !R.actorName ? 'Komandai nav aktiera — pievieno spēlētāju komandai.' : `Rāda <b>${VK.esc(R.actorName)}</b>${R.vsActorName ? ' un <b>' + VK.esc(R.vsActorName) + '</b>' : ''}. ${(!R.actorOn || (R.vsActor && !R.vsActorOn)) ? 'Aktiera telefons <b>nav savienots</b> — izvēlies citu vai sāc šeit.' : 'Kārtu sāk aktieris telefonā — vai tu šeit.'}`, actions: [{ label: 'Sākt kārtu ▶', ev: 'host:startRound', gold: true }, { label: s.settings.mode === 'duel' ? 'Citi aktieri' : 'Cits aktieris', ev: 'host:nextActor' }] };
+  if (s.phase === 'round') return { step: 'Kārta notiek', text: R && (!R.actorOn || (R.vsActor && !R.vsActorOn)) ? 'Aktiera telefons <b>nav savienots</b> — atzīmē vārdus panelī.' : 'Aktieris atzīmē vārdus telefonā. Tev nekas nav jādara.', actions: [{ label: 'Beigt kārtu agrāk', ev: 'host:endRound', confirm: 'Beigt kārtu tagad?' }] };
   if (s.phase === 'review') return { step: 'Pārskats', text: 'Pārbaudi vārdus panelī (vari labot), tad apstiprini.', actions: [{ label: 'Apstiprināt ▶', ev: 'host:confirmReview', gold: true }] };
   if (s.phase === 'stage') return { step: 'Starpbrīdis', text: 'Nākamajā raundā tie paši vārdi ar jauniem noteikumiem.', actions: [{ label: 'Nākamais raunds ▶', ev: 'host:nextStage', gold: true }] };
   if (s.phase === 'end') return { step: 'Beigas', text: 'Uzvarētāji uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };

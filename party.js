@@ -48,12 +48,19 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
     socket.on('screen:join', () => { socket.join('public'); socket.data.isScreen = true; socket.emit('state', { ...room.snapshot(false), help: room.help }); room.broadcast(); });
 
     // ----- Spēlētājs -----
-    socket.on('player:join', ({ name, token } = {}, cb = () => {}) => {
-      name = str(name).slice(0, 20);
+    socket.on('player:join', (d, cb) => {
+      if (typeof cb !== 'function') cb = () => {};
+      let { name, token } = d && typeof d === 'object' ? d : {};
+      name = str(name).slice(0, 20); token = typeof token === 'string' ? token : null;
       let p = token && Object.values(room.players).find((x) => x.token === token);
       if (!p) {
         if (!name) return cb({ error: 'Ievadi vārdu' });
-        if (Object.values(room.players).some((x) => x.name.toLowerCase() === name.toLowerCase())) return cb({ error: 'Šāds vārds jau ir aizņemts' });
+        const same = Object.values(room.players).find((x) => x.name.toLowerCase() === name.toLowerCase());
+        // atvienots spēlētājs ar tādu pašu vārdu (piem., cits pārlūks/telefons) — atgriežas savā vietā un komandā
+        if (same && !same.connected && ![...io.sockets.values()].some((s) => s.data.playerId === same.id)) p = same;
+        else if (same) return cb({ error: 'Šāds vārds jau ir aizņemts — izvēlies citu' });
+      }
+      if (!p) {
         p = { id: crypto.randomBytes(4).toString('hex'), token: crypto.randomBytes(16).toString('hex'), name, teamId: null, connected: true };
         room.players[p.id] = p; room.order.push(p.id);
       }
@@ -67,6 +74,7 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
     socket.on('player:team', (teamId) => {
       const p = room.players[socket.data.playerId];
       if (!p || !room.team(teamId)) return;
+      if (room.locked && p.teamId && room.team(p.teamId)) return; // spēles laikā komandu maina tikai vadītājs
       p.teamId = teamId;
       room.onTeamsChanged();
       room.broadcast();
@@ -86,7 +94,8 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
       cb({ ok: true });
       socket.emit('state', { ...room.snapshot(true), help: room.help, screens: room.screens() });
     });
-    const hostOn = (ev, fn) => socket.on(ev, (...a) => { if (!socket.data.isHost) return; fn(...a); room.broadcast(); });
+    // kļūda vienā notikumā nedrīkst apturēt serveri (piem., bojāti dati no klienta)
+    const hostOn = (ev, fn) => socket.on(ev, (...a) => { if (!socket.data.isHost) return; try { fn(...a); } catch (e) { console.error(ns, ev, e.message); } room.broadcast(); });
 
     hostOn('host:help', (on) => { room.help = !!on; });
     hostOn('host:teamAdd', () => {
@@ -95,19 +104,19 @@ function createRoom(ioServer, ns, { HOST_PIN, teams = ['Sarkanie', 'Zilie'] }) {
       room.teams.push({ id: 't' + room.teamSeq++, name: `Komanda ${room.teams.length + 1}`, color: COLORS.find((c) => !used.has(c)), score: 0 });
       room.onTeamsChanged();
     });
-    hostOn('host:teamRename', ({ id, name }) => { const t = room.team(id); if (t && str(name)) t.name = str(name).slice(0, 24); });
+    hostOn('host:teamRename', ({ id, name } = {}) => { const t = room.team(id); if (t && str(name)) t.name = str(name).slice(0, 24); });
     hostOn('host:teamRemove', (id) => {
       if (room.teams.length <= 2 || room.locked) return;
       room.teams = room.teams.filter((t) => t.id !== id);
       for (const p of Object.values(room.players)) if (p.teamId === id) p.teamId = null;
       room.onTeamsChanged();
     });
-    hostOn('host:teamScore', ({ id, delta }) => {
+    hostOn('host:teamScore', ({ id, delta } = {}) => {
       const t = room.team(id), d = Number(delta) || 0;
       if (!t || !d) return;
       if (room.adjustScore) room.adjustScore(t, d); else t.score += d; // spēle var punktus glabāt citur (piem., Alias — laukuma pozīcija)
     });
-    hostOn('host:movePlayer', ({ id, teamId }) => { const p = room.players[id]; if (p) { p.teamId = room.team(teamId) ? teamId : null; room.onTeamsChanged(); } });
+    hostOn('host:movePlayer', ({ id, teamId } = {}) => { const p = room.players[id]; if (p) { p.teamId = room.team(teamId) ? teamId : null; room.onTeamsChanged(); } });
     hostOn('host:autoTeams', () => {
       shuffle([...room.order]).forEach((id, i) => { room.players[id].teamId = room.teams[i % room.teams.length].id; });
       room.onTeamsChanged();

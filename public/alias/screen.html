@@ -15,22 +15,34 @@
   .sq { position: absolute; border-radius: 1.4vh; background: var(--surface); border: 1px solid var(--line); display: flex; align-items: flex-start; justify-content: flex-start;
     padding: .7vh .8vh; font: 700 1.6vh/1 var(--ui); color: var(--muted); }
   .sq.sp { background: color-mix(in srgb, var(--gold), transparent 88%); border-color: color-mix(in srgb, var(--gold), transparent 55%); }
-  .sq .ic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3.2vh; opacity: .9; }
+  .sq .ic { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 3.2vh; }
+  .sq .ic .p-ico { width: 58%; height: 58%; max-width: 6vh; max-height: 6vh; }
+  .sq.sp .ic .p-ico { animation: spGlow 3s ease-in-out infinite alternate; }
+  @keyframes spGlow { to { transform: scale(1.08) rotate(3deg); } }
+  .sq.finish .ic .p-ico { position: absolute; top: 12%; width: 50%; height: 50%; }
+  .sq.landed { animation: landed .7s ease-out; }
+  @keyframes landed { 40% { box-shadow: 0 0 0 .5vh var(--c), 0 0 3vh var(--c); } }
   .sq.start { background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.4); color: #a7f3d0; }
   .sq.finish { background: linear-gradient(135deg, color-mix(in srgb, var(--gold), transparent 70%), color-mix(in srgb, var(--tile), transparent 60%)); border-color: var(--gold); color: var(--gold); }
   .sq.start .ic, .sq.finish .ic { font: 800 1.6vh/1 var(--ui); letter-spacing: .12em; text-transform: uppercase; align-items: flex-end; padding-bottom: 1.2vh; }
-  .piece { position: absolute; width: 3.6vh; height: 3.6vh; border-radius: 50%; background: var(--c); border: .45vh solid #fff; box-shadow: 0 .6vh 1.4vh rgba(0,0,0,.45);
-    transition: left .22s ease, top .22s ease; z-index: 3; }
+  .piece { position: absolute; width: var(--pw, 4.2vh); height: calc(var(--pw, 4.2vh) * 1.3); transition: left .22s cubic-bezier(.3,1.3,.5,1), top .22s cubic-bezier(.3,1.3,.5,1); z-index: 3; transform-origin: 50% 100%; }
   .piece.hop { animation: hop .22s ease; }
   @keyframes hop { 50% { transform: translateY(-1.6vh) scale(1.12); } }
-  .piece.active { box-shadow: 0 0 0 .5vh color-mix(in srgb, var(--c), transparent 50%), 0 .6vh 1.4vh rgba(0,0,0,.45); z-index: 4; }
+  .piece.active { z-index: 4; filter: drop-shadow(0 0 1.2vh var(--c)); }
+  .piece.active::before { content: ''; position: absolute; left: 5%; right: 5%; bottom: -8%; height: 22%; border-radius: 50%; border: .35vh solid var(--c); animation: halo 1.4s ease-out infinite; }
+  @keyframes halo { from { transform: scale(.6); opacity: 1; } to { transform: scale(1.7); opacity: 0; } }
 
   .side { display: flex; flex-direction: column; gap: 2vh; justify-content: center; }
   .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 22px; padding: 3vh 2vw; }
   .panel h2 { margin: 1vh 0; font-size: 5.2vh; font-weight: 800; letter-spacing: -.03em; color: var(--c, var(--text)); line-height: 1.05; }
   .panel p { margin: 0; font-size: 2.7vh; color: var(--muted); line-height: 1.45; }
   .special { border-color: color-mix(in srgb, var(--gold), transparent 50%); background: color-mix(in srgb, var(--gold), transparent 90%); }
-  .special .big-ic { font-size: 5vh; }
+  .special .big-ic { font-size: 9vh; line-height: 1; }
+  .special .big-ic .p-ico { animation: heroIn .7s cubic-bezier(.2,1.3,.35,1) .2s both; }
+  .side .hero-row { display: flex; align-items: center; gap: 1.6vw; }
+  .side .hero-row .p-ico { flex: none; font-size: 10vh; animation: heroIn .7s cubic-bezier(.2,1.3,.35,1) both; }
+  .rinfo .sp-ic { font-size: 1.6em; vertical-align: -.35em; margin-right: .3em; }
+  .count b.p-bump { display: block; }
 
   /* Kauliņš */
   .dice-row { display: flex; gap: 2vw; align-items: center; justify-content: center; }
@@ -138,7 +150,9 @@ socket.on('state', (s) => {
   const R = s.round, T = R && team(R.teamId);
   $('tag').textContent = ph === 'lobby' || ph === 'end' ? '' : `Mērķis: ${s.settings.boardSize}. lauciņš`;
 
-  if (ph === 'lobby') $('teamsLobby').innerHTML = Party.lobbyTeams(s);
+  if (ph === 'lobby') { $('teamsLobby').innerHTML = Party.lobbyTeams(s); requestAnimationFrame(() => Party.fitLobby($('teamsLobby'))); }
+  if (ph !== 'review') $('reviewView').dataset.h = '';
+  if (ph !== prevPhase && ph === 'end') Party.enter($('endView'));
   if (ph === 'move' && prevPhase !== 'move') { animating = true; for (const m of s.moves || []) shownPos[m.teamId] = m.from; }
   if (['ready', 'move'].includes(ph)) renderBoard();
   if (ph === 'ready') renderSide();
@@ -146,16 +160,20 @@ socket.on('state', (s) => {
   if (['round', 'last'].includes(ph)) {
     document.body.style.setProperty('--c', T.color);
     const sp = R.special && s.specials[R.special];
-    $('rinfo').innerHTML = (ph === 'last'
+    const rhtml = (ph === 'last'
       ? `<div class="eyebrow-tv">Laiks beidzies</div><div class="last-banner">Pēdējais vārds — min visi!</div>`
-      : `<div class="eyebrow-tv">${sp ? esc(sp.icon + ' ' + sp.name) : 'Skaidro'} · ${VK.chip(R.explainer)}${esc(R.explainerName || '')}</div><h2>${esc(T.name)}</h2><div class="who">${sp ? esc(sp.desc) : 'Skaidro vārdus, nesakot pašu vārdu!'}</div>`)
-      + `<div class="counts"><div class="count ok"><span class="eyebrow-tv">Uzminēti</span><b>${R.ok}</b></div><div class="count no"><span class="eyebrow-tv">Izlaisti</span><b>${R.skip}</b></div></div>`;
+      : `<div class="eyebrow-tv">${sp ? esc(sp.name) : 'Skaidro'} · ${VK.chip(R.explainer)}${esc(R.explainerName || '')}</div><h2>${sp ? `<span class="sp-ic">${Party.icon(R.special)}</span>` : ''}${esc(T.name)}</h2><div class="who">${sp ? esc(sp.desc) : 'Skaidro vārdus, nesakot pašu vārdu!'}</div>`)
+      + `<div class="counts"><div class="count ok"><span class="eyebrow-tv">Uzminēti</span><b id="cOk"></b></div><div class="count no"><span class="eyebrow-tv">Izlaisti</span><b id="cNo"></b></div></div>`;
+    const rk = ph + R.teamId + R.special + R.explainer;
+    if ($('rinfo').dataset.k !== rk) { $('rinfo').dataset.k = rk; $('rinfo').innerHTML = rhtml; Party.enter($('rinfo')); }
+    Party.bump($('cOk'), R.ok); Party.bump($('cNo'), R.skip);
   }
   if (ph === 'review') {
-    const net = R.words.reduce((a, e) => a + (e.ok === true ? 1 : e.ok === false ? -s.settings.skipPenalty : 0), 0);
-    $('reviewView').innerHTML = `<div class="eyebrow-tv">Kārtas rezultāts · ${esc(T.name)}</div>
+    const net = R.net != null ? R.net : 0;
+    const rv = `<div class="eyebrow-tv">Kārtas rezultāts · ${esc(T.name)}</div>
       <div class="rv-words">${R.words.map((e, i) => `<span class="${e.ok === true ? 'ok' : e.ok === false ? 'no' : 'nil'}" style="animation-delay:${i * 40}ms">${esc(e.w)}${e.team && e.team !== R.teamId ? ` → ${esc(team(e.team)?.name || '')}` : ''}</span>`).join('') || '<span class="nil">Neviens vārds</span>'}</div>
-      <div class="rv-total" style="color:${T.color}">${net >= 0 ? '+' : ''}${net}</div><div class="muted" style="font-size:2.4vh">Vadītājs pārbauda un apstiprina</div>`;
+      <div class="rv-total" style="color:${T.color}">${net >= 0 ? '+' : ''}${net}</div><div class="muted" style="font-size:2.4vh">${R.special === 'double' ? 'Dubulti punkti! · ' : ''}Vadītājs pārbauda un apstiprina</div>`;
+    if ($('reviewView').dataset.h !== rv) { const first = !$('reviewView').dataset.h; $('reviewView').dataset.h = rv; $('reviewView').innerHTML = rv; if (first) Party.enter($('reviewView')); }
   }
   if (ph === 'end' && prevPhase !== 'end') {
     const top = [...s.teams].sort((a, b) => b.score - a.score).slice(0, 3);
@@ -168,49 +186,62 @@ socket.on('state', (s) => {
   { const sp = R && R.special && s.specials[R.special];
     VK.help({
       lobby: 'Pievienojies ar telefonu (QR kods) un izvēlies komandu. Kad visi gatavi, vadītājs sāk spēli.',
-      ready: `Tagad skaidro <b>${esc(R?.explainerName || '—')}</b>. Kad gatavs, viņš spiež „Sākt” telefonā — tad sāk skrieties laiks.${sp ? ` Īpašais lauciņš: <b>${esc(sp.name)}</b> — ${esc(sp.desc)}` : ''}`,
-      round: `Skaidro vārdus, nesakot pašu vārdu, tā daļas vai tulkojumu. Grūtu vārdu var izlaist${s.settings.skipPenalty ? ' (−1)' : ''}.${sp ? ` <b>${esc(sp.name)}:</b> ${esc(sp.desc)}` : ''}`,
-      last: 'Laiks beidzies! Pēdējo vārdu drīkst minēt <b>visas</b> komandas — punktu saņem tā, kas uzmin pirmā.',
+      ready: `Tagad skaidro <strong>${esc(R?.explainerName || '—')}</strong>. Kad gatavs, viņš spiež „Sākt” telefonā — tad sāk tecēt laiks.${sp ? ` Īpašais lauciņš: <strong>${esc(sp.name)}</strong> — ${esc(sp.desc)}` : ''}`,
+      round: `Skaidro vārdus, nesakot pašu vārdu, tā daļas vai tulkojumu. Grūtu vārdu var izlaist${s.settings.skipPenalty ? ' (−1)' : ''}.${sp ? ` <strong>${esc(sp.name)}:</strong> ${esc(sp.desc)}` : ''}`,
+      last: 'Laiks beidzies! Pēdējo vārdu drīkst minēt <strong>visas</strong> komandas — punktu saņem tā, kas uzmin pirmā.',
       review: `Vadītājs pārbauda vārdus: +1 par uzminēto${s.settings.skipPenalty ? ', −1 par izlaisto' : ''}. Tad figūriņa pavirzīsies.`,
       move: 'Figūriņas virzās pa laukumu. Krāsainie lauciņi ar ikonām ir īpašie — tie maina nākamās kārtas noteikumus.',
-    }[ph], s.help); }
+    }[ph], s.help); Party.tvFit();
+    // palīdzības josla var samazināt laukuma augstumu — tad pārrēķinām izkārtojumu
+  }
   $('teams').innerHTML = Party.scoreboard(s, { activeId: s.turnTeam, extra: (t) => `${s.pos[t.id] || 0}<span style="font-size:.5em;color:var(--muted)">/${s.settings.boardSize}</span>` });
-  if (ph === 'lobby') $('teams').innerHTML = '';
+  if (ph === 'lobby' || ph === 'end') $('teams').innerHTML = ''; // beigās punkti redzami pjedestālā
+  relayout(); // punktu josla / palīdzības josla var mainīt laukuma izmēru
   prevPhase = ph;
 });
 
 // ---------- Laukums ----------
 // Kolonnu skaitu izvēlas tā, lai laukums būtu pēc iespējas pilns un atbilstu ekrāna proporcijām
-let COLS = 10;
-function pickCols(n) {
-  let best = 10, score = 1e9;
-  for (let c = 6; c <= 12; c++) {
-    const rows = Math.ceil(n / c), waste = rows * c - n, aspect = Math.abs(c / rows - 1.7);
-    const sc = waste * 2 + aspect * 3;
-    if (sc < score) { score = sc; best = c; }
+let LAY = null;
+function layout() {
+  const n = S.settings.boardSize + 1, el = $('board');
+  const W = el.clientWidth || innerWidth * .6, H = el.clientHeight || innerHeight * .7;
+  let best = null;
+  for (let c = 4; c <= 16; c++) {
+    const rows = Math.ceil(n / c), cw = W / c, ch = H / rows;
+    const sc = Math.abs(Math.log(cw / (ch * 1.15))) * 2 + (rows * c - n) / n * 10 - Math.log(Math.min(cw, ch * 1.3)) * 0.5;
+    if (!best || sc < best.sc) best = { sc, c, rows };
   }
-  return best;
+  const { c, rows } = best;
+  // lauciņi ne augstāki par 1,05× platumu un ne platāki par 1,5× augstumu — laukums centrēts
+  let cw = W / c, ch = H / rows;
+  if (ch > cw * 1.05) ch = cw * 1.05; if (cw > ch * 1.5) cw = ch * 1.5;
+  const bw = cw * c, bh = ch * rows;
+  LAY = { c, rows, ox: (W - bw) / 2 / W * 100, oy: (H - bh) / 2 / H * 100, sw: bw / W * 100, sh: bh / H * 100, pw: Math.min(cw, ch) * 0.42, key: `${n}:${Math.round(W)}x${Math.round(H)}` };
 }
 function cellXY(i) {
-  const n = S.settings.boardSize + 1;
-  COLS = pickCols(n);
+  if (!LAY) layout();
+  const { c: COLS, rows, ox, oy, sw, sh } = LAY;
   const r = Math.floor(i / COLS), c = r % 2 === 0 ? i % COLS : COLS - 1 - (i % COLS);
-  const rows = Math.ceil(n / COLS);
-  const gap = 0.9, w = (100 - gap * (COLS - 1)) / COLS, h = (100 - gap * (rows - 1)) / rows;
-  return { x: c * (w + gap), y: (rows - 1 - r) * (h + gap), w, h };
+  const gx = 0.9 * sw / 100, gy = 0.9 * sh / 100 * 1.4, w = (sw - gx * (COLS - 1)) / COLS, h = (sh - gy * (rows - 1)) / rows;
+  return { x: ox + c * (w + gx), y: oy + (rows - 1 - r) * (h + gy), w, h };
 }
+const relayout = () => { if (S && ['ready', 'move'].includes(S.phase)) { const k = LAY && LAY.key; layout(); if (LAY.key !== k) { boardKey = null; renderBoard(); } } };
+addEventListener('resize', relayout); addEventListener('p:fit', relayout);
 let boardKey = null;
 function renderBoard() {
-  const key = S.settings.boardSize + JSON.stringify(S.board.map((b) => b.special));
+  layout();
+  const key = LAY.key + JSON.stringify(S.board.map((b) => b.special)) + S.teams.map((t) => t.id + t.color).join();
   if (boardKey !== key) {
     boardKey = key;
+    $('board').style.setProperty('--pw', LAY.pw + 'px');
     $('board').innerHTML = S.board.map((b, i) => {
       const p = cellXY(i);
       const cls = i === 0 ? 'start' : i === S.board.length - 1 ? 'finish' : b.special ? 'sp' : '';
-      const ic = i === 0 ? 'Starts' : i === S.board.length - 1 ? 'Finišs' : b.special ? S.specials[b.special].icon : '';
+      const ic = i === 0 ? 'Starts' : i === S.board.length - 1 ? Party.icon('flag') + 'Finišs' : b.special ? Party.icon(b.special) : '';
       return `<div class="sq ${cls}" style="left:${p.x}%;top:${p.y}%;width:${p.w}%;height:${p.h}%">${i > 0 && i < S.board.length - 1 ? i : ''}<div class="ic">${ic}</div></div>`;
-    }).join('') + S.teams.map((t) => `<div class="piece" id="pc-${t.id}" style="--c:${t.color}"></div>`).join('');
-    shownPos = {};
+    }).join('') + S.teams.map((t) => `<div class="piece" id="pc-${t.id}" style="--c:${t.color}">${Party.pawn(t.color)}</div>`).join('');
+    if (animating) layoutPieces(); else shownPos = {};
   }
   if (!animating) for (const t of S.teams) placePiece(t.id, S.pos[t.id] || 0);
   S.teams.forEach((t) => document.getElementById('pc-' + t.id)?.classList.toggle('active', t.id === S.turnTeam));
@@ -236,7 +267,7 @@ function layoutPieces() {
       const el = document.getElementById('pc-' + id); if (!el) return;
       let [ox, oy] = slots[k];
       if (+pos === 0 || +pos === S.board.length - 1) oy *= 0.72; // starta/finiša uzraksts ir apakšā
-      el.style.left = `calc(${c.x + c.w * ox}% - 1.8vh)`; el.style.top = `calc(${c.y + c.h * oy}% - 1.8vh)`;
+      el.style.left = `calc(${c.x + c.w * ox}% - var(--pw) / 2)`; el.style.top = `calc(${c.y + c.h * oy}% - var(--pw) * 1.1)`;
     });
   }
 }
@@ -247,16 +278,18 @@ function placePiece(id, pos) {
 function renderSide() {
   const R = S.round, T = S.teams.find((t) => t.id === R.teamId);
   const sp = R.special && S.specials[R.special];
-  $('side').innerHTML = `<div class="panel" style="--c:${T.color}"><div class="eyebrow-tv">Nākamie</div><h2>${esc(T.name)}</h2>
-      <p>Skaidro <b style="color:var(--text)">${VK.chip(R.explainer)}${esc(R.explainerName || 'nav spēlētāja')}</b>. Laiks: ${R.seconds} s.</p></div>
-    ${sp ? `<div class="panel special"><div class="big-ic">${sp.icon}</div><div class="eyebrow-tv" style="margin-top:1vh">Īpašais lauciņš</div><h2 style="font-size:3.6vh">${esc(sp.name)}</h2><p>${esc(sp.desc)}</p></div>` : ''}
-    <div class="panel"><p>Uzminēts vārds <b style="color:var(--green)">+1</b>${S.settings.skipPenalty ? ', izlaists <b style="color:var(--red)">−1</b>' : ''}. Skaidrotājs spiež „Sākt” savā telefonā.</p></div>`;
+  const html = `<div class="panel p-sheen" style="--c:${T.color}"><div class="hero-row">${Party.icon('talk')}<div><div class="eyebrow-tv">Tagad skaidro</div><h2>${esc(T.name)}</h2></div></div>
+      <p style="margin-top:1.4vh">Skaidrotājs: <b style="color:var(--text)">${VK.chip(R.explainer)}${esc(R.explainerName || 'nav spēlētāja')}</b>${R.explainer && !R.explainerOn ? ' <span style="color:var(--red)">(nav savienots)</span>' : ''}. Laiks: ${R.seconds} s.</p></div>
+    ${sp ? `<div class="panel special p-sheen"><div class="big-ic">${Party.icon(R.special)}</div><div class="eyebrow-tv" style="margin-top:1vh">Īpašais lauciņš</div><h2 style="font-size:3.6vh">${esc(sp.name)}</h2><p>${esc(sp.desc)}</p></div>` : ''}
+    <div class="panel"><p>Uzminēts vārds <b style="color:var(--green)">+${R.special === 'double' ? 2 : 1}</b>${S.settings.skipPenalty ? ', izlaists <b style="color:var(--red)">−1</b>' : ''}. Skaidrotājs spiež „Sākt” savā telefonā.</p></div>`;
+  if ($('side').dataset.h !== html) { $('side').dataset.h = html; $('side').innerHTML = html; Party.enter($('side')); }
 }
 function animateMoves() {
   const moves = S.moves || [];
   const R = S.round, main = moves.find((m) => m.teamId === R.teamId) || moves[0];
   const team = (id) => S.teams.find((t) => t.id === id);
-  $('side').innerHTML = `<div class="panel" style="text-align:center"><div class="eyebrow-tv">Kauliņi</div>
+  $('side').dataset.h = '';
+  $('side').innerHTML = `<div class="panel" style="text-align:center"><div class="eyebrow-tv">Gājiena rezultāts</div>
     <div class="dice-row" style="margin-top:2.4vh">${moves.map((m) => `<div style="text-align:center"><div class="dice roll" style="--c:${team(m.teamId).color}">${m.delta > 0 ? '+' : ''}${m.delta}</div><div style="margin-top:1.4vh;font-weight:700;color:${team(m.teamId).color}">${esc(team(m.teamId).name)}</div></div>`).join('')}</div></div>
     <div class="panel"><p>Vadītājs spiež „Nākamā komanda”, kad figūriņas ir galā.</p></div>`;
   VK.play('open');
@@ -270,7 +303,7 @@ function animateMoves() {
       setTimeout(() => {
         placePiece(m.teamId, from + dir * k);
         const el = document.getElementById('pc-' + m.teamId); if (el) VK.restart(el, 'hop');
-        if (k === steps) VK.play('correct');
+        if (k === steps) { VK.play('correct'); landed(m.teamId, m.to); }
       }, delay + k * 260);
     }
     delay += steps * 260 + 400;
@@ -278,6 +311,11 @@ function animateMoves() {
   setTimeout(() => { animating = false; }, delay + 300);
 }
 
+// Lauciņa uzplaiksnījums, kur figūriņa apstājas
+function landed(id, pos) {
+  const sq = $('board').querySelectorAll('.sq')[Math.min(pos, S.board.length - 1)], t = S.teams.find((x) => x.id === id);
+  if (sq && t) { sq.style.setProperty('--c', t.color); VK.restart(sq, 'landed'); }
+}
 // Taimera aplis
 (function tick() {
   const t = VK.timer();

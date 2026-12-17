@@ -400,6 +400,7 @@ window.VK = (() => {
     '🌒': '<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a6.8 6.8 0 0 0 10.5 10.5z" fill="currentColor"/>',
     '🗣️': '<circle cx="9" cy="8" r="4"/><path d="M2.5 21c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M17 6c1.2 1 1.8 2.3 1.8 3.8S18.2 12.6 17 13.6M19.5 3.5c2 1.7 3 3.8 3 6.3s-1 4.6-3 6.3"/>',
     '🐺': '<path d="M4 3l3.5 5h9L20 3l1 8-3 4-2 6h-8l-2-6-3-4z"/><path d="M9 12h1.5M13.5 12H15M10.5 17h3l-1.5 1.5z"/>',
+    '🗓️': '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M11.5 14h2M15 14h1.5M8 17h2M11.5 17h2" stroke-width="2"/>',
     '🧮': '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9h17M3.5 15h17"/><circle cx="8" cy="9" r="1.6" fill="currentColor"/><circle cx="14" cy="9" r="1.6" fill="currentColor"/><circle cx="11" cy="15" r="1.6" fill="currentColor"/><circle cx="16.5" cy="15" r="1.6" fill="currentColor"/>',
   };
   const AW_RIB = [['#ff4a32', '#a3200f'], ['#4da3ff', '#1d5fae'], ['#9d6bff', '#5a2bc4'], ['#3ee0d0', '#14857b'], ['#ff7ad9', '#a8247f'], ['#ffd04d', '#b07a10']];

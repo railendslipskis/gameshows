@@ -53,13 +53,14 @@ function render(S, P, team, me) {
   const tName = (id) => S.teams.find((t) => t.id === id)?.name || '';
   let key = p, html = '', st = '';
   if (p === 'lobby') st = 'Gaidām, kad vadītājs sāks spēli…';
-  else if (p === 'end') { st = 'Spēle beigusies!'; key += S.winner; html = `<div class="biglabel">${S.winner === team.id ? 'Jūs uzvarējāt!' : 'Uzvarēja ' + esc(tName(S.winner))}</div>` + (S.awards && S.awards.length ? `<div class="phone-aw">${VK.awardsHtml(S.awards, { me: me && me.id, delay: 0.4 })}</div>` : ''); }
-  else if (p === 'stage') st = `${S.stages[S.stage].name} pabeigts! Gaidām nākamo raundu…`;
+  else if (p === 'end') { st = 'Spēle beigusies!'; key += S.winner; const best = Math.max(...S.teams.map((t) => t.score)), tied = S.teams.filter((t) => t.score === best).length > 1;
+    html = `<div class="biglabel">${tied ? (team.score === best ? 'Neizšķirts — jūs dalāt 1. vietu!' : 'Neizšķirts!') : S.winner === team.id ? 'Jūs uzvarējāt!' : 'Uzvarēja ' + esc(tName(S.winner))}</div>` + (S.awards && S.awards.length ? `<div class="phone-aw">${VK.awardsHtml(S.awards, { me: me && me.id, delay: 0.4 })}</div>` : ''); }
+  else if (p === 'stage') st = `${S.stage + 1}. raunds pabeigts! Gaidām, kad vadītājs sāks nākamo…`;
   else if (p === 'review') st = 'Pārbaudām vārdus — skaties TV';
   else if (p === 'ready') {
     if (P.role === 'actor') {
       key = 'ready-me' + S.stage;
-      html = `<div class="biglabel">Tu rādi!</div><p class="rolehint">${esc(rule(S))}</p><button class="gold startbtn" id="go">Sākt</button>`;
+      html = `<div class="rolecard">${Party.icon('masks', 'p-ico p-hero')}<div class="biglabel">Tu rādi!</div></div><p class="rolehint">${esc(rule(S))}</p><button class="gold startbtn" id="go">Sākt</button>`;
     } else {
       const who = S.settings.mode === 'duel' ? `${R.actorName} (${tName(R.teamId)}) pret ${R.vsActorName} (${tName(R.vsTeamId)})` : `${tName(R.teamId)} — rāda ${R.actorName || '…'}`;
       st = `Nākamie: ${who}`; key = 'ready' + who;
@@ -69,7 +70,7 @@ function render(S, P, team, me) {
       key = 'round-me';
       const duel = S.settings.mode === 'duel';
       html = `<div class="ptimer" id="ptimer"></div>
-        <div class="wordcard"><div class="cat" id="wcat"></div><div class="w" id="word"></div><div class="lvl" id="wlvl"></div></div>
+        <div class="wordcard"><div class="cat" id="wcat"></div><span id="wico"></span><div class="w" id="word"></div><div class="lvl" id="wlvl"></div></div>
         ${duel ? `<button class="startbtn" id="ok" style="background:var(--green);color:#052e1c;border:0">Mūsu komanda uzminēja!</button><button id="skip" style="width:100%;padding:16px">Izlaist vārdu</button>`
                : `<div class="bigbtns"><button class="no" id="skip">✕ Izlaist</button><button class="yes" id="ok">✓ Uzminēja</button></div>`}`;
     } else {
@@ -89,6 +90,7 @@ function render(S, P, team, me) {
     lastWord = P.word?.w;
     $('word').textContent = P.word?.w || '';
     $('wcat').textContent = P.word ? P.word.cat : '';
+    $('wico').innerHTML = P.word ? Party.icon(P.word.cat, 'p-ico sp-ico') : '';
     $('wlvl').textContent = P.word ? (S.settings.mode === 'three' ? '1 punkts' : `${P.word.level} ${P.word.level === 1 ? 'punkts' : 'punkti'}`) : '';
     VK.restart($('word').parentElement, 'pop');
   }

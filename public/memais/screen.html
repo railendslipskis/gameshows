@@ -29,6 +29,8 @@
   .hintcard { margin-top: 3.6vh; display: inline-flex; flex-direction: column; gap: 1vh; background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 2.4vh 2.4vw; animation: pop .3s both; }
   .hintcard b { font-size: 4.4vh; font-weight: 800; letter-spacing: -.02em; }
   .dots { display: flex; gap: .8vh; } .dots i { width: 1.6vh; height: 1.6vh; border-radius: 50%; background: var(--line-2); } .dots i.on { background: var(--gold); }
+  .hintcard b .cat-ic { font-size: 1.5em; vertical-align: -.3em; margin-right: .35em; }
+  .center-view .p-hero { width: 16vh; height: 16vh; margin-bottom: -1vh; }
   .countbig { margin-top: 3vh; font-size: 2.6vh; color: var(--muted); } .countbig b { font-family: var(--display); font-weight: 600; font-size: 7vh; color: var(--green); margin-right: .6vw; }
 
   .rv-words { display: flex; flex-wrap: wrap; gap: 1.2vh; justify-content: center; max-width: 80vw; }
@@ -105,40 +107,51 @@ socket.on('state', (s) => {
   const mode = s.modes[s.settings.mode];
   $('tag').textContent = ph === 'lobby' ? mode.name : ph === 'end' ? '' : s.settings.mode === 'three' ? `${mode.name} · kaudzē ${s.pileLeft + (R?.word || R?.cat ? 1 : 0)}` : `${mode.name} · kārta ${Math.min(s.turn + 1, s.totalTurns)}/${s.totalTurns}`;
 
-  if (ph === 'lobby') $('teamsLobby').innerHTML = Party.lobbyTeams(s) + `<div class="unassigned" style="margin-top:1vh">${esc(mode.desc)}</div>`;
+  if (ph === 'lobby') { $('teamsLobby').innerHTML = Party.lobbyTeams(s) + `<div class="unassigned" style="margin-top:1vh">${esc(mode.desc)}</div>`; requestAnimationFrame(() => Party.fitLobby($('teamsLobby'))); }
   if (ph === 'ready') {
     const T = team(R.teamId);
     const rule = s.settings.mode === 'three' ? s.stages[s.stage].rule : s.settings.mode === 'duel' ? 'Abi aktieri rāda vienu un to pašu vārdu. Punktu saņem komanda, kas uzmin pirmā!' : 'Rādi bez vārdiem un skaņām. Grūtāki vārdi — vairāk punktu.';
-    $('readyView').innerHTML = `${stagebar(s)}<div class="eyebrow-tv">Nākamie</div>
+    const rv = `${stagebar(s)}${Party.icon('masks', 'p-ico p-hero')}<div class="eyebrow-tv">Nākamie</div>
       ${s.settings.mode === 'duel'
         ? `<div class="vs"><div class="side" style="--c:${T.color}"><h2>${esc(T.name)}</h2><div class="who">${VK.chip(R.actor)}${esc(R.actorName || '—')}</div></div><div class="x">pret</div><div class="side" style="--c:${team(R.vsTeamId).color}"><h2>${esc(team(R.vsTeamId).name)}</h2><div class="who">${esc(R.vsActorName || '—')}</div></div></div>`
         : `<h2 style="color:${T.color}">${esc(T.name)}</h2><p>Rāda <b style="color:var(--text)">${VK.chip(R.actor)}${esc(R.actorName || '—')}</b></p>`}
-      <p>${esc(rule)}</p><div class="chip-lg">Aktieris spiež „Sākt” savā telefonā</div>`;
+      <p>${esc(rule)}</p><div class="chip-lg">${s.settings.mode === 'duel' ? 'Aktieri' : 'Aktieris'} spiež „Sākt” savā telefonā</div>`;
+    if ($('readyView').dataset.h !== rv) { $('readyView').dataset.h = rv; $('readyView').innerHTML = rv; Party.enter($('readyView')); }
   }
   if (ph === 'stage') {
     const next = s.stages[s.stage + 1];
-    $('readyView').innerHTML = `${stagebar(s)}<div class="eyebrow-tv">Raunds pabeigts</div><h2>Tie paši vārdi — jauni noteikumi!</h2>
+    const rv = `${stagebar(s)}<div class="eyebrow-tv">Raunds pabeigts</div><h2>Tie paši vārdi — jauni noteikumi!</h2>
       <p><b style="color:var(--gold)">${esc(next.name)}:</b> ${esc(next.rule)}</p><div class="chip-lg">Vadītājs sāks nākamo raundu</div>`;
+    if ($('readyView').dataset.h !== rv) { $('readyView').dataset.h = rv; $('readyView').innerHTML = rv; Party.enter($('readyView')); }
   }
   if (ph === 'round') {
     const T = team(R.teamId);
     document.body.style.setProperty('--c', T.color);
     const lvl = R.level || 0;
-    $('rinfo').innerHTML = (s.settings.mode === 'duel'
+    const ri = (s.settings.mode === 'duel'
       ? `<div class="eyebrow-tv">Duelis</div><h2><span style="color:${T.color}">${esc(T.name)}</span> <span style="color:var(--muted);font-size:.5em">pret</span> <span style="color:${team(R.vsTeamId).color}">${esc(team(R.vsTeamId).name)}</span></h2><div class="who">Rāda ${esc(R.actorName || '')} un ${esc(R.vsActorName || '')}</div>`
       : `<div class="eyebrow-tv">${s.settings.mode === 'three' ? esc(s.stages[s.stage].name) : 'Rāda ' + esc(R.actorName || '')}</div><h2>${esc(T.name)}</h2><div class="who">${s.settings.mode === 'three' ? esc(s.stages[s.stage].rule) : 'Miniet!'}</div>`)
-      + (R.cat ? `<div class="hintcard"><span class="eyebrow-tv">Kategorija</span><b>${esc(R.cat)}</b>${s.settings.mode !== 'three' ? `<div class="dots">${[1, 2, 3].map((i) => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>` : '')
-      + `<div class="countbig"><b>${R.count}</b>uzminēti</div>`;
+      + (R.cat ? `<div class="hintcard p-sheen" ${''}><span class="eyebrow-tv">Kategorija</span><b><span class="cat-ic">${Party.icon(R.cat)}</span>${esc(R.cat)}</b>${s.settings.mode !== 'three' ? `<div class="dots">${[1, 2, 3].map((i) => `<i class="${i <= lvl ? 'on' : ''}"></i>`).join('')}</div>` : ''}</div>` : '')
+      + `<div class="countbig"><b id="cnt"></b><span id="cntL">uzminēti</span></div>`;
+    const k = R.teamId + (R.cat || '') + (R.level || '') + s.stage;
+    if ($('rinfo').dataset.k !== k) { const first = !$('rinfo').dataset.k; $('rinfo').dataset.k = k; $('rinfo').innerHTML = ri; if (first) Party.enter($('rinfo')); }
+    Party.bump($('cnt'), R.count); $('cntL').textContent = Party.pl(R.count, 'uzminēts', 'uzminēti');
   }
+  if (ph !== 'round') $('rinfo').dataset.k = '';
+  if (ph !== 'ready' && ph !== 'stage') $('readyView').dataset.h = '';
   if (ph === 'review') {
     const T = team(R.teamId);
-    $('reviewView').innerHTML = `<div class="eyebrow-tv">Kārtas rezultāts${s.settings.mode === 'duel' ? '' : ' · ' + esc(T.name)}</div>
+    const rvw = `<div class="eyebrow-tv">Kārtas rezultāts${s.settings.mode === 'duel' ? '' : ' · ' + esc(T.name)}</div>
       <div class="rv-words">${R.words.map((e, i) => `<span class="${e.ok ? 'ok' : 'no'}" style="animation-delay:${i * 40}ms${e.ok && e.team ? ';border-color:' + team(e.team)?.color : ''}">${esc(e.w)}</span>`).join('') || '<span>Neviens vārds</span>'}</div>
       <p>Vadītājs pārbauda un apstiprina punktus</p>`;
+    if ($('reviewView').dataset.h !== rvw) { const first = !$('reviewView').dataset.h; $('reviewView').dataset.h = rvw; $('reviewView').innerHTML = rvw; if (first) Party.enter($('reviewView')); }
   }
+  if (ph !== 'review') $('reviewView').dataset.h = '';
   if (ph === 'end' && prevPhase !== 'end') {
+    Party.enter($('endView'));
     const top = [...s.teams].sort((a, b) => b.score - a.score).slice(0, 3);
-    $('endTitle').innerHTML = `Uzvar <span style="color:${team(s.winner)?.color}">${esc(team(s.winner)?.name || '')}</span>`;
+    const tied = top.length > 1 && top[0].score === top[1].score ? s.teams.filter((t) => t.score === top[0].score) : null;
+    $('endTitle').innerHTML = tied ? `Neizšķirts! ${tied.map((t) => `<span style="color:${t.color}">${esc(t.name)}</span>`).join(' un ')}` : `Uzvar <span style="color:${team(s.winner)?.color}">${esc(team(s.winner)?.name || '')}</span>`;
     $('podium').innerHTML = [[top[1], 2], [top[0], 1], [top[2], 3]].filter(([t]) => t).map(([t, n]) => `<div class="step p${n}" style="--c:${t.color}"><div class="nm">${esc(t.name)}</div><div class="scv">${t.score}</div><div class="blk">${n}</div></div>`).join('');
     $('endAwards').innerHTML = VK.awardsHtml(s.awards, { delay: 3.2 });
     $('endView').classList.toggle('has-aw', !!(s.awards && s.awards.length));
@@ -147,12 +160,12 @@ socket.on('state', (s) => {
   { const three = s.settings.mode === 'three', duel = s.settings.mode === 'duel';
     VK.help({
       lobby: 'Pievienojies ar telefonu (QR kods) un izvēlies komandu. ' + esc(mode.desc),
-      ready: duel ? 'Abi aktieri rāda <b>vienu un to pašu</b> vārdu vienlaikus. Punktu saņem komanda, kas uzmin pirmā.' : three ? `<b>${esc(s.stages[s.stage].name)}:</b> ${esc(s.stages[s.stage].rule)} Vārdi kaudzē ir tie paši visos trīs raundos.` : 'Aktieris telefonā redz vārdu un spiež „Sākt”. Rādīt drīkst tikai ar žestiem un mīmiku — bez vārdiem un skaņām.',
+      ready: duel ? 'Abi aktieri rāda <strong>vienu un to pašu</strong> vārdu vienlaikus. Punktu saņem komanda, kas uzmin pirmā.' : three ? `<strong>${esc(s.stages[s.stage].name)}:</strong> ${esc(s.stages[s.stage].rule)} Vārdi kaudzē ir tie paši visos trīs raundos.` : 'Aktieris telefonā redz vārdu un spiež „Sākt”. Rādīt drīkst tikai ar žestiem un mīmiku — bez vārdiem un skaņām.',
       stage: 'Kaudze ir tukša — sākas nākamais raunds ar tiem pašiem vārdiem, bet stingrākiem noteikumiem.',
       round: three ? esc(s.stages[s.stage].rule) : 'Uz TV redzama kategorija un grūtība (punkti 1–3). Aizliegts runāt, čukstēt un rādīt burtus.',
       review: 'Vadītājs pārbauda uzminētos vārdus un apstiprina punktus.',
-    }[ph], s.help); }
-  $('teams').innerHTML = ph === 'lobby' ? '' : Party.scoreboard(s, { activeId: R && !['end'].includes(ph) ? R.teamId : null });
+    }[ph], s.help); Party.tvFit(); }
+  $('teams').innerHTML = ph === 'lobby' || ph === 'end' ? '' : Party.scoreboard(s, { activeId: R && !['end'].includes(ph) ? R.teamId : null });
   prevPhase = ph;
 });
 

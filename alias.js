@@ -2,6 +2,7 @@
 const { createRoom, shuffle, str } = require('./party');
 const { ALIAS } = require('./words');
 const { buildAwards } = require('./awards');
+const pl = (n, one, many) => (Number.isInteger(n) && n % 10 === 1 && n % 100 !== 11 ? one : many); // 1/21 vārds, 2/11 vārdi
 
 // Īpašie lauciņi
 const SPECIALS = {
@@ -34,11 +35,11 @@ module.exports = function setupAlias({ ioServer, HOST_PIN, tour }) {
   }
   const pct = (s) => (s.words + s.skips >= 5 ? Math.round((100 * s.words) / (s.words + s.skips)) : null);
   const AWARD_DEFS = [
-    { icon: '🎤', title: 'Labākais skaidrotājs', get: (s) => s.words, fmt: (v) => v + ' uzminēti vārdi' },
-    { icon: '⚡', title: 'Rekordkārta', get: (s) => s.best, min: 3, fmt: (v) => v + ' vārdi vienā kārtā' },
-    { icon: '🏎️', title: 'Ātrākā mēle', get: (s) => (s.secs ? Math.round((s.words * 60) / s.secs * 10) / 10 : null), min: 1, fmt: (v) => String(v).replace('.', ',') + ' vārdi minūtē' },
+    { icon: '🎤', title: 'Labākais skaidrotājs', get: (s) => s.words, fmt: (v) => v + pl(v, ' uzminēts vārds', ' uzminēti vārdi') },
+    { icon: '⚡', title: 'Rekordkārta', get: (s) => s.best, min: 3, fmt: (v) => v + pl(v, ' vārds', ' vārdi') + ' vienā kārtā' },
+    { icon: '🏎️', title: 'Ātrākā mēle', get: (s) => (s.secs ? Math.round((s.words * 60) / s.secs * 10) / 10 : null), min: 1, fmt: (v) => String(v).replace('.', ',') + pl(v, ' vārds', ' vārdi') + ' minūtē' },
     { icon: '🎯', title: 'Precizitāte', get: pct, min: 50, fmt: (v) => v + '% bez izlaišanas' },
-    { icon: '🙈', title: 'Izlaišanas karalis', get: (s) => s.skips, min: 3, fmt: (v) => v + ' izlaisti vārdi' },
+    { icon: '🙈', title: 'Izlaišanas karalis', get: (s) => s.skips, min: 3, fmt: (v) => v + pl(v, ' izlaists vārds', ' izlaisti vārdi') },
   ];
 
 
@@ -72,6 +73,8 @@ module.exports = function setupAlias({ ioServer, HOST_PIN, tour }) {
   }
 
   function prepareTurn() {
+    // komandas bez spēlētājiem izlaižam (ja vien kādai vispār ir spēlētāji)
+    if (room.teams.some((t) => room.members(t.id).length)) for (let k = 0; k < room.teams.length && !room.members(active().id).length; k++) G.turn++;
     const team = active();
     const special = G.board[G.pos[team.id] || 0]?.special || null;
     G.round = { teamId: team.id, explainer: pickExplainer(team), special, word: null, words: [], seconds: special === 'fast' ? 30 : settings.roundSeconds };
@@ -124,7 +127,11 @@ module.exports = function setupAlias({ ioServer, HOST_PIN, tour }) {
     G.pos[t.id] = Math.max(0, Math.min(settings.boardSize, (G.pos[t.id] || 0) + d));
     t.score = G.pos[t.id];
   };
-  room.onTeamsChanged = () => { if (G.phase === 'ready' && G.round && !G.round.explainer) G.round.explainer = pickExplainer(active()); };
+  room.onTeamsChanged = () => {
+    if (G.phase !== 'ready' || !G.round) return;
+    const R = G.round, p = room.players[R.explainer];
+    if (!p || p.teamId !== R.teamId) R.explainer = pickExplainer(room.team(R.teamId) || active());
+  };
 
   // Beigu apbalvojumi + turnīra punkti
   function endInfo() {
@@ -149,6 +156,8 @@ module.exports = function setupAlias({ ioServer, HOST_PIN, tour }) {
       turnTeam: G.phase !== 'lobby' && G.phase !== 'end' ? active().id : null,
       round: R && {
         teamId: R.teamId, explainer: R.explainer, explainerName: room.players[R.explainer]?.name || null,
+        explainerOn: !!room.players[R.explainer]?.connected,
+        net: ['review', 'move'].includes(G.phase) ? R.words.reduce((a, e) => a + points(e, R.teamId), 0) : null,
         special: R.special, seconds: R.seconds,
         ok: R.words.filter((e) => e.ok === true).length, skip: R.words.filter((e) => e.ok === false).length,
         // vārdus TV redz tikai pārskatā; vadītājs — vienmēr
@@ -174,7 +183,7 @@ module.exports = function setupAlias({ ioServer, HOST_PIN, tour }) {
 
   room.onConnection = (socket, { hostOn, me }) => {
     const isExplainer = () => G.round && G.round.explainer === socket.data.playerId;
-    const act = (ev, fn) => socket.on(ev, (...a) => { if (!socket.data.isHost && !isExplainer()) return; fn(...a); room.broadcast(); });
+    const act = (ev, fn) => socket.on(ev, (...a) => { if (!socket.data.isHost && !isExplainer()) return; try { fn(...a); } catch (e) { console.error('alias', ev, e.message); } room.broadcast(); });
 
     act('alias:start', startRound);
     act('alias:ok', (teamId) => {

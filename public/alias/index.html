@@ -56,8 +56,8 @@ function render(S, P, team, me) {
   else if (ph_ === 'ready') {
     if (P.role === 'explainer') {
       key = 'ready-me' + R.special;
-      html = `<div class="biglabel">Tu skaidro!</div>
-        ${sp ? `<div class="wordcard" style="padding:16px"><div class="cat">Īpašais lauciņš</div><div class="w" style="font-size:24px">${sp.icon} ${esc(sp.name)}</div><div class="lvl">${esc(sp.desc)}</div></div>` : ''}
+      html = `<div class="rolecard">${Party.icon('talk', 'p-ico p-hero')}<div class="biglabel">Tu skaidro!</div></div>
+        ${sp ? `<div class="wordcard" style="padding:16px"><div class="cat">Īpašais lauciņš</div>${Party.icon(R.special, 'p-ico sp-ico')}<div class="w" style="font-size:24px">${esc(sp.name)}</div><div class="lvl">${esc(sp.desc)}</div></div>` : ''}
         <p class="rolehint">Kad visi gatavi, spied „Sākt”. Telefonā redzēsi vārdus — skaidro tos savai komandai, nesakot pašu vārdu.</p>
         <button class="gold startbtn" id="go">Sākt kārtu</button>`;
     } else {
@@ -69,9 +69,9 @@ function render(S, P, team, me) {
       key = 'round-me';
       st = '';
       html = `<div class="ptimer" id="ptimer"></div>
-        <div class="wordcard"><div class="cat">${sp ? esc(sp.icon + ' ' + sp.name) : 'Skaidro'}</div><div class="w" id="word"></div></div>
+        <div class="wordcard"><div class="cat">${sp ? esc(sp.name) : 'Skaidro'}</div><div class="w" id="word"></div></div>
         ${R.special === 'all'
-          ? `<div class="teambtns">${S.teams.map((t) => `<button data-team="${t.id}" style="--tc:${t.color}">${esc(t.name)}</button>`).join('')}</div><button class="red" id="skip" style="width:100%;padding:18px">Izlaist (−${S.settings.skipPenalty})</button>`
+          ? `<div class="teambtns">${S.teams.map((t) => `<button data-team="${t.id}" style="--tc:${t.color}">${esc(t.name)}</button>`).join('')}</div><button class="red" id="skip" style="width:100%;padding:18px">Izlaist${S.settings.skipPenalty ? ' (−1)' : ''}</button>`
           : `<div class="bigbtns"><button class="no" id="skip">✕ Izlaist</button><button class="yes" id="ok">✓ Uzminēja</button></div>`}`;
     } else {
       st = R.special === 'all' ? 'Visi pret visiem — miniet visi!' : R.teamId === team.id ? 'Miniet!' : `${tName(R.teamId)} min…`;

@@ -23,6 +23,7 @@
   .rv-row .w { flex: 1; min-width: 140px; font-weight: 700; }
   .rv-row .opts { display: flex; gap: 4px; flex-wrap: wrap; }
   .rv-row .opts button { padding: .4em .7em; font-size: .82rem; border-radius: 8px; opacity: .55; }
+  .warn-line { margin: 6px 0; padding: 8px 12px; border-radius: 10px; background: rgba(248,113,113,.12); border: 1px solid rgba(248,113,113,.4); color: #fecaca; font-weight: 600; }
   .rv-row .opts button.on { opacity: 1; box-shadow: 0 0 0 2px var(--c, var(--text)); background: color-mix(in srgb, var(--c, #888), transparent 70%); color: var(--text); }
 </style>
 </head>
@@ -129,8 +130,12 @@ function render(s) {
   let h = '';
   if (ph === 'ready') h = `<p class="hint">Skaidrotājs spiež „Sākt” savā telefonā. Vari sākt arī no šejienes.</p>
       <div class="row big"><button class="gold" data-act="host:startRound">Sākt kārtu</button><button data-act="host:nextExplainer">Cits skaidrotājs</button><button data-act="host:skipTurn">Izlaist komandu</button></div>`;
-  if (ph === 'round') h = `<div class="cur-word">${esc(R.word || '')}</div><p class="hint">Uzminēti: ${R.ok} · izlaisti: ${R.skip}</p>
-      <div class="row big"><button data-act="host:endRound">Beigt kārtu agrāk</button></div>`;
+  const offWarn = R.explainer && !R.explainerOn ? `<p class="warn-line">⚠ ${esc(R.explainerName || 'Skaidrotājs')} nav savienots — vari atzīmēt vārdus šeit${ph === 'ready' ? ' vai izvēlēties citu skaidrotāju' : ''}.</p>` : '';
+  if (ph === 'ready') h = offWarn + h;
+  if (ph === 'round') h = `<div class="cur-word">${esc(R.word || '')}</div><p class="hint">Uzminēti: ${R.ok} · izlaisti: ${R.skip}. Parasti vārdus atzīmē skaidrotājs telefonā — pogas šeit ir rezervei.</p>${offWarn}
+      <div class="row big">${R.special === 'all'
+        ? s.teams.map((t) => `<button data-act="alias:ok" data-arg="${t.id}" style="border-color:${t.color}">✓ ${esc(t.name)}</button>`).join('')
+        : '<button class="green" data-act="alias:ok">✓ Uzminēja</button>'}<button data-act="alias:skip">✕ Izlaist</button><button data-act="host:endRound">Beigt kārtu agrāk</button></div>`;
   if (ph === 'last') h = `<div class="cur-word">${esc(R.word || '')}</div><p class="hint">Pēdējais vārds — kura komanda uzminēja?</p>
       <div class="row">${s.teams.map((t) => `<button data-act="alias:last" data-arg="${t.id}" style="border-color:${t.color}">${esc(t.name)}</button>`).join('')}<button data-act="alias:last" data-arg="null">Neviens</button></div>`;
   if (ph === 'review') h = `<p class="hint">Pārbaudi un, ja vajag, izlabo: kura komanda uzminēja, izlaists (−${s.settings.skipPenalty}) vai neskaitās.</p>
@@ -142,7 +147,7 @@ function render(s) {
           <button class="${cur === 'none' ? 'on' : ''}" data-set="${i}" data-ok="">Neskaitās</button></span></div>`;
       }).join('') || '<span class="muted">Nav vārdu</span>'}</div>
       <div class="row big" style="margin-top:12px"><button class="gold" data-act="host:confirmReview">Apstiprināt un virzīt figūriņas</button></div>`;
-  if (ph === 'move') h = `<p class="hint">Figūriņas virzās uz TV.</p><div class="row big"><button class="gold" data-act="host:next">Nākamā komanda →</button></div>`;
+  if (ph === 'move') h = `<p class="hint">Figūriņas virzās uz TV: ${(s.moves || []).map((m) => `<b style="color:${team(m.teamId).color}">${esc(team(m.teamId).name)} ${m.delta > 0 ? '+' : ''}${m.delta}</b> (→ ${m.to})`).join(', ')}.</p><div class="row big"><button class="gold" data-act="host:next">Nākamā komanda →</button></div>`;
   if ($('turnBody').dataset.h !== h) { $('turnBody').innerHTML = h; $('turnBody').dataset.h = h; }
 }
 // alias:last no vadītāja — serveris to atļauj vadītājam
@@ -156,7 +161,7 @@ function guide(s) {
   const n = s.teams.reduce((a, t) => a + t.members.filter((m) => m.connected).length, 0) + (s.unassigned || []).length;
   const withPlayers = s.teams.filter((t) => t.members.length).length;
   const extra = [];
-  if ((s.unassigned || []).length) extra.push({ ok: false, text: `${s.unassigned.length} spēlētāji vēl bez komandas` });
+  if ((s.unassigned || []).length) extra.push({ ok: false, text: `${s.unassigned.length} ${Party.pl(s.unassigned.length, 'spēlētājs', 'spēlētāji')} vēl bez komandas` });
   else extra.push({ ok: withPlayers >= 2, text: withPlayers >= 2 ? 'Komandas sadalītas' : 'Vajag vismaz 2 komandas ar spēlētājiem' });
   const g = VK.lobbyGuide({ screens: s.screens, n, min: 4, max: 20, game: 'alias', extra });
   if ((s.unassigned || []).length || withPlayers < 2) g.actions.unshift({ label: 'Sadalīt komandas nejauši', ev: 'host:autoTeams', gold: n >= 2 });
@@ -164,11 +169,11 @@ function guide(s) {
   if (n >= 2 && n < 4) g.actions[g.actions.length - 1].off = withPlayers < 2;
   return g;
   }
-  if (s.phase === 'ready' && R) return { step: `${tname(R.teamId)} gājiens`, text: R.explainerName ? `Skaidro <b>${VK.esc(R.explainerName)}</b>. Kārtu sāk skaidrotājs telefonā — vai tu šeit.` : 'Komandai nav skaidrotāja.', actions: [{ label: 'Sākt kārtu ▶', ev: 'host:startRound', gold: true }, { label: 'Cits skaidrotājs', ev: 'host:nextExplainer' }] };
-  if (s.phase === 'round') return { step: 'Kārta notiek', text: 'Skaidrotājs atzīmē vārdus telefonā. Tev nekas nav jādara.', actions: [{ label: 'Beigt kārtu agrāk', ev: 'host:endRound', confirm: 'Beigt kārtu tagad?' }] };
+  if (s.phase === 'ready' && R) return { step: `${tname(R.teamId)} gājiens`, text: !R.explainerName ? 'Komandai nav skaidrotāja — pievieno spēlētāju komandai vai izlaid gājienu.' : R.explainerOn ? `Skaidro <b>${VK.esc(R.explainerName)}</b>. Kārtu sāk skaidrotājs telefonā — vai tu šeit.` : `Skaidro <b>${VK.esc(R.explainerName)}</b>, bet viņa telefons <b>nav savienots</b>. Izvēlies citu skaidrotāju vai sāc kārtu šeit.`, actions: [{ label: 'Sākt kārtu ▶', ev: 'host:startRound', gold: true }, { label: 'Cits skaidrotājs', ev: 'host:nextExplainer' }] };
+  if (s.phase === 'round') return { step: 'Kārta notiek', text: R && !R.explainerOn ? 'Skaidrotāja telefons <b>nav savienots</b> — atzīmē vārdus panelī (✓ / ✕).' : 'Skaidrotājs atzīmē vārdus telefonā. Tev nekas nav jādara.', actions: [{ label: 'Beigt kārtu agrāk', ev: 'host:endRound', confirm: 'Beigt kārtu tagad?' }] };
   if (s.phase === 'last') return { step: 'Pēdējais vārds', text: 'Kura komanda uzminēja pēdējo vārdu?', actions: [...s.teams.map((t) => ({ label: t.name, ev: 'alias:last', arg: t.id })), { label: 'Neviena', ev: 'alias:last', arg: null }] };
   if (s.phase === 'review') return { step: 'Pārskats', text: 'Pārbaudi vārdus panelī (vari labot), tad apstiprini.', actions: [{ label: 'Apstiprināt ▶', ev: 'host:confirmReview', gold: true }] };
-  if (s.phase === 'move') return { step: 'Figūriņas virzās', text: 'Rezultāts redzams uz TV.', actions: [{ label: 'Nākamā komanda ▶', ev: 'host:next', gold: true }] };
+  if (s.phase === 'move') return { step: 'Figūriņas virzās', text: 'Kad figūriņas uz TV apstājas, spied „Nākamā komanda”.', actions: [{ label: 'Nākamā komanda ▶', ev: 'host:next', gold: true }] };
   if (s.phase === 'end') return { step: 'Beigas', text: 'Uzvarētāji uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
   return null;
 }

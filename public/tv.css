@@ -58,7 +58,7 @@ h1, h2, h3, header, .tv header h1 { font-family: var(--head); font-weight: 400; 
 
 /* Palīdzības un turnīra joslas */
 .vk-help { background: color-mix(in srgb, var(--bg), transparent 8%); border-color: var(--line-2); font-family: var(--ui); }
-.vk-help b { background: var(--air); color: #fff; font-family: var(--mono); }
+.vk-help > b { background: var(--air); color: #fff; font-family: var(--mono); }
 .vk-tour { border-color: var(--line-2); }
 .vk-tour b, .vk-tour em { color: var(--text); }
 
