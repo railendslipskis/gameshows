@@ -21,7 +21,10 @@
   #timerTxt { font-family: var(--display); color: var(--gold); font-size: 1.4rem; }
   .plist { display: flex; flex-direction: column; gap: 6px; }
   .pr { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; background: rgba(0,0,0,.15); border: 1px solid var(--line); flex-wrap: wrap; }
-  .pr .e { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 20px; flex: none; }
+  .pr .e { width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .tn-tok { width: 100%; height: 100%; display: block; }
+  .pr .e .tn-tok { filter: drop-shadow(0 2px 4px rgba(0,0,0,.3)); }
+  .pr .tk { display: inline-block; width: 18px; height: 18px; vertical-align: -4px; }
   .pr .n { flex: 1; min-width: 100px; font-weight: 700; }
   .pr .n small { color: var(--muted); font-weight: 500; }
   .pr .sc { font: 600 1.5rem var(--display); min-width: 40px; text-align: right; }
@@ -65,7 +68,7 @@
       <h2>Režīms</h2>
       <div class="modes" id="modes"></div>
       <div class="grid" id="settings">
-        <label>Mājieni katram spēlētājam<input data-s="cluesEach" type="number" min="1" max="5"></label>
+        <label>Skaidrošanas reizes katram<input data-s="cluesEach" type="number" min="1" max="5"></label>
         <label>Atmiņas kārtas<input data-s="memoryRounds" type="number" min="1" max="30"></label>
         <label>Minēšanas laiks (sek.)<input data-s="guessSeconds" type="number" min="10" max="180"></label>
         <label>Krāsa redzama (sek.)<input data-s="showSeconds" type="number" min="1" max="15"></label>
@@ -86,6 +89,7 @@
 <script src="/socket.io/socket.io.js"></script>
 <script src="/common.js"></script>
 <script src="/tonis/palette.js"></script>
+<script src="/tonis/art.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
@@ -136,25 +140,25 @@ socket.on('state', (s) => {
   show('turnSec', !!R && !idle);
   if (R && !idle) {
     const g = s.players.find((p) => p.id === R.giver);
-    $('turnTitle').textContent = `Kārta ${R.n}/${R.total} · ${R.kind === 'memory' ? 'Krāsu atmiņa' : 'skaidro ' + (g ? g.emoji + ' ' + g.name : '—')}`;
+    $('turnTitle').textContent = `Kārta ${R.n}/${R.total} · ${R.kind === 'memory' ? 'Krāsu atmiņa' : 'skaidro ' + (g ? g.name : '—')}`;
     const t = R.target;
     const sw = t ? `<div class="sw" style="background:${t.hex}"></div>` : '';
     const ready = `${R.locked.filter((id) => R.guessers.includes(id)).length}/${R.guessers.length} gatavi`;
     let h = '';
-    if (ph === 'pick') h = `<div class="cur"><div class="opts">${(R.options || []).map((i) => `<i style="background:${Pal.cells[i].hex}"></i>`).join('')}</div><div><b>${esc(g?.name || '')} izvēlas krāsu un mājienu</b><div class="muted">Ja skaidrotājs nav pie telefona — izlaid kārtu.</div></div></div>
+    if (ph === 'pick') h = `<div class="cur"><div class="opts">${(R.options || []).map((i) => `<i style="background:${Pal.cells[i].hex}"></i>`).join('')}</div><div><b>${esc(g?.name || '')} izvēlas krāsu un mājienu</b><div class="muted">${g && !g.connected ? '<span class="notice">Skaidrotājs ir atvienojies.</span> Pagaidi, līdz viņš atgriežas, vai izlaid kārtu.' : 'Ja skaidrotājs nav pie telefona, izlaid kārtu.'}</div></div></div>
       <div class="row big" style="margin-top:12px"><button data-act="host:skip" data-confirm="Izlaist šo kārtu?">Izlaist kārtu</button></div>`;
     if (ph === 'guess1' || ph === 'guess2' || ph === 'clue2') h = `<div class="cur">${sw}<div><b>„${esc(R.clues.join(' · '))}”</b><div class="muted">${t ? esc(t.name) + ' · ' + t.label : ''} · ${ph === 'clue2' ? 'gaidām otro mājienu' : ready}</div></div></div>
       <div class="row big" style="margin-top:12px">${ph !== 'clue2' ? '<button class="gold" data-act="host:endGuess">Beigt minēšanu</button>' : ''}<button data-act="host:skip" data-confirm="Izlaist šo kārtu? Punkti netiks skaitīti.">Izlaist kārtu</button></div>`;
-    if (ph === 'reveal') h = `<div class="cur">${sw}<div><b>${esc(t.name)} · ${t.label}</b><div class="muted">Skaidrotājs +${R.results.giverPts} · ${R.results.list.map((r) => { const p = s.players.find((x) => x.id === r.pid); return p ? `${p.emoji} +${r.pts}` : ''; }).join(' · ')}</div></div></div>
+    if (ph === 'reveal') h = `<div class="cur">${sw}<div><b>${esc(t.name)} · ${t.label}</b><div class="muted">Skaidrotājs +${R.results.giverPts} · ${R.results.list.map((r) => { const p = s.players.find((x) => x.id === r.pid); return p ? `${esc(p.name)} +${r.pts}` : ''; }).join(' · ')}</div></div></div>
       <div class="row big" style="margin-top:12px"><button class="gold" data-act="host:next">${R.n >= R.total ? 'Uz rezultātiem →' : 'Nākamā kārta →'}</button></div>`;
     if (ph === 'mshow' || ph === 'mpick') h = `<div class="cur">${sw}<div><b>${t ? esc(t.name) : ''}</b><div class="muted">${ph === 'mshow' ? 'Krāsa redzama uz TV' : 'Spēlētāji atjauno krāsu · ' + ready}</div></div></div>
       <div class="row big" style="margin-top:12px"><button class="gold" data-act="host:endGuess">${ph === 'mshow' ? 'Paslēpt krāsu' : 'Beigt un rādīt'}</button></div>`;
-    if (ph === 'mreveal') h = `<div class="cur">${sw}<div><b>${esc(t.name)}</b><div class="muted">${R.results.list.map((r) => { const p = s.players.find((x) => x.id === r.pid); return p ? `${p.emoji} ${r.pct}%` : ''; }).join(' · ') || 'Neviens neiesniedza'}</div></div></div>
+    if (ph === 'mreveal') h = `<div class="cur">${sw}<div><b>${esc(t.name)}</b><div class="muted">${R.results.list.map((r) => { const p = s.players.find((x) => x.id === r.pid); return p ? `${esc(p.name)} ${r.pct}%` : ''; }).join(' · ') || 'Neviens neiesniedza'}</div></div></div>
       <div class="row big" style="margin-top:12px"><button class="gold" data-act="host:next">${R.n >= R.total ? 'Uz rezultātiem →' : 'Nākamā kārta →'}</button></div>`;
     if ($('turnBody').dataset.h !== h) { $('turnBody').innerHTML = h; $('turnBody').dataset.h = h; }
   }
 
-  const pl = [...s.players].sort((a, b) => b.score - a.score).map((p) => `<div class="pr ${p.connected ? '' : 'off'}"><span class="e">${p.emoji || '🎨'}</span><span class="n">${esc(p.name)}${p.connected ? '' : ' <small>atvienojies</small>'}</span>
+  const pl = [...s.players].sort((a, b) => b.score - a.score).map((p) => `<div class="pr ${p.connected ? '' : 'off'}"><span class="e">${Art.token(p.emoji)}</span><span class="n">${esc(p.name)}${p.connected ? '' : ' <small>atvienojies</small>'}</span>
       <span class="sc">${p.score}</span><button data-id="${p.id}" data-d="1">+1</button><button data-id="${p.id}" data-d="-1">−1</button><button data-kick="${p.id}" class="red">✕</button></div>`).join('') || '<span class="muted">Vēl neviens nav pievienojies. Atver TV ekrānu un ļauj draugiem noskenēt QR kodu.</span>';
   if ($('players').dataset.h !== pl) { $('players').innerHTML = pl; $('players').dataset.h = pl; }
 });
@@ -168,12 +172,12 @@ function guide(s) {
   const step = R ? `Kārta ${R.n}/${R.total}` : 'Spēle';
   const locked = R ? `${(R.locked || []).length}/${(R.guessers || []).length}` : '';
   if (s.phase === 'pick') return { step, text: `<b>${VK.esc(R.giverName || '')}</b> izvēlas krāsu un raksta mājienu telefonā.`, actions: [{ label: 'Izlaist kārtu', ev: 'host:skip', confirm: 'Izlaist šo kārtu?' }] };
-  if (s.phase === 'guess1' || s.phase === 'guess2') return { step, text: `Minētāji liek žetonus (gatavi ${locked}). Kad visi gatavi — turpinās pats.`, actions: [{ label: 'Beigt minēšanu', ev: 'host:endGuess' }] };
+  if (s.phase === 'guess1' || s.phase === 'guess2') return { step, text: `Minētāji liek žetonus (gatavi ${locked}). Kad visi būs gatavi, spēle turpināsies pati.`, actions: [{ label: 'Beigt minēšanu', ev: 'host:endGuess' }] };
   if (s.phase === 'clue2') return { step, text: `<b>${VK.esc(R.giverName || '')}</b> raksta otro mājienu.`, actions: [{ label: 'Izlaist kārtu', ev: 'host:skip', confirm: 'Izlaist šo kārtu?' }] };
-  if (s.phase === 'mshow') return { step, text: 'Visi skatās krāsu uz TV — atcerieties!' };
+  if (s.phase === 'mshow') return { step, text: 'Krāsa redzama uz TV — visi to iegaumē.' };
   if (s.phase === 'mpick') return { step, text: `Spēlētāji atjauno krāsu telefonā (gatavi ${locked}).`, actions: [{ label: 'Beigt', ev: 'host:endGuess' }] };
-  if (s.phase === 'reveal' || s.phase === 'mreveal') return { step, text: 'Rezultāti uz TV.', actions: [{ label: 'Nākamā kārta ▶', ev: 'host:next', gold: true }] };
-  if (s.phase === 'end') return { step: 'Beigas', text: 'Uzvarētāji uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
+  if (s.phase === 'reveal' || s.phase === 'mreveal') return { step, text: 'Rezultāti redzami uz TV.', actions: [{ label: R.n >= R.total ? 'Uz rezultātiem ▶' : 'Nākamā kārta ▶', ev: 'host:next', gold: true }] };
+  if (s.phase === 'end') return { step: 'Beigas', text: 'Uzvarētāji redzami uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
   return null;
 }
 socket.on('state', (s) => VK.guide(guide(s), emit));

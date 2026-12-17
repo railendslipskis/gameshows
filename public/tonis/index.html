@@ -20,7 +20,20 @@
 
   /* Augšējā josla */
   .top { display: flex; align-items: center; gap: 10px; flex: none; }
-  .tok { width: 44px; height: 44px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 26px; flex: none; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  .tok { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .tn-tok { width: 100%; height: 100%; display: block; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+  .tn-ill { width: 100%; height: auto; display: block; }
+  .ill { width: 150px; animation: illIn .6s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes illIn { from { transform: translateY(20px) scale(.7); opacity: 0; } to { transform: none; opacity: 1; } }
+  .tn-iris { animation: look 3.2s ease-in-out infinite; } .tn-lid { animation: blink 3.2s infinite; transform-origin: 50% 0; }
+  @keyframes look { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-6px); } 60% { transform: translateX(6px); } }
+  @keyframes blink { 0%, 44%, 52%, 100% { transform: scaleY(1); opacity: .55; } 48% { transform: scaleY(2.4); opacity: .9; } }
+  .tn-dots circle { animation: dotPop 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .tn-dots circle:nth-child(2) { animation-delay: .15s; } .tn-dots circle:nth-child(3) { animation-delay: .3s; }
+  @keyframes dotPop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-14%) scale(1.15); } }
+  .bigtok { width: 112px; height: 112px; animation: bounceIn .5s both; }
+  body.busy #vkMe { display: none !important; } /* selfija poga neaizsedz paletes/iesniegšanas pogas */
+  @media (prefers-reduced-motion: reduce) { .ill, .tn-iris, .tn-lid, .tn-dots circle, .bigtok { animation: none !important; } }
   .top .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 1.05rem; line-height: 1.15; }
   .top .nm small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; }
   .top .pts { font: 600 2rem/1 var(--display); }
@@ -41,11 +54,12 @@
   @keyframes shim { 50% { transform: scale(.55); opacity: .5; } }
 
   /* Žetona izvēle */
-  .mytok { width: 112px; height: 112px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 66px; box-shadow: 0 10px 40px rgba(0,0,0,.4); border: 0; padding: 0; animation: bounceIn .5s both; }
+  .mytok { width: 112px; height: 112px; border-radius: 50%; background: none; display: grid; place-items: center; border: 0; padding: 0; animation: bounceIn .5s both; position: relative; }
+  .mytok .ed { position: absolute; right: -4px; bottom: 2px; background: var(--gold); color: var(--ink); font: 800 .72rem/1 var(--ui); padding: 5px 8px; border-radius: 99px; box-shadow: 0 3px 10px rgba(0,0,0,.35); }
   .emojis { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; width: 100%; max-width: 340px; }
-  .emojis button { aspect-ratio: 1; padding: 0; font-size: 28px; border-radius: 14px; background: var(--surface-2); }
-  .emojis button.sel { background: #fff; box-shadow: 0 0 0 3px var(--gold); }
-  .emojis button:disabled { opacity: .25; }
+  .emojis button { aspect-ratio: 1; padding: 5px; border-radius: 14px; background: var(--surface-2); min-height: 44px; }
+  .emojis button.sel { background: rgba(255,255,255,.16); box-shadow: 0 0 0 3px var(--gold); }
+  .emojis button:disabled { opacity: .22; filter: grayscale(1); }
 
   /* Skaidrotājs */
   .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; }
@@ -62,7 +76,7 @@
   .tswatch span { font: 600 1.6rem var(--display); text-shadow: 0 1px 6px rgba(0,0,0,.4); }
   .minipal { position: relative; width: 100%; aspect-ratio: 30 / 16; display: grid; grid-template-columns: repeat(30, 1fr); gap: 1px; border-radius: 10px; overflow: hidden; }
   .minipal i { display: block; }
-  .minipal .mp { position: absolute; transform: translate(-50%, -50%); width: 22px; height: 22px; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 13px; box-shadow: 0 2px 6px rgba(0,0,0,.5); font-style: normal; }
+  .minipal .mp { position: absolute; transform: translate(-50%, -50%); width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font-style: normal; }
   .minipal .mp.t { width: 14px; height: 14px; background: transparent; box-shadow: 0 0 0 3px #fff, 0 0 0 5px rgba(0,0,0,.4); border-radius: 4px; }
 
   /* Ideju palīgs */
@@ -91,9 +105,9 @@
   .pg .ll { display: grid; grid-template-rows: repeat(30, 1fr); font: 600 9px var(--display); color: var(--muted); align-items: center; text-align: right; }
   .pgrid { position: relative; display: grid; grid-template-columns: repeat(16, 1fr); grid-template-rows: repeat(30, 1fr); gap: 1.5px; touch-action: none; user-select: none; -webkit-user-select: none; }
   .pgrid i { border-radius: 3px; }
-  .pgrid .mk { position: absolute; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: #fff; display: grid; place-items: center;
-    font-size: 15px; box-shadow: 0 0 0 2px rgba(0,0,0,.35), 0 3px 10px rgba(0,0,0,.5); transition: left .12s, top .12s; font-style: normal; }
-  .pgrid .mk.first { background: var(--gold); opacity: .85; }
+  .pgrid .mk { position: absolute; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center;
+    transition: left .12s, top .12s; font-style: normal; }
+  .pgrid .mk.first { opacity: .8; box-shadow: 0 0 0 3px var(--gold); }
   .loupe { position: fixed; z-index: 20; width: 96px; height: 96px; border-radius: 50%; pointer-events: none; transform: translate(-50%, -100%); border: 4px solid #fff;
     box-shadow: 0 10px 30px rgba(0,0,0,.55); display: none; align-items: flex-end; justify-content: center; padding-bottom: 8px; font: 600 1.05rem var(--display); color: #fff; text-shadow: 0 1px 4px rgba(0,0,0,.6); }
   .loupe.on { display: flex; }
@@ -146,6 +160,7 @@
 <script src="/common.js"></script>
 <script src="/tonis/palette.js"></script>
 <script src="/tonis/ideas.js"></script>
+<script src="/tonis/art.js"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 const esc = VK.esc;
@@ -175,6 +190,7 @@ socket.on('state', (s) => { S = s; VK.setTimer(s.timer); render(); });
 socket.on('private', (p) => { P = p || {}; render(); });
 
 // ---------- Palīgi ----------
+const pts = (n) => n + ' ' + (n % 10 === 1 && n % 100 !== 11 ? 'punkts' : 'punkti');
 const lum = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * .299 + ((n >> 8) & 255) * .587 + (n & 255) * .114); };
 function flood(hex) {
   if (hex) { document.body.style.setProperty('--flood', hex); document.body.style.setProperty('--fg', lum(hex) > 150 ? '#1a1430' : '#fff'); document.body.classList.add('flooded'); $('app').style.color = 'var(--fg)'; }
@@ -194,12 +210,13 @@ function render() {
   if (!S || !me) return;
   const ph = S.phase, R = S.round, mine = player(me.id);
   if (!mine) return;
-  $('tok').textContent = mine.emoji || '🎨';
+  if ($('tok').dataset.k !== mine.emoji) { $('tok').dataset.k = mine.emoji; $('tok').innerHTML = Art.token(mine.emoji); }
   const role = P.role;
   $('nm').innerHTML = `${esc(mine.name)}<small>${R && ph !== 'end' ? `Kārta ${R.n}/${R.total}${role === 'giver' ? ' · tu skaidro' : ''}` : S.modes[S.settings.mode].name}</small>`;
   const rank = 1 + S.players.filter((p) => p.score > mine.score).length;
   $('pts').textContent = mine.score;
   flood(null);
+  document.body.classList.toggle('busy', (['guess1', 'guess2', 'mpick'].includes(ph) && role !== 'giver' && !P.locked) || (role === 'giver' && ['pick', 'clue2'].includes(ph)));
 
   if (ph === 'lobby') return lobby(mine);
   if (ph === 'end') return endView(mine, rank);
@@ -209,15 +226,17 @@ function render() {
 }
 
 // ---------- Lobby: žetona izvēle ----------
+let lobbyOpen = false;
 function lobby(mine) {
+  ui.pickOpen = lobbyOpen;
   const taken = (P.takenEmoji || []).join('');
   setView('lobby' + mine.emoji + taken + (ui.pickOpen ? 1 : 0), `<div class="center">
-      <button class="mytok" id="mytok">${mine.emoji || '🎨'}</button>
+      <button class="mytok" id="mytok" aria-label="Mainīt žetonu">${Art.token(mine.emoji)}<span class="ed">Mainīt</span></button>
       <div class="big">Tu esi iekšā!</div>
-      <p class="hint">Šis ir tavs žetons — ar to tu liksi minējumus uz paletes. Pieskaries, lai nomainītu.</p>
-      <div class="emojis" id="emojis" style="display:none">${(P.emojis || []).map((e) => `<button data-e="${e}" class="${e === mine.emoji ? 'sel' : ''}" ${e !== mine.emoji && (P.takenEmoji || []).includes(e) ? 'disabled' : ''}>${e}</button>`).join('')}</div>
+      <p class="hint">Šis ir tavs žetons <b>„${esc(Art.info(mine.emoji).name)}”</b> — ar to liksi minējumus uz paletes. Pieskaries, lai to nomainītu.</p>
+      <div class="emojis" id="emojis" style="display:${ui.pickOpen ? 'grid' : 'none'}">${(P.emojis || []).map((e) => `<button data-e="${e}" class="${e === mine.emoji ? 'sel' : ''}" aria-label="${esc(Art.info(e).name)}" ${e !== mine.emoji && (P.takenEmoji || []).includes(e) ? 'disabled' : ''}>${Art.token(e)}</button>`).join('')}</div>
       <p class="hint" style="margin-top:8px">Gaidām, kad vadītājs sāks spēli…</p><a class="rules-link" href="/noteikumi.html?spele=tonis" target="_blank">📖 Spēles noteikumi</a></div>`, () => {
-    $('mytok').onclick = () => { const el = $('emojis'); el.style.display = el.style.display === 'none' ? 'grid' : 'none'; };
+    $('mytok').onclick = () => { ui.pickOpen = !ui.pickOpen; lobbyOpen = ui.pickOpen; $('emojis').style.display = ui.pickOpen ? 'grid' : 'none'; };
     $('emojis').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return; vib(15); socket.emit('tonis:emoji', b.dataset.e, () => {}); };
   });
 }
@@ -271,7 +290,7 @@ function giver(ph, R) {
     const changed = setView('g-pick' + opts.join(','), `
       <div class="center" style="justify-content:flex-start;gap:12px;padding-top:8px">
         <div class="big">Tava kārta!</div>
-        <p class="hint">Izvēlies krāsu un dod <b>vienu vārdu</b> mājienam. Krāsu nosaukumi un cipari nav atļauti.</p>
+        <p class="hint">Izvēlies krāsu un uzraksti <b>viena vārda</b> mājienu. Krāsu nosaukumi un cipari nav atļauti.</p>
         <div class="opts" id="opts">${opts.map((i) => `<button class="opt" data-i="${i}" style="background:${Pal.cells[i].hex};color:${lum(Pal.cells[i].hex) > 160 ? '#1a1430' : '#fff'};text-shadow:none"><small>${ideasFor(i, { one: true, n: 2 }).map((x) => esc(x.w)).join(' · ')}</small><span>${Pal.label(i)}</span></button>`).join('')}</div>
         <div class="ideas hidden" id="ideas"></div>
         ${P.rerolls < 2 ? `<button class="linkbtn" id="reroll" type="button">Citas krāsas (${2 - P.rerolls})</button>` : ''}
@@ -298,15 +317,15 @@ function giver(ph, R) {
     m.querySelectorAll('.mp').forEach((x) => x.remove());
     const add = (i, html, cls = '') => { const d = document.createElement('i'); d.className = 'mp ' + cls; d.innerHTML = html; d.style.left = ((i % COLS) + .5) / COLS * 100 + '%'; d.style.top = (Math.floor(i / COLS) + .5) / ROWS * 100 + '%'; m.appendChild(d); };
     add(t, '', 't');
-    for (const l of live) add(l.cell, player(l.pid)?.emoji || '•');
+    for (const l of live) { const pl = player(l.pid); if (pl) add(l.cell, Art.token(pl.emoji)); }
   };
   if (ph === 'clue2') {
     setView('g-clue2', `<div class="center" style="justify-content:flex-start;gap:12px;padding-top:6px">
         <div class="tswatch" style="background:${tc.hex}"><b>${esc(Pal.cellName(t))}</b><span>${Pal.label(t)}</span></div>
-        <p class="hint" style="margin:0">Paskaties, kur viņi nolika žetonus, un dod <b>otro mājienu — līdz 2 vārdiem</b>.</p>
+        <p class="hint" style="margin:0">Paskaties, kur citi nolika žetonus, un dod <b>otro mājienu — ne vairāk kā divus vārdus</b>.</p>
         ${mini()}
         <div class="ideas" id="ideas"></div>
-        <form class="cluebox" id="cf"><input id="clue" maxlength="40" placeholder="Mājiens — 2 vārdi" autocomplete="off" autocapitalize="sentences"><button class="gold btn-main">Dot otro mājienu</button><div class="err" id="cerr"></div></form></div>`, () => {
+        <form class="cluebox" id="cf"><input id="clue" maxlength="40" placeholder="Mājiens — līdz 2 vārdiem" autocomplete="off" autocapitalize="sentences"><button class="gold btn-main">Dot otro mājienu</button><div class="err" id="cerr"></div></form></div>`, () => {
       const drawIdeas = () => {
         const adv = adviceFor(t, live.filter((l) => l.round === 1));
         if (S.settings.ideas === false) { $('ideas').style.display = 'none'; return; }
@@ -320,7 +339,7 @@ function giver(ph, R) {
   if (ph === 'guess1' || ph === 'guess2') {
     setView('g-' + ph, `<div class="center" style="justify-content:flex-start;gap:12px;padding-top:6px">
         <div class="tswatch" style="background:${tc.hex}"><b>„${esc(R.clues.join(' · '))}”</b><span>${Pal.label(t)}</span></div>
-        <p class="hint" style="margin:0">Viņi meklē… Šeit redzi žetonus, kad tie nolikti. <span id="gt"></span></p>${mini()}</div>`);
+        <p class="hint" style="margin:0">Pārējie meklē tavu krāsu. Nolikto žetonu vietas redzēsi šeit. <span id="gt"></span></p>${mini()}</div>`);
     drawLive(); return;
   }
   if (ph === 'reveal') return revealView(R, true);
@@ -329,13 +348,13 @@ function giver(ph, R) {
 // ---------- Minētājs ----------
 function guesser(ph, R) {
   const g = player(R.giver);
-  if (ph === 'pick') return setView('w-pick', `<div class="center"><div class="tok" style="width:96px;height:96px;font-size:56px">${g?.emoji || '🎨'}</div><div class="big">${esc(g?.name || '')} izvēlas krāsu</div><p class="hint">Gatavojies — drīz būs mājiens!</p></div>`);
-  if (ph === 'clue2') return setView('w-clue2', `<div class="center"><div class="eye">💭</div><div class="big">Gaidām otro mājienu</div><p class="hint">Pirmie žetoni ir uz TV — skaties, kur citi minēja.</p></div>`);
+  if (ph === 'pick') return setView('w-pick' + R.n, `<div class="center"><div class="bigtok">${g ? Art.token(g.emoji) : Art.ill('palette')}</div><div class="big">${esc(g?.name || '')} izvēlas krāsu</div><p class="hint">Gatavojies — drīz būs mājiens!</p></div>`);
+  if (ph === 'clue2') return setView('w-clue2' + R.n, `<div class="center"><div class="ill">${Art.ill('think')}</div><div class="big">Gaidām otro mājienu</div><p class="hint">Pirmie žetoni ir redzami uz TV — paskaties, kur minēja citi.</p></div>`);
   if (ph === 'reveal') return revealView(R, false);
   if (ph === 'guess1' || ph === 'guess2') {
     if (P.locked) {
       const c = P.picks[ph === 'guess2' ? 1 : 0];
-      return setView('w-locked' + ph, `<div class="center"><div class="tok" style="width:120px;height:120px;font-size:64px;box-shadow:0 0 0 8px ${c != null ? Pal.cells[c].hex : '#fff'}, 0 10px 40px rgba(0,0,0,.4)">${player(me.id).emoji}</div>
+      return setView('w-locked' + ph + R.n, `<div class="center"><div class="bigtok" style="width:120px;height:120px;border-radius:50%;box-shadow:0 0 0 8px ${c != null ? Pal.cells[c].hex : '#fff'}, 0 10px 40px rgba(0,0,0,.4)">${Art.token(player(me.id).emoji)}</div>
         <div class="big">Žetons nolikts!</div><p class="hint">${c != null ? Pal.label(c) : ''} · gaidām pārējos…</p></div>`);
     }
     picker(ph, R);
@@ -366,7 +385,7 @@ function picker(ph, R) {
   size(); requestAnimationFrame(size);
   ui.resize = size;
   const first = ph === 'guess2' ? P.picks?.[0] : null;
-  const mark = (i, cls) => { let m = grid.querySelector('.mk.' + cls); if (!m) { m = document.createElement('i'); m.className = 'mk ' + cls; m.textContent = player(me.id).emoji; grid.appendChild(m); } m.style.left = (Math.floor(i / COLS) + .5) / ROWS * 100 + '%'; m.style.top = ((i % COLS) + .5) / COLS * 100 + '%'; };
+  const mark = (i, cls) => { let m = grid.querySelector('.mk.' + cls); if (!m) { m = document.createElement('i'); m.className = 'mk ' + cls; m.innerHTML = Art.token(player(me.id).emoji); grid.appendChild(m); } m.style.left = (Math.floor(i / COLS) + .5) / ROWS * 100 + '%'; m.style.top = ((i % COLS) + .5) / COLS * 100 + '%'; };
   if (first != null) mark(first, 'first');
   const loupe = $('loupe');
   let cur = P.aim ?? null, lastSent = 0;
@@ -423,13 +442,13 @@ function revealView(R, isGiver) {
 
 // ---------- Krāsu atmiņa ----------
 function memory(ph, R) {
-  if (ph === 'mshow') return setView('m-show' + R.n, `<div class="center"><div class="eye">👀</div><div class="big">Skaties uz TV!</div><p class="hint">Krāsa parādīsies tikai uz dažām sekundēm — iegaumē to.</p></div>`, () => vib(80));
+  if (ph === 'mshow') return setView('m-show' + R.n, `<div class="center"><div class="ill">${Art.ill('eye')}</div><div class="big">Skaties uz TV!</div><p class="hint">Krāsa parādīsies tikai uz dažām sekundēm — iegaumē to.</p></div>`, () => vib(80));
   if (ph === 'mreveal') {
     const res = P.result, t = R.target;
     flood(t.hex);
     return setView('m-rev' + R.n + (res ? res.pct : 'x'), `<div class="center flood-text"><div class="eyebrow" style="color:inherit;opacity:.7">Īstā krāsa · ${esc(t.name)}</div>
       ${res ? `<div style="width:170px;height:170px;border-radius:50%;overflow:hidden;display:flex;box-shadow:0 0 0 5px rgba(255,255,255,.9),0 12px 40px rgba(0,0,0,.35)"><i style="flex:1;background:${t.hex}"></i><i style="flex:1;background:${res.hex}"></i></div>
-      <div class="resbig">${res.pct}%</div><p class="hint">${res.pts ? '+' + res.pts + ' punkti' : 'Bez punktiem'} · pa kreisi īstā, pa labi tava</p>` : '<div class="big">Tu neiesniedzi krāsu</div>'}</div>`);
+      <div class="resbig">${res.pct}%</div><p class="hint">${res.pts ? '+' + pts(res.pts) : 'Bez punktiem'} · pa kreisi — īstā, pa labi — tavējā</p>` : '<div class="big">Tu neiesniedzi krāsu</div>'}</div>`);
   }
   if (P.locked) {
     const c = Pal.freeColor(P.picks?.[0] || {});
@@ -485,8 +504,8 @@ function colorPicker(R) {
 
 // ---------- Beigas ----------
 function endView(mine, rank) {
-  setView('end' + mine.score + rank, `<div class="center"><div class="mytok">${mine.emoji}</div><div class="eyebrow">Spēle beigusies</div><div class="big">${rank === 1 ? 'Tu uzvarēji! 🏆' : rank + '. vieta'}</div>
-    <p class="hint">${mine.score} punkti</p>
+  setView('end' + mine.score + rank, `<div class="center"><div class="${rank === 1 ? 'ill' : 'bigtok'}">${rank === 1 ? Art.ill('trophy') : Art.token(mine.emoji)}</div><div class="eyebrow">Spēle beigusies</div><div class="big">${rank === 1 ? 'Tu uzvarēji!' : rank + '. vieta'}</div>
+    <p class="hint">${pts(mine.score)}</p>
     <div class="chips">${S.history.map((h) => `<span style="background:${h.hex};color:${lum(h.hex) > 150 ? '#1a1430' : '#fff'}">${h.clues[0] ? esc(h.clues[0]) : 'atmiņa'}</span>`).join('')}</div>${S.awards && S.awards.length ? `<div class="phone-aw">${VK.awardsHtml(S.awards, { me: me.id, delay: 0.4 })}</div>` : ''}<a class="rules-link" href="/noteikumi.html?spele=tonis" target="_blank">📖 Spēles noteikumi</a></div>`, () => { if (rank === 1) VK.confetti(80); });
 }
 

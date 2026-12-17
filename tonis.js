@@ -6,11 +6,11 @@ const { createRoom, shuffle, str } = require('./party');
 const Pal = require('./public/tonis/palette.js');
 const { buildAwards } = require('./awards');
 
-const EMOJI = ['🦊', '🐸', '🐼', '🐙', '🦄', '🐝', '🐧', '🦁', '🐳', '🍄', '🌵', '🍕', '🐢', '🦉', '🐞', '🦩', '🐯', '🍉', '🚀', '👾', '🐨', '🦔', '🌻', '🍒'];
+const EMOJI = require('./public/tonis/art.js').KEYS; // žetonu atslēgas (klients tās zīmē kā SVG žetonus)
 const MODES = {
   classic: { name: 'Klasiskais', desc: 'Skaidrotājs izvēlas krāsu un dod mājienu — pārējie meklē to paletē.' },
   memory: { name: 'Krāsu atmiņa', desc: 'Krāsa uz mirkli parādās uz TV — atjauno to savā telefonā pēc atmiņas.' },
-  mix: { name: 'Mikslis', desc: 'Klasiskās kārtas mijas ar krāsu atmiņas kārtām.' },
+  mix: { name: 'Jauktais', desc: 'Klasiskās kārtas mijas ar krāsu atmiņas kārtām.' },
 };
 
 // Krāsu nosaukumi mājienos nav atļauti (ar biežākajām galotnēm)
@@ -21,6 +21,7 @@ for (const b of COLOR_BASES) for (const e of ENDINGS) BANNED.add(b + e);
 function checkClue(text, maxWords, ban) {
   const t = str(text).replace(/\s+/g, ' ').slice(0, 40);
   if (!t) return { error: 'Ieraksti mājienu' };
+  if (!/\p{L}/u.test(t)) return { error: 'Mājienā jābūt vārdam' };
   const words = t.split(' ');
   if (words.length > maxWords) return { error: maxWords === 1 ? 'Tikai viens vārds!' : 'Ne vairāk kā divi vārdi!' };
   if (/\d/.test(t)) return { error: 'Cipari nav atļauti' };
@@ -38,7 +39,7 @@ module.exports = function setupTonis({ ioServer, HOST_PIN, tour }) {
   const stat = (id) => (P(id) ? (G.stats[id] = G.stats[id] || { name: P(id).name, exact: 0, near: 0, pins: 0, given: 0, giverRounds: 0, mem: null }) : null);
   const AWARD_DEFS = [
     { icon: '🎯', title: 'Snaipers', get: (s) => s.exact, fmt: (v) => v + '× tieši mērķī' },
-    { icon: '🗣️', title: 'Mājienu meistars', get: (s) => (s.giverRounds ? s.given : null), fmt: (v) => v + ' žetoni rāmī pēc tā mājieniem' },
+    { icon: '🗣️', title: 'Mājienu meistars', get: (s) => (s.giverRounds ? s.given : null), fmt: (v) => v + ' ' + (v % 10 === 1 && v % 100 !== 11 ? 'žetons' : 'žetoni') + ' rāmī pēc viņa mājieniem' },
     { icon: '🧠', title: 'Fotogrāfiskā atmiņa', get: (s) => s.mem, min: 60, fmt: (v) => v + '% sakritība' },
     { icon: '🧲', title: 'Vienmēr tuvumā', get: (s) => (s.pins >= 4 ? Math.round((100 * s.near) / s.pins) : null), min: 40, fmt: (v) => v + '% žetonu blakus mērķim' },
   ];
@@ -46,6 +47,16 @@ module.exports = function setupTonis({ ioServer, HOST_PIN, tour }) {
 
   const P = (id) => room.players[id];
   const connected = () => room.order.filter((id) => P(id).connected);
+  // Ja kāds atvienojas vai tiek izmests, pārējie jau var būt gatavi — turpinām paši
+  function autoAdvance() {
+    if (!G.round) return;
+    if (G.round.kind === 'classic' && !P(G.round.giver) && ['pick', 'clue2'].includes(G.phase)) { next(); return; } // skaidrotājs izmests
+    if (['guess1', 'guess2', 'mpick'].includes(G.phase) && allLocked()) setTimeout(() => {
+      if (!['guess1', 'guess2', 'mpick'].includes(G.phase) || !allLocked()) return;
+      if (G.phase === 'mpick') endMemory(); else endGuess();
+      room.broadcast();
+    }, 900);
+  }
   room.onTeamsChanged = () => { // jaunajiem spēlētājiem — brīvs žetons
     const used = new Set(room.order.map((id) => P(id).emoji).filter(Boolean));
     for (const id of room.order) {
@@ -53,6 +64,7 @@ module.exports = function setupTonis({ ioServer, HOST_PIN, tour }) {
       if (p.score == null) p.score = 0;
       if (!p.emoji) { p.emoji = EMOJI.find((e) => !used.has(e)) || EMOJI[room.order.indexOf(id) % EMOJI.length]; used.add(p.emoji); }
     }
+    autoAdvance();
   };
 
   function buildPlan() {
@@ -229,12 +241,13 @@ module.exports = function setupTonis({ ioServer, HOST_PIN, tour }) {
 
   room.onConnection = (socket, { hostOn }) => {
     const me = () => socket.data.playerId;
+    socket.on('disconnect', () => setTimeout(() => { autoAdvance(); room.broadcast(); }, 100));
     const isGiver = () => socket.data.isHost || (G.round && G.round.giver === me());
     const on = (ev, fn) => socket.on(ev, (d, cb = () => {}) => { const r = fn(d) || {}; cb(r); room.broadcast(); });
 
     on('tonis:emoji', (e) => {
       const p = P(me());
-      if (!p || !EMOJI.includes(e) || room.order.some((id) => id !== p.id && P(id).emoji === e)) return { error: 'Aizņemts' };
+      if (!p || !EMOJI.includes(e) || room.order.some((id) => id !== p.id && P(id).emoji === e)) return { error: 'Šo žetonu jau izvēlējies cits' };
       p.emoji = e;
     });
     on('tonis:reroll', () => {
@@ -242,7 +255,7 @@ module.exports = function setupTonis({ ioServer, HOST_PIN, tour }) {
       G.round.rerolls++; G.round.options = pickOptions();
     });
     on('tonis:clue1', ({ cell, text } = {}) => {
-      if (!isGiver() || G.phase !== 'pick') return { error: 'Ne tagad' };
+      if (!isGiver() || G.phase !== 'pick') return { error: 'Šobrīd tas nav iespējams' };
       if (!G.round.options.includes(cell)) return { error: 'Izvēlies krāsu' };
       const c = checkClue(text, 1, settings.banColors);
       if (c.error) return c;
@@ -250,7 +263,7 @@ module.exports = function setupTonis({ ioServer, HOST_PIN, tour }) {
       startGuess(1);
     });
     on('tonis:clue2', ({ text } = {}) => {
-      if (!isGiver() || G.phase !== 'clue2') return { error: 'Ne tagad' };
+      if (!isGiver() || G.phase !== 'clue2') return { error: 'Šobrīd tas nav iespējams' };
       const c = checkClue(text, 2, settings.banColors);
       if (c.error) return c;
       G.round.clues = [G.round.clues[0], c.text];

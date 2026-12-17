@@ -147,9 +147,9 @@ code { font: 500 .88em ui-monospace, SFMono-Regular, Menlo, monospace; backgroun
 @keyframes sflash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
 
 /* Peldoši baloni (gaidīšanas ekrānā) */
-.balloon { position: fixed; bottom: -22vh; width: calc(6vh * var(--s, 1)); opacity: .5; pointer-events: none; z-index: 0; animation: rise linear forwards; filter: drop-shadow(0 1vh 1.5vh rgba(0,0,0,.35)); }
+.balloon { position: fixed; bottom: -22vh; width: calc(6vh * var(--s, 1)); opacity: .5; pointer-events: none; z-index: 0; animation: balloonRise linear forwards; filter: drop-shadow(0 1vh 1.5vh rgba(0,0,0,.35)); }
 .balloon svg { display: block; width: 100%; height: auto; animation: sway 3.2s ease-in-out infinite alternate; transform-origin: 50% 0; }
-@keyframes rise { to { transform: translateY(-135vh) translateX(var(--dx, 0)) rotate(var(--rot, 0deg)); } }
+@keyframes balloonRise { to { transform: translateY(-135vh) translateX(var(--dx, 0)) rotate(var(--rot, 0deg)); } }
 @keyframes sway { from { transform: rotate(-6deg); } to { transform: rotate(6deg); } }
 
 @media (prefers-reduced-motion: reduce) {

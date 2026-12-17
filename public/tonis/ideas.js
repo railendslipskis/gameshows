@@ -9,7 +9,7 @@
     ['Ievārījums', '#a2273b'], ['Granātābols', '#c0392b'], ['Arbūzs', '#fc6c85'], ['Greipfrūts', '#fd5956'], ['Koraļļi', '#ff7f50'], ['Tulpe', '#ff4f5e'],
     // ---- Rozīgie ----
     ['Flamingo', '#fc8eac'], ['Peonija', '#e8789c'], ['Cūciņa', '#f4a3b4'], ['Zefīrs', '#fadadd'], ['Marcipāns', '#f2d4c2'], ['Orhideja', '#da70d6'],
-    ['Ziedlapiņa', '#f7c6d3'], ['Garneles', '#f4a383'], ['Roze', '#e6406b'], ['Zemeņu jogurts', '#f7b2c4'], ['Kokvilnas konfekte', '#ffbcd9'],
+    ['Ziedlapiņa', '#f7c6d3'], ['Garneles', '#f4a383'], ['Roze', '#e6406b'], ['Zemeņu jogurts', '#f7b2c4'], ['Cukurvate', '#ffbcd9'],
     ['Ķiršu ziedi', '#f6c6d0'], ['Ābeļu ziedi', '#f9dde3'], ['Košļene', '#ff85c0'], ['Konfekte', '#ff69b4'], ['Barbija', '#e0218a'], ['Pūderis', '#f5d5d8'],
     // ---- Oranžie un brūnie ----
     ['Apelsīns', '#ff8c1a'], ['Mandarīns', '#f28500'], ['Burkāns', '#ed9121'], ['Ķirbis', '#ff7518'], ['Lapsa', '#c9602a'], ['Rūsa', '#b7410e'],
@@ -34,7 +34,7 @@
     ['Spināti', '#2e5d1f'], ['Brokolis', '#4b7a2a'], ['Zirņi', '#8cbf5a'], ['Olīvas', '#5a5a1e'], ['Pavasara zāle', '#7ccf3c'], ['Jauna lapa', '#a3d955'],
     ['Purva sūna', '#6b7340'], ['Kamuflāža', '#4b5320'], ['Olīveļļa', '#b5b35c'], ['Skābs ābols', '#9acd32'], ['Ziemeļblāzma', '#4be3a1'],
     ['Egļu skujas', '#2d4f36'], ['Dziļš mežs', '#123d26'], ['Mētras saldējums', '#c7f0d8'], ['Pistāciju saldējums', '#c5e3b0'], ['Biljarda galds', '#0a6c3f'],
-    ['Pudeles stikls', '#1f5c4f'], ['Aļģes', '#4a7a3a'], ['Ķirzaka', '#7cb342'], ['Tenisa bumbiņa', '#ccff00'], ['Neona vests', '#d4ff1f'], ['Brūkleņu lapa', '#3d5c2a'],
+    ['Pudeles stikls', '#1f5c4f'], ['Aļģes', '#4a7a3a'], ['Ķirzaka', '#7cb342'], ['Tenisa bumbiņa', '#ccff00'], ['Signālveste', '#d4ff1f'], ['Brūkleņu lapa', '#3d5c2a'],
     ['Golfa laukums', '#3f9b0b'], ['Futbola laukums', '#3c8d2f'], ['Vītols', '#8fb35a'], ['Bambuss', '#7c9a3f'], ['Rasa', '#b5e5a0'], ['Ledus tēja', '#c9d98f'],
     // ---- Tirkīzie un zilganie ----
     ['Jūra', '#006994'], ['Okeāns', '#015571'], ['Lagūna', '#3fb6c1'], ['Akvamarīns', '#7fffd4'], ['Ledus', '#c8eef5'], ['Ledājs', '#a5dde8'],
@@ -53,7 +53,7 @@
     ['Vijolīte', '#7f00ff'], ['Īriss', '#5a4fcf'], ['Glicīnija', '#c9a0dc'], ['Vizbulīte', '#b9a6e8'], ['Kazenes', '#4c2340'], ['Upenes', '#3b1c32'],
     ['Lavandas lauks', '#9c7bd1'], ['Ceriņu krūms', '#b896c9'], ['Melleņu jogurts', '#a58bd1'], ['Plūmju ievārījums', '#5d2340'], ['Vīna traips', '#6b1d2b'],
     ['Rozīnes', '#4a2b3a'], ['Biešu zupa', '#8b1c3a'], ['Dzērveņu sula', '#a8122b'], ['Ķēniņa mantija', '#6a1b9a'], ['Burvis', '#5b2c83'],
-    ['Krēslas debesis', '#5b4b8a'], ['Lillija', '#f0e1f5'], ['Ziepju burbulis', '#e8d5f5'], ['Pūķis', '#7b3fbf'],
+    ['Krēslas debesis', '#5b4b8a'], ['Lilija', '#f0e1f5'], ['Ziepju burbulis', '#e8d5f5'], ['Pūķis', '#7b3fbf'],
     ['Bugenvileja', '#b815bd'], ['Miglājs', '#940e98'], ['Virši', '#a64ca6'], ['Ehinācija', '#b01190'], ['Vienradzis', '#cb18d0'], ['Malva', '#c314a0'],
     ['Melleņu sula', '#37057c'], ['Kosmosa dzīles', '#280688'], ['Nakts klubs', '#3b0dbb'], ['Pildspalva', '#120baf'], ['Kobalta stikls', '#170fcb'],
     ['Okeāna dzīles', '#0d0794'], ['Aveņu sula', '#b61176'], ['Ķiršu sula', '#a30d69'], ['Hiacinte', '#8658fa'], ['Krokuss', '#9a6cf0'], ['Pūķa auglis', '#fa74fc'],

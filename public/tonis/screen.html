@@ -29,22 +29,28 @@
   .avatars { display: flex; flex-wrap: wrap; gap: 1.3vh; }
   .av { display: inline-flex; align-items: center; gap: .6vh; padding: .5vh 1.6vh .5vh .6vh; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid var(--line-2);
     font-size: 2.8vh; font-weight: 700; backdrop-filter: blur(8px); animation: bounceIn .45s both; }
-  .av .e { width: 5vh; height: 5vh; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 3vh; }
+  .av .e { width: 5vh; height: 5vh; border-radius: 50%; display: grid; place-items: center; flex: none; }
   .av.off { opacity: .45; }
   .modepill { display: inline-flex; gap: 1vh; align-items: center; font-size: 2.3vh; font-weight: 700; color: var(--gold); padding: .8vh 1.6vh; border: 1px solid color-mix(in srgb, var(--gold), transparent 60%); border-radius: 999px; width: fit-content; }
 
   /* ---------- Spēles izkārtojums ---------- */
   #gameView { display: grid; grid-template-columns: 1fr 25vw; gap: 2.4vw; padding: 1.4vh 2.6vw 2.4vh; }
   .stagecol { display: flex; flex-direction: column; gap: 2vh; min-width: 0; min-height: 0; }
+  #gameView { min-height: 0; overflow: hidden; }
+  .side { min-height: 0; overflow: hidden; }
+  .plist { min-height: 0; }
+  .prow.noanim { transition: none; }
   .cluebar { height: 13vh; flex: none; display: flex; align-items: center; gap: 2vw; padding: 0 1.6vw; border-radius: 2.4vh; background: var(--surface); border: 1px solid var(--line);
     position: relative; overflow: hidden; transition: background .6s, border-color .6s; }
   .cluebar .who { display: flex; align-items: center; gap: 1.2vh; font-size: 2.4vh; color: var(--muted); font-weight: 600; white-space: nowrap; }
-  .cluebar .who .e { width: 6.4vh; height: 6.4vh; font-size: 3.8vh; border-radius: 50%; background: #fff; display: grid; place-items: center; flex: none; }
+  .cluebar .who .e { width: 6.4vh; height: 6.4vh; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .cluebar .who .e img, .av .e img, .pod .e img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
   .cluebar .who b { display: block; color: var(--text); font-size: 3vh; }
   .clues { display: flex; gap: 1.4vw; align-items: center; flex: 1; min-width: 0; }
   .clue { display: flex; flex-direction: column; gap: .6vh; animation: clueIn .7s cubic-bezier(.2,.9,.3,1.2) both; min-width: 0; }
   .clue small { font: 700 1.5vh/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-  .clue b { font-size: 6.4vh; font-weight: 800; letter-spacing: -.03em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .clue { flex: 0 1 auto; }
+  .clue b { font-size: var(--fs, 6.4vh); font-weight: 800; letter-spacing: -.03em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .clue.c2 b { color: var(--gold); }
   .clue + .clue { padding-left: 1.4vw; border-left: 1px solid var(--line-2); }
   @keyframes clueIn { from { opacity: 0; transform: translateY(3vh) scale(.9); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
@@ -75,7 +81,7 @@
   .bgrid { display: grid; grid-template-columns: 2.6vh auto; grid-template-rows: 2.6vh auto; gap: .6vh; }
   .collab { display: grid; grid-template-columns: repeat(30, 1fr); gap: .28vh; font: 600 1.45vh/2.6vh var(--display); color: var(--muted); text-align: center; }
   .rowlab { display: grid; grid-template-rows: repeat(16, 1fr); gap: .28vh; font: 600 1.6vh var(--display); color: var(--muted); align-items: center; text-align: center; }
-  .board { --w: min(calc(100vw - 25vw - 10vw), calc((100vh - 9vh - 13vh - 12vh) * 30 / 16)); width: var(--w); aspect-ratio: 30 / 16; position: relative; }
+  .board { width: var(--bw, 60vw); height: calc(var(--bw, 60vw) * 16 / 30); position: relative; }
   .cells { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(30, 1fr); grid-template-rows: repeat(16, 1fr); gap: .28vh; }
   .cells i { border-radius: var(--tile-r); transition: filter .8s, transform .8s; }
   .board.dim .cells i { filter: saturate(.35) brightness(.55); }
@@ -96,23 +102,38 @@
   #bannerBox { position: absolute; inset: 0; z-index: 6; display: flex; align-items: center; justify-content: center; pointer-events: none; }
   .banner { padding: 3vh 4vw; border-radius: 3vh; text-align: center;
     background: rgba(16,10,38,.82); border: 1px solid var(--line-2); backdrop-filter: blur(14px); box-shadow: var(--shadow); animation: pop .5s both; min-width: 40vh; }
-  .banner .e { font-size: 9vh; line-height: 1; }
+  .banner .e { width: 10vh; height: 10vh; margin: 0 auto; animation: tokSpin 1.6s cubic-bezier(.3,1.4,.5,1) both; }
+  @keyframes tokSpin { from { transform: rotateY(180deg) scale(.4); } to { transform: none; } }
+  .banner .ill { width: 14vh; margin: 0 auto -1vh; }
+  .tn-ill { width: 100%; height: auto; display: block; }
+  .tn-dots circle { animation: dotPop 1.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+  .tn-dots circle:nth-child(2) { animation-delay: .15s; } .tn-dots circle:nth-child(3) { animation-delay: .3s; }
+  @keyframes dotPop { 0%, 60%, 100% { transform: none; } 30% { transform: translateY(-14%) scale(1.15); } }
   .banner b { display: block; font-size: 4.4vh; font-weight: 800; letter-spacing: -.02em; margin-top: 1.4vh; }
   .banner span { display: block; font-size: 2.6vh; color: var(--muted); margin-top: 1vh; }
 
-  /* Žetoni */
+  /* Žetoni (SVG) */
+  .tn-tok { width: 100%; height: 100%; display: block; filter: drop-shadow(0 .3vh .6vh rgba(0,0,0,.35)); }
+  .tn-ico { width: 1em; height: 1em; display: block; }
   .pins { position: absolute; inset: 0; z-index: 5; pointer-events: none; }
-  .pin { position: absolute; width: 5vh; height: 5vh; margin: -5vh 0 0 -2.5vh; }
-  .pin .d { width: 100%; height: 100%; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: #fff; box-shadow: .3vh .4vh 1.2vh rgba(0,0,0,.45); display: grid; place-items: center; }
-  .pin .d span { transform: rotate(45deg); font-size: 2.7vh; line-height: 1; }
-  .pin.r2 .d { background: var(--gold); }
-  .pin.drop { animation: drop .7s cubic-bezier(.3,1.4,.5,1) both; }
-  @keyframes drop { 0% { transform: translateY(-40vh) scale(.6); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; } }
-  .pin.miss { opacity: .3; filter: grayscale(.6); transition: opacity .8s, filter .8s; }
-  .pin.hit .d { box-shadow: 0 0 0 .4vh var(--green), .3vh .4vh 1.2vh rgba(0,0,0,.45); }
-  .bubble { position: absolute; z-index: 7; transform: translate(-50%, -100%); font: 600 3.6vh var(--display); color: var(--ink); background: var(--green); padding: .2vh 1.2vh; border-radius: 1vh;
-    box-shadow: 0 1vh 3vh rgba(0,0,0,.4); animation: bubble 1.8s ease-out both; pointer-events: none; }
-  @keyframes bubble { 0% { opacity: 0; margin-top: 0; } 15% { opacity: 1; margin-top: -7vh; } 75% { opacity: 1; margin-top: -9vh; } 100% { opacity: 0; margin-top: -11vh; } }
+  .pin { position: absolute; width: var(--ps, 4.6vh); height: calc(var(--ps, 4.6vh) * 1.3125); margin: calc(var(--ps, 4.6vh) * -1.25) 0 0 calc(var(--ps, 4.6vh) * -.5); transform-origin: 50% 95%; }
+  .pin .tn-pin { width: 100%; height: 100%; display: block; overflow: visible; filter: drop-shadow(0 .5vh .7vh rgba(0,0,0,.45)); }
+  .pin.drop { animation: drop .55s cubic-bezier(.3,1.5,.5,1) both; }
+  @keyframes drop { 0% { transform: translateY(-14vh) scale(.5); opacity: 0; } 55% { opacity: 1; } 75% { transform: translateY(0) scale(1.08, .9); } 100% { transform: none; } }
+  .pin.miss { opacity: .32; filter: grayscale(.7); transition: opacity .5s, filter .5s; }
+  .pin .pt { position: absolute; left: 50%; top: -1.2vh; transform: translate(-50%, -100%) scale(0); font: 600 2.4vh/1 var(--display); color: var(--ink); background: var(--green);
+    padding: .35vh .8vh .45vh; border-radius: 99px; box-shadow: 0 .6vh 1.6vh rgba(0,0,0,.45); white-space: nowrap; }
+  .pin .pt.on { animation: ptIn .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .pin .pt.p3 { background: linear-gradient(180deg, #fff1b8, var(--gold)); }
+  @keyframes ptIn { from { transform: translate(-50%, -60%) scale(0); } to { transform: translate(-50%, -100%) scale(1); } }
+  .pin.hit .tn-pin { animation: pinHit .5s cubic-bezier(.2,1.6,.4,1) both; }
+  .pin.h3 .tn-pin { filter: drop-shadow(0 0 .9vh #ffd23f) drop-shadow(0 .5vh .7vh rgba(0,0,0,.45)); }
+  .pin.h2 .tn-pin { filter: drop-shadow(0 0 .7vh #2fd6a6) drop-shadow(0 .5vh .7vh rgba(0,0,0,.45)); }
+  @keyframes pinHit { 40% { transform: translateY(-14%) scale(1.15); } }
+  .shock { position: absolute; z-index: 4; border-radius: 50%; border: .5vh solid #fff; pointer-events: none; transform: translate(-50%, -50%) scale(.2); opacity: 0; width: 30vh; height: 30vh; }
+  .shock.on { animation: shock .9s cubic-bezier(.1,.7,.3,1) both; }
+  @keyframes shock { 0% { transform: translate(-50%, -50%) scale(.1); opacity: .9; } 100% { transform: translate(-50%, -50%) scale(1.4); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .pin.drop, .pin .pt.on, .shock.on, .tcell.on { animation: none !important; } .pin .pt.on { transform: translate(-50%, -100%); } }
 
   /* ---------- Spēlētāju saraksts ---------- */
   .side { display: flex; flex-direction: column; gap: 1.4vh; min-height: 0; }
@@ -120,11 +141,12 @@
   .plist { position: relative; flex: 1; }
   .prow { position: absolute; left: 0; right: 0; display: flex; align-items: center; gap: 1.2vh; padding: 0 1.4vh; border-radius: 1.6vh; background: var(--surface); border: 1px solid var(--line);
     transition: transform .8s cubic-bezier(.2,.8,.2,1), background .4s, border-color .4s; }
-  .prow .e { width: 5.4vh; height: 5.4vh; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 3.2vh; flex: none; }
+  .prow .e { width: var(--eh, 5.4vh); height: var(--eh, 5.4vh); border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .prow .e img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
   .prow .n { flex: 1; min-width: 0; font-size: 2.6vh; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .prow .n small { display: block; font-size: 1.7vh; font-weight: 600; color: var(--muted); }
   .prow .s { font: 600 4.2vh var(--display); }
-  .prow .st { width: 3.4vh; height: 3.4vh; border-radius: 50%; display: grid; place-items: center; font-size: 1.9vh; flex: none; border: 1px solid var(--line-2); color: var(--muted); }
+  .prow .st { width: 3.4vh; height: 3.4vh; padding: .7vh; border-radius: 50%; display: grid; place-items: center; font-size: 1.9vh; flex: none; border: 1px solid var(--line-2); color: var(--muted); }
   .prow .st.ok { background: var(--green); border-color: transparent; color: #052e1c; animation: bounceIn .4s both; }
   .prow.giver { border-color: color-mix(in srgb, var(--gold), transparent 50%); background: color-mix(in srgb, var(--gold), transparent 90%); }
   .prow.off { opacity: .45; }
@@ -137,7 +159,7 @@
   .flood.gone { opacity: 0; filter: blur(30px); pointer-events: none; }
   .flood .big { font-size: 13vh; font-weight: 800; letter-spacing: -.05em; }
   .flood .cnt { font: 600 22vh/1 var(--display); }
-  .qcircle { width: 46vh; height: 46vh; border-radius: 50%; border: .6vh dashed var(--line-2); display: grid; place-items: center; font: 800 20vh var(--ui); color: var(--line-2);
+  .qcircle { width: min(46vh, 28vw); height: min(46vh, 28vw); border-radius: 50%; border: .6vh dashed var(--line-2); display: grid; place-items: center; font: 800 20vh var(--ui); color: var(--line-2);
     animation: spinSlow 20s linear infinite; }
   @keyframes spinSlow { to { transform: rotate(360deg); } }
   .mwrap { display: grid; grid-template-columns: auto 1fr; gap: 5vw; align-items: center; width: 100%; padding: 0 5vw; }
@@ -147,28 +169,44 @@
   .mtarget .c { width: 40vh; height: 40vh; border-radius: 50%; box-shadow: 0 0 0 .6vh #fff, 0 3vh 10vh var(--tc); animation: pop .7s both; }
   .mtarget b { font-size: 4vh; font-weight: 800; }
   .mtarget small { font: 700 1.7vh/1 var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
-  .mres { display: grid; grid-template-columns: repeat(auto-fill, minmax(22vh, 1fr)); gap: 2vh; align-content: center; }
-  .mcard { display: flex; flex-direction: column; align-items: center; gap: 1vh; padding: 2vh 1vh; border-radius: 2.4vh; background: var(--surface); border: 1px solid var(--line); position: relative;
+  .mres { min-width: 0; display: grid; grid-template-columns: repeat(var(--mc, 4), minmax(0, 1fr)); gap: 1.6vh; align-content: center; font-size: var(--mk, 1vh); }
+  .mcard { display: flex; flex-direction: column; align-items: center; gap: .8em; padding: 1.6em .8em; min-width: 0; border-radius: 2.4vh; background: var(--surface); border: 1px solid var(--line); position: relative;
     animation: pop .55s cubic-bezier(.2,.9,.3,1.3) both; }
-  .mcard .split { width: 14vh; height: 14vh; border-radius: 50%; overflow: hidden; display: flex; box-shadow: 0 0 0 .4vh rgba(255,255,255,.85); }
+  .mcard .split { width: 12em; height: 12em; border-radius: 50%; overflow: hidden; display: flex; box-shadow: 0 0 0 .4vh rgba(255,255,255,.85); }
   .mcard .split i { flex: 1; }
-  .mcard .nm { font-size: 2.3vh; font-weight: 700; display: flex; align-items: center; gap: .8vh; }
-  .mcard .pct { font: 600 5vh/1 var(--display); }
-  .mcard .pts { font: 600 2.2vh var(--display); color: var(--green); }
+  .mcard .nm { font-size: 2.3em; font-weight: 700; display: flex; align-items: center; gap: .4em; max-width: 100%; }
+  .mcard .nm span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .mcard .nm .tk { width: 1.4em; height: 1.4em; flex: none; }
+  .mcard .pct { font: 600 5em/1 var(--display); }
+  .mcard .pts { font: 600 2.2em var(--display); color: var(--green); }
+  .mcard .pts.zero { color: var(--muted); }
+  .mcard .pts { white-space: nowrap; }
   .mcard.best { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold), 0 2vh 6vh rgba(255,210,154,.2); }
-  .mcard.best::before { content: '👑'; position: absolute; top: -3vh; font-size: 4.4vh; }
+  .mcard .crown { position: absolute; top: -2.2em; width: 6em; animation: crownIn .7s cubic-bezier(.2,1.6,.4,1) both .2s; }
+  @keyframes crownIn { from { transform: translateY(-3vh) rotate(-25deg) scale(.3); opacity: 0; } to { transform: none; opacity: 1; } }
+  .mwrap { max-height: 100%; }
+  .mtarget .c { width: min(40vh, 30vw); height: min(40vh, 30vw); }
 
   /* ---------- Beigas ---------- */
   #endView { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.2vh; padding: 0 4vw; }
   #endView h2 { margin: 0; font-size: 7.5vh; font-weight: 800; letter-spacing: -.045em; }
   .pod { display: flex; align-items: flex-end; gap: 2vw; }
   .pod .st2 { display: flex; flex-direction: column; align-items: center; gap: 1vh; width: 16vw; }
-  .pod .e { width: 9vh; height: 9vh; border-radius: 50%; background: #fff; display: grid; place-items: center; font-size: 5.6vh; animation: bounceIn .6s both; }
+  .pod .e { width: 9vh; height: 9vh; border-radius: 50%; display: grid; place-items: center; animation: bounceIn .6s both; }
+  .pod .nm { max-width: 100%; text-align: center; line-height: 1.1; overflow-wrap: anywhere; }
   .pod .nm { font-size: 3vh; font-weight: 800; }
-  .pod .bar { width: 100%; border-radius: 2vh 2vh 0 0; display: flex; justify-content: center; padding-top: 1.4vh; font: 600 6vh var(--display); color: var(--ink); animation: rise 1s ease-out both; transform-origin: bottom; }
+  .pod .bar { width: 100%; border-radius: 2vh 2vh 0 0; display: flex; justify-content: center; padding-top: 1.2vh; font: 600 5.4vh var(--display); color: var(--ink); animation: podRise 1s cubic-bezier(.2,1.2,.4,1) both; transform-origin: bottom;
+    box-shadow: inset 0 .6vh 0 rgba(255,255,255,.45), 0 2vh 5vh rgba(0,0,0,.35); }
+  @keyframes podRise { from { transform: scaleY(0); } to { transform: none; } }
+  .pod .e { width: 9vh; height: 9vh; }
+  #endView { overflow: hidden; }
   .gallery { display: flex; gap: 1.2vw; justify-content: center; flex-wrap: wrap; max-width: 92vw; }
-  .gal { display: flex; flex-direction: column; align-items: center; gap: .8vh; width: 11vw; animation: fadeUp .5s both; }
-  .gal i { width: 100%; height: 7vh; border-radius: 1.6vh; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+  .gallery { gap: 1.4vh 1vw; }
+  .gal { display: flex; flex-direction: column; align-items: center; gap: .6vh; width: var(--gw, 11vw); animation: fadeUp .5s both; min-width: 0; }
+  .gal b { font-size: 1.8vh !important; max-width: 100%; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .gal small { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .gallery.dense small { display: none; }
+  .gal i { width: 100%; height: var(--gh, 7vh); border-radius: 1.6vh; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
   .gal b { font-size: 2vh; text-align: center; line-height: 1.2; }
   .gal small { font-size: 1.6vh; color: var(--muted); text-align: center; }
   .swap { position: relative; width: 92vw; height: 27vh; }
@@ -208,7 +246,7 @@
             <div class="board" id="board">
               <div class="cells" id="cells"></div>
               <div class="shade"><div class="spot" id="spot"></div></div>
-              <div class="frame f5" id="f5"></div><div class="frame f3" id="f3"></div>
+              <div class="shock" id="shock"></div><div class="frame f5" id="f5"></div><div class="frame f3" id="f3"></div>
               <div class="tcell" id="tcell"></div>
               <div class="pins" id="pins"></div>
               <div id="bannerBox"></div>
@@ -229,12 +267,15 @@
 <script src="/common.js"></script>
 <script src="/music.js"></script>
 <script src="/tonis/palette.js"></script>
+<script src="/tonis/art.js"></script>
 <script>
 const socket = io('/tonis');
 const $ = (id) => document.getElementById(id);
 const show = (id, on) => $(id).classList.toggle('hidden', !on);
 const esc = VK.esc;
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const REDUCE = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const sleep = (ms) => new Promise((r) => setTimeout(r, REDUCE ? Math.min(ms, 120) : ms));
+const tok = (p) => VK.face(p.id, Art.token(p.emoji));
 $('url').textContent = location.host + '/tonis';
 function unlock() { VK.unlockAudio(); Music.resume(); $('soundBtn').classList.remove('need'); $('soundBtn').textContent = 'Skaņa'; }
 document.addEventListener('click', unlock, { once: true });
@@ -320,25 +361,46 @@ socket.on('state', (s) => {
   if (ph === 'end') renderEnd(s);
   { const g = R && R.giver && s.players.find((p) => p.id === R.giver);
     VK.help({
-      lobby: 'Pievienojies ar telefonu un izvēlies savu žetonu. Kad visi gatavi, vadītājs sāk spēli.',
-      pick: `<b>${esc(g?.name || '')}</b> slepeni izvēlas krāsu un dod <b>viena vārda</b> mājienu. Krāsu nosaukumi un cipari nav atļauti.`,
+      lobby: 'Pievienojies ar telefonu un izvēlies savu žetonu. Kad visi ir gatavi, vadītājs sāks spēli.',
+      pick: `<strong>${esc(g?.name || '')}</strong> slepeni izvēlas krāsu un dod <strong>viena vārda</strong> mājienu. Krāsu nosaukumi un cipari nav atļauti.`,
       guess1: 'Velc pirkstu pa paleti telefonā un noliec žetonu tur, kur, tavuprāt, ir mājiena krāsa.',
-      clue2: `<b>${esc(g?.name || '')}</b> dod otro mājienu — <b>divus vārdus</b>, lai precizētu.`,
+      clue2: `<strong>${esc(g?.name || '')}</strong> dod otro mājienu — <strong>līdz diviem vārdiem</strong>, lai precizētu.`,
       guess2: 'Noliec otro žetonu. Punkti: tieši mērķī +3, blakus +2, divu lauciņu attālumā +1.',
-      reveal: 'Baltais rāmis — 3×3 ap mērķi. Skaidrotājs saņem +1 par katru žetonu rāmī.',
+      reveal: 'Baltais rāmis — 3×3 lauciņi ap mērķi. Skaidrotājs saņem +1 par katru žetonu rāmī.',
       mshow: 'Iegaumē krāsu! Pēc brīža tā pazudīs, un tev tā būs jāatjauno telefonā.',
-      mpick: 'Atjauno redzēto krāsu telefonā: izvēlies toni joslā un gaišumu/piesātinājumu laukumā.',
+      mpick: 'Atjauno redzēto krāsu telefonā: toni izvēlies joslā, bet gaišumu un piesātinājumu — laukumā.',
       mreveal: 'Punkti pēc sakritības: 92%+ → 5, 84% → 4, 75% → 3, 65% → 2, 50% → 1.',
     }[ph], s.help); }
   if (!['reveal', 'mreveal'].includes(ph) || doneKey === roundKey) syncShown();
+  layout();
   renderSide(s);
   prev = { phase: ph, n: roundKey };
 });
+function fitClues() {
+  const box = $('clues'), bs = box.querySelectorAll('.clue b, .answer b');
+  for (const b of bs) {
+    let fs = b.closest('.answer') ? 5.4 : 6.4; b.style.setProperty('--fs', fs + 'vh'); b.style.fontSize = '';
+    if (b.closest('.answer')) b.style.fontSize = fs + 'vh';
+    while (b.scrollWidth > b.clientWidth + 1 && fs > 2.6) { fs -= .3; if (b.closest('.answer')) b.style.fontSize = fs + 'vh'; else b.style.setProperty('--fs', fs + 'vh'); }
+  }
+}
+function layout() {
+  const gv = $('gameView'); if (gv.classList.contains('hidden')) return;
+  const help = document.querySelector('.vk-help.on, .vk-tour.on'), sc = gv.querySelector('.stagecol');
+  let pad = 0;
+  if (help) { const hb = help.getBoundingClientRect().bottom, top = gv.getBoundingClientRect().top + innerHeight * .014; pad = Math.max(0, hb + innerHeight * .012 - top); }
+  sc.style.paddingTop = pad + 'px';
+  const bw = $('board').closest('.bwrap'), lab = innerHeight * .032;
+  const w = Math.max(100, Math.min(bw.clientWidth - lab - 4, (bw.clientHeight - lab - 4) * COLS / ROWS));
+  document.documentElement.style.setProperty('--bw', w + 'px');
+  layoutPins(); fitClues();
+}
+addEventListener('resize', () => requestAnimationFrame(layout));
 function syncShown() { for (const p of S.players) shown[p.id] = p.score; }
 
 function renderLobby(s) {
   $('modeDesc').innerHTML = `<span class="modepill">${esc(s.modes[s.settings.mode].name)}</span><div style="margin-top:1.4vh">${esc(s.modes[s.settings.mode].desc)}</div>`;
-  const html = s.players.length ? s.players.map((p) => `<span class="av ${p.connected ? '' : 'off'}"><span class="e">${VK.face(p.id, p.emoji || '🎨')}</span>${esc(p.name)}</span>`).join('') : '<span class="av" style="color:var(--muted)">Gaidām pirmo spēlētāju…</span>';
+  const html = s.players.length ? s.players.map((p) => `<span class="av ${p.connected ? '' : 'off'}"><span class="e">${tok(p)}</span>${esc(p.name)}</span>`).join('') : '<span class="av" style="color:var(--muted)">Gaidām pirmo spēlētāju…</span>';
   if ($('lobbyPlayers').dataset.h !== html) { $('lobbyPlayers').innerHTML = html; $('lobbyPlayers').dataset.h = html; }
 }
 
@@ -351,28 +413,44 @@ function resetBoard() {
   $('cluebar').style.cssText = '';
   VK.restart($('board'), 'intro');
 }
-function addPin(p, stagger) {
+function addPin(p) {
   const key = p.pid + ':' + p.round;
   if (pinEls[key]) return null;
   const pl = player(p.pid); if (!pl) return null;
   const el = document.createElement('div');
   el.className = `pin r${p.round}`;
-  const pos = cellPos(p.cell);
-  // vairāki žetoni vienā lauciņā — nedaudz nobīdām
-  const same = Object.values(pinEls).filter((x) => x.cell === p.cell).length;
-  el.style.left = `calc(${pos.x}% + ${same * 1.4}vh)`; el.style.top = `calc(${pos.y}% - ${same * .5}vh)`;
-  el.innerHTML = `<div class="d"><span>${pl.emoji}</span></div>`;
+  el.innerHTML = Art.pin(pl.emoji, p.round) + '<b class="pt"></b>';
   el.style.visibility = 'hidden';
   $('pins').appendChild(el);
   pinEls[key] = { el, cell: p.cell, pid: p.pid, round: p.round };
+  layoutPins();
   return pinEls[key];
 }
+// Vienā lauciņā vairāki žetoni → izkārtojam vēdeklī ap lauciņu, lai katrs ir redzams
+function layoutPins() {
+  const all = Object.values(pinEls), groups = {};
+  for (const x of all) (groups[x.cell] = groups[x.cell] || []).push(x);
+  const n = all.length, bw = $('board').clientWidth || innerWidth * .6, cell = bw / COLS;
+  const ps = Math.max(cell * 1.05, Math.min(cell * 1.45, n > 16 ? cell * 1.15 : cell * 1.45)); // px
+  $('pins').style.setProperty('--ps', ps + 'px');
+  for (const [c, list] of Object.entries(groups)) {
+    const pos = cellPos(+c), k = list.length;
+    list.forEach((x, i) => {
+      let dx = 0, dy = 0;
+      if (k > 1) { const a = -Math.PI / 2 + (2 * Math.PI * i) / k, r = Math.min(cell * 1.3, ps * .34 * Math.sqrt(k)); dx = Math.cos(a) * r; dy = Math.sin(a) * r * .8 + r * .4; }
+      x.el.style.left = `calc(${pos.x}% + ${dx.toFixed(1)}px)`; x.el.style.top = `calc(${pos.y}% + ${dy.toFixed(1)}px)`;
+      x.el.style.zIndex = Math.round(100 + dy);
+    });
+  }
+}
 async function dropPins(list, run) {
+  // kopējais krišanas laiks ≤ ~0,7 s neatkarīgi no spēlētāju skaita
+  const gap = list.length > 1 ? Math.min(140, 520 / (list.length - 1)) : 0;
   let k = 0;
   for (const x of list) {
     if (run !== revealRun) return;
-    x.el.style.visibility = ''; x.el.classList.add('drop'); SND.plop(k++ % 8);
-    await sleep(Math.max(110, 320 - list.length * 12));
+    x.el.style.visibility = ''; x.el.classList.add('drop'); if (k < 10) SND.plop(k % 8); k++;
+    if (gap) await sleep(gap);
   }
 }
 function banner(html) {
@@ -382,7 +460,7 @@ function banner(html) {
 }
 function renderClassic(s) {
   const R = s.round, ph = s.phase, g = player(R.giver);
-  const whoHtml = g ? `<span class="e">${VK.face(g.id, g.emoji)}</span><span>Skaidro<b>${esc(g.name)}</b></span>` : '';
+  const whoHtml = g ? `<span class="e">${tok(g)}</span><span>Skaidro<b>${esc(g.name)}</b></span>` : '';
   if ($('who').dataset.h !== whoHtml) { $('who').innerHTML = whoHtml; $('who').dataset.h = whoHtml; }
   $('board').classList.toggle('dim', ph === 'pick');
 
@@ -391,13 +469,13 @@ function renderClassic(s) {
     if (ph === 'pick') clues = `<div class="waiting">izvēlas krāsu un domā mājienu<span class="dots"></span></div>`;
     else {
       clues = `<div class="clue"><small>Mājiens · 1 vārds</small><b>${esc(R.clues[0] || '')}</b></div>`;
-      if (R.clues[1]) clues += `<div class="clue c2"><small>Mājiens · 2 vārdi</small><b>${esc(R.clues[1])}</b></div>`;
+      if (R.clues[1]) clues += `<div class="clue c2"><small>Otrais mājiens</small><b>${esc(R.clues[1])}</b></div>`;
       else if (ph === 'clue2') clues += `<div class="clue"><small>Otrais mājiens</small><div class="waiting">domā<span class="dots"></span></div></div>`;
     }
-    if ($('clues').dataset.h !== clues) { $('clues').innerHTML = clues; $('clues').dataset.h = clues; }
+    if ($('clues').dataset.h !== clues) { $('clues').innerHTML = clues; $('clues').dataset.h = clues; fitClues(); }
   }
-  banner(ph === 'pick' && g ? `<div class="e">${g.emoji}</div><b>${esc(g.name)} izvēlas krāsu</b><span>Pārējie — sagatavojiet telefonus</span>`
-    : ph === 'clue2' ? `<b>Visi žetoni vietā!</b><span>${esc(g?.name || '')} domā otro mājienu — divi vārdi</span>` : '');
+  banner(ph === 'pick' && g ? `<div class="e">${tok(g)}</div><b>${esc(g.name)} izvēlas krāsu</b><span>Pārējie — sagatavojiet telefonus</span>`
+    : ph === 'clue2' ? `<div class="ill">${Art.ill('think')}</div><b>Pirmie žetoni nolikti!</b><span>${esc(g?.name || '')} domā otro mājienu — līdz diviem vārdiem</span>` : '');
 
   // 1. kārtas žetoni parādās, kad sākas otrais mājiens
   if (ph === 'clue2' || ph === 'guess2') {
@@ -413,23 +491,25 @@ async function runReveal(s, run) {
   const t = R.target;
   // 1) atlikušie žetoni krīt
   const fresh = R.pins.map((p) => addPin(p)).filter(Boolean);
+  $('clues').innerHTML = `<div class="waiting" style="font-size:4vh;color:var(--text)">Un pareizā krāsa ir<span class="dots"></span></div>`; $('clues').dataset.h = 'x';
+  SND.roll(10);
   await dropPins(fresh, run);
   if (run !== revealRun) return;
-  await sleep(500);
-  $('clues').innerHTML = `<div class="waiting" style="font-size:4vh;color:var(--text)">Un pareizā krāsa ir<span class="dots"></span></div>`; $('clues').dataset.h = 'x';
-  SND.roll(16);
-  await sleep(1500);
+  await sleep(250);
   if (run !== revealRun) return;
   // 2) prožektors uz mērķi
   placeRect($('spot'), t.cell, 5); placeRect($('f5'), t.cell, 5); placeRect($('f3'), t.cell, 3); placeRect($('tcell'), t.cell, 1);
   $('tcell').style.background = t.hex; $('tcell').style.setProperty('--tc', t.hex);
   $('spot').classList.add('on'); SND.chord();
-  await sleep(500);
-  $('f5').classList.add('on'); await sleep(250); $('f3').classList.add('on'); $('tcell').classList.add('on');
+  { const sh = $('shock'), pos = cellPos(t.cell); sh.style.left = pos.x + '%'; sh.style.top = pos.y + '%'; sh.style.borderColor = t.hex; VK.restart(sh, 'on'); }
+  $('tcell').classList.add('on');
+  await sleep(300);
+  $('f5').classList.add('on'); await sleep(150); $('f3').classList.add('on');
   const cb = $('cluebar');
   cb.style.background = `linear-gradient(90deg, color-mix(in srgb, ${t.hex}, transparent 70%), var(--surface) 60%)`; cb.style.borderColor = t.hex;
   $('clues').innerHTML = `<div class="answer" style="--tc:${t.hex}"><div class="sw" style="background:${t.hex}"></div><div><small>Pareizā krāsa</small><b>${esc(t.name)}</b><div class="cl">„${esc(R.clues[0] || '')}”${R.clues[1] ? ` · „${esc(R.clues[1])}”` : ''}</div></div><span class="lbl">${t.label}</span></div>`;
-  await sleep(1300);
+  fitClues();
+  await sleep(500);
   if (run !== revealRun) return;
   // 3) punkti pie žetoniem — no mazākā uz lielāko
   const scored = [];
@@ -439,18 +519,18 @@ async function runReveal(s, run) {
     const pe = pinEls[p.pid + ':' + p.round]; if (!pe) continue;
     if (!p.pts) { pe.el.classList.add('miss'); continue; }
   }
-  for (const p of scored.filter((x) => x.pts)) {
+  const hits = scored.filter((x) => x.pts), hgap = hits.length > 1 ? Math.min(160, 900 / hits.length) : 0;
+  for (const p of hits) {
     if (run !== revealRun) return;
     const pe = pinEls[p.pid + ':' + p.round]; if (!pe) continue;
     pe.el.classList.add('hit');
-    const b = document.createElement('div'); b.className = 'bubble';
-    b.style.left = pe.el.style.left; b.style.top = pe.el.style.top;
-    b.textContent = '+' + p.pts; if (p.pts === 3) { b.style.background = 'var(--gold)'; }
-    $('board').appendChild(b); setTimeout(() => b.remove(), 2000);
-    SND.point(p.pts); if (p.pts === 3) SND.shimmer();
-    await sleep(420);
+    pe.el.classList.add('h' + p.pts);
+    if (hits.length <= 6) { const b = pe.el.querySelector('.pt'); b.textContent = '+' + p.pts; b.classList.toggle('p3', p.pts === 3); b.classList.add('on'); }
+    SND.point(p.pts);
+    await sleep(hgap);
   }
-  await sleep(600);
+  if (hits.some((p) => p.pts === 3)) SND.shimmer();
+  await sleep(350);
   if (run !== revealRun) return;
   // 4) rezultāti sānos
   deltas = {};
@@ -472,17 +552,20 @@ function renderSide(s) {
   const order = [...s.players].sort((a, b) => (shown[b.id] ?? 0) - (shown[a.id] ?? 0) || a.name.localeCompare(b.name));
   const H = list.clientHeight || innerHeight * .7;
   const rowH = Math.min(innerHeight * .085, H / Math.max(1, order.length));
+  list.style.setProperty('--eh', Math.min(innerHeight * .054, rowH * .78) + 'px');
+  const noAnim = list.dataset.h0 !== String(H) + ':' + order.length; list.dataset.h0 = String(H) + ':' + order.length;
   const seen = new Set();
   order.forEach((p, i) => {
     seen.add(p.id);
     let el = rowEls[p.id];
     if (!el) { el = rowEls[p.id] = document.createElement('div'); el.className = 'prow'; el.dataset.id = p.id; list.appendChild(el); el.style.transform = `translateY(${i * rowH}px)`; }
     const isG = p.id === R.giver;
-    const st = isG ? '<span class="st" title="skaidro">🎙</span>' : guessing ? `<span class="st ${R.locked.includes(p.id) ? 'ok' : ''}">${R.locked.includes(p.id) ? '✓' : '·'}</span>` : '';
-    const html = `<span class="e">${VK.face(p.id, p.emoji)}</span><span class="n">${esc(p.name)}${isG ? '<small>skaidro</small>' : ''}</span>${deltas[p.id] ? `<span class="dl">+${deltas[p.id]}</span>` : ''}<span class="s">${shown[p.id] ?? p.score}</span>${st}`;
+    const st = isG ? `<span class="st" title="skaidro">${Art.ill('mic')}</span>` : guessing ? `<span class="st ${R.locked.includes(p.id) ? 'ok' : ''}">${R.locked.includes(p.id) ? Art.ill('check') : '·'}</span>` : '';
+    const html = `<span class="e">${tok(p)}</span><span class="n" style="${p.name.length > 15 ? 'font-size:2.15vh' : ''}">${esc(p.name)}${isG ? '<small>skaidro</small>' : ''}</span>${deltas[p.id] ? `<span class="dl">+${deltas[p.id]}</span>` : ''}<span class="s">${shown[p.id] ?? p.score}</span>${st}`;
     if (el.dataset.h !== html) { el.innerHTML = html; el.dataset.h = html; }
     el.classList.toggle('giver', isG); el.classList.toggle('off', !p.connected);
-    el.style.height = (rowH - innerHeight * .01) + 'px';
+    el.classList.toggle('noanim', noAnim);
+    el.style.height = (rowH - Math.min(innerHeight * .01, rowH * .12)) + 'px';
     el.style.transform = `translateY(${i * rowH}px)`;
   });
   for (const id of Object.keys(rowEls)) if (!seen.has(id)) { rowEls[id].remove(); delete rowEls[id]; }
@@ -504,7 +587,7 @@ function renderMemory(s) {
   if (ph === 'mpick') {
     const locked = R.locked.length;
     const html = `<div class="mwrap"><div class="qcircle">?</div><div class="info"><div class="eyebrow-tv">Krāsu atmiņa</div><h2>Atjauno krāsu telefonā!</h2><p>Gaišums, tonis, piesātinājums — cik precīzi atceries?</p>
-      <div class="avatars">${s.players.filter((p) => R.guessers.includes(p.id)).map((p) => `<span class="av" style="${R.locked.includes(p.id) ? 'border-color:var(--green)' : 'opacity:.55'}"><span class="e">${p.emoji}</span>${esc(p.name)} ${R.locked.includes(p.id) ? '✓' : ''}</span>`).join('')}</div>
+      <div class="avatars">${s.players.filter((p) => R.guessers.includes(p.id)).map((p) => `<span class="av" style="${R.locked.includes(p.id) ? 'border-color:var(--green)' : 'opacity:.55'}"><span class="e">${tok(p)}</span>${esc(p.name)} ${R.locked.includes(p.id) ? '✓' : ''}</span>`).join('')}</div>
       <div class="mini-ring" id="mring" style="margin:4vh 0 0"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="42"/><circle class="fg" id="mringFg" cx="50" cy="50" r="42" stroke-dasharray="263.9"/></svg><b id="mringT"></b></div></div></div>`;
     if ($('memView').dataset.h !== html) { $('memView').innerHTML = html; $('memView').dataset.h = html; }
   }
@@ -517,22 +600,33 @@ async function memReveal(s, run) {
   const list = R.results.list;
   $('memView').dataset.h = '';
   $('memView').innerHTML = `<div class="mwrap"><div class="mtarget" style="--tc:${t.hex}"><small>Īstā krāsa</small><div class="c" style="background:${t.hex}"></div><b>${esc(t.name)}</b></div><div class="mres" id="mres"></div></div>`;
+  // režģa izmērs pēc spēlētāju skaita, lai viss ietilpst ekrānā
+  { const n = Math.max(1, list.length), cols = n <= 4 ? n : n <= 6 ? 3 : n <= 8 ? 4 : n <= 15 ? 5 : 6, rows = Math.ceil(n / cols);
+    const H = $('memView').clientHeight * .9, W = $('mres').clientWidth || innerWidth * .5;
+    const k = Math.min(innerHeight / 100, H / (rows * 28.5 + (rows - 1) * 2), W / (cols * 17));
+    $('mres').style.setProperty('--mc', cols); $('mres').style.setProperty('--mk', (k / innerHeight * 100).toFixed(3) + 'vh'); }
   SND.chord();
-  await sleep(900);
-  // no sliktākā uz labāko — labākais pēdējais
-  const rev = [...list].reverse();
-  for (let i = 0; i < rev.length; i++) {
+  await sleep(450);
+  // labākais — pirmais; visi parādās ātri viens aiz otra
+  const gap = Math.min(110, 900 / Math.max(1, list.length));
+  for (let i = 0; i < list.length; i++) {
     if (run !== revealRun) return;
-    const r = rev[i], p = player(r.pid); if (!p) continue;
-    const best = i === rev.length - 1 && r.pct > 0;
+    const r = list[i], p = player(r.pid); if (!p) continue;
+    const best = i === 0 && r.pct > 0;
     const card = document.createElement('div');
     card.className = 'mcard' + (best ? ' best' : '');
-    card.innerHTML = `<div class="split"><i style="background:${t.hex}"></i><i style="background:${r.hex}"></i></div><div class="nm"><span>${p.emoji}</span>${esc(p.name)}</div><div class="pct"><span>0</span>%</div><div class="pts">${r.pts ? '+' + r.pts + ' punkti' : 'bez punktiem'}</div>`;
-    $('mres').prepend(card);
-    VK.countUp(card.querySelector('.pct span'), 0, r.pct, 900);
-    SND.point(Math.min(3, Math.ceil(r.pts / 2)));
+    card.style.animationDelay = '0s';
+    card.innerHTML = `${best ? `<div class="crown">${Art.ill('crown')}</div>` : ''}<div class="split"><i style="background:${t.hex}"></i><i style="background:${r.hex}"></i></div><div class="nm"><span class="tk">${tok(p)}</span><span>${esc(p.name)}</span></div><div class="pct"><span>0</span>%</div><div class="pts ${r.pts ? '' : 'zero'}">${r.pts ? '+' + r.pts + ' ' + (r.pts === 1 ? 'punkts' : 'punkti') : 'bez punktiem'}</div>`;
+    $('mres').appendChild(card);
+    if (i === 0) { // pēc pirmās kartītes izmēra pielāgojam mērogu, lai visas rindas ietilpst ekrānā
+      const m = $('mres'), rows = Math.ceil(list.length / +getComputedStyle(m).getPropertyValue('--mc')), ch = card.offsetHeight + innerHeight * .016;
+      const H = $('memView').clientHeight * .9 - innerHeight * .03;
+      if (rows * ch > H) m.style.setProperty('--mk', (parseFloat(getComputedStyle(m).getPropertyValue('--mk')) * H / (rows * ch)).toFixed(3) + 'vh');
+    }
+    VK.countUp(card.querySelector('.pct span'), 0, r.pct, 800);
+    if (i < 6) SND.point(Math.min(3, Math.ceil(r.pts / 2)));
     if (best) { SND.shimmer(); VK.confetti(70); }
-    await sleep(best ? 600 : 750);
+    await sleep(gap);
   }
   if (!list.length) $('mres').innerHTML = '<div class="waiting">Neviens neiesniedza krāsu…</div>';
   doneKey = revealedKey; syncShown();
@@ -544,12 +638,14 @@ function renderEnd(s) {
   const w = top[0];
   const podium = [top[1], top[0], top[2]].map((p, i) => {
     if (!p) return '<div class="st2"></div>';
-    const h = [15, 22, 10][i], c = ['#c9d3e6', 'var(--gold)', '#e0a172'][i];
-    return `<div class="st2"><div class="e" style="animation-delay:${.3 + i * .2}s">${VK.face(p.id, p.emoji, 'vk-face vk-pod')}</div><div class="nm">${esc(p.name)}</div><div class="bar" style="height:${h}vh;background:${c};animation-delay:${i * .15}s">${p.score}</div></div>`;
+    const h = [12, 18, 8][i], c = ['#c9d3e6', 'var(--gold)', '#e0a172'][i];
+    return `<div class="st2"><div class="e" style="animation-delay:${.3 + i * .2}s">${VK.face(p.id, Art.token(p.emoji), 'vk-face vk-pod')}</div><div class="nm">${esc(p.name)}</div><div class="bar" style="height:${h}vh;background:${c};animation-delay:${i * .15}s">${p.score}</div></div>`;
   }).join('');
-  const gal = s.history.map((h, i) => `<div class="gal" style="animation-delay:${1 + i * .08}s"><i style="background:${h.hex}"></i><b>${h.clues[0] ? '„' + esc(h.clues[0]) + '”' : 'Atmiņa'}</b><small>${esc(h.name)}${h.by ? ' · ' + esc(h.by) : ''}</small></div>`).join('');
-  const html = `<div class="eyebrow-tv">Spēle beigusies</div><h2>${w ? `Uzvar ${w.emoji} ${esc(w.name)}!` : 'Paldies par spēli!'}</h2><div class="pod">${podium}</div>
-    <div class="swap"><div class="pane on" id="paneA">${gal ? `<div class="eyebrow-tv" style="color:var(--muted)">Vakara palete</div><div class="gallery">${gal}</div>` : ''}</div>
+  const hist = s.history.slice(-30), gn = hist.length, grows = gn <= 8 ? 1 : gn <= 20 ? 2 : 3, gper = Math.ceil(gn / grows);
+  const gstyle = `--gw:${Math.min(11, 88 / Math.max(1, gper) - 1).toFixed(2)}vw;--gh:${grows === 3 ? 3.6 : grows === 2 ? 5 : 7}vh`;
+  const gal = hist.map((h, i) => `<div class="gal" style="animation-delay:${1 + i * .08}s"><i style="background:${h.hex}"></i><b>${h.clues[0] ? '„' + esc(h.clues[0]) + '”' : 'Atmiņa'}</b><small>${esc(h.name)}${h.by ? ' · ' + esc(h.by) : ''}</small></div>`).join('');
+  const html = `<div class="eyebrow-tv">Spēle beigusies</div><h2>${w ? `Uzvar ${esc(w.name)}!` : 'Paldies par spēli!'}</h2><div class="pod">${podium}</div>
+    <div class="swap"><div class="pane on" id="paneA">${gal ? `<div class="eyebrow-tv" style="color:var(--muted)">Vakara palete</div><div class="gallery ${grows === 3 ? 'dense' : ''}" style="${gstyle}">${gal}</div>` : ''}</div>
     <div class="pane" id="paneB">${VK.awardsHtml(s.awards)}</div></div>`;
   if ($('endView').dataset.h !== html) {
     $('endView').innerHTML = html; $('endView').dataset.h = html;

@@ -108,7 +108,7 @@ window.RULES = {
     sections: [
       ['Klasiskais režīms', [
         'Skaidrotājs telefonā izvēlas vienu no 4 krāsām un dod <b>viena vārda</b> mājienu (piem., „Avokado”).',
-        'Pārējie telefonā velk pirkstu pa paleti — rādās lupa — un noliek savu žetonu.',
+        'Pārējie telefonā velk pirkstu pa paleti — parādās lupa — un noliek savu žetonu.',
         'Tad skaidrotājs dod <b>divu vārdu</b> mājienu, un katrs noliek otru žetonu.',
         'Krāsu nosaukumi (sarkans, zils…) un cipari mājienos nav atļauti.',
       ]],
@@ -120,7 +120,7 @@ window.RULES = {
         'Krāsa uz dažām sekundēm piepilda TV ekrānu. Pēc tam katrs to atjauno telefonā ar krāsu izvēlni.',
         'Punkti pēc sakritības: 92%+ → 5, 84% → 4, 75% → 3, 65% → 2, 50% → 1.',
       ]],
-      ['Mikslis', ['Pēc katrām 2 klasiskajām kārtām seko viena atmiņas kārta.']],
+      ['Jauktais', ['Pēc katrām 2 klasiskajām kārtām seko viena atmiņas kārta.']],
     ],
     tips: ['Labākie mājieni ir lietas, kuru krāsu visi iztēlojas vienādi: „Gurķis”, „Lavanda”, „Rūsa”.', 'Skaidrotājam palīdz ideju palīgs — tas iesaka asociācijas, kas ir tuvu izvēlētajam tonim.'],
     awards: 'Snaipers, Mājienu meistars, Fotogrāfiskā atmiņa, Vienmēr tuvumā.',
