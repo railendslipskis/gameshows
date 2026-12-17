@@ -141,6 +141,7 @@
           <span class="muted">Režīms:</span>
           <button data-mode="solo" id="modeSolo">👤 Katrs par sevi</button>
           <button data-mode="teams" id="modeTeams">👥 Komandās</button>
+          <button id="autoBtn" title="Spēle ies pati: telefoni izvēlas jautājumus, atbildes raksta, dators pārbauda">🤖 Bez vadītāja</button>
         </div>
       </div>
       <div id="teamTools" class="hidden" style="margin:10px 0">
@@ -255,6 +256,7 @@ $('board').addEventListener('contextmenu', (e) => {
 });
 
 $('modeRow').addEventListener('click', (e) => { const b = e.target.closest('button[data-mode]'); if (b) emit('host:mode', b.dataset.mode); });
+$('autoBtn').addEventListener('click', () => emit('host:auto', !S.auto));
 $('autoTeams').onclick = () => emit('host:autoTeams');
 $('addTeam').onclick = () => emit('host:teamAdd');
 $('teamList').addEventListener('change', (e) => {
@@ -399,6 +401,8 @@ function renderTeams() {
   $('modeSolo').className = S.teamMode ? '' : 'gold';
   $('modeTeams').className = S.teamMode ? 'gold' : '';
   $('modeSolo').disabled = $('modeTeams').disabled = !lobby;
+  $('autoBtn').className = S.auto ? 'gold' : ''; $('autoBtn').disabled = !lobby;
+  $('autoBtn').textContent = S.auto ? '🤖 Bez vadītāja ✔' : '🤖 Bez vadītāja';
   $('plTitle').textContent = S.teamMode ? 'Komandas' : 'Spēlētāji';
   show('teamTools', S.teamMode);
   if (!S.teamMode) return;

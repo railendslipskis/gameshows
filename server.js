@@ -312,6 +312,9 @@ const state = {
   teamMode: false, // komandu režīms: punkti pieder komandām
   teams: [],       // { id, name, color, score }
   teamSeq: 0,
+  auto: false,     // režīms bez vadītāja: spēli vada serveris, spēlētāji atbild telefonā
+  answer: null,    // { by, name, text, ok, score } — pēdējā ierakstītā atbilde (bez vadītāja)
+  vote: null,      // { text, by, name, yes: [], no: [], voters: [], end } — strīdīga atbilde
 };
 const { buildAwards, secs } = require('./awards');
 const { COLORS: TEAM_COLORS } = require('./party');
@@ -420,7 +423,7 @@ function markUsed() {
 function resetRound() {
   clearTimer();
   cancelAutoOpen();
-  Object.assign(state, { current: null, buzzOpen: false, buzzed: null, lockedOut: [], dd: null });
+  Object.assign(state, { current: null, buzzOpen: false, buzzed: null, lockedOut: [], dd: null, vote: null });
 }
 
 // Beigu apbalvojumi + turnīra punkti
@@ -448,6 +451,10 @@ function snapshot(forHost) {
     autoOpenAt: autoOpenHandle ? state.autoOpenAt - Date.now() : null,
     phase: state.phase,
     help: state.help,
+    auto: state.auto,
+    autoIn: state.auto && state.autoNextAt ? Math.max(0, state.autoNextAt - Date.now()) : null,
+    answer: state.answer && { by: state.answer.by, pid: state.answer.pid, name: state.answer.name, text: state.answer.text, ok: state.answer.ok, timeout: !!state.answer.timeout, voted: state.answer.voted || null },
+    vote: state.vote && { text: state.vote.text, pid: state.vote.pid, name: state.vote.name, correct: cq && cq.a, yes: state.vote.yes.length, no: state.vote.no.length, voters: state.vote.voters, remaining: Math.max(0, state.vote.end - Date.now()) },
     ...endInfo(),
     hasFinal: !!B.final,
     maxBoardValue: maxBoardValue(),
@@ -510,6 +517,7 @@ function snapshot(forHost) {
 }
 
 function broadcast() {
+  autoPlan();
   io.to('public').emit('state', snapshot(false));
   io.to('host').emit('state', { ...snapshot(true), screens: [...io.sockets.values()].filter((x) => x.data.isScreen).length });
 }
@@ -527,7 +535,7 @@ const buzzJudge = fairBuzz.judge(io, {
     state.buzzOpen = false;
     state.buzzSeq++;
     if (state.buzzOpenedAt && st(p.id)) st(p.id).react.push(Math.max(0, pressedAt - state.buzzOpenedAt));
-    startTimer(state.board.answerSeconds);
+    startTimer(answerSecs());
     fx('buzz', { id: keyOf(p.id), pid: p.id });
     broadcast();
     return true;
@@ -626,6 +634,56 @@ io.on('connection', (socket) => {
     broadcast();
   });
 
+  // ===== Bez vadītāja: telefoni vada spēli paši =====
+  const pcb = (cb) => (typeof cb === 'function' ? cb : () => {});
+  socket.on('player:auto', (on, cb) => {
+    cb = pcb(cb);
+    if (!myPlayer() || state.phase !== 'lobby') return cb({ error: 'Režīmu var mainīt tikai pirms spēles' });
+    state.auto = !!on;
+    cb({ ok: true }); broadcast();
+  });
+  socket.on('player:mode', (m, cb) => {
+    cb = pcb(cb);
+    if (!myPlayer() || !state.auto || state.phase !== 'lobby') return cb({ error: 'Režīmu var mainīt tikai pirms spēles' });
+    act('host:mode', m === 'teams' ? 'teams' : 'solo'); cb({ ok: true });
+  });
+  socket.on('player:start', (cb) => {
+    cb = pcb(cb);
+    if (!myPlayer() || !state.auto || state.phase !== 'lobby') return cb({ error: 'Spēli tagad sākt nevar' });
+    act('host:start'); cb({ ok: true });
+  });
+  socket.on('player:select', ({ c, q } = {}, cb) => {
+    cb = pcb(cb);
+    const p = myPlayer();
+    if (!p || !state.auto || state.phase !== 'board') return cb({ error: 'Tagad jautājumu izvēlēties nevar' });
+    if (keyOf(p.id) !== keyOf(state.controller)) return cb({ error: 'Jautājumu izvēlas ' + (state.players[state.controller]?.name || 'cits spēlētājs') });
+    const cq = cats()[c]?.questions[q];
+    if (!cq || cq.used) return cb({ error: 'Šis jautājums jau izspēlēts' });
+    if (state.teamMode) state.controller = p.id; // komandā izvēlas un DD likmi liek tas, kurš piespieda
+    act('host:select', { c, q }); cb({ ok: true });
+  });
+  socket.on('player:answer', (text, cb) => {
+    cb = pcb(cb);
+    const p = myPlayer();
+    if (!p || !state.auto) return cb({ error: 'Atbildi nosaka vadītājs' });
+    const err = autoAnswer(p.id, text);
+    cb(err ? { error: err } : { ok: true });
+  });
+  socket.on('player:vote', (yes, cb) => {
+    cb = pcb(cb);
+    const p = myPlayer(), V = state.vote;
+    if (!p || !V || !V.voters.includes(p.id)) return cb({ error: 'Tu šoreiz nebalso' });
+    V.yes = V.yes.filter((x) => x !== p.id); V.no = V.no.filter((x) => x !== p.id);
+    (yes ? V.yes : V.no).push(p.id);
+    cb({ ok: true });
+    if (V.yes.length + V.no.length >= V.voters.filter(online).length) autoVoteResolve(); else broadcast();
+  });
+  socket.on('player:again', (cb) => {
+    cb = pcb(cb);
+    if (!myPlayer() || !state.auto || state.phase !== 'end') return cb({ error: 'Vēl nevar' });
+    act('host:resetGame'); cb({ ok: true });
+  });
+
   socket.on('disconnect', () => {
     const id = socket.data.playerId;
     if (id && state.players[id]) {
@@ -656,12 +714,14 @@ io.on('connection', (socket) => {
     socket.emit('state', { ...snapshot(true), screens: [...io.sockets.values()].filter((x) => x.data.isScreen).length });
   });
 
-  const hostOn = (event, fn) =>
+  const hostOn = (event, fn) => {
+    ACTS[event] = fn; // tās pašas darbības izmanto arī automātiskais vadītājs
     socket.on(event, (...args) => {
       if (!socket.data.isHost) return;
       fn(...args);
       broadcast();
     });
+  };
 
   hostOn('host:start', () => {
     if (state.phase !== 'lobby') return;
@@ -682,6 +742,7 @@ io.on('connection', (socket) => {
     if (state.teamMode && state.teams.length < 2) { addTeam(); addTeam(); }
     if (!canPlay(state.controller)) state.controller = state.order.find(canPlay) || null;
   });
+  hostOn('host:auto', (on) => { if (state.phase === 'lobby') state.auto = !!on; });
   hostOn('host:teamAdd', () => { if (state.phase === 'lobby') addTeam(); });
   hostOn('host:teamRemove', (tid) => {
     if (state.phase !== 'lobby' || state.teams.length <= 2 || !teamById(tid)) return;
@@ -724,6 +785,7 @@ io.on('connection', (socket) => {
     const cq = cats()[c]?.questions[q];
     if (!cq) return;
     resetRound();
+    state.answer = null;
     state.current = { c, q };
     if (cq.dd && state.players[state.controller]) {
       state.phase = 'dd_wager';
@@ -1091,7 +1153,124 @@ function applyDDWager(n) {
   state.phase = 'question';
   state.buzzOpen = false;
   state.buzzed = p.id;
-  startTimer(state.board.answerSeconds ? state.board.answerSeconds + 5 : 0);
+  startTimer(answerSecs() ? answerSecs() + 5 : 0);
+}
+// bez vadītāja atbilde jāieraksta telefonā — tam vajag vairāk laika nekā pateikt skaļi
+function answerSecs() { return state.auto ? Math.max(20, state.board.answerSeconds || 0) : state.board.answerSeconds; }
+
+// ===== Režīms bez vadītāja =====
+// Serveris pats atver pogas, gaida atbildes, pārbauda ierakstītās atbildes (autojudge),
+// strīdīgos gadījumos ļauj pārējiem nobalsot un pāriet uz nākamo soli.
+// Darbības izsauc tos pašus vadītāja apdarinātājus (ACTS), tāpēc noteikumi nekur neatšķiras.
+const ACTS = {};
+const { judge: autoJudge } = require('./autojudge');
+const AUTO = { BOARD_PICK: 30, OPEN: 4, NOBUZZ: 12, ANSWER: 20, VOTE: 12, REVEAL: 7, FWAGER: 45, FANSWER: 45, FSTEP: 4 };
+if (process.env.AUTO_FAST) for (const k in AUTO) AUTO[k] /= 10; // tikai testiem
+function act(ev, ...a) { if (ACTS[ev]) ACTS[ev](...a); broadcast(); }
+const online = (id) => state.players[id] && state.players[id].connected;
+const unusedCells = () => cats().flatMap((c, ci) => c.questions.map((q, qi) => (!q.used ? { c: ci, q: qi } : null))).filter(Boolean);
+let autoHandle = null, autoSig = '';
+function autoSchedule(ms, fn) { if (autoHandle) clearTimeout(autoHandle); state.autoNextAt = Date.now() + ms; autoHandle = setTimeout(() => { autoHandle = null; autoSig = ''; fn(); }, ms); }
+function autoStop() { if (autoHandle) clearTimeout(autoHandle); autoHandle = null; autoSig = ''; state.autoNextAt = null; }
+
+function autoAnswer(pid, text) {
+  const cq = currentQuestion();
+  const p = state.players[pid];
+  if (!cq || !p || state.phase !== 'question' || state.buzzed !== pid || state.vote) return 'Tagad atbildēt nevar';
+  text = str(text).slice(0, 120);
+  if (!text) return 'Ieraksti atbildi';
+  const r = autoJudge(text, cq.a);
+  state.answer = { by: keyOf(pid), pid, name: p.name, text, ok: r.ok, score: r.score };
+  if (r.sure) { act(r.ok ? 'host:correct' : 'host:wrong'); return null; }
+  // Robežgadījums — izšķir pārējie (komandās: citu komandu spēlētāji)
+  const mine = keyOf(pid);
+  const voters = state.order.filter((id) => online(id) && id !== pid && (!state.teamMode || keyOf(id) !== mine));
+  if (!voters.length) { act(r.ok ? 'host:correct' : 'host:wrong'); return null; }
+  clearTimer();
+  state.vote = { text, pid, name: p.name, guess: r.ok, yes: [], no: [], voters, end: Date.now() + AUTO.VOTE * 1000 };
+  fx('vote');
+  broadcast();
+  return null;
+}
+function autoVoteResolve() {
+  const V = state.vote; if (!V) return;
+  state.vote = null;
+  const ok = V.yes.length + V.no.length ? V.yes.length >= V.no.length : V.guess;
+  if (state.answer) state.answer.ok = ok, state.answer.voted = { yes: V.yes.length, no: V.no.length };
+  act(ok ? 'host:correct' : 'host:wrong');
+  // balsotāji jau redzēja pareizo atbildi — pārējiem vairs nav godīgi spiest pogu
+  if (!ok && state.phase === 'question') act('host:reveal');
+}
+function autoNextStage() {
+  if (state.boardRound !== 2 && state.board.round2) return act('host:round2');
+  if (state.board.final && !state.final) {
+    act('host:finalStart');
+    if (!state.final || !state.final.eligible.length) act('host:end');
+    return;
+  }
+  act('host:end');
+}
+
+// Izsauc pēc katras izmaiņas: ja solis mainījies, ieplāno nākamo automātisko darbību
+function autoPlan() {
+  if (!state.auto || state.phase === 'lobby' || state.phase === 'end') { if (autoHandle) autoStop(); return; }
+  const F = state.final;
+  const sig = JSON.stringify([state.phase, state.current, state.buzzed, state.buzzOpen, state.lockedOut.length, !!state.vote,
+    state.vote && state.vote.yes.length + state.vote.no.length, state.controller, online(state.controller), state.dd && state.dd.wager,
+    F && [Object.keys(F.wagers).length, Object.keys(F.answers).length, Object.keys(F.judged).length, F.answerShown]]);
+  if (sig === autoSig) return;
+  autoStop(); // iepriekšējā soļa plāns vairs neder
+  autoSig = sig;
+  const ph = state.phase;
+  if (ph === 'board') {
+    if (!unusedCells().length) return autoSchedule(2500, autoNextStage);
+    if (!online(state.controller) || !canPlay(state.controller)) {
+      return autoSchedule(3000, () => {
+        const next = state.order.filter((id) => online(id) && canPlay(id));
+        if (next.length) state.controller = next[Math.floor(Math.random() * next.length)];
+        broadcast();
+      });
+    }
+    return autoSchedule(AUTO.BOARD_PICK * 1000, () => { const u = unusedCells(); if (u.length) act('host:select', u[Math.floor(Math.random() * u.length)]); });
+  }
+  if (ph === 'dd_wager') return autoSchedule(25000, () => { if (state.phase === 'dd_wager') { applyDDWager(Math.min(maxBoardValue(), Math.max(0, scoreOf(state.dd.playerId))) || 0); broadcast(); } });
+  if (ph === 'question') {
+    if (state.vote) return autoSchedule(Math.max(500, state.vote.end - Date.now()), autoVoteResolve);
+    if (state.buzzed) {
+      const secs = (state.dd ? 5 : 0) + answerSecs() * (AUTO.ANSWER / 20);
+      return autoSchedule(secs * 1000 + 800, () => {
+        if (state.phase !== 'question' || !state.buzzed || state.vote) return;
+        state.answer = { by: keyOf(state.buzzed), pid: state.buzzed, name: state.players[state.buzzed].name, text: '', ok: false, timeout: true };
+        act('host:wrong');
+      });
+    }
+    if (state.buzzOpen) return autoSchedule(AUTO.NOBUZZ * 1000, () => act('host:reveal'));
+    if (autoOpenHandle) return; // vadītāja iestatītā automātiskā atvēršana jau ieplānota
+    return autoSchedule(AUTO.OPEN * 1000, () => { act('host:openBuzz'); fx('open'); });
+  }
+  if (ph === 'reveal') return autoSchedule(AUTO.REVEAL * 1000, () => {
+    act('host:toBoard');
+    // izvēlētājs paliek tas, kurš pēdējais atbildēja pareizi (to jau iestata host:correct)
+  });
+  if (ph === 'final_wager') {
+    const all = F.eligible.every((k) => F.wagers[k] != null);
+    return autoSchedule(all ? 1500 : AUTO.FWAGER * 1000, () => act('host:finalQuestion'));
+  }
+  if (ph === 'final_q') {
+    const all = F.eligible.every((k) => F.answers[k] != null);
+    if (all) return autoSchedule(1500, () => act('host:finalStopTime'));
+    if (!state.timer) return autoSchedule(AUTO.FANSWER * 1000, () => act('host:finalStopTime'));
+    return;
+  }
+  if (ph === 'final_judge') {
+    const next = F.eligible.find((k) => F.judged[k] == null);
+    if (next) return autoSchedule(AUTO.FSTEP * 1000, () => {
+      const r = autoJudge(F.answers[next] || '', state.board.final.a);
+      act('host:finalMark', { id: next, correct: !!F.answers[next] && r.ok });
+    });
+    if (!F.answerShown) return autoSchedule(AUTO.FSTEP * 1000, () => act('host:finalShowAnswer'));
+    return autoSchedule(6000, () => act('host:end'));
+  }
 }
 
 // 🎵 Uzmini dziesmu

@@ -16,6 +16,9 @@ Galvenā adrese (`/`) ir sākuma lapa ar visām spēlēm. Tā ir aiz paroles, ko
 ### 👥 Komandu režīms
 Vadītāja panelī (sadaļa „Spēlētāji”) lobijā izvēlies **👥 Komandās**. Pēc noklusējuma ir 2 komandas (var pievienot līdz 8, pārdēvēt, sadalīt nejauši vai pārvietot spēlētājus). Spēlētāji komandu izvēlas telefonā; kas nav izvēlējies, sākot spēli tiek ielikts mazākajā komandā. Punkti pieder komandai, pogu spiež jebkurš biedrs, nepareiza atbilde bloķē visu komandu, divkāršās likmes un fināla likmi/atbildi var ievadīt jebkurš komandas biedrs.
 
+### 🤖 Bez vadītāja
+Ja vadītāja nav, vajag tikai TV ekrānu un telefonus. Lobijā jebkurš spēlētājs telefonā ieslēdz **🤖 Spēlēt bez vadītāja** (to var arī vadītāja panelī), pēc izvēles arī **👥 komandas**, un spiež **▶ Sākt spēli**. Kontroles turētājs izvēlas jautājumu savā telefonā. Kurš pirmais nospiež pogu, tas ieraksta atbildi, un serveris to pārbauda (`autojudge.js`, kas piedod drukas kļūdas, garumzīmes, galotnes un artikulus, saprot alternatīvas no iekavām un domuzīmes, un skaitļus vārdiem). Apšaubāmas atbildes izšķir pārējo spēlētāju balsojums. Atvēršana, laiki, atbildes rādīšana, 2. raunds, fināls (arī tā vērtēšana) un beigas notiek automātiski. Atbildei dots vismaz 20 sekunžu.
+
 ## Kā notiek spēle
 1. Viesi noskenē QR kodu un ievada vārdu. Pirmais pievienotais izvēlas pirmo jautājumu.
 2. Vadītājs spiež **▶ Sākt spēli**, un ekrānā viļņveidīgi parādās laukums.

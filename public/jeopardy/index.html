@@ -68,6 +68,31 @@
   .card.team { border-left: 6px solid var(--tc); }
   #chgTeam { padding: .45em .9em; font-size: .85rem; }
   #board .r i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; background: var(--tc); }
+  /* ===== Bez vadītāja ===== */
+  #autoBox { width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 10px; text-align: center; }
+  .autoSw { display: flex; align-items: center; gap: 12px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; cursor: pointer; }
+  .autoSw b { display: block; font-size: 1rem; }
+  .autoSw small { color: var(--muted); font-size: .82rem; line-height: 1.3; display: block; margin-top: 2px; }
+  .autoSw .sw { flex: none; width: 46px; height: 28px; border-radius: 99px; background: rgba(255,255,255,.18); position: relative; transition: background .2s; }
+  .autoSw .sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; transition: transform .2s; }
+  .autoSw.on .sw { background: var(--green); } .autoSw.on .sw::after { transform: translateX(18px); }
+  #autoStart { font-size: 1.2rem; padding: .85em; }
+  #pickBoard { width: 100%; display: grid; grid-template-columns: repeat(var(--n, 5), minmax(0, 1fr)); gap: 5px; animation: pop .35s both; }
+  #pickBoard .ph { font-size: .62rem; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; text-align: center; line-height: 1.15; color: var(--muted);
+    display: flex; align-items: flex-end; justify-content: center; min-height: 2.6em; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
+  #pickBoard button { padding: .75em 0; font: 600 clamp(.85rem, 4vw, 1.1rem) var(--display); color: var(--gold); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; min-width: 0; }
+  #pickBoard button:disabled { visibility: hidden; }
+  #pickBoard button:active { transform: scale(.94); background: var(--gold); color: var(--ink); }
+  #ansForm input { font-size: 1.3rem; }
+  #voteBox { gap: 12px; }
+  #voteBox .said { font-size: 1.5rem; font-weight: 800; color: #fff; overflow-wrap: anywhere; }
+  #voteBox .corr { font-size: .95rem; color: var(--muted); } #voteBox .corr b { color: var(--gold); }
+  #voteBox .vb { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  #voteBox .vb button { font-size: 1.15rem; padding: .9em .4em; font-weight: 800; }
+  #voteBox .vb .y { background: var(--green); color: #0d1a10; border-color: transparent; }
+  #voteBox .vb .n { background: var(--red); color: #fff; border-color: transparent; }
+  #voteBox .vb button.sel { outline: 3px solid #fff; outline-offset: 2px; }
+  #againBtn { margin-top: 6px; }
 </style>
 </head>
 <body>
@@ -128,7 +153,39 @@
         <div class="ok" id="faOk"></div>
       </form>
 
+      <div id="autoBox" class="hidden">
+        <div class="autoSw" id="autoSw" role="switch" tabindex="0">
+          <span class="sw"></span>
+          <span><b>🤖 Spēlēt bez vadītāja</b><small>Jautājumu izvēlas spēlētājs, atbildi raksta telefonā, un dators to pārbauda. Ja atbilde ir apšaubāma, izšķir pārējo balsojums.</small></span>
+        </div>
+        <div class="autoSw hidden" id="teamSw" role="switch" tabindex="0">
+          <span class="sw"></span>
+          <span><b>👥 Spēlēt komandās</b><small>Punkti pieder komandai; kļūda bloķē visu komandu.</small></span>
+        </div>
+        <button class="gold hidden" id="autoStart" type="button">▶ Sākt spēli</button>
+        <div class="ok" id="autoErr"></div>
+      </div>
+
+      <div id="pickBoard" class="hidden"></div>
+
+      <form class="form hidden" id="ansForm" novalidate>
+        <h2>Tava atbilde</h2>
+        <input id="ansText" maxlength="120" placeholder="Raksti šeit…" autocomplete="off" autocapitalize="sentences" enterkeyhint="send">
+        <button class="gold">Atbildēt</button>
+        <div class="ok" id="ansOk"></div>
+      </form>
+
+      <div class="form hidden" id="voteBox">
+        <h2>Vai skaitās?</h2>
+        <div class="muted" id="voteWho"></div>
+        <div class="said" id="voteSaid"></div>
+        <div class="corr">Pareizā atbilde: <b id="voteCorr"></b></div>
+        <div class="vb"><button type="button" class="y" data-v="1">👍 Skaitās</button><button type="button" class="n" data-v="0">👎 Neskaitās</button></div>
+        <div class="ok" id="voteOk"></div>
+      </div>
+
       <div id="endMsg" class="hidden"></div>
+      <button class="gold hidden" id="againBtn" type="button">🔁 Spēlēt vēlreiz</button>
     </div>
 
     <details id="lb">
@@ -244,7 +301,7 @@ function render() {
     const html = S.players.map((t) => `<button type="button" data-t="${t.id}" class="${player && player.id === t.id ? 'on' : ''}" style="--tc:${t.color}">
       <span>${VK.esc(t.name)}</span><small>${t.members.length ? t.members.map((m) => VK.esc(m.name)).join(', ') : 'tukša'}</small></button>`).join('');
     if ($('tpList').dataset.h !== html) { $('tpList').innerHTML = html; $('tpList').dataset.h = html; }
-    ['buzz', 'ddForm', 'fwForm', 'faForm', 'endMsg', 'timerWrap'].forEach((x) => show(x, false));
+    ['buzz', 'ddForm', 'fwForm', 'faForm', 'endMsg', 'timerWrap', 'autoBox', 'pickBoard', 'ansForm', 'voteBox', 'againBtn'].forEach((x) => show(x, false));
     $('me').textContent = me.name; $('rank').textContent = 'Komanda vēl nav izvēlēta';
     $('status').textContent = S.phase === 'lobby' ? '' : 'Spēle jau notiek — izvēlies komandu un spēlē līdzi!';
     $('qmeta').textContent = '';
@@ -346,7 +403,7 @@ function render() {
   else if (ph === 'dd_wager') status = isDD ? (TM ? 'Vienojieties par likmi — to var ievadīt jebkurš komandas biedrs' : '') : `Divkāršā likme — ${TM ? 'komanda „' + tName(S.dd.playerId) + '”' : tName(S.dd.playerId)} liek likmi…`;
   else if (ph === 'question') {
     if (S.dd) status = isDD ? (TM ? `Jūsu komanda atbild! Likme: ${S.dd.wager}` : `Atbildi! Likme: ${S.dd.wager}`) : `${TM ? tName(S.dd.playerId) : buzzedName} atbild (likme ${S.dd.wager})`;
-    else if (iWon) status = 'Tu biji pirmais — atbildi!';
+    else if (iWon) status = 'Poga tava — atbildi!';
     else if (ourTurn) status = `${buzzedName} atbild jūsu komandas vārdā…`;
     else if (buzzedName) status = TM ? `${buzzedName} (${tName(S.buzzed)}) atbild…` : `${buzzedName} atbild…`;
     else if (locked) status = TM ? 'Jūsu komanda šo jau mēģināja' : 'Tu šo jau mēģināji';
@@ -361,8 +418,86 @@ function render() {
   $('qmeta').textContent = S.current && ['question', 'reveal', 'dd_wager'].includes(ph)
     ? `${S.current.category} — ${S.current.value}` : '';
 
+  renderAuto(ph, myKey, iWon, isDD);
+  if (S.auto) {
+    const nm = (id) => S.players.find((p) => p.id === id)?.name;
+    if (ph === 'lobby') status = 'Spēle bez vadītāja — kad visi ir klāt, spied „Sākt spēli”';
+    else if (ph === 'board') status = S.controller === myKey ? 'Tu izvēlies jautājumu — pieskaries vērtībai!' : `${(S.controllerBy && S.controllerBy.name) || nm(S.controller) || 'Kāds'} izvēlas jautājumu…`;
+    else if (ph === 'question' && S.vote) status = S.vote.voters.includes(me.id) ? '' : `Pārējie balso par ${S.vote.pid === me.id ? 'tavu' : S.vote.name + ' sniegto'} atbildi…`;
+    else if (ph === 'question' && iWon) status = 'Poga tava — ieraksti atbildi!';
+    else if (ph === 'question' && S.dd && S.buzzedBy && S.buzzedBy.id === me.id) status = `Ieraksti atbildi! Likme: ${S.dd.wager}`;
+    else if (ph === 'reveal' && S.answer) status = (S.answer.timeout ? `${S.answer.name} nepaspēja atbildēt` : `${S.answer.name}: „${S.answer.text}” — ${S.answer.ok ? '✔ pareizi' : '✘ nepareizi'}`);
+    else if (ph === 'end') status = 'Paldies par spēli!';
+    if ($('status').textContent !== status) { $('status').textContent = status; VK.restart($('status'), 'chg'); }
+  }
   const timerMine = (ph === 'question' && (iWon || ourTurn || (S.dd && isDD))) || (ph === 'final_q' && inFinal);
   show('timerWrap', !!(timerMine && S.timer));
+}
+
+
+// ===== Bez vadītāja =====
+const toggleAuto = () => socket.emit('player:auto', !S.auto, (r) => { $('autoErr').textContent = r && r.error ? r.error : ''; });
+$('autoSw').addEventListener('click', toggleAuto);
+$('autoSw').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleAuto(); } });
+const toggleTeams = () => socket.emit('player:mode', S.teamMode ? 'solo' : 'teams', (r) => { $('autoErr').textContent = r && r.error ? r.error : ''; });
+$('teamSw').addEventListener('click', toggleTeams);
+$('teamSw').addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleTeams(); } });
+$('autoStart').addEventListener('click', () => socket.emit('player:start', (r) => { $('autoErr').textContent = r && r.error ? r.error : ''; }));
+$('pickBoard').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-c]'); if (!b) return;
+  socket.emit('player:select', { c: +b.dataset.c, q: +b.dataset.q }, (r) => { if (r && r.error) { $('status').textContent = r.error; } });
+});
+$('ansForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const v = $('ansText').value.trim();
+  if (!v) { $('ansOk').textContent = 'Ieraksti atbildi'; return; }
+  $('ansText').blur();
+  socket.emit('player:answer', v, (r) => { $('ansOk').textContent = r && r.error ? r.error : '✔ Nosūtīts — skaties ekrānā!'; });
+});
+let myVote = null, voteKey = null;
+$('voteBox').addEventListener('click', (e) => {
+  const b = e.target.closest('button[data-v]'); if (!b) return;
+  myVote = b.dataset.v === '1';
+  socket.emit('player:vote', myVote, (r) => { $('voteOk').textContent = r && r.error ? r.error : '✔ Balss pieņemta (vari pārdomāt)'; });
+  render();
+});
+$('againBtn').addEventListener('click', () => socket.emit('player:again', () => {}));
+let ansKey = null;
+function renderAuto(ph, myKey, iWon, isDD) {
+  const A = !!S.auto;
+  show('autoBox', ph === 'lobby');
+  $('autoSw').classList.toggle('on', A); $('autoSw').setAttribute('aria-checked', A);
+  show('autoStart', ph === 'lobby' && A);
+  show('teamSw', ph === 'lobby' && A);
+  $('teamSw').classList.toggle('on', !!S.teamMode); $('teamSw').setAttribute('aria-checked', !!S.teamMode);
+  // jautājuma izvēle
+  const picking = A && ph === 'board' && S.controller === myKey;
+  show('pickBoard', picking);
+  if (picking) {
+    const cs = S.categories;
+    const rows = Math.max(...cs.map((c) => c.questions.length));
+    let h = cs.map((c) => `<div class="ph">${VK.esc(c.name)}</div>`).join('');
+    for (let r = 0; r < rows; r++) h += cs.map((c, ci) => { const q = c.questions[r]; return q ? `<button type="button" data-c="${ci}" data-q="${r}" ${q.used ? 'disabled' : ''}>${q.value}</button>` : '<span></span>'; }).join('');
+    if ($('pickBoard').dataset.h !== h) { $('pickBoard').innerHTML = h; $('pickBoard').dataset.h = h; $('pickBoard').style.setProperty('--n', cs.length); }
+  }
+  // atbildes ievade
+  const answering = A && ph === 'question' && !S.vote && (iWon || (S.dd && S.buzzedBy && S.buzzedBy.id === me.id));
+  show('ansForm', answering);
+  const k = S.buzzSeq + ':' + (S.current ? S.current.c + '-' + S.current.q : '');
+  if (answering && ansKey !== k) { ansKey = k; $('ansText').value = ''; $('ansOk').textContent = ''; setTimeout(() => $('ansText').focus(), 60); }
+  // balsojums
+  const V = S.vote, voting = A && V && V.voters.includes(me.id);
+  show('voteBox', !!voting);
+  if (voting) {
+    const vk = V.pid + V.text;
+    if (voteKey !== vk) { voteKey = vk; myVote = null; $('voteOk').textContent = ''; }
+    $('voteWho').textContent = `${V.name} atbildēja:`;
+    $('voteSaid').textContent = `„${V.text}”`;
+    $('voteCorr').textContent = V.correct || '';
+    document.querySelectorAll('#voteBox .vb button').forEach((b) => b.classList.toggle('sel', myVote != null && (b.dataset.v === '1') === myVote));
+  }
+  show('againBtn', A && ph === 'end');
+  if (picking || answering || voting || (A && S.vote) || (ph === 'lobby' && A)) show('buzz', false);
 }
 
 // Taimera josla

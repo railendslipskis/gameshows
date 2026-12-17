@@ -1,7 +1,7 @@
 // Visu spēļu noteikumi vienā vietā (lapa /noteikumi.html?spele=<id>).
 window.RULES = {
   jeopardy: {
-    name: 'Viktorīna', icon: '🧠', meta: '2–30 spēlētāji · individuāli vai komandās · 20–40 min',
+    name: 'Viktorīna', icon: '🧠', meta: '2–30 spēlētāji · individuāli vai komandās · ar vai bez vadītāja · 20–40 min',
     intro: 'Uz TV ir laukums ar kategorijām un vērtībām. Jo lielāka vērtība, jo grūtāks jautājums. Kurš pirmais nospiež pogu telefonā — tas atbild.',
     sections: [
       ['Gaita', [
@@ -16,6 +16,13 @@ window.RULES = {
         'Nepareiza atbilde bloķē <b>visu komandu</b> uz šo jautājumu — tad iespēja pārējām komandām.',
         'Divkāršajā likmē un finālā komanda vienojas: likmi un atbildi var ievadīt jebkurš biedrs, skaitās pēdējā iesniegtā.',
       ]],
+      ['Bez vadītāja', [
+        'Ja vadītāja nav, lobijā jebkurš spēlētājs telefonā ieslēdz <b>🤖 Spēlēt bez vadītāja</b> un, kad visi klāt, spiež <b>Sākt spēli</b>. Te var ieslēgt arī komandas.',
+        'Kam ir kontrole, tas izvēlas jautājumu, pieskaroties vērtībai savā telefonā. Ja 30 sekundēs neviens neizvēlas, jautājumu izvēlas dators.',
+        'Kurš pirmais nospiež pogu, tas <b>ieraksta atbildi telefonā</b>. Dators to pārbauda un piedod drukas kļūdas, garumzīmes un galotnes.',
+        'Ja atbilde ir apšaubāma (piem., tikai daļa no vārda), pārējie redz pareizo atbildi un <b>nobalso</b> 👍/👎. Ja balsojums noraida atbildi, jautājums beidzas, jo pareizā atbilde jau redzēta.',
+        'Pēc atbildes spēle pati pāriet uz laukumu, 2. raundu, finālu un beigām. Beigās var spiest <b>🔁 Spēlēt vēlreiz</b>.',
+      ]],
       ['Divkāršā likme', [
         'Daži lauciņi slēpj <b>divkāršo likmi</b>. Uz to atbild tikai izvēlētājs, bet vispirms viņš izvēlas, cik punktu likt uz spēles.',
         'Drīkst likt līdz savam punktu skaitam (vai līdz lielākajai laukuma vērtībai, ja punktu ir mazāk).',
@@ -29,7 +36,7 @@ window.RULES = {
         'Tad parādās jautājums, un katrs ieraksta atbildi telefonā. Pareizi → +likme, nepareizi → −likme.',
       ]],
     ],
-    tips: ['Ātrums ir svarīgs, bet nepareiza atbilde maksā punktus — spied tikai tad, ja zini!', 'Finālā līderim der likt tik, lai otrais vieta viņu nevarētu apsteigt.'],
+    tips: ['Ātrums ir svarīgs, bet nepareiza atbilde maksā punktus — spied tikai tad, ja zini!', 'Finālā līderim der likt tik, lai otrās vietas ieņēmējs viņu nevarētu apsteigt.'],
     awards: 'Gudrinieks, Ātrākie pirksti (vidējais reakcijas laiks), Lielākais lēciens, Precizitāte, Atgriešanās no mīnusiem, Drosminieks.',
   },
   dziesmas: {

@@ -153,6 +153,17 @@
   #sound { position: fixed; right: 12px; top: 12px; display: flex; gap: 6px; z-index: 30; }
   #sound button { font-size: 12px; padding: .5em .8em; opacity: .35; } #sound button:hover { opacity: 1; }
   #sound .need { opacity: 1; background: var(--gold); color: var(--ink); animation: pulse 1.4s infinite; }
+  /* bez vadītāja: ierakstītā atbilde un balsojums */
+  .said { font-size: 4.2vh; font-weight: 800; color: #fff; margin-bottom: 1.2vh; animation: fadeUp .35s both; overflow-wrap: anywhere; }
+  .said b { margin-left: .3em; } .said.ok b { color: var(--green); } .said.bad b { color: var(--red); }
+  .said small { font-size: .55em; color: var(--muted); font-weight: 600; margin-left: .6em; }
+  .said i { font-weight: 600; color: var(--muted); }
+  .vote { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; animation: pop .4s both; }
+  .vote .said { font-size: 6vh; margin: 0; }
+  .vote .vt { font-size: 3.4vh; font-weight: 800; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.18); padding: .35em 1em; border-radius: 99px; }
+  .typing { margin-top: 1.4vh; } .typing span { animation: blink 1.2s infinite both; } .typing span:nth-child(2) { animation-delay: .2s; } .typing span:nth-child(3) { animation-delay: .4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: .2; } 40% { opacity: 1; } }
+  .autoTag { display: inline-block; margin-top: 1.2vh; font-size: 2.4vh; font-weight: 700; padding: .3em .9em; border-radius: 99px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2); }
 </style>
 </head>
 <body>
@@ -163,6 +174,7 @@
         <div class="l-eyebrow">Pievienojies spēlei</div>
         <h2 class="l-title" id="lobbyTitle">Viktorīna</h2>
         <div class="l-join">Atver telefonā <b id="url"></b> vai noskenē QR kodu</div>
+        <div class="autoTag hidden" id="autoTag">🤖 Bez vadītāja — spēli sāk un vada paši spēlētāji</div>
         <div class="l-players"><div class="names" id="names"></div></div>
       </div>
       <div class="l-qr"><img src="/qr.svg?path=/jeopardy/" alt="QR kods"></div>
@@ -287,21 +299,22 @@ socket.on('state', (s) => {
   document.title = s.title;
 
   show('lobby', ph === 'lobby');
+  show('autoTag', !!s.auto);
   show('boardWrap', ph === 'board');
   show('q', ph === 'question' || ph === 'reveal');
   show('dd', ph === 'dd_wager');
   show('final', ph.startsWith('final_'));
   show('end', ph === 'end');
   VK.help({
-    lobby: 'Noskenē QR kodu un ievadi vārdu. Kad visi klāt, vadītājs sāk spēli.',
+    lobby: s.auto ? 'Noskenē QR kodu un ievadi vārdu. Spēle notiek bez vadītāja — kad visi klāt, jebkurš telefonā spiež „Sākt spēli”.' : 'Noskenē QR kodu un ievadi vārdu. Kad visi klāt, vadītājs sāk spēli.',
     board: s.teamMode ? 'Izvēlas komanda, kas pēdējā atbildēja pareizi: kategorija un vērtība. Jo lielāka vērtība, jo grūtāks jautājums.'
       : 'Izvēlas tas, kurš pēdējais atbildēja pareizi: kategorija un vērtība. Jo lielāka vērtība, jo grūtāks jautājums.',
     dd_wager: s.teamMode ? 'Divkāršā likme! Atbild tikai izvēlētāju komanda — vispirms tā telefonā liek likmi.' : 'Divkāršā likme! Atbild tikai izvēlētājs — vispirms viņš telefonā liek likmi.',
-    question: 'Kad poga iedegas, spied! Pareizi → +vērtība, nepareizi → −vērtība' + (s.teamMode ? ' (un komanda šo jautājumu vairs neatbild).' : '.'),
+    question: (s.auto ? 'Kad poga iedegas, spied un ieraksti atbildi telefonā! ' : 'Kad poga iedegas, spied! ') + 'Pareizi → +vērtība, nepareizi → −vērtība' + (s.teamMode ? ' (un komanda šo jautājumu vairs neatbild).' : '.'),
     reveal: s.teamMode ? 'Pareizā atbilde. Nākamo jautājumu izvēlas komanda, kas atbildēja pareizi.' : 'Pareizā atbilde. Nākamo jautājumu izvēlas tas, kurš atbildēja pareizi.',
     final_wager: s.teamMode ? 'Fināls: redzama tikai kategorija. Katra komanda slepeni telefonā liek likmi.' : 'Fināls: redzama tikai kategorija. Katrs slepeni telefonā liek likmi.',
     final_q: s.teamMode ? 'Ierakstiet komandas atbildi telefonā, kamēr rit laiks.' : 'Ieraksti atbildi telefonā, kamēr rit laiks.',
-    final_judge: 'Vadītājs pārbauda atbildes: pareizi → +likme, nepareizi → −likme.',
+    final_judge: (s.auto ? 'Atbildes pārbauda dators' : 'Vadītājs pārbauda atbildes') + ': pareizi → +likme, nepareizi → −likme.',
   }[ph], s.help);
   VK.tourStrip(s.phase === 'end' ? s.tour : null);
 
@@ -470,10 +483,15 @@ function renderQuestion() {
 
   const buzzed = S.players.find((p) => p.id === S.buzzed);
   let extra = '';
-  if (S.phase === 'reveal') extra = `<div class="answer">${esc(cur.answer || '')}</div>`;
+  const said = S.auto && S.answer && S.answer.by != null
+    ? `<div class="said ${S.answer.ok ? 'ok' : 'bad'}">${VK.chip(S.answer.pid)}${esc(S.answer.name)}: ${S.answer.timeout ? '<i>neatbildēja laikā</i>' : '„' + esc(S.answer.text) + '”'} <b>${S.answer.ok ? '✔' : '✘'}</b>${S.answer.voted ? `<small>balsojums ${S.answer.voted.yes}:${S.answer.voted.no}</small>` : ''}</div>` : '';
+  if (S.phase === 'reveal') extra = said + `<div class="answer">${esc(cur.answer || '')}</div>`;
+  else if (S.vote) extra = `<div class="vote"><div class="sub">${VK.chip(S.vote.pid)}${esc(S.vote.name)} atbildēja:</div><div class="said">„${esc(S.vote.text)}”</div>
+    <div class="sub">Pareizā atbilde: <b class="gold-text">${esc(S.vote.correct || '')}</b></div><div class="vt">Vai skaitās? Balsojiet telefonā · 👍 ${S.vote.yes} · 👎 ${S.vote.no}</div></div>`;
+  else if (buzzed && S.auto) extra = said + `<div class="pill">${VK.chip(S.buzzedBy ? S.buzzedBy.id : buzzed.id)}${esc(S.buzzedBy ? S.buzzedBy.name : buzzed.name)}</div><div class="sub typing">raksta atbildi telefonā<span>.</span><span>.</span><span>.</span></div>`;
   else if (buzzed && S.teamMode) extra = `<div class="pill" style="border-color:${buzzed.color}">${S.buzzedBy ? VK.chip(S.buzzedBy.id) + esc(S.buzzedBy.name) + ' · ' : ''}<span style="color:${buzzed.color}">${esc(buzzed.name)}</span></div>`;
   else if (buzzed) extra = `<div class="pill">${VK.chip(buzzed.id)}${esc(buzzed.name)}</div>`;
-  else if (S.buzzOpen) extra = `<div class="open">Spiediet pogas!</div>`;
+  else if (S.buzzOpen) extra = said + `<div class="open">Spiediet pogas!</div>`;
   else if (S.autoOpenAt != null && S.phase === 'question') extra = `<div class="sub" style="opacity:.8">⏳ Gatavojieties…</div>`;
   if ($('qExtra').dataset.html !== extra) { $('qExtra').innerHTML = extra; $('qExtra').dataset.html = extra; }
   show('qTimer', !!S.timer && S.phase === 'question');
