@@ -241,7 +241,7 @@
   <div class="ph">
     <div>
       <h1>Viktorīnas jautājumi</h1>
-      <p>Kategorijas, jautājumi, pielikumi un fināla jautājums. Kā admins redaktorā tiec bez PIN; pēc saglabāšanas izmaiņas spēlē parādās uzreiz.</p>
+      <p>Kategorijas, jautājumi, pielikumi un fināla jautājums. Admins redaktorā var ieiet bez PIN; pēc saglabāšanas izmaiņas spēlē redzamas uzreiz.</p>
     </div>
     <div class="hstack">
       <a class="btn" href="/admin/questions.json" download="questions.json" title="Vēlāk var ielādēt redaktorā ar „Importēt”"><span data-ic="download"></span>Rezerves kopija</a>
@@ -312,6 +312,7 @@ const PHASE = {
   roles: 'Lomas', nominate: 'Nominācija', vote: 'Balsošana', voted: 'Balsis', legislate1: 'Direktors', legislate2: 'Vietnieks', veto: 'Veto', enacted: 'Pieņemts', power: 'Spēks', failed: 'Neizdevās', lastwords: 'Pēdējie vārdi',
   turn: 'Gājiens', react: 'Reakcija', challenge: 'Apšaubīts', resolving: 'Izpilde', lose: 'Zaudē kārti', exchange: 'Maiņa', search: 'Pārmeklē',
   night: 'Nakts', dawn: 'Rītausma', day: 'Diena', execution: 'Sods',
+  intro: 'Ievads', play: 'Spēle', guess: 'Minēšana',
 };
 const DEF_N = { jeopardy: 3, dziesmas: 3, alias: 4, memais: 4, tonis: 4, kurmis: 6, blefs: 4, pilseta: 7, vs: 4 };
 const initials = (name) => name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
@@ -556,6 +557,12 @@ setInterval(() => { if (tab === 'questions') loadQuestions(); }, 20000);
 addEventListener('focus', () => { if (tab === 'questions') loadQuestions(); });
 
 setTab(location.hash === '#jautajumi' ? 'questions' : 'games');
+// Saite ar #spēle (piem., /admin#blefs) atver to spēli arī tad, ja lapa jau ir vaļā
+addEventListener('hashchange', () => {
+  const h = location.hash.slice(1);
+  if (h === 'jautajumi') return setTab('questions');
+  if (A && A.games[h] && h !== sel) { if (tab !== 'games') setTab('games'); select(h); }
+});
 
 // Cik ilgi serveris paliks nomodā
 async function awake() {

@@ -166,7 +166,60 @@
   .pna .wolf { position: absolute; left: 18%; top: 22px; font-size: 30px; filter: drop-shadow(0 0 8px rgba(255,59,85,.6)); opacity: 0; transition: opacity .5s; }
   .show:hover .pna .wolf { opacity: .9; } .show:hover .pna .mo { transform: scale(1.15); }
 
+  .hpin { width: 26px; height: 34px; margin: -34px 0 0 -13px; border-radius: 0; transform: none; background: none; box-shadow: none; filter: drop-shadow(2px 4px 5px rgba(0,0,0,.5)); }
+  .hpin svg { width: 100%; height: 100%; display: block; }
+  .pna .wolf { width: 46px; height: 40px; left: 14%; top: 28px; font-size: 0; filter: drop-shadow(0 0 10px rgba(255,59,85,.55)); }
+  .pna .wolf svg { width: 100%; height: 100%; display: block; }
+
+  /* Ātrais ceļvedis — kā sākt vakaru (augšā, lai nav jāmeklē) */
+  .start { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; border: 1px solid var(--rule-2); border-radius: 16px; overflow: hidden; margin-top: 40px;
+    background: linear-gradient(180deg, rgba(255,255,255,.035), rgba(255,255,255,.01)); }
+  .start > div { position: relative; padding: 20px 22px 22px 84px; min-height: 112px; }
+  .start > div + div { border-left: 1px solid var(--rule); }
+  .start .ico { position: absolute; left: 20px; top: 20px; width: 48px; height: 48px; border-radius: 12px; display: grid; place-items: center; background: rgba(255,74,50,.1); border: 1px solid rgba(255,74,50,.35); }
+  .start .ico svg { width: 26px; height: 26px; fill: none; stroke: var(--paper); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .start .n { font: 600 11px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--air); }
+  .start h4 { margin: 4px 0 6px; font: 600 18px/1.25 var(--grot); color: var(--paper); }
+  .start p { margin: 0; color: var(--muted); font-size: 14.5px; line-height: 1.5; }
+  .start p b { color: var(--paper-dim); font-weight: 600; }
+
+  /* Spēles izvēle pēc kompānijas lieluma un laika */
+  .pick { display: flex; flex-wrap: wrap; gap: 10px 26px; align-items: center; margin: 18px 0 8px; }
+  .pick .grp { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+  .pick .lab { font: 500 12px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-right: 4px; }
+  .chip { appearance: none; height: 36px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--rule-2); background: transparent; color: var(--paper-dim); font: 500 14px var(--grot); cursor: pointer; transition: background .2s, color .2s, border-color .2s; }
+  .chip:hover { border-color: var(--paper-dim); color: var(--paper); }
+  .chip[aria-pressed="true"] { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+  .pick .cnt { font: 500 12.5px var(--mono); color: var(--muted); }
+  .show.dim { opacity: .32; filter: saturate(.3); }
+  .show.dim:hover { opacity: .6; }
+  .show { transition: opacity .35s, filter .35s; }
+  .fit { display: none; font: 600 12px var(--mono); color: #f0b36a; }
+  .show.dim .fit { display: block; }
+  .facts .ok { color: var(--paper-dim); }
+  .more { display: flex; gap: 16px; flex-wrap: wrap; font-size: 13.5px; color: var(--muted); }
+  .more a { color: var(--paper-dim); text-underline-offset: 3px; text-decoration-color: var(--rule-2); }
+  .more a:hover { color: var(--paper); text-decoration-color: var(--paper); }
+
+  /* Ekrāns "ieslēdzas" kā vecs televizors, kad tas ienāk skatā */
+  .art .scr { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  .art.off .scr { transform: scale(1, .012); filter: brightness(4); opacity: .0; }
+  .art.on .scr { animation: crtOn .75s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes crtOn {
+    0% { transform: scale(1, .012); filter: brightness(4); opacity: .2; }
+    35% { transform: scale(1, .012); filter: brightness(4); opacity: 1; }
+    70% { transform: scale(1, 1.04); filter: brightness(1.6); }
+    100% { transform: none; filter: none; opacity: 1; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition: none !important; }
+    .ticker-in { animation: none !important; }
+    .art.off .scr { transform: none; filter: none; opacity: 1; }
+  }
+
   @media (max-width: 980px) {
+    .start { grid-template-columns: 1fr; }
+    .start > div + div { border-left: 0; border-top: 1px solid var(--rule); }
     .mast { grid-template-columns: 1fr; gap: 28px; }
     .badge { top: -40px; right: 0; width: 110px; height: 110px; }
     .side { max-width: 520px; }
@@ -185,6 +238,18 @@
     .how > div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--rule); }
     .how > div { padding-right: 0; }
     .acts .k-btn:not(.qr) { flex: 1 1 auto; }
+    .art { height: 132px; }
+    .disc { width: 124px; height: 124px; top: 4px; right: 10px; }
+    .rungs span { padding: 4px 8px; font-size: 11px; }
+    .rungs { bottom: 12px; left: 14px; }
+    .facts { gap: 4px 14px; }
+    .facts span + span::before { content: none; }
+    .facts span { border: 1px solid var(--rule); border-radius: 6px; padding: 2px 7px; }
+    .start > div { padding: 16px 16px 18px 72px; min-height: 0; }
+    .start .ico { left: 14px; top: 16px; width: 42px; height: 42px; }
+    .pick { gap: 12px; }
+    .pick .lab { width: 100%; }
+    .chip { height: 34px; padding: 0 12px; font-size: 13.5px; }
   }
 </style>
 </head>
@@ -195,13 +260,14 @@
     <span class="sp"></span>
     <a href="/noteikumi.html">Noteikumi</a>
     <a href="#ka-sakt" class="hide-s">Kā sākt</a>
+    <a href="/avize" class="hide-s">Avīze</a>
     <a href="/admin">Admin</a>
   </div>
 
   <header class="mast">
     <div>
       <h1 class="logo">Spēļu <em>vakars</em></h1>
-      <p class="lede">Ballīšu spēles, kur <b>televizors ir skatuve</b>, bet katra telefons — pults. Nekas nav jāinstalē: noskenē kodu un esi ēterā.</p>
+      <p class="lede">Ballīšu spēles, kurās <b>televizors ir skatuve</b>, bet katra viesa telefons — pults. Nekas nav jāinstalē: noskenē kodu, un tu esi ēterā.</p>
     </div>
     <div class="side">
       <svg class="badge" viewBox="0 0 132 132" aria-hidden="true">
@@ -220,24 +286,31 @@
 <div class="ticker" aria-hidden="true"><div class="ticker-in" id="ticker"></div></div>
 
 <div class="wrap">
-  <div class="sec-h"><h2>Šovakar <em>programmā</em></h2><span>8 raidījumi · viens vadītāja PIN</span></div>
+  <section class="start" id="ka-sakt" aria-label="Kā sākt vakaru">
+    <div><span class="ico"><svg viewBox="0 0 24 24"><rect x="2.5" y="4.5" width="19" height="13" rx="2"/><path d="M8 21h8M12 17.5V21"/></svg></span><div class="n">1. solis</div><h4>Atver spēli uz TV</h4><p>Datorā, kas ar HDMI pieslēgts televizoram, izvēlies spēli un spied <b>„Uz TV”</b>. Uzklikšķini ekrānā, lai ieslēgtu skaņu.</p></div>
+    <div><span class="ico"><svg viewBox="0 0 24 24"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><div class="n">2. solis</div><h4>Vadītājs paņem pulti</h4><p>Spied <b>„Vadīt”</b> vai noskenē vadītāja QR kodu (ikona blakus) ar savu telefonu. Vajadzēs vadītāja PIN.</p></div>
+    <div><span class="ico"><svg viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/><path d="M2.5 8.5c-.8 2-.8 5 0 7M21.5 8.5c.8 2 .8 5 0 7"/></svg></span><div class="n">3. solis</div><h4>Visi pievienojas</h4><p>Katrs ar telefonu noskenē QR kodu uz TV un ievada vārdu. Kad visi iekšā, vadītājs sāk spēli.</p></div>
+  </section>
+
+  <div class="sec-h"><h2>Šovakar <em>programmā</em></h2><span id="progCount"></span></div>
+  <div class="pick" id="pick">
+    <div class="grp" role="group" aria-label="Cik jūs esat?"><span class="lab">Cik jūs esat?</span>
+      <button class="chip" data-n="0" aria-pressed="true">Visi</button><button class="chip" data-n="2-4" aria-pressed="false">2–4</button><button class="chip" data-n="5-8" aria-pressed="false">5–8</button><button class="chip" data-n="9-15" aria-pressed="false">9–15</button><button class="chip" data-n="16-30" aria-pressed="false">16+</button></div>
+    <div class="grp" role="group" aria-label="Cik laika?"><span class="lab">Cik laika?</span>
+      <button class="chip" data-t="0" aria-pressed="true">Jebkā</button><button class="chip" data-t="30" aria-pressed="false">Līdz 30 min</button><button class="chip" data-t="45" aria-pressed="false">Līdz 45 min</button><button class="chip" data-t="60" aria-pressed="false">Visu vakaru</button></div>
+    <span class="cnt" id="fitCount" aria-live="polite"></span>
+  </div>
   <main id="games"></main>
 
   <div class="extra" id="turnirs">
     <div><span class="kick">Papildus</span><b>Vakara turnīrs</b><span id="tourTxt">Ja gribas visa vakara kopvērtējumu — ieslēdz pirms pirmās spēles.</span></div>
-    <nav><a href="/turnirs/host.html">Ieslēgt</a><a href="/turnirs/screen.html">Tabula uz TV ↗</a></nav>
+    <nav><a href="/turnirs/host.html">Turnīra panelis</a><a href="/turnirs/screen.html">Tabula uz TV ↗</a></nav>
   </div>
   <div class="extra" id="avize">
     <div><span class="kick">Papildus</span><b>Vakara avīze</b><span>Pēc katras partijas redakcija ieraksta uzvarētājus un apbalvojumus. Vakara beigās nosūti saiti draugiem.</span></div>
     <nav><a href="/avize">Lasīt avīzi ↗</a></nav>
   </div>
 
-  <div class="sec-h" id="ka-sakt"><h2>Kā <em>sākt</em></h2><span>Trīs soļi līdz ēteram</span></div>
-  <section class="how">
-    <div><b>1</b><h4>Ieslēdz TV</h4><p>Datorā vai TV pārlūkā spied „Uz TV”. Labākais — dators, kas ar HDMI pieslēgts televizoram. Vienreiz uzklikšķini, lai atļautu skaņu.</p></div>
-    <div><b>2</b><h4>Paņem pulti</h4><p>Vadītājs spiež „Vadīt” vai noskenē vadītāja QR kodu. Viņš sāk spēli, apstiprina atbildes un labo punktus.</p></div>
-    <div><b>3</b><h4>Aicini skatītājus</h4><p>Uz TV ir QR kods — katrs to noskenē, ievada vārdu un ir spēlē. Pievienoties var arī šeit, sadaļā „Ēterā”.</p></div>
-  </section>
 
   <footer><span>Spēļu vakars · tiešraide no dzīvojamās istabas</span><span id="awake" title="Bezmaksas serveris aizmieg pēc ~15 min klusuma — kamēr notiek vakars, tas paliek nomodā">Vadītāja PIN — Render iestatījumos (HOST_PIN)</span></footer>
 </div>
@@ -260,9 +333,9 @@ const GAMES = [
     meta: ['2–20 spēlētāji', 'Komandās vai individuāli', '20–40 min'], warn: 'Vajag Spotify Premium', art: 'disc' },
   { id: 'alias', name: 'Alias', kick: 'Vārdu spēle', c: '#ff5e7e', desc: 'Skaidro vārdus savai komandai, nesakot pašu vārdu, un virzies pa laukumu līdz finišam.',
     meta: ['4–20 spēlētāji', 'Komandās', '30–60 min'], warn: 'Ir 18+ vārdu paketes', art: 'path' },
-  { id: 'memais', name: 'Mēmais šovs', kick: 'Pantomīma', c: '#ffb347', desc: 'Rādi vārdu bez vārdiem. Klasiskais režīms, trīs raundi ar vienu kaudzi vai duelis.',
+  { id: 'memais', name: 'Mēmais šovs', kick: 'Pantomīma', c: '#ffb347', desc: 'Parādi vārdu bez vārdiem. Klasiskais režīms, trīs raundi ar vienu kāršu kaudzi vai duelis divatā.',
     meta: ['4–20 spēlētāji', 'Komandās', '20–45 min'], art: 'cards' },
-  { id: 'tonis', name: 'Tonis', kick: 'Krāsu spēle', c: '#5cc8ff', desc: 'Atrodi krāsu no 480 toņiem pēc viena vārda mājiena. Vai arī atjauno krāsu pēc atmiņas.',
+  { id: 'tonis', name: 'Tonis', kick: 'Krāsu spēle', c: '#5cc8ff', desc: 'Atrodi īsto krāsu starp 480 toņiem pēc viena vārda mājiena — vai arī atjauno to no atmiņas.',
     meta: ['2–20 spēlētāji', 'Individuāli', '15–40 min'], art: 'hues' },
   { id: 'kurmis', name: 'Kurmis', kick: 'Spiegu trilleris', c: '#ef5a63', desc: 'Slēpto lomu spiegu spēle. Aģenti meklē Kurmi, kamēr Tīkls nopludina noslēpumus. Kam tu uzticies?',
     meta: ['5–10 spēlētāji', 'Slēptās lomas', '30–45 min'], art: 'dossier' },
@@ -270,39 +343,87 @@ const GAMES = [
     meta: ['2–12 spēlētāji', 'Blefošana', '15–30 min'], art: 'felt', isNew: true },
   { id: 'pilseta', name: 'Pilsētas noslēpums', kick: 'Nakts detektīvs', c: '#9aa4ff', desc: 'Dziļa slēpto lomu spēle ar 16 lomām. Naktīs Vilkacis medī, dienās pilsēta balso par nāvessodu. Informācija var būt saindēta.',
     meta: ['5–15 spēlētāji', 'Slēptās lomas', '45–90 min'], art: 'night', isNew: true },
-  { id: 'vs', name: 'Vīrieši pret sievietēm', kick: 'Virves vilkšana', c: '#ff5e7e', desc: 'Dzimumu virves vilkšana 8 dažādos raundos: atbild visi, atbild viens, komanda kopā, zibens, ping-pongs, izsole un prāta lasīšana. Katrs uzvarēts raunds pavelk mezglu uz jūsu pusi.',
+  { id: 'vs', name: 'Vīrieši pret sievietēm', kick: 'Virves vilkšana', c: '#ff5e7e', desc: 'Vīriešu un sieviešu virves vilkšana astoņu veidu raundos: atbild visi, atbild viens, duelis, komandas padome, zibens, ping-pongs, izsole un prāta lasīšana. Katrs uzvarēts raunds pavelk mezglu uz jūsu pusi.',
     meta: ['2–30 spēlētāji', 'Divas puses', '25–45 min'], art: 'vs', isNew: true },
 ];
 const art = {
   board: () => `<div class="mini-board">${Array.from({ length: 20 }, (_, i) => `<i class="${[2, 6, 13, 19].includes(i) ? 'u' : ''}" style="animation-delay:${(i % 5) * 50 + Math.floor(i / 5) * 60}ms">${(Math.floor(i / 5) + 1) * 100}</i>`).join('')}</div>`,
   disc: () => `<div class="disc"></div><div class="rungs"><span>2s</span><span>5s</span><span>10s</span><span>20s</span></div>`,
   path: () => { const p = { 3: '#ff5e7e', 9: '#4da3ff', 12: '#5fe08a' }; return `<div class="path">${Array.from({ length: 16 }, (_, i) => `<i class="${[5, 10].includes(i) ? 'sp' : ''}">${p[i] ? `<b style="background:${p[i]}"></b>` : ''}</i>`).join('')}</div><div class="die">+3</div>`; },
-  hues: () => `<div class="hues">${Array.from({ length: 8 * 20 }, (_, i) => { const r = Math.floor(i / 20), c = i % 20; return `<i style="background:oklch(${0.9 - r * 0.075} ${0.06 + Math.sin(r / 7 * Math.PI) * 0.15} ${c * 18 + 15})"></i>`; }).join('')}</div><span class="hpin" style="left:31%;top:38%"><b>🦊</b></span><span class="hpin" style="left:58%;top:62%"><b>🐸</b></span><span class="hring" style="left:56%;top:57%"></span>`,
+  hues: () => `<div class="hues">${Array.from({ length: 8 * 20 }, (_, i) => { const r = Math.floor(i / 20), c = i % 20; return `<i style="background:oklch(${0.9 - r * 0.075} ${0.06 + Math.sin(r / 7 * Math.PI) * 0.15} ${c * 18 + 15})"></i>`; }).join('')}</div><span class="hpin" style="left:31%;top:38%">${PIN('#ff8a3d', 1)}</span><span class="hpin" style="left:58%;top:62%">${PIN('#3fcf6e', 2)}</span><span class="hring" style="left:56%;top:57%"></span>`,
   dossier: () => `<div class="kd">${['p', 'n', 'n', 'p', 'n'].map((t, i) => `<i class="${t}" style="--k:${i}"><b>${t === 'p' ? 'PROTOKOLS' : 'NOPLŪDE'}</b></i>`).join('')}</div><div class="kstamp">SLEPENI</div>`,
   felt: () => `<div class="bfa">${[['#e46a5e', '#3a1418', '†'], ['#e8c36a', '#1d3b2f', 'B'], ['#ff9fc8', '#3a1830', '?']].map(([c, b, t], k) => `<i style="--c2:${c};--bg2:${b};--k:${k}"><b>${t}</b></i>`).join('')}<span class="co" style="left:18%;top:62%"></span><span class="co" style="left:23%;top:52%"></span><span class="co" style="left:76%;top:66%"></span><span class="q">?!</span></div>`,
-  night: () => { const h = [52, 70, 44, 100, 60, 48, 76, 40, 64, 56, 84, 46]; return `<div class="pna">${Array.from({ length: 22 }, (_, i) => `<span class="st" style="left:${(i * 37) % 100}%;top:${(i * 23) % 55}%"></span>`).join('')}<span class="mo"></span><span class="wolf">🐺</span><div class="sk">${h.map((v, i) => `<i class="${i === 3 ? 'sp' : ''}" style="height:${v}%">${i % 3 !== 1 && i !== 3 ? `<b style="left:30%;top:45%"></b>` : ''}${i % 2 ? '<b style="left:62%;top:65%"></b>' : ''}</i>`).join('')}</div></div>`; },
+  night: () => { const h = [52, 70, 44, 100, 60, 48, 76, 40, 64, 56, 84, 46]; return `<div class="pna">${Array.from({ length: 22 }, (_, i) => `<span class="st" style="left:${(i * 37) % 100}%;top:${(i * 23) % 55}%"></span>`).join('')}<span class="mo"></span><span class="wolf">${WOLF}</span><div class="sk">${h.map((v, i) => `<i class="${i === 3 ? 'sp' : ''}" style="height:${v}%">${i % 3 !== 1 && i !== 3 ? `<b style="left:30%;top:45%"></b>` : ''}${i % 2 ? '<b style="left:62%;top:65%"></b>' : ''}</i>`).join('')}</div></div>`; },
   vs: () => `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center"><div style="position:relative;width:80%;height:10px;border-radius:6px;background:repeating-linear-gradient(115deg,#d8b98a 0 8px,#a8854f 8px 13px)"><i style="position:absolute;left:-6px;top:-14px;width:6px;height:38px;border-radius:3px;background:#4da3ff"></i><i style="position:absolute;right:-6px;top:-14px;width:6px;height:38px;border-radius:3px;background:#ff5e7e"></i><b style="position:absolute;left:38%;top:-13px;width:36px;height:36px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6e4,#e6c48d 55%,#b18b52);box-shadow:0 4px 12px rgba(0,0,0,.5)"></b></div></div>`,
   cards: () => `<div class="wcard c1"><small>Darbības</small><b>Cept pankūkas</b></div><div class="wcard c2"><small>Filmas</small><b>Titāniks</b></div>`,
 };
+const PIN = (c, k) => `<svg viewBox="0 0 26 34"><defs><radialGradient id="pg${k}" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#d9d2e6"/></radialGradient></defs><path d="M13 33C13 33 2 20.5 2 12.5a11 11 0 0 1 22 0C24 20.5 13 33 13 33z" fill="url(#pg${k})" stroke="rgba(0,0,0,.25)"/><circle cx="13" cy="12.5" r="6" fill="${c}"/><circle cx="11" cy="10.5" r="2" fill="rgba(255,255,255,.55)"/></svg>`;
+// Gaudojošs vilks — siluets uz jumta
+const WOLF = '<svg viewBox="0 0 46 40"><path fill="#05061a" stroke="#ff3b55" stroke-opacity=".55" stroke-width=".8" d="M4 40c1-6 2-10 5-13l-2-6 4 3c2-3 5-5 8-6l3-9 2 6 3-4 1 6c2 1 5 0 8-3l-1 4c-1 3-4 5-7 6l1 5c2 4 2 10 1 17z"/><circle cx="25" cy="15" r="1" fill="#ff3b55"/></svg>';
+const RULES_URL = (id) => (['kurmis', 'blefs', 'pilseta'].includes(id) ? `/${id}/noteikumi.html` : `/noteikumi.html?spele=${id}`);
 const QR_ICON = '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 17h4v4h-4"/></svg>';
 
 $('games').innerHTML = GAMES.map((g, i) => `
-  <article class="show" style="--c:${g.c};animation-delay:${0.06 * i}s">
+  <article class="show" id="g-${g.id}" style="--c:${g.c};animation-delay:${0.06 * i}s">
     <div class="ch"><small>Kanāls</small><b>${String(i + 1).padStart(2, '0')}</b></div>
     <div class="body">
       <div class="kick">${esc(g.kick)}</div>
       <h3>${esc(g.name)}${g.isNew ? '<span class="newtag">Jaunums</span>' : ''}</h3>
       <p>${esc(g.desc)}</p>
       <div class="facts">${g.meta.map((m) => `<span>${esc(m)}</span>`).join('')}${g.warn ? `<span class="warn">${esc(g.warn)}</span>` : ''}</div>
+      <div class="fit"></div>
       <div class="status" id="st-${g.id}"></div>
       <div class="acts">
         <a class="k-btn solid" href="/${g.id}/screen.html">Uz TV</a>
         <a class="k-btn" href="/${g.id}/host.html">Vadīt</a>
         <button class="k-btn qr" data-qr="${g.id}" title="Vadītāja QR kods telefonam" aria-label="Vadītāja QR kods">${QR_ICON}</button>
       </div>
+      <div class="more"><a href="${RULES_URL(g.id)}">Noteikumi</a><a href="/${g.id}/">Spēlētāja skats</a></div>
     </div>
-    <div class="art" aria-hidden="true">${art[g.art]()}</div>
+    <div class="art" aria-hidden="true"><div class="scr">${art[g.art]()}</div></div>
   </article>`).join('');
+
+const plural = (n, one, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : many}`;
+$('progCount').textContent = plural(GAMES.length, 'raidījums', 'raidījumi') + ' · viens vadītāja PIN';
+
+// Spēles izvēle: kompānijas lielums un laiks (izvēle paliek atmiņā)
+const range = (t) => (t.match(/(\d+)–(\d+)/) || []).slice(1).map(Number);
+GAMES.forEach((g) => { [g.min, g.max] = range(g.meta[0]); [g.tMin, g.tMax] = range(g.meta[2]); });
+const store = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} } };
+const F = { n: store.get('hub_n') || '0', t: store.get('hub_t') || '0' };
+function applyFilter() {
+  const [lo, hi] = F.n === '0' ? [0, 99] : F.n.split('-').map(Number), t = +F.t;
+  let ok = 0;
+  for (const g of GAMES) {
+    const why = [];
+    if (F.n !== '0' && (g.min > hi || g.max < lo)) why.push(`vajag ${g.min}–${g.max} spēlētāju`);
+    if (t && t < 60 && g.tMin > t) why.push(`ilgst ${g.meta[2]}`);
+    if (t >= 60 && g.tMax < 45) why.push(`īsa spēle (${g.meta[2]})`);
+    const el = $('g-' + g.id);
+    el.classList.toggle('dim', !!why.length);
+    el.querySelector('.fit').textContent = why.length ? 'Šoreiz neder: ' + why.join(', ') : '';
+    if (!why.length) ok++;
+  }
+  document.querySelectorAll('#pick .chip').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.n != null ? b.dataset.n === F.n : b.dataset.t === F.t)));
+  $('fitCount').textContent = F.n === '0' && F.t === '0' ? '' : `Der ${ok} no ${GAMES.length}`;
+}
+$('pick').addEventListener('click', (e) => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  if (b.dataset.n != null) store.set('hub_n', F.n = b.dataset.n); else store.set('hub_t', F.t = b.dataset.t);
+  applyFilter();
+});
+if (!document.querySelector(`#pick [data-n="${F.n}"]`)) F.n = '0';
+if (!document.querySelector(`#pick [data-t="${F.t}"]`)) F.t = '0';
+applyFilter();
+
+// Mini ekrāni "ieslēdzas", kad ritinot ienāk skatā (tikai tie, kas sākumā nav redzami)
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    e.target.classList.remove('off'); e.target.classList.add('on'); io.unobserve(e.target);
+  }), { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.art').forEach((a) => { if (a.getBoundingClientRect().top > innerHeight) { a.classList.add('off'); io.observe(a); } });
+}
 
 // Avīzes galvene: datums un „numurs” (gada nedēļa)
 const now = new Date();
@@ -328,7 +449,7 @@ document.addEventListener('click', (e) => {
   $('qr').showModal();
 });
 
-const pl = (n) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? 'spēlētājs' : 'spēlētāji'}`;
+const pl = (n) => plural(n, 'spēlētājs', 'spēlētāji');
 // Kas ir ēterā — atjaunojas ik pēc 5 sekundēm
 async function refresh() {
   try {
@@ -355,7 +476,7 @@ async function refresh() {
     const tick = [...BASE_TICKER];
     if (cur) tick.unshift('Ēterā tagad: ' + cur.name);
     const t = st.turnirs;
-    $('tourTxt').innerHTML = t && t.on ? `<span class="on">● Ieslēgts</span> · ${t.games} ${t.games === 1 ? 'spēle ieskaitīta' : 'spēles ieskaitītas'}` : 'Ja gribas visa vakara kopvērtējumu — ieslēdz pirms pirmās spēles.';
+    $('tourTxt').innerHTML = t && t.on ? `<span class="on">● Ieslēgts</span> · ${plural(t.games, 'spēle ieskaitīta', 'spēles ieskaitītas')}` : 'Ja gribas visa vakara kopvērtējumu — ieslēdz pirms pirmās spēles.';
     if (st.awakeUntil) $('awake').textContent = 'Studija nomodā līdz ' + new Date(st.awakeUntil).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
     setTicker(tick);
   } catch (_) {}

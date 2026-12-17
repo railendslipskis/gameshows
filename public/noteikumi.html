@@ -26,6 +26,8 @@
   .aw { border-color: color-mix(in srgb, var(--gold), transparent 60%); background: linear-gradient(170deg, color-mix(in srgb, var(--gold), transparent 88%), var(--surface)); }
   .aw p { margin: 0; line-height: 1.55; }
   .nav { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 26px; }
+  .nav a { min-height: 40px; display: inline-flex; align-items: center; }
+  @media (prefers-reduced-motion: reduce) { .hero, .card { animation: none; } }
   .nav a { padding: 8px 14px; border-radius: 99px; background: var(--surface-2); color: var(--text); text-decoration: none; font-weight: 600; font-size: .9rem; }
   .nav a.on { background: var(--gold); color: var(--ink); }
   .back { display: inline-block; margin-top: 18px; color: var(--gold); font-weight: 700; }
@@ -37,18 +39,31 @@
 <script src="/rules.js"></script>
 <script>
 const esc = VK.esc;
-const id = new URLSearchParams(location.search).get('spele') || 'jeopardy';
-if (id === 'kurmis') location.replace('/kurmis/noteikumi.html');
-const R = RULES[id] || RULES.jeopardy;
-document.title = R.name + ' — noteikumi';
-document.getElementById('root').innerHTML = `
+const q = new URLSearchParams(location.search).get('spele');
+// Šīm spēlēm ir savas, plašākas noteikumu lapas
+const OWN = { kurmis: ['🕵️', 'Kurmis'], blefs: ['🃏', 'Blefs'], pilseta: ['🌘', 'Pilsētas noslēpums'] };
+if (OWN[q]) location.replace(`/${q}/noteikumi.html`);
+const links = (cur) => Object.entries(RULES).map(([k, g]) => `<a href="?spele=${k}" class="${k === cur ? 'on' : ''}">${g.icon} ${esc(g.name)}</a>`).join('')
+  + Object.entries(OWN).map(([k, [ic, n]]) => `<a href="/${k}/noteikumi.html">${ic} ${esc(n)}</a>`).join('');
+const back = '<a class="back" href="/" onclick="if (document.referrer.startsWith(location.origin) && history.length > 1) { history.back(); return false; }">← Atpakaļ</a>';
+const R = RULES[q];
+if (!R) {
+  // Bez parametra — visu spēļu saraksts
+  document.title = 'Spēļu noteikumi';
+  document.getElementById('root').innerHTML = `
+  <div class="hero"><div class="ic">📖</div><div><div class="eyebrow">Spēļu vakars</div><h1>Noteikumi</h1><p>Izvēlies spēli, kuras noteikumus gribi izlasīt.</p></div></div>
+  <div class="nav">${links('')}</div>${back}`;
+} else {
+  document.title = R.name + ' — noteikumi';
+  document.getElementById('root').innerHTML = `
   <div class="hero"><div class="ic">${R.icon}</div><div><div class="eyebrow">Noteikumi</div><h1>${esc(R.name)}</h1><p>${esc(R.meta)}</p></div></div>
   <p class="intro">${R.intro}</p>
   ${R.sections.map(([h, items], i) => `<div class="card" style="animation-delay:${i * 0.06}s"><h2>${h}</h2>${items.length > 1 ? `<ol>${items.map((x) => `<li>${x}</li>`).join('')}</ol>` : `<p style="margin:0;line-height:1.55">${items[0]}</p>`}</div>`).join('')}
   ${R.tips ? `<div class="card tips"><h2>Padomi</h2><ul>${R.tips.map((x) => `<li>${x}</li>`).join('')}</ul></div>` : ''}
   ${R.awards ? `<div class="card aw"><h2>🏆 Vakara apbalvojumi</h2><p>Spēles beigās uz TV tiek piešķirti apbalvojumi: ${R.awards}</p></div>` : ''}
-  <a class="back" href="/${id}/">← Atpakaļ uz spēli</a>
-  <div class="nav">${Object.entries(RULES).map(([k, g]) => `<a href="?spele=${k}" class="${k === id ? 'on' : ''}">${g.icon} ${esc(g.name)}</a>`).join('')}<a href="/kurmis/noteikumi.html">🕵️ Kurmis</a></div>`;
+  ${back}
+  <div class="nav">${links(q)}</div>`;
+}
 </script>
 </body>
 </html>

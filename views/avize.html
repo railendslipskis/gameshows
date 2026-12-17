@@ -67,7 +67,15 @@
   .brief .res .pl { font-size: 17px; }
   .awards { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px 24px; }
   .aw { display: grid; grid-template-columns: 34px 1fr; gap: 10px; padding-bottom: 12px; border-bottom: 1px solid var(--hair); }
-  .aw .ic { font-size: 24px; line-height: 1.1; }
+  .aw .ic svg { width: 30px; height: 36px; display: block; }
+  .hero { position: relative; padding-left: 48px; padding-right: 48px; }
+  .laurel { position: absolute; left: 8px; top: 50%; width: 30px; height: 70px; transform: translateY(-50%); opacity: .8; }
+  .laurel.r { left: auto; right: 8px; transform: translateY(-50%) scaleX(-1); }
+  /* "Iespiešana": virsraksti un bloki parādās kā tipogrāfijas nospiedums */
+  .lead h2, .hero, .brief, .aw { animation: ink .7s cubic-bezier(.2,.8,.2,1) both; }
+  .hero { animation-delay: .15s; } .brief { animation-delay: .25s; } .aw { animation-delay: .35s; }
+  @keyframes ink { from { opacity: 0; transform: translateY(6px); filter: blur(3px); } }
+  @media (prefers-reduced-motion: reduce) { .lead h2, .hero, .brief, .aw { animation: none; } }
   .aw b { display: block; font: 400 19px/1.15 var(--head); }
   .aw span { display: block; font-size: 15px; }
   .aw small { color: var(--soft); font-style: italic; font-size: 14px; }
@@ -121,6 +129,10 @@ const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const hhmm = (t) => new Date(t).toLocaleTimeString('lv-LV', { hour: '2-digit', minute: '2-digit' });
 const list = (a) => a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' un ' + a[a.length - 1];
 const plural = (n, one, many) => `${n} ${n % 10 === 1 && n % 100 !== 11 ? one : many}`;
+const word = (n, one, many) => (n % 10 === 1 && n % 100 !== 11 ? one : many);
+// Medaļa un lauru vainags — pašu zīmēti, nevis emoji
+const MEDAL = '<svg viewBox="0 0 34 40" aria-hidden="true"><path d="M9 1h6l4 11h-6zM25 1h-6l-4 11h6z" fill="#d8321e"/><path d="M12 1h3l3 9h-3zM22 1h-3l-3 9h3z" fill="#120c1c" opacity=".25"/><circle cx="17" cy="25" r="12" fill="#c9a24a" stroke="#120c1c" stroke-width="1.5"/><circle cx="17" cy="25" r="8.5" fill="none" stroke="#120c1c" stroke-width="1" opacity=".55"/><path d="m17 19 1.9 3.9 4.3.6-3.1 3 .7 4.3-3.8-2-3.8 2 .7-4.3-3.1-3 4.3-.6z" fill="#120c1c"/></svg>';
+const LAUREL = (flip) => `<svg class="laurel${flip ? ' r' : ''}" viewBox="0 0 40 90" aria-hidden="true"><path d="M30 86C12 70 8 44 18 8" fill="none" stroke="#120c1c" stroke-width="2"/>${[12, 24, 36, 48, 60, 72].map((y, i) => `<ellipse cx="${17 - i * .4 + (y > 50 ? 3 : 0)}" cy="${y}" rx="4" ry="9" transform="rotate(${-35 + i * 4} ${17} ${y})" fill="#120c1c"/><ellipse cx="${25 + (y > 50 ? 2 : 0)}" cy="${y + 6}" rx="3.6" ry="8" transform="rotate(${40 - i * 3} 25 ${y + 6})" fill="#120c1c" opacity=".85"/>`).join('')}</svg>`;
 const toast = (t) => { $('toast').textContent = t; $('toast').classList.add('on'); setTimeout(() => $('toast').classList.remove('on'), 2200); };
 // Deterministiska „nejaušība”, lai virsraksts nemainās pie katras atjaunošanas
 const pick = (arr, seed) => arr[Math.abs([...String(seed)].reduce((h, c) => (h * 31 + c.charCodeAt(0)) | 0, 7)) % arr.length];
@@ -151,7 +163,8 @@ function story(e, gameName, lead = false) {
   const t0 = top[0];
   if (e.headline && !lead) p.push(`${esc(e.headline)}`);
   if (t0.label && t0.names.length) p.push(`Uzvarētāju sastāvā: ${esc(list(t0.names))}.`);
-  if (Number.isFinite(t0.pts)) p.push(`Uzvarētāji partiju noslēdza ar ${esc(plural(t0.pts, 'punktu', 'punktiem'))}${rest[0] && Number.isFinite(rest[0].pts) ? `, ${esc(who(rest[0]))} — ar ${esc(rest[0].pts)}` : ''}.`);
+  const one = !t0.label && top.length === 1 && t0.names.length === 1;
+  if (Number.isFinite(t0.pts)) p.push(`${one ? 'Uzvarētājs' : 'Uzvarētāji'} partiju noslēdza ar ${esc(plural(t0.pts, 'punktu', 'punktiem'))}${rest[0] && Number.isFinite(rest[0].pts) ? `, ${esc(who(rest[0]))} — ar ${esc(rest[0].pts)}` : ''}.`);
   p.push(`Spēlē „${esc(gameName)}” piedalījās ${esc(plural(n, 'spēlētājs', 'spēlētāji'))}; partija beidzās ${hhmm(e.at)}.`);
   if (e.awards.length) p.push(`Vakara apbalvojumus izpelnījās ${esc(list(e.awards.slice(0, 3).map((a) => `${list(a.names)} („${a.title}”)`)))}.`);
   return p;
@@ -193,26 +206,31 @@ function render(d) {
   $('content').innerHTML = `
   <section class="front">
     <article class="lead">
-      <div class="mono kick">${esc(G[lead.game] ? G[lead.game].icon + ' ' + gn(lead) : gn(lead))} · ${hhmm(lead.at)} · Pēdējā partija</div>
+      <div class="mono kick">${esc(gn(lead))} · ${hhmm(lead.at)} · Pēdējā partija</div>
       <h2>${esc(headline(lead, gn(lead)))}</h2>
       <p class="deck">${esc(lead.headline || (lead.awards[0] ? `Un balvu „${lead.awards[0].title}” saņem ${list(lead.awards[0].names)}.` : 'Rezultāti, kas paliks vēsturē (vismaz līdz rītam).'))}</p>
       <div class="body">${story(lead, gn(lead), !!lead.headline).map((t) => `<p>${t}</p>`).join('')}${resList(lead)}</div>
     </article>
     <aside class="side">
-      ${hero ? `<div class="hero"><div class="mono kick">Vakara varonis</div><div class="nm">${esc(list(hero.map((h) => h.name)))}</div><p>${esc(plural(hero[0].wins, 'uzvara', 'uzvaras'))}${hero[0].aw ? ' · ' + esc(plural(hero[0].aw, 'apbalvojums', 'apbalvojumi')) : ''} · ${esc(plural(hero[0].games, 'partija', 'partijas'))}</p></div>` : ''}
-      <div class="facts"><div><b>${E.length}</b><span class="mono">partijas</span></div><div><b>${players.size}</b><span class="mono">spēlētāji</span></div><div><b>${awardsN}</b><span class="mono">balvas</span></div></div>
+      ${hero ? `<div class="hero">${LAUREL(0)}${LAUREL(1)}<div class="mono kick">Vakara varonis</div><div class="nm">${esc(list(hero.map((h) => h.name)))}</div><p>${esc(plural(hero[0].wins, 'uzvara', 'uzvaras'))}${hero[0].aw ? ' · ' + esc(plural(hero[0].aw, 'apbalvojums', 'apbalvojumi')) : ''} · ${esc(plural(hero[0].games, 'partija', 'partijas'))}</p></div>` : ''}
+      <div class="facts"><div><b>${E.length}</b><span class="mono">${word(E.length, 'partija', 'partijas')}</span></div><div><b>${players.size}</b><span class="mono">${word(players.size, 'spēlētājs', 'spēlētāji')}</span></div><div><b>${awardsN}</b><span class="mono">${word(awardsN, 'balva', 'balvas')}</span></div></div>
       ${tourHtml}
     </aside>
   </section>
   ${E.length > 1 ? `<section class="sec"><h3>Vakara gaitā</h3><div class="briefs">${E.slice(1).map((e) => `<article class="brief"><div class="mono kick">${esc(gn(e))} · ${hhmm(e.at)}</div><h4>${esc(headline(e, gn(e)))}</h4>${e.headline ? `<p>${esc(e.headline)}</p>` : ''}${resList(e, 5)}</article>`).join('')}</div></section>` : ''}
-  ${awardsN ? `<section class="sec"><h3>Apbalvojumu hronika</h3><div class="awards">${E.flatMap((e) => e.awards.map((a) => `<div class="aw"><span class="ic">${esc(a.icon || '🏅')}</span><div><b>${esc(a.title)}</b><span>${esc(list(a.names))}</span><small>${esc(gn(e))}${a.value ? ' · ' + esc(a.value) : ''}</small></div></div>`)).join('')}</div></section>` : ''}`;
+  ${awardsN ? `<section class="sec"><h3>Apbalvojumu hronika</h3><div class="awards">${E.flatMap((e) => e.awards.map((a) => `<div class="aw"><span class="ic">${MEDAL}</span><div><b>${esc(a.title)}</b><span>${esc(list(a.names))}</span><small>${esc(gn(e))}${a.value ? ' · ' + esc(a.value) : ''}</small></div></div>`)).join('')}</div></section>` : ''}`;
 }
 
+let lastKey = '';
 async function load() {
-  try { const r = await fetch('/api/avize', { cache: 'no-store' }); render(await r.json()); }
+  try {
+    const d = await (await fetch('/api/avize', { cache: 'no-store' })).json(), k = JSON.stringify(d);
+    if (k === lastKey) return; // nekas jauns — nepārzīmē (citādi animācijas atkārtotos ik pēc 30 s)
+    lastKey = k; render(d);
+  }
   catch (_) { $('content').innerHTML = '<div class="empty"><h2>Tipogrāfija klusē</h2><p>Neizdevās ielādēt avīzi. Pamēģini vēlreiz pēc brīža.</p></div>'; }
 }
-$('reload').onclick = load;
+$('reload').onclick = () => { lastKey = ''; load(); };
 $('print').onclick = () => print();
 $('share').onclick = async () => {
   const url = location.origin + '/avize';
@@ -221,7 +239,7 @@ $('share').onclick = async () => {
 };
 $('clear').onclick = async () => {
   if (!confirm('Notīrīt šī vakara avīzi un sākt no jauna?')) return;
-  await fetch('/api/avize/clear', { method: 'POST' }); load();
+  await fetch('/api/avize/clear', { method: 'POST' }); lastKey = ''; load();
 };
 load();
 setInterval(() => { if (!document.hidden) load(); }, 30000);

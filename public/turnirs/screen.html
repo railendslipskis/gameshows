@@ -57,7 +57,7 @@
     background: radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--gold), transparent 82%), transparent 60%), var(--bg, #100a26); }
   #finale.on { display: flex; }
   #finale .eyebrow { font-size: 2.4vh; animation: fadeUp .6s .3s both; }
-  #finale .champ { font-size: 13vh; font-weight: 800; letter-spacing: -.05em; line-height: 1; text-align: center; animation: champIn 1s 3s both; }
+  #finale .champ { max-width: 92vw; font-size: 13vh; font-weight: 800; letter-spacing: -.05em; line-height: 1; text-align: center; animation: champIn 1s 3s both; }
   #finale .champ .crown { display: block; font-size: 9vh; animation: cupBob 2.4s 4s ease-in-out infinite; }
   @keyframes champIn { 0% { opacity: 0; transform: scale(.4); filter: blur(10px); } 60% { transform: scale(1.08); } 100% { opacity: 1; transform: none; filter: none; } }
   #finale .pts { font: 600 4vh var(--display); color: var(--gold); animation: fadeUp .5s 3.6s both; }
@@ -72,8 +72,35 @@
   .fpod .s1 .n, .fpod .s1 .s { animation: fadeUp .5s 2.8s both; } .fpod .s2 .n, .fpod .s2 .s { animation: fadeUp .5s 2s both; } .fpod .s3 .n, .fpod .s3 .s { animation: fadeUp .5s 1.3s both; }
   @keyframes grow { from { transform: scaleY(0); } }
 
-  #sound { position: fixed; right: 2vw; bottom: 2vh; z-index: 30; }
-  #sound button { font-size: 1.5vh; padding: .8vh 1.4vh; }
+  /* Skaņas poga kājenē — pa kreisi no ētera zīmes, nekad tai virsū */
+  footer.foot { align-items: center; gap: 2vw; margin-right: 34vh; min-height: 3.6vh; }
+  #sound button { font-size: 1.5vh; padding: .8vh 1.4vh; transition: opacity .6s; }
+  #sound.done button { opacity: 0; pointer-events: none; }
+
+  /* Pašu zīmētas ikonas (bez emoji) */
+  .gi { width: 1.25em; height: 1.25em; flex: none; vertical-align: -.22em; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .played .gi { color: var(--gold); }
+  .row .g .gi { width: calc(var(--h) * .3); height: calc(var(--h) * .3); color: var(--muted); }
+  .row .g.w .gi { color: var(--gold); }
+  header h1 .cup { width: 1.05em; height: 1.05em; vertical-align: -.16em; margin-right: .1em; filter: drop-shadow(0 .6vh 1.6vh rgba(242, 179, 61, .35)); }
+  #finale .champ .crown { width: 16vh; height: 12vh; margin: 0 auto 1vh; filter: drop-shadow(0 0 3vh rgba(255, 210, 110, .55)); }
+  #finale::before { content: ''; position: absolute; inset: -20%; pointer-events: none; opacity: 0;
+    background: conic-gradient(from 0deg at 50% 38%, transparent 0 8deg, rgba(255, 228, 154, .08) 10deg 16deg, transparent 18deg 38deg, rgba(255, 228, 154, .06) 40deg 44deg, transparent 46deg 70deg);
+    animation: rays 1.2s 3s both, raysSpin 40s 3s linear infinite; }
+  @keyframes rays { to { opacity: 1; } }
+  @keyframes raysSpin { to { transform: rotate(360deg); } }
+  #finale > * { position: relative; }
+
+  /* Daudz spēlētāju → divas kolonnas, lai neviens neiziet ārpus ekrāna */
+  .table.two { display: grid; grid-auto-flow: column; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: repeat(var(--rows), max-content); column-gap: 2vw; row-gap: var(--gap, 1.1vh); align-content: start; }
+  .table.two .row { grid-template-columns: calc(var(--h) * .9) minmax(0, 1fr) calc(var(--h) * 2); }
+  .table.two .row .gs { display: none; }
+  .table.two .row .gain { right: calc(var(--h) * 2.3); }
+  .row.more { justify-content: center; display: flex; color: var(--muted); font-weight: 700; font-size: calc(var(--h) * .34); }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .001s !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition: none !important; }
+  }
 
   /* Telefons */
   @media (max-width: 760px) {
@@ -93,23 +120,25 @@
     .empty .big { font-size: 30px; } .empty p { font-size: 15px; max-width: none; }
     .scheme span { font-size: 13px; }
     footer.foot { font-size: 12px; flex-direction: column; gap: 4px; }
-    #finale .champ { font-size: 56px; } #finale .champ .crown { font-size: 48px; } #finale .pts { font-size: 22px; }
+    #finale .champ { font-size: 56px; } #finale .champ .crown { width: 84px; height: 63px; } #finale .pts { font-size: 22px; }
     .fpod .st { width: 28vw; } .fpod .st .n { font-size: 15px; } .fpod .st .s { font-size: 16px; }
     #sound { display: none; }
+    footer.foot { margin-right: 0; }
+    .table.two { display: flex; }
+    .table.two .row { grid-template-columns: 42px 1fr 64px; }
   }
 </style>
 </head>
 <body>
   <div class="wrap">
     <header>
-      <div><div class="eyebrow">Visu vakara spēļu kopvērtējums</div><h1><span class="cup">🏆</span> <span id="title">Vakara turnīrs</span></h1></div>
+      <div><div class="eyebrow">Visu vakara spēļu kopvērtējums</div><h1><svg class="cup" viewBox="0 0 64 64" aria-hidden="true"><defs><linearGradient id="cupG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1c2"/><stop offset=".45" stop-color="#f2c75a"/><stop offset="1" stop-color="#a8701c"/></linearGradient><linearGradient id="cupB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b4a2b"/><stop offset="1" stop-color="#3a2717"/></linearGradient></defs><path d="M18 8h28v14c0 9-6 16-14 16S18 31 18 22z" fill="url(#cupG)"/><path d="M18 12H9c0 9 4 14 11 15M46 12h9c0 9-4 14-11 15" fill="none" stroke="url(#cupG)" stroke-width="4" stroke-linecap="round"/><path d="M28 37h8l1 9h-10z" fill="url(#cupG)"/><rect x="20" y="46" width="24" height="5" rx="1.5" fill="url(#cupG)"/><rect x="16" y="51" width="32" height="7" rx="2" fill="url(#cupB)"/><path d="M24 11c0 8 1 13 4 17" stroke="#fff" stroke-opacity=".6" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="m32 15 1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="#fff8dc" opacity=".85"/></svg><span id="title">Vakara turnīrs</span></h1></div>
       <div class="played" id="played"></div>
     </header>
     <div class="table" id="table"></div>
-    <footer class="foot"><span id="scheme"></span></footer>
+    <footer class="foot"><span id="scheme"></span><span id="sound"><button id="soundBtn" class="need">Ieslēgt skaņu</button></span></footer>
   </div>
   <div id="finale"></div>
-  <div id="sound"><button id="soundBtn" class="need">Ieslēgt skaņu</button></div>
 
 <script src="/socket.io/socket.io.js"></script>
 <script src="/common.js"></script>
@@ -118,7 +147,22 @@ const $ = (id) => document.getElementById(id);
 const esc = VK.esc;
 const socket = io('/turnirs');
 socket.on('connect', () => socket.emit('screen:join'));
-$('soundBtn').onclick = () => { VK.unlockAudio(); $('soundBtn').classList.remove('need'); $('soundBtn').textContent = 'Skaņa ieslēgta'; };
+$('soundBtn').onclick = () => { VK.unlockAudio(); $('soundBtn').classList.remove('need'); $('soundBtn').textContent = 'Skaņa ieslēgta'; setTimeout(() => $('sound').classList.add('done'), 1500); };
+
+// Spēļu ikonas — vienots līniju stils (emoji uz TV izskatās lēti un katrā ierīcē citādi)
+const IC = {
+  jeopardy: '<rect x="3" y="4" width="5" height="4" rx="1"/><rect x="9.5" y="4" width="5" height="4" rx="1"/><rect x="16" y="4" width="5" height="4" rx="1"/><rect x="3" y="10" width="5" height="4" rx="1"/><rect x="9.5" y="10" width="5" height="4" rx="1"/><rect x="16" y="10" width="5" height="4" rx="1"/><path d="M8 20h8"/>',
+  dziesmas: '<path d="M9 18V5l11-2v13"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="17.5" cy="16" r="2.5"/>',
+  alias: '<path d="M4 5h16v10H10l-5 4v-4H4z"/><path d="M8 9h8M8 12h5"/>',
+  memais: '<path d="M4 4h16v6a8 8 0 0 1-16 0z"/><path d="M8 9h2M14 9h2M9 14c2 1.5 4 1.5 6 0"/>',
+  tonis: '<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 14.5a2.5 2.5 0 0 0 2.5 2.5"/>',
+  kurmis: '<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 5.5 5.5M8 10.5a2.5 2.5 0 0 1 2.5-2.5"/>',
+  blefs: '<rect x="3" y="6" width="10" height="14" rx="1.6" transform="rotate(-10 8 13)"/><rect x="11" y="4" width="10" height="14" rx="1.6" transform="rotate(8 16 11)"/>',
+  pilseta: '<path d="M15.5 3.5A8.5 8.5 0 1 0 20.5 15 7 7 0 0 1 15.5 3.5z"/><path d="M3 21h18"/>',
+  vs: '<path d="M4 4l9 9M20 4l-9 9M6.5 17.5 3 21M17.5 17.5 21 21M8 13l3 3M16 13l-3 3"/>',
+};
+const gIcon = (id) => `<svg class="gi" viewBox="0 0 24 24" aria-hidden="true">${IC[id] || '<circle cx="12" cy="12" r="8"/>'}</svg>`;
+const CROWN = '<svg class="crown" viewBox="0 0 120 90" aria-hidden="true"><defs><linearGradient id="crG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c8"/><stop offset=".5" stop-color="#f2c04e"/><stop offset="1" stop-color="#a36a17"/></linearGradient></defs><path d="M10 30l24 22 26-40 26 40 24-22-10 48H20z" fill="url(#crG)" stroke="#7a4f10" stroke-width="2" stroke-linejoin="round"/><rect x="18" y="72" width="84" height="12" rx="3" fill="url(#crG)" stroke="#7a4f10" stroke-width="2"/><circle cx="10" cy="28" r="6" fill="#ffe7a1"/><circle cx="60" cy="10" r="7" fill="#ffe7a1"/><circle cx="110" cy="28" r="6" fill="#ffe7a1"/><circle cx="40" cy="78" r="3.5" fill="#d8321e"/><circle cx="60" cy="78" r="4" fill="#3c7bd9"/><circle cx="80" cy="78" r="3.5" fill="#2ea86b"/><path d="M28 60c10-4 54-4 64 0" stroke="#fff" stroke-opacity=".45" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>';
 
 let S = null, prevResults = null, prevFinale = false;
 const isPhone = () => matchMedia('(max-width: 760px)').matches;
@@ -129,7 +173,7 @@ socket.on('state', (s) => {
   S = s;
   $('title').textContent = s.title;
   document.title = s.title;
-  $('played').innerHTML = s.results.map((r) => { const g = s.games[r.game]; return `<span class="${newIds.includes(r.id) ? 'new' : ''}">${g.icon} ${esc(g.name)}</span>`; }).join('');
+  $('played').innerHTML = s.results.map((r) => { const g = s.games[r.game]; return `<span class="${newIds.includes(r.id) ? 'new' : ''}">${gIcon(r.game)} ${esc(g.name)}</span>`; }).join('');
   $('scheme').textContent = `Punkti: ${s.places.map((p, i) => `${i + 1}. vieta ${p}`).join(' · ')} · pārējie ${s.rest}${s.awardPts ? ` · apbalvojums +${s.awardPts}` : ''}`;
   renderTable(s, newIds);
   renderFinale(s);
@@ -142,27 +186,31 @@ function renderTable(s, newIds) {
   if (!s.on || !s.standings.length) {
     el.innerHTML = `<div class="empty"><div>
       <div class="big">${s.on ? 'Turnīrs ir sācies!' : 'Turnīrs vēl nav sācies'}</div>
-      <p>${s.on ? 'Spēlējiet jebkuru spēli — kad tā beigsies, rezultāti automātiski nonāks šeit. Spēlētāji tiek sasaistīti pēc vārda, tāpēc visās spēlēs izmantojiet vienu un to pašu vārdu.' : 'Vadītājs turnīru ieslēdz panelī <b>/turnirs/host.html</b>. Pēc tam katra nospēlētā spēle pievieno punktus kopējā tabulā.'}</p>
+      <p>${s.on ? 'Spēlējiet jebkuru spēli — kad tā beigsies, rezultāti automātiski nonāks šeit. Spēlētājus sasaista pēc vārda, tāpēc visās spēlēs izmantojiet vienu un to pašu vārdu.' : 'Vadītājs turnīru ieslēdz sākuma lapā, sadaļā <b>„Vakara turnīrs”</b>. Pēc tam katra nospēlētā spēle pievieno punktus kopējā tabulā.'}</p>
       <div class="scheme">${s.places.map((p, i) => `<span>${i + 1}. vieta<b>${p}</b></span>`).join('')}<span>Pārējie<b>${s.rest}</b></span>${s.awardPts ? `<span>Apbalvojums<b>+${s.awardPts}</b></span>` : ''}</div>
     </div></div>`;
     return;
   }
   // FLIP: atceramies vecās pozīcijas, lai rindas pārvietotos animēti
   const before = {}; el.querySelectorAll('.row').forEach((r) => { before[r.dataset.k] = r.getBoundingClientRect().top; });
-  const list = s.standings, max = Math.max(1, list[0].total);
-  const n = list.length, h = Math.max(4.2, Math.min(7.2, 74 / n - 1.1));
+  const MAXROWS = 30, all = s.standings, max = Math.max(1, all[0].total);
+  const list = all.length > MAXROWS ? all.slice(0, MAXROWS - 1) : all, hidden = all.length - list.length;
+  const n = list.length + (hidden ? 1 : 0), two = n > 12 && !isPhone(), rowsN = two ? Math.ceil(n / 2) : n;
+  const h = Math.max(4.2, Math.min(7.2, 74 / rowsN - 1.1));
+  el.classList.toggle('two', two);
+  el.style.setProperty('--rows', rowsN);
   el.style.setProperty('--gap', Math.min(1.1, h * .15) + 'vh');
   const freshRes = s.results.filter((r) => newIds.includes(r.id));
   el.innerHTML = list.map((p) => {
     const gained = freshRes.reduce((a, r) => a + (p.games[r.id]?.pts || 0), 0);
-    const gs = s.results.map((r) => { const x = p.games[r.id], g = s.games[r.game]; return x ? `<span class="g ${x.place === 1 ? 'w' : ''} ${newIds.includes(r.id) ? 'fresh' : ''}" title="${esc(g.name)}">${g.icon}<b>${x.pts}</b></span>` : `<span class="g none">${g.icon}<b>–</b></span>`; }).join('');
+    const gs = s.results.map((r) => { const x = p.games[r.id], g = s.games[r.game]; return x ? `<span class="g ${x.place === 1 ? 'w' : ''} ${newIds.includes(r.id) ? 'fresh' : ''}" title="${esc(g.name)}">${gIcon(r.game)}<b>${x.pts}</b></span>` : `<span class="g none">${gIcon(r.game)}<b>–</b></span>`; }).join('');
     return `<div class="row p${p.place}" data-k="${esc(p.key)}" style="--h:${h}vh"><div class="bar" data-w="${Math.max(2, p.total / max * 100)}"></div>
       <div class="pl">${placeTxt(p.place)}</div>
       <div class="nm">${esc(p.name)}${p.wins ? `<small>${'★'.repeat(Math.min(p.wins, 5))}</small>` : ''}</div>
       <div class="gs">${gs}</div>
       <div class="tot">${p.total}</div>${gained ? `<div class="gain">+${gained}</div>` : ''}</div>`;
-  }).join('');
-  el.querySelectorAll('.row').forEach((r) => {
+  }).join('') + (hidden ? `<div class="row more" style="--h:${h}vh">un vēl ${hidden} ${hidden % 10 === 1 && hidden % 100 !== 11 ? 'spēlētājs' : 'spēlētāji'}</div>` : '');
+  el.querySelectorAll('.row:not(.more)').forEach((r) => {
     const t = before[r.dataset.k];
     if (t != null) { const d = t - r.getBoundingClientRect().top; if (d) { r.style.transform = `translateY(${d}px)`; requestAnimationFrame(() => { r.classList.add('moving'); r.style.transform = ''; }); } }
     const bar = r.querySelector('.bar');
@@ -180,10 +228,11 @@ function renderFinale(s) {
   if (on && !prevFinale) {
     const L = s.standings, champs = L.filter((p) => p.place === 1);
     const top = [L.find((p, i) => i === 1), L[0], L[2]];
-    const st = (p, k) => p ? `<div class="st s${k}"><div class="n">${esc(p.name)}</div><div class="s">${p.total}</div><div class="blk">${k}</div></div>` : '';
-    el.innerHTML = `<div class="eyebrow">${esc(s.title)} · ${s.results.length} ${s.results.length === 1 ? 'spēle' : 'spēles'}</div>
-      <div class="champ"><span class="crown">👑</span>${champs.map((p) => esc(p.name)).join(' & ')}</div>
-      <div class="pts">${champs.length > 1 ? 'Vakara čempioni' : 'Vakara čempions'} · ${L[0].total} punkti</div>
+    const st = (p, k) => p ? `<div class="st s${k}"><div class="n">${esc(p.name)}</div><div class="s">${p.total}</div><div class="blk">${p.place}</div></div>` : '';
+    const champTxt = champs.map((p) => p.name).join(' & ');
+    el.innerHTML = `<div class="eyebrow">${esc(s.title)} · ${s.results.length} ${s.results.length % 10 === 1 && s.results.length % 100 !== 11 ? 'spēle' : 'spēles'}</div>
+      <div class="champ">${CROWN}<div style="font-size:min(13vh, ${Math.max(3, Math.round(170 / Math.max(1, champTxt.length)))}vw)">${esc(champTxt)}</div></div>
+      <div class="pts">${champs.length > 1 ? 'Vakara čempioni' : 'Vakara čempions'} · ${L[0].total} ${L[0].total % 10 === 1 && L[0].total % 100 !== 11 ? 'punkts' : 'punkti'}</div>
       <div class="fpod">${st(top[0], 2)}${st(top[1], 1)}${st(top[2], 3)}</div>`;
     setTimeout(() => VK.play('fanfare'), 2800);
     setTimeout(() => VK.confetti(260), 3100);

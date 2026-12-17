@@ -400,7 +400,7 @@ module.exports = function setupAdmin({ ioServer, PORT, HOST_PIN, hubOkHeaders, t
     log(game, `➖ ${b.name} ${kicked ? 'izmests' : 'noņemts'}`);
   }
 
-  function removeAll(game) { for (const b of [...g(game).bots]) removeBot(game, b); }
+  function removeAll(game) { for (const b of [...g(game).bots]) removeBot(game, b); g(game).auto = false; } // bez botiem autopilots nedrīkst vadīt īstu cilvēku spēli
 
   function quick(game) {
     const q = GAMES[game].quick;
