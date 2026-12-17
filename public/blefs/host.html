@@ -52,7 +52,7 @@
         <label class="opt"><input type="checkbox" data-s="revealHost"><div><b>Rādīt kārtis vadītājam</b><span>Tikai tad, ja vadītājs pats nespēlē.</span></div></label>
       </div>
     </section>
-    <section><h2>Spēlētāji</h2><p class="hint" style="margin:0 0 10px">2–8 spēlētāji. Sēdvietu secību nosaka nejauši.</p><div class="plist" id="players"></div></section>
+    <section><h2>Spēlētāji</h2><p class="hint" style="margin:0 0 10px">2–12 spēlētāji (vislabāk 4–8). Sēdvietas tiek izlozētas.</p><div class="plist" id="players"></div></section>
     <section id="logSec" class="hidden"><h2>Žurnāls</h2><div class="klog" id="log"></div></section>
   </div>
 <script src="/socket.io/socket.io.js"></script>
@@ -77,7 +77,7 @@ socket.on('connect', () => { const p = sessionStorage.getItem('party_pin') || se
 $('startBtn').onclick = () => emit('host:start');
 $('endBtn').onclick = () => confirm('Beigt spēli?') && emit('host:end');
 $('resetBtn').onclick = () => confirm('Sākt jaunu spēli? Pašreizējā tiks dzēsta.') && emit('host:reset');
-$('skipBtn').onclick = () => confirm('Izlaist? (Ja jāizvēlas zaudējamā kārts — tiks izvēlēta automātiski)') && emit('host:skip');
+$('skipBtn').onclick = () => confirm('Izlaist gaidāmo spēlētāju? Ja viņam jāizvēlas, kuru kārti zaudēt, tā tiks izvēlēta automātiski.') && emit('host:skip');
 $('settings').addEventListener('change', (e) => { const el = e.target; if (el.dataset.s) emit('host:settings', { [el.dataset.s]: el.checked }); if (el.dataset.n) emit('host:settings', { [el.dataset.n]: +el.value }); });
 $('players').onclick = (e) => { const b = e.target.closest('[data-kick]'); if (b && confirm('Izmest spēlētāju?')) emit('host:kick', b.dataset.kick); };
 let S = null;
@@ -93,8 +93,9 @@ socket.on('state', (s) => {
   show('turnSec', !idle);
   if (!idle) {
     const p = s.p;
-    const t = { turn: [`Gājiens: ${nm(s.turn)}`, 'Gaida darbības izvēli telefonā'], react: [p && BF.actText(p, nm), p && p.stage === 'block' ? `${nm(p.blocker)} bloķē — gaida apšaubījumu` : `Gaida reakcijas: ${p ? p.responders.filter((id) => !p.passed.includes(id)).map(nm).join(', ') : ''}`],
-      challenge: ['Apšaubījums!', 'TV rāda atklāšanu'], lose: [`${nm(s.lose && s.lose.pid)} zaudē ietekmi`, 'Gaida izvēli telefonā'], exchange: ['Maskarāde', 'Gaida kāršu izvēli'], search: ['Kratīšana', 'Gaida inspektora lēmumu'], resolving: ['…', ''] }[ph] || ['', ''];
+    const off = (id) => (s.players.find((x) => x.id === id) || {}).connected === false;
+    const t = { turn: [`Gājiens: ${nm(s.turn)}`, off(s.turn) ? 'Spēlētājs nav pievienojies — pēc 25 s gājiens pāries tālāk pats (vai izlaid tūlīt)' : 'Gaida darbības izvēli telefonā'], react: [p && BF.actText(p, nm), p && p.stage === 'block' ? `${nm(p.blocker)} bloķē — gaida apšaubījumu` : `Gaida reakcijas: ${p ? p.responders.filter((id) => !p.passed.includes(id)).map(nm).join(', ') : ''}`],
+      challenge: ['Apšaubījums!', 'TV rāda atklāšanu'], lose: [`${nm(s.lose && s.lose.pid)} zaudē ietekmi`, 'Gaida izvēli telefonā'], exchange: ['Maskarāde', 'Gaida kāršu izvēli'], search: ['Kratīšana', 'Gaida inspektora lēmumu'], resolving: ['Darbība izpildās…', ''] }[ph] || ['', ''];
     set('status', `${t[0] || ''}<small>${t[1] || ''}</small>`);
   }
   const rows = (s.seats.length ? s.seats : s.players.map((p) => ({ ...p, cards: [] }))).map((x) => {
@@ -112,10 +113,10 @@ socket.on('state', (s) => {
 function guide(s) {
   const n = s.players.filter((p) => p.connected).length;
   const nm = (id) => (s.seats.find((x) => x.id === id) || {}).name || '—';
-  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: 2, max: 8, game: 'blefs' });
+  if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: 2, max: s.max || 12, game: 'blefs' });
   if (s.phase === 'end') return { step: 'Beigas', text: 'Uzvarētājs uz TV!', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
   const t = s.phase === 'turn' ? `Gājiens: <b>${VK.esc(nm(s.turn))}</b> izvēlas darbību telefonā.` : 'Spēlētāji reaģē telefonā — tev nekas nav jādara.';
-  return { step: `${s.turnNo}. gājiens`, text: t + ' Ja kāds nav pie telefona — izlaid.', actions: [{ label: 'Izlaist (nav pie telefona)', ev: 'host:skip', confirm: 'Izlaist gaidāmo spēlētāju?' }] };
+  return { step: `${s.turnNo}. gājiens`, text: t + ' Ja kāds nav pie telefona, izlaid viņu.', actions: [{ label: 'Izlaist (nav pie telefona)', ev: 'host:skip', confirm: 'Izlaist gaidāmo spēlētāju?' }] };
 }
 socket.on('state', (s) => VK.guide(guide(s), emit));
 // ---- /Ko darīt tagad ----

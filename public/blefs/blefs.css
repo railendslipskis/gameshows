@@ -44,3 +44,24 @@ body { background: radial-gradient(120% 90% at 50% 0%, #17271f, #0b0f0d 60%, #05
 /* Dekoratīva līnija */
 .deco-line { display: flex; align-items: center; gap: .8em; color: var(--gold); font: 400 1em var(--deco); letter-spacing: .3em; text-transform: uppercase; }
 .deco-line::before, .deco-line::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+
+/* ---------- Medaļa ar līniju ikonu (apbalvojumi, darbības) ---------- */
+.bf-medal { display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; flex: none; color: #1a1208;
+  background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--c), white 35%), var(--c) 55%, color-mix(in srgb, var(--c), black 40%));
+  box-shadow: 0 0 0 .07em color-mix(in srgb, var(--c), black 25%), 0 0 0 .16em color-mix(in srgb, var(--c), transparent 70%), 0 .2em .5em rgba(0,0,0,.5); }
+.bf-medal .emb { width: 62%; height: 62%; }
+.vk-aw .ai.bf-ai { filter: none; line-height: 0; margin-bottom: .2em; }
+.vk-aw .ai.bf-ai .bf-medal { font-size: 1.15em; }
+.act-ic { display: inline-block; width: 1.1em; height: 1.1em; vertical-align: -.18em; }
+
+/* ---------- Lielās ilustrācijas ---------- */
+.bf-art { display: inline-block; line-height: 0; }
+.bf-art svg { width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .6em 1.2em rgba(0,0,0,.55)); }
+.bf-art .bf-shine { animation: bfShine 3.2s 1s ease-in-out infinite; }
+@keyframes bfShine { 0% { transform: skewX(-20deg) translateX(0); } 45%, 100% { transform: skewX(-20deg) translateX(190px); } }
+.bf-art .bf-flash { transform-origin: 138px 30px; animation: bfFlash .5s .15s both; }
+@keyframes bfFlash { 0% { transform: scale(0); opacity: 0; } 30% { transform: scale(1.25); opacity: 1; } 100% { transform: scale(1); opacity: .85; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: .01ms !important; }
+}

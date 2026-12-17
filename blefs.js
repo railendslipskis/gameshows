@@ -29,6 +29,7 @@ const ACTIONS = {
 module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
   const room = createRoom(ioServer, '/blefs', { HOST_PIN, teams: [] });
   const settings = { help: true, react: 15, coins: 2, reward: true };
+  const MAX = 12;
   const fresh = () => ({
     id: Date.now() + Math.random(), phase: 'lobby', seats: [], cards: {}, coins: {}, out: [], turn: null, turnNo: 0, deck: [],
     p: null,        // gaidošā darbība: { actor, action, target, claim, stage, blocker, blockRole, passed[], ch }
@@ -54,9 +55,9 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
   function start() {
     const ids = room.order.filter((id) => P(id).connected);
     if (ids.length < 2) return 'Vajag vismaz 2 spēlētājus.';
-    if (ids.length > 8) return 'Ne vairāk kā 8 spēlētāji.';
+    if (ids.length > MAX) return `Pārāk daudz spēlētāju (${ids.length}). Spēlē var piedalīties ne vairāk kā ${MAX} — pārējie lai skatās un pievienojas nākamajā spēlē (izmet liekos vadītāja panelī).`;
     G = fresh();
-    const copies = ids.length <= 5 ? 3 : 4;
+    const copies = ids.length <= 5 ? 3 : ids.length <= 8 ? 4 : 5; // 9–12 spēlētājiem — 5 katras lomas kārtis
     G.deck = shuffle(Object.keys(ROLES).flatMap((r) => Array(copies).fill(r)));
     G.seats = shuffle([...ids]);
     for (const id of G.seats) { G.cards[id] = [{ role: draw(), lost: false }, { role: draw(), lost: false }]; G.coins[id] = settings.coins; st(id); }
@@ -95,7 +96,7 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
     if (!lv.length) { q.then && q.then(); return nextLose(); }
     G.lose = { pid: q.pid, reason: q.reason, then: q.then, prev: G.phase };
     G.phase = 'lose';
-    if (lv.length === 1) return later(1200, () => doLose(G.cards[q.pid].indexOf(lv[0])));
+    if (lv.length === 1) return later(1200, () => { if (G.lose && G.lose.pid === q.pid) doLose(G.cards[q.pid].indexOf(lv[0])); });
     room.startTimer(25, () => { if (G.lose && G.lose.pid === q.pid) doLose(G.cards[q.pid].findIndex((c) => !c.lost)); });
   }
   function doLose(idx) {
@@ -117,9 +118,9 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
   // ---------- Darbības ----------
   function declare(actor, action, target) {
     const A = ACTIONS[action];
-    if (!A || G.phase !== 'turn' || G.turn !== actor) return 'Ne tavs gājiens';
+    if (!A || G.phase !== 'turn' || G.turn !== actor) return 'Tagad nav tavs gājiens';
     if (G.coins[actor] >= 10 && action !== 'coup') return 'Ar 10+ latiem obligāti jāveic Izrēķināšanās';
-    if (A.cost && G.coins[actor] < A.cost) return `Vajag ${A.cost} Ls`;
+    if (A.cost && G.coins[actor] < A.cost) return `Nepietiek naudas — vajag ${A.cost} Ls`;
     if (A.target && (!G.seats.includes(target) || target === actor || G.out.includes(target))) return 'Izvēlies mērķi';
     if (action === 'steal' && !G.coins[target]) return 'Mērķim nav naudas';
     if (A.cost) G.coins[actor] -= A.cost;
@@ -201,7 +202,7 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
   function finishSwap(idxs) {
     const E = G.ex; if (!E) return;
     const set = [...new Set(idxs)].filter((i) => i >= 0 && i < E.options.length);
-    if (set.length !== E.keep) return 'Izvēlies ' + E.keep;
+    if (set.length !== E.keep) return E.keep === 1 ? 'Izvēlies 1 kārti' : `Izvēlies ${E.keep} kārtis`;
     room.clearTimer();
     const keep = set.map((i) => E.options[i]);
     const back = E.options.filter((_, i) => !set.includes(i));
@@ -269,14 +270,16 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
 
   // ---------- Beigas ----------
   const AWARD_DEFS = [
-    { icon: '🎭', title: 'Lielākais blefotājs', get: (s) => s.bluffs, fmt: (v) => v + ' neatklāti blefi' },
-    { icon: '🔎', title: 'Melu detektors', get: (s) => s.goodCh, fmt: (v) => v + ' atmaskoti meļi' },
-    { icon: '🤡', title: 'Pārāk aizdomīgs', get: (s) => s.badCh, fmt: (v) => v + ' kļūdaini apšaubījumi' },
-    { icon: '💰', title: 'Turīgākais', get: (s) => s.earned, min: 5, fmt: (v) => '+' + v + ' Ls nopelnīti' },
-    { icon: '🗡️', title: 'Bīstamākais', get: (s) => s.kills, fmt: (v) => v + ' likvidētas ietekmes' },
-    { icon: '🧱', title: 'Mūris', get: (s) => s.blocks, min: 2, fmt: (v) => v + ' bloķētas darbības' },
-    { icon: '🤥', title: 'Pieķerts', get: (s) => s.caught, min: 2, fmt: (v) => v + '× pieķerts melos' },
+    { icon: '🎭', title: 'Lielākais blefotājs', get: (s) => s.bluffs, fmt: (v) => v + pl(v, ' neatklāts blefs', ' neatklāti blefi') },
+    { icon: '🔎', title: 'Melu detektors', get: (s) => s.goodCh, fmt: (v) => v + pl(v, ' atmaskots melis', ' atmaskoti meļi') },
+    { icon: '🙈', title: 'Pārāk aizdomīgs', get: (s) => s.badCh, fmt: (v) => v + pl(v, ' kļūdains apšaubījums', ' kļūdaini apšaubījumi') },
+    { icon: '💰', title: 'Turīgākais', get: (s) => s.earned, min: 5, fmt: (v) => '+' + v + pl(v, ' Ls nopelnīts', ' Ls nopelnīti') },
+    { icon: '🗡️', title: 'Bīstamākais', get: (s) => s.kills, fmt: (v) => v + pl(v, ' likvidēta ietekme', ' likvidētas ietekmes') },
+    { icon: '🛡️', title: 'Mūris', get: (s) => s.blocks, min: 2, fmt: (v) => v + pl(v, ' bloķēta darbība', ' bloķētas darbības') },
+    { icon: '⚖️', title: 'Pieķerts', get: (s) => s.caught, min: 2, fmt: (v) => v + '× pieķerts melos' },
   ];
+  // Latviešu skaitlis: 1, 21, 31… — vienskaitlis (bet ne 11)
+  function pl(n, one, many) { return n % 10 === 1 && n % 100 !== 11 ? one : many; }
   const awards = () => buildAwards(G.stats, AWARD_DEFS, { max: 6 });
   function tourInfo() {
     if (!tour || G.phase !== 'end' || !G.winner) return null;
@@ -289,7 +292,7 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
   room.snapshot = (forHost) => {
     const ended = G.phase === 'end', p = G.p;
     return {
-      phase: G.phase, settings, roles: ROLES, actions: ACTIONS,
+      phase: G.phase, settings, max: MAX, roles: ROLES, actions: ACTIONS,
       players: room.order.map((id) => ({ id, name: P(id).name, connected: P(id).connected })),
       seats: G.seats.map((id) => ({
         id, name: name(id), connected: !!P(id)?.connected, coins: G.coins[id], out: G.out.includes(id),
@@ -325,6 +328,8 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
     const me = () => socket.data.playerId;
     const act = (ev, fn) => socket.on(ev, (d, cb = () => {}) => { const r = fn(d); if (typeof cb === 'function') cb(r ? { error: r } : {}); room.broadcast(); });
     act('bf:act', ({ action, target } = {}) => declare(me(), action, target));
+    // Bez vadītāja: jebkurš pievienojies spēlētājs var sākt (vai sākt no jauna pēc beigām)
+    act('bf:start', () => { if (!me() || !P(me())) return; if (G.phase !== 'lobby' && G.phase !== 'end') return 'Spēle jau notiek'; const e = start(); G.notice = e; return e; });
     act('bf:pass', () => {
       if (G.phase !== 'react' || !G.p || !responders().includes(me()) || G.p.passed.includes(me())) return;
       G.p.passed.push(me());
@@ -349,7 +354,7 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
       if (s.react !== undefined) settings.react = Math.max(5, Math.min(60, Math.round(+s.react) || 15));
       if (s.coins !== undefined) settings.coins = Math.max(0, Math.min(6, Math.round(+s.coins) || 0));
     });
-    hostOn('host:start', () => { G.notice = start(); });
+    hostOn('host:start', () => { if (G.phase === 'lobby' || G.phase === 'end') G.notice = start(); });
     hostOn('host:skip', () => { // ja spēlētājs nav pie telefona — gājiens pāriet tālāk (vai nejauša izvēle zaudējumam)
       if (G.phase === 'turn') { log('skip', { id: G.turn }); nextTurn(); }
       else if (G.phase === 'react') afterNoResponse();
@@ -357,9 +362,25 @@ module.exports = function setupBlefs({ ioServer, HOST_PIN, tour }) {
       else if (G.phase === 'exchange' && G.ex) finishSwap(G.ex.options.slice(0, G.ex.keep).map((_, i) => i));
       else if (G.phase === 'search') { G.srch = null; nextTurn(); }
     });
-    hostOn('host:end', () => { if (G.phase !== 'lobby') { G.winner = null; G.phase = 'end'; room.clearTimer(); room.locked = false; } });
+    hostOn('host:end', () => {
+      if (G.phase === 'lobby' || G.phase === 'end') return;
+      // Priekšlaicīgas beigas: dzīvos sakārto pēc ietekmes un naudas, lai ir vietas un apbalvojumi
+      const live = alive().sort((a, b) => liveCards(b).length - liveCards(a).length || G.coins[b] - G.coins[a]);
+      G.place = [...live, ...G.place]; G.winner = null; G.p = null; G.lose = null; G.loseQ = []; G.ex = null; G.srch = null; G.reveal = null;
+      G.phase = 'end'; G.id = Date.now() + Math.random(); room.clearTimer(); room.locked = false; log('stop');
+    });
     hostOn('host:reset', () => { room.clearTimer(); G = fresh(); room.locked = false; });
   };
+  // Ja gājiena spēlētājs atvienojies (telefons aizmidzis) — pēc 25 s gājiens pāriet tālāk pats
+  setInterval(() => {
+    if (G.phase !== 'turn' || !G.turn) return;
+    const off = !P(G.turn)?.connected, t = room.timer();
+    if (off && !t) {
+      const turnNo = G.turnNo;
+      room.startTimer(25, () => { if (G.phase === 'turn' && G.turnNo === turnNo && !P(G.turn)?.connected) { log('skip', { id: G.turn, auto: true }); nextTurn(); } });
+      room.broadcast();
+    } else if (!off && t) { room.clearTimer(); room.broadcast(); }
+  }, 1500);
   room.status = () => ({ players: Object.values(room.players).filter((p) => p.connected).length, phase: G.phase });
   return room;
 };

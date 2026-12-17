@@ -19,13 +19,14 @@
   .top .nm small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; }
   .top .coin { font-size: 1.45rem; }
   .tbtn { padding: 8px 11px; border-radius: 12px; font-size: .85rem; font-weight: 700; background: rgba(233,196,106,.12); border: 1px solid rgba(233,196,106,.3); color: var(--gold); }
-  #view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; padding-top: 10px; gap: 12px; }
-  .hand { display: flex; gap: 10px; justify-content: center; font-size: 13px; flex: none; position: relative; }
+  #view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; padding-top: 10px; padding-bottom: 64px; gap: 12px; } /* apakšā vieta foto pogai */
+  .hand { display: flex; gap: 10px; justify-content: center; font-size: min(13px, 3.3vw, 1.8vh); flex: none; position: relative; }
   .hand .bfc { --w: 13.2em; transition: transform .3s, filter .3s; }
   .hand.hid .bfc.face:not(.lost) { filter: blur(14px) brightness(.5); }
   .hidbtn { position: absolute; inset: 0; background: none; border: 0; }
-  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 12px; }
+  .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; justify-content: safe center; text-align: center; gap: 12px; }
   .title { font: 900 1.7rem/1.1 var(--serif); color: var(--gold-hi); margin: 0; }
+  .title .emb { width: 1em; height: 1em; vertical-align: -.12em; }
   .hint { color: var(--muted); font-size: .92rem; line-height: 1.45; margin: 0; }
   .sec { font: 400 .95rem var(--deco); letter-spacing: .25em; text-transform: uppercase; color: var(--gold); margin: 6px 0 -4px; }
   .acts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -68,6 +69,12 @@
   .others span.out { opacity: .35; text-decoration: line-through; } .others span.turn { background: rgba(233,196,106,.2); color: var(--gold-hi); }
   .others .coin { font-size: .8rem; }
   .wait { animation: pulse 1.6s infinite; }
+  .act b .emb { width: 1.05em; height: 1.05em; vertical-align: -.16em; margin-right: .25em; }
+  .mini { display: inline-flex; gap: 2px; } .mini i { width: 7px; height: 10px; border-radius: 2px; background: linear-gradient(160deg, #2a4a3a, #13241b); box-shadow: inset 0 0 0 1px var(--gold-lo); }
+  .hero { width: 120px; height: 104px; animation: heroIn .7s cubic-bezier(.2,1.5,.4,1) both; }
+  @keyframes heroIn { from { transform: scale(1.8) rotate(-10deg); opacity: 0; } }
+  .toast { position: fixed; left: 14px; right: 14px; bottom: max(16px, env(safe-area-inset-bottom)); z-index: 40; padding: 13px 16px; border-radius: 14px; background: #3a1414; border: 1px solid var(--ruby); color: #fff; font-weight: 700; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.5); animation: fadeUp .25s both; }
+  .pick.lose button.sel { box-shadow: 0 0 0 3px var(--ruby), 0 10px 30px rgba(224,82,74,.45); }
   .helpbox { width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px; background: rgba(233,196,106,.08); border: 1px solid rgba(233,196,106,.25); font-size: .86rem; line-height: 1.45; }
 </style>
 </head>
@@ -120,7 +127,11 @@ socket.on('fx', (f) => {
   if ((f.type === 'hit' || f.type === 'coup') && f.target === me.id) vib([200, 80, 200]);
   if (f.type === 'act' && f.target === me.id) vib([60, 40, 60]);
 });
-const emit = (ev, d, ok) => socket.emit(ev, d, (r) => { if (r && r.error) { alert(r.error); return; } ok && ok(r); });
+let toastT = null;
+function toast(t) { let el = $('toast'); if (!el) { el = document.createElement('div'); el.id = 'toast'; el.className = 'toast'; document.body.appendChild(el); } el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 3500); vib(80); }
+const emit = (ev, d, ok) => socket.emit(ev, d, (r) => { if (r && r.error) { toast(r.error); viewKey = null; render(); return; } ok && ok(r); });
+socket.on('disconnect', () => toast('Savienojums pārtrūka — mēģinām atjaunot…'));
+const mini = (n) => `<span class="mini">${'<i></i>'.repeat(n)}</span>`;
 const nm = (id) => esc((S.seats.find((x) => x.id === id) || S.players.find((x) => x.id === id) || {}).name || '—');
 
 $('cheatBtn').onclick = () => {
@@ -136,7 +147,7 @@ function handHtml() {
     <p class="hint" style="text-align:center;font-size:.78rem;margin-top:-4px">${hidden ? 'Pieskaries, lai redzētu savas kārtis' : 'Pieskaries kārtīm, lai tās paslēptu'}</p>`;
 }
 function bindHand() { const b = $('hidBtn'); if (b) b.onclick = () => { hidden = !hidden; viewKey = null; render(); }; }
-const othersHtml = () => `<div class="others">${S.seats.filter((x) => x.id !== me.id).map((x) => `<span class="${x.out ? 'out' : ''} ${x.id === S.turn ? 'turn' : ''}">${esc(x.name)} ${BF.coin(x.coins)} ${'🂠'.repeat(x.cards.filter((c) => !c.lost).length)}</span>`).join('')}</div>`;
+const othersHtml = () => `<div class="others">${S.seats.filter((x) => x.id !== me.id).map((x) => `<span class="${x.out ? 'out' : ''} ${x.id === S.turn ? 'turn' : ''}">${esc(x.name)} ${BF.coin(x.coins)} ${mini(x.cards.filter((c) => !c.lost).length)}</span>`).join('')}</div>`;
 const tbar = () => '<div class="tbar"><i id="tb"></i></div>';
 
 function render() {
@@ -144,31 +155,41 @@ function render() {
   const ph = S.phase, mine = S.players.find((p) => p.id === me.id); if (!mine) return;
   const seat = S.seats.find((x) => x.id === me.id);
   $('avt').textContent = mine.name[0].toUpperCase();
-  $('nm').innerHTML = `${esc(mine.name)}<small>${ph === 'lobby' ? 'Gaidām sākumu' : !P.inGame ? 'Skatītājs' : seat.out ? 'Izkritis' : S.turn === me.id ? 'Tavs gājiens!' : 'Gājiens ' + S.turnNo}</small>`;
+  $('nm').innerHTML = `${esc(mine.name)}<small>${ph === 'lobby' ? 'Gaidām sākumu' : ph === 'end' ? 'Spēle beigusies' : !P.inGame ? 'Skatītājs' : seat.out ? 'Izkritis' : S.turn === me.id ? 'Tavs gājiens!' : S.turnNo + '. gājiens'}</small>`;
   $('myCoins').innerHTML = seat ? BF.coin(seat.coins) : '';
   const p = S.p;
 
-  if (ph === 'lobby') return setView('lobby', `<div class="center"><div class="deco-line" style="width:100%">Pie galda</div><p class="title">Gaidām, kad vadītājs sāks…</p>
-    <p class="hint">Katram būs 2 slepenas lomu kārtis. Tavā gājienā vari apgalvot jebkuru lomu un izmantot tās spēju — pat ja tās tev nav. Citi var tevi apšaubīt!</p>
-    <p class="hint">Augšā „Lomas” — visu lomu apraksti.</p></div>`);
+  const n = S.players.filter((x) => x.connected).length, max = S.max || 12;
+  const startBtn = (lbl) => (n >= 2 && n <= max ? `<button class="gold" id="selfStart" style="width:100%;padding:15px">${lbl}</button><p class="hint" style="font-size:.8rem">Ja nav vadītāja, spēli var sākt jebkurš spēlētājs. Pie galda: ${n}.</p>` : `<p class="hint" style="font-size:.85rem">${n < 2 ? 'Vajag vismaz 2 spēlētājus.' : `Par daudz spēlētāju — ne vairāk kā ${max}.`}</p>`);
+  const bindStart = () => { const b = $('selfStart'); if (b) b.onclick = () => { if (confirm('Visi ir pie galda? Sākt spēli!')) emit('bf:start'); }; };
+  if (ph === 'lobby') return setView('lobby' + n, `<div class="center"><div class="deco-line" style="width:100%">Pie galda</div><p class="title">Gaidām spēles sākumu…</p>
+    <p class="hint">Katram būs 2 slepenas lomu kārtis. Savā gājienā vari apgalvot jebkuru lomu un izmantot tās spēju — pat ja tās tev nav. Citi var tevi apšaubīt!</p>
+    <p class="hint">Augšā „Lomas” — visu lomu apraksti.</p>${startBtn('Sākt spēli')}</div>`, bindStart);
   if (ph === 'end') {
     const place = (S.place || []).indexOf(me.id) + 1;
-    return setView('end', `<div class="center"><div style="font-size:4rem">${S.winner === me.id ? '👑' : '🎩'}</div><p class="title">${S.winner === me.id ? 'Tu uzvarēji!' : place ? place + '. vieta' : 'Spēle beigusies'}</p>
-      ${S.awards && S.awards.length ? `<div class="phone-aw" style="width:100%">${VK.awardsHtml(S.awards, { me: me.id, delay: .3 })}</div>` : ''}</div>`, () => { if (S.winner === me.id) VK.confetti(80); });
+    return setView('end' + n, `<div class="center">${BF.art(S.winner === me.id ? 'crown' : 'hat', 'hero')}<p class="title">${S.winner === me.id ? 'Tu uzvarēji!' : place ? place + '. vieta' : 'Spēle beigusies'}</p>
+      ${S.winner && S.winner !== me.id ? `<p class="hint">Uzvarēja ${nm(S.winner)}</p>` : ''}
+      ${S.awards && S.awards.length ? `<div class="phone-aw" style="width:100%">${VK.awardsHtml(S.awards, { me: me.id, delay: .3 })}</div>` : ''}${startBtn('Spēlēt vēlreiz')}</div>`, () => { bindStart(); if (S.winner === me.id) VK.confetti(80); });
   }
   if (!P.inGame) return setView('spect', `<div class="center"><p class="title">Spēle jau notiek</p><p class="hint">Tu vari skatīties uz TV. Nākamajā spēlē piedalīsies arī tu.</p></div>`);
-  if (seat.out) return setView('out' + S.turnNo, `<div class="center"><div style="font-size:4rem">☠️</div><p class="title">Tu esi izkritis</p><p class="hint">Turpini sekot līdzi uz TV — un neizpaud, ko zini!</p>${handHtml()}</div>`, bindHand);
+  if (seat.out) return setView('out' + S.turnNo, `<div class="center">${BF.art('skull', 'hero')}<p class="title">Tu esi izkritis</p><p class="hint">Turpini sekot līdzi uz TV — un neizpaud, ko zini!</p>${handHtml()}</div>`, bindHand);
 
   // Ietekmes zaudēšana
   if (ph === 'lose' && S.lose && S.lose.pid === me.id) {
     return setView('lose' + S.turnNo + S.log.length, `<div class="center"><p class="title" style="color:var(--ruby)">Zaudē ietekmi</p>
       <p class="hint">${{ challenge: 'Tavs apšaubījums bija kļūdains.', caught: 'Tevi pieķēra melos!', hit: 'Tev uzbruka Algotnis.', coup: 'Pret tevi vērsta Izrēķināšanās.' }[S.lose.reason] || ''} Izvēlies, kuru kārti atklāt un zaudēt:</p>
-      <div class="pick" id="pick">${P.cards.map((c, i) => (c.lost ? '' : `<button data-i="${i}">${BF.card(c.role)}</button>`)).join('')}</div>${tbar()}</div>`,
-    () => { $('pick').onclick = (e) => { const b = e.target.closest('button'); if (b && confirm(`Atklāt un zaudēt: ${BF.ROLE[P.cards[+b.dataset.i].role].name}?`)) emit('bf:lose', +b.dataset.i); }; });
+      <div class="pick lose" id="pick">${P.cards.map((c, i) => (c.lost ? '' : `<button data-i="${i}">${BF.card(c.role, { small: true })}</button>`)).join('')}</div>
+      <button class="red" id="loseOk" style="width:100%;padding:15px;font-weight:800" disabled>Vispirms izvēlies kārti</button>${tbar()}</div>`,
+    () => {
+      $('pick').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; ui.sel = +b.dataset.i;
+        document.querySelectorAll('#pick button').forEach((x) => x.classList.toggle('sel', +x.dataset.i === ui.sel)); $('pick').classList.add('dim');
+        $('loseOk').disabled = false; $('loseOk').textContent = `Atklāt un zaudēt: ${BF.ROLE[P.cards[ui.sel].role].name}`; };
+      $('loseOk').onclick = () => { if (ui.sel != null) { $('loseOk').disabled = true; emit('bf:lose', ui.sel); } };
+    });
   }
   // Maskarāde
   if (ph === 'exchange' && P.ex) {
-    return setView('ex' + S.turnNo, `<div class="center"><p class="title">🎭 Maskarāde</p><p class="hint">Izvēlies ${P.ex.keep} ${P.ex.keep === 1 ? 'kārti' : 'kārtis'}, ko paturēt. Pārējās atgriezīsies kavā.</p>
+    return setView('ex' + S.turnNo, `<div class="center"><p class="title">${BF.actIcon('swap')} Maskarāde</p><p class="hint">Izvēlies ${P.ex.keep} ${P.ex.keep === 1 ? 'kārti' : 'kārtis'}, ko paturēt. Pārējās atgriezīsies kavā.</p>
       <div class="pick" id="pick">${P.ex.options.map((r, i) => `<button data-i="${i}">${BF.card(r, { small: true })}</button>`).join('')}</div>
       <button class="gold" id="exOk" style="width:100%;padding:15px" disabled>Paturēt</button>${tbar()}</div>`,
     () => {
@@ -180,8 +201,8 @@ function render() {
   }
   // Kratīšana
   if (ph === 'search' && P.srch) {
-    return setView('sr' + S.turnNo, `<div class="center"><p class="title">🔍 ${nm(P.srch.target)} kārts</p><div style="font-size:14px">${BF.card(P.srch.role)}</div>
-      <p class="hint">Tikai tu to redzi. Vari likt viņam šo kārti nomainīt pret nejaušu no kavas (piem., ja tā ir bīstama).</p>
+    return setView('sr' + S.turnNo, `<div class="center"><p class="title">${BF.actIcon('search')} ${nm(P.srch.target)} — kārts</p><div style="font-size:14px">${BF.card(P.srch.role)}</div>
+      <p class="hint">To redzi tikai tu. Vari likt šo kārti nomainīt pret nejaušu kārti no kavas — piemēram, ja tā tev ir bīstama.</p>
       <div class="bigbtns"><button class="ch" id="srF">Likt nomainīt</button><button class="ok" id="srK">Atstāt kā ir</button></div>${tbar()}</div>`,
     () => { $('srF').onclick = () => emit('bf:search', true); $('srK').onclick = () => emit('bf:search', false); });
   }
@@ -209,8 +230,8 @@ function render() {
     if (ui.pending && ui.pendingKey === S.turnNo) {
       const A = BF.ACT[ui.pending];
       const tg = S.seats.filter((x) => !x.out && x.id !== me.id && (ui.pending !== 'steal' || x.coins > 0));
-      return setView('tg' + S.turnNo + ui.pending, `<div class="center" style="justify-content:flex-start"><p class="title">${A.icon} ${esc(A.name)}</p><p class="hint">Izvēlies mērķi:</p>
-        <div class="targets">${tg.map((x) => `<button data-t="${x.id}">${esc(x.name)}<small>${BF.coin(x.coins)} · ${'🂠'.repeat(x.cards.filter((c) => !c.lost).length)}</small></button>`).join('')}</div>
+      return setView('tg' + S.turnNo + ui.pending, `<div class="center" style="justify-content:flex-start"><p class="title">${BF.actIcon(ui.pending)} ${esc(A.name)}</p><p class="hint">Izvēlies mērķi:</p>
+        <div class="targets">${tg.map((x) => `<button data-t="${x.id}">${esc(x.name)}<small>${BF.coin(x.coins)} ${mini(x.cards.filter((c) => !c.lost).length)}</small></button>`).join('')}</div>
         <button id="back" style="width:100%">← Atpakaļ</button></div>`,
       () => {
         $('back').onclick = () => { ui.pending = null; viewKey = null; render(); };
@@ -223,7 +244,7 @@ function render() {
       const A = BF.ACT[k], r = A.claim && BF.ROLE[A.claim];
       const dis = (must && k !== 'coup') || (A.cost && coins < A.cost) || (k === 'steal' && !S.seats.some((x) => !x.out && x.id !== me.id && x.coins > 0));
       const tag = A.claim ? (mine2.includes(A.claim) ? '<em class="t">tev ir</em>' : '<em class="b">blefs</em>') : '';
-      return `<button class="act ${must && k === 'coup' ? 'must' : ''}" data-a="${k}" style="--c:${r ? r.c : '#9a8a5a'}" ${dis ? 'disabled' : ''}>${tag}<b>${A.icon} ${esc(A.name)}</b><span>${esc(A.desc)}${r ? ` · <i>${esc(r.name)}</i>` : ''}</span></button>`;
+      return `<button class="act ${must && k === 'coup' ? 'must' : ''}" data-a="${k}" style="--c:${r ? r.c : '#9a8a5a'}" ${dis ? 'disabled' : ''}>${tag}<b>${BF.actIcon(k)}${esc(A.name)}</b><span>${esc(A.desc)}${r ? ` · <i>${esc(r.name)}</i>` : ''}</span></button>`;
     };
     return setView('turn' + S.turnNo + coins + mine2.join(), `${handHtml()}<p class="title" style="text-align:center">Tavs gājiens!</p>
       ${must ? '<div class="helpbox">Tev ir 10+ Ls — obligāti jārīko Izrēķināšanās.</div>' : ''}
@@ -245,7 +266,7 @@ function render() {
   else if (ph === 'challenge') st = '⚡ Apšaubījums! Skaties uz TV…';
   else if (ph === 'lose') st = `${nm(S.lose.pid)} izvēlas, kuru kārti zaudēt…`;
   else if (ph === 'exchange') st = `${nm(S.ex.pid)} maina kārtis…`;
-  else if (ph === 'search') st = `${nm(S.srch.pid)} pēta ${nm(S.srch.target)} kārti…`;
+  else if (ph === 'search') st = S.srch.target === me.id ? `${nm(S.srch.pid)} pēta tavu kārti…` : `${nm(S.srch.pid)} pēta spēlētāja ${nm(S.srch.target)} kārti…`;
   else st = 'Skaties uz TV…';
   setView('wait' + st + (P.cards || []).map((c) => c.role + c.lost).join() + hidden + S.seats.map((x) => x.coins + '' + x.out + x.cards.filter((c) => !c.lost).length + (x.id === S.turn)).join(), `${handHtml()}<div class="center"><p class="hint wait" style="font-size:1.05rem;color:#fff">${st}</p>${othersHtml()}</div>`, bindHand);
 }

@@ -218,7 +218,7 @@ const GAMES = {
   },
 
   blefs: {
-    name: 'Blefs', icon: '🃏', min: 2, max: 8, autopilot: true,
+    name: 'Blefs', icon: '🃏', min: 2, max: 12, autopilot: true,
     quick: { react: 5 },
     bot(b, S, P) {
       if (!P) return;

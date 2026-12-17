@@ -401,6 +401,9 @@ window.VK = (() => {
     '🗣️': '<circle cx="9" cy="8" r="4"/><path d="M2.5 21c0-4 3-6.5 6.5-6.5s6.5 2.5 6.5 6.5M17 6c1.2 1 1.8 2.3 1.8 3.8S18.2 12.6 17 13.6M19.5 3.5c2 1.7 3 3.8 3 6.3s-1 4.6-3 6.3"/>',
     '🐺': '<path d="M4 3l3.5 5h9L20 3l1 8-3 4-2 6h-8l-2-6-3-4z"/><path d="M9 12h1.5M13.5 12H15M10.5 17h3l-1.5 1.5z"/>',
     '🗓️': '<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M11.5 14h2M15 14h1.5M8 17h2M11.5 17h2" stroke-width="2"/>',
+    '🤡': '<circle cx="12" cy="13" r="7.5"/><circle cx="12" cy="13.5" r="1.8" fill="currentColor"/><path d="M8.5 11h1.5M14 11h1.5M9 16.5c1.8 1.4 4.2 1.4 6 0"/><circle cx="4.5" cy="7" r="2.4"/><circle cx="19.5" cy="7" r="2.4"/><path d="M9 3.5l3 2 3-2"/>',
+    '🧱': '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 9.7h18M3 14.3h18M9 5v4.7M15 5v4.7M6 9.7v4.6M12 9.7v4.6M18 9.7v4.6M9 14.3V19M15 14.3V19"/>',
+    '🤥': '<circle cx="10" cy="12" r="7.5"/><path d="M7 10h1.5M11 10h1.5M7.5 15.5h4"/><path d="M13 12.5h8.5" stroke-width="2.4"/>',
     '🧮': '<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9h17M3.5 15h17"/><circle cx="8" cy="9" r="1.6" fill="currentColor"/><circle cx="14" cy="9" r="1.6" fill="currentColor"/><circle cx="11" cy="15" r="1.6" fill="currentColor"/><circle cx="16.5" cy="15" r="1.6" fill="currentColor"/>',
   };
   const AW_RIB = [['#ff4a32', '#a3200f'], ['#4da3ff', '#1d5fae'], ['#9d6bff', '#5a2bc4'], ['#3ee0d0', '#14857b'], ['#ff7ad9', '#a8247f'], ['#ffd04d', '#b07a10']];
@@ -761,7 +764,7 @@ body.vk-has-me{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
     clearTimeout(identT); hideCard();
     ident.classList.remove('on'); void ident.offsetWidth; ident.classList.add('on');
     window.VK && VK.play('ident');
-    identT = setTimeout(() => ident.classList.remove('on'), 3300);
+    identT = setTimeout(() => ident.classList.remove('on'), 2200);
   }
   let lastCh = 0;
   function channel() {
