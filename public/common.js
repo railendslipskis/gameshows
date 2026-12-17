@@ -461,6 +461,9 @@ window.VK = (() => {
         if (a.fn) a.fn(); else if (guideEmit) guideEmit(a.ev, a.arg);
       });
       document.body.appendChild(el);
+      // Lapas apakšējā atkāpe seko joslas īstajam augstumam — pēdējās pogas nekad nepaliek zem tās
+      const fit = () => document.body.style.setProperty('--guide-h', el.offsetHeight + 'px');
+      if (window.ResizeObserver) new ResizeObserver(fit).observe(el); else setInterval(fit, 1000);
     }
     document.body.classList.add('has-guide');
     el._acts = g.actions || [];

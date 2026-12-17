@@ -223,7 +223,8 @@ body.tv .vk-awards-wrap { font-size: 2.1vh; }
 
 
 /* ---------- Vadītāja josla „Ko darīt tagad” ---------- */
-body.has-guide { padding-bottom: 150px; }
+/* Atstarpe lapas beigās joslas augstumā (::after strādā arī, ja body augstums ir fiksēts un saturs pārplūst) */
+body.has-guide::after { content: ''; display: block; flex: none; height: calc(var(--guide-h, 150px) + 16px); }
 .vk-guide { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; padding: 10px max(12px, env(safe-area-inset-left)) calc(10px + env(safe-area-inset-bottom));
   background: linear-gradient(180deg, rgba(16,10,38,.0), rgba(16,10,38,.92) 22%); pointer-events: none; }
 .vk-guide .vg-in { pointer-events: auto; max-width: 1100px; margin: 0 auto; display: flex; gap: 14px; align-items: center; justify-content: space-between;
@@ -240,7 +241,6 @@ body.has-guide { padding-bottom: 150px; }
 .vk-guide .vg-acts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: none; max-width: 60%; }
 .vk-guide .vg-acts button { padding: .8em 1.2em; font-size: 1rem; white-space: nowrap; }
 @media (max-width: 700px) {
-  body.has-guide { padding-bottom: 210px; }
   .vk-guide .vg-in { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px; }
   .vk-guide .vg-acts { max-width: none; justify-content: stretch; }
   .vk-guide .vg-acts button { flex: 1; }
