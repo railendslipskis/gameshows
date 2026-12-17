@@ -67,7 +67,7 @@
         <label class="opt"><input type="checkbox" data-s="help"><div><b>Spēle ar palīdzību</b><span>TV un telefonos rāda, kas notiek katrā fāzē, ko drīkst darīt un padomus katrai lomai. Ieteicams pirmajām spēlēm.</span></div></label>
         <label class="opt"><input type="checkbox" data-s="log"><div><b>Notikumu žurnāls</b><span>Uz TV un telefonos redzama valdību, balsojumu un pilnvaru vēsture. Direktors un Vietnieks var paziņot, kādas kārtis saņēma (drīkst melot).</span></div></label>
         <label class="opt"><input type="checkbox" data-s="suspicion"><div><b>Aizdomu atzīmes</b><span>Katrs telefonā (poga „Lieta”) slepeni atzīmē līdz 2 aizdomīgiem. Uz TV pie vārdiem redzams kopējais aizdomu līmenis.</span></div></label>
-        <label class="opt"><select data-n="discuss" style="width:auto;flex:none"><option value="0">Izslēgts</option><option value="60">1 min</option><option value="90">1,5 min</option><option value="120">2 min</option><option value="180">3 min</option></select><div><b>Diskusiju taimeris</b><span>Uz TV un telefoniem skaitās laiks apspriedei pirms Vietnieka izvēles un pēc lēmuma. Kad laiks beidzas, atskan signāls (spēle neapstājas).</span></div></label>
+        <label class="opt"><select data-n="discuss" style="width:auto;flex:none"><option value="0">Izslēgts</option><option value="60">1 min</option><option value="90">1,5 min</option><option value="120">2 min</option><option value="180">3 min</option></select><div><b>Diskusiju taimeris</b><span>Uz TV un telefonos tiek skaitīts laiks apspriedei pirms Vietnieka izvēles un pēc lēmuma. Kad laiks beidzas, atskan signāls (spēle neapstājas).</span></div></label>
         <label class="opt"><input type="checkbox" data-s="revealHost"><div><b>Rādīt lomas vadītājam</b><span>Tikai tad, ja vadītājs pats nespēlē! Lomas redzamas šajā panelī.</span></div></label>
       </div>
     </section>
@@ -145,6 +145,9 @@ socket.on('state', (s) => {
     let a = '';
     if (ph === 'roles') a = '<button data-act="host:skipReady" data-confirm="Sākt, negaidot visus?">Sākt, negaidot visus</button>';
     if (ph === 'nominate' || ph === 'vote') a = '<button data-act="host:skipDir" data-confirm="Izlaist šo Direktoru (piem., ja viņš nav pie telefona)? Krīzes skala nemainīsies.">Izlaist Direktoru</button>';
+    if (ph === 'vote' && s.seats.some((x) => x.alive && x.voted)) a += '<button data-act="host:closeVote" data-confirm="Noslēgt balsojumu? Kas vēl nav nobalsojis, skaitīsies kā atturējies.">Noslēgt balsojumu</button>';
+    if (['legislate1', 'legislate2', 'veto'].includes(ph)) a = `<button data-act="host:auto" data-confirm="Izvēlēties kārti nejauši spēlētāja vietā? Lieto tikai, ja viņš nav pie telefona.">Izvēlēties nejauši (${nm(ph === 'legislate1' || ph === 'veto' ? s.director : s.deputy)} nav pie telefona)</button>`;
+    if (ph === 'power') a = '<button data-act="host:auto" data-confirm="Izlaist šo pilnvaru? Lieto tikai, ja Direktors nav pie telefona.">Izlaist pilnvaru</button>';
     if (ph === 'enacted' || ph === 'failed' || ph === 'lastwords') a = '<button class="gold" data-act="host:next">Turpināt — nākamais Direktors →</button>';
     set('acts', a);
     set('boards', ph === 'roles' ? '' : `<div>${KM.tracks(s).replace('<div class="track ntrack"', '</div><div><div class="track ntrack"')}</div><div style="grid-column:1/-1">${KM.crisis(s.tracker)} <span class="muted">Kavā ${s.deckCount} · iznīcinātas ${s.discardCount}</span></div>`);
@@ -168,11 +171,19 @@ function guide(s) {
   const alive = s.seats.filter((x) => x.alive);
   if (s.phase === 'lobby') return VK.lobbyGuide({ screens: s.screens, n, min: 5, max: 10, game: 'kurmis' });
   if (s.phase === 'roles') return { step: 'Lomas', text: `Spēlētāji slepus apskata lomas telefonā (gatavi ${s.seats.filter((x) => x.ready).length}/${s.seats.length}).`, actions: [{ label: 'Sākt bez gaidīšanas', ev: 'host:skipReady' }] };
-  if (s.phase === 'nominate') return { step: `${s.round}. kārta`, text: `Direktors <b>${VK.esc(nm(s.director))}</b> izvēlas Vietnieku telefonā. Ļaujiet apspriesties!`, actions: [{ label: 'Izlaist Direktoru', ev: 'host:skipDir', confirm: 'Izlaist šo Direktoru (piem., nav pie telefona)?' }] };
-  if (s.phase === 'vote') return { step: 'Balsošana', text: `Visi balso par valdību telefonā (nobalsojuši ${alive.filter((x) => x.voted).length}/${alive.length}).` };
+  if (s.phase === 'nominate') return { step: `${s.round}. kārta`, text: `Direktors <b>${VK.esc(nm(s.director))}</b>${(s.seats.find((y) => y.id === s.director) || {}).connected === false ? ' <b style="color:var(--red)">(atvienojies!)</b>' : ''} izvēlas Vietnieku telefonā. Ļaujiet apspriesties!`, actions: [{ label: 'Izlaist Direktoru', ev: 'host:skipDir', confirm: 'Izlaist šo Direktoru (piem., nav pie telefona)?' }] };
+  if (s.phase === 'vote') {
+    const left = alive.filter((x) => !x.voted);
+    return { step: 'Balsošana', text: `Visi balso par valdību telefonā (nobalsojuši ${alive.length - left.length}/${alive.length}).${left.length ? ` Gaidām: <b>${left.map((x) => VK.esc(x.name) + (x.connected ? '' : ' (atvienojies)')).join(', ')}</b>` : ''}`,
+      actions: left.length < alive.length ? [{ label: 'Noslēgt balsojumu', ev: 'host:closeVote', confirm: 'Noslēgt balsojumu? Kas vēl nav nobalsojis, skaitīsies kā atturējies.' }] : [] };
+  }
   if (s.phase === 'voted') return { step: 'Balsis', text: 'Balsis atklātas uz TV…' };
-  if (['legislate1', 'legislate2', 'veto'].includes(s.phase)) return { step: 'Valdība strādā', text: `${VK.esc(nm(s.director))} un ${VK.esc(nm(s.deputy))} izvēlas kārtis telefonā. Pārējie — vērojiet sejas!` };
-  if (s.phase === 'power') return { step: 'Īpašais spēks', text: `Direktors ${VK.esc(nm(s.director))} izmanto spēku telefonā.` };
+  const off = (id) => { const x = s.seats.find((y) => y.id === id); return x && !x.connected ? ' <b style="color:var(--red)">(atvienojies!)</b>' : ''; };
+  if (['legislate1', 'legislate2', 'veto'].includes(s.phase)) {
+    const who = s.phase === 'legislate2' ? s.deputy : s.director;
+    return { step: 'Valdība strādā', text: `Tagad izvēlas <b>${VK.esc(nm(who))}</b>${off(who)}. Pārējie — vērojiet sejas!`, actions: [{ label: 'Izvēlēties nejauši', ev: 'host:auto', confirm: 'Izvēlēties nejauši spēlētāja vietā? Lieto tikai, ja viņš nav pie telefona.' }] };
+  }
+  if (s.phase === 'power') return { step: 'Direktora pilnvara', text: `Direktors <b>${VK.esc(nm(s.director))}</b>${off(s.director)} izmanto spēku telefonā.`, actions: [{ label: 'Izlaist pilnvaru', ev: 'host:auto', confirm: 'Izlaist šo pilnvaru? Lieto tikai, ja Direktors nav pie telefona.' }] };
   if (['enacted', 'failed', 'lastwords'].includes(s.phase)) return { step: 'Rezultāts', text: s.phase === 'lastwords' ? 'Arestētā pēdējie vārdi.' : 'Rezultāts uz TV. Apspriediet!', actions: [{ label: 'Tālāk ▶', ev: 'host:next', gold: true }] };
   if (s.phase === 'end') return { step: 'Beigas', text: 'Visas lomas atklātas uz TV.', actions: [{ label: 'Jauna spēle', ev: 'host:reset', confirm: 'Sākt jaunu spēli?' }] };
   return null;

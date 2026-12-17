@@ -133,3 +133,8 @@
   transform: rotate(-2deg); border-top: .25em double var(--paper-ink); border-bottom: .25em double var(--paper-ink); animation: spinIn .8s cubic-bezier(.2,1.2,.4,1) both; }
 .headline small { display: block; font: 700 .35em var(--mono); letter-spacing: .3em; opacity: .7; margin-bottom: .3em; }
 @keyframes spinIn { 0% { transform: rotate(-380deg) scale(.1); opacity: 0; } 100% { transform: rotate(-2deg) scale(1); opacity: 1; } }
+
+/* Kustību samazināšana (piem., jutīgiem skatītājiem vai vājam TV pārlūkam) */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+}

@@ -16,7 +16,8 @@
   .top { display: flex; align-items: center; gap: 10px; flex: none; }
   .av { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font: 400 1.3rem var(--type); background: var(--paper); color: var(--paper-ink); flex: none; }
   .top .nm { flex: 1; min-width: 0; font-weight: 800; font-size: 1.05rem; line-height: 1.15; }
-  .top .nm small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; }
+  .top .nm small { display: block; font-weight: 600; color: var(--muted); font-size: .8rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .top .nm > span { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .sus { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
   .sus button { padding: 8px 12px; border-radius: 99px; font-size: .9rem; }
   .sus button.on { background: var(--nred); color: #fff; box-shadow: 0 0 12px rgba(239,90,99,.5); }
@@ -28,9 +29,13 @@
   .endsec .truth .ar { display: none; }
   .endsec .truth em { order: -1; }
   .endsec .truth .res { margin-left: auto; order: -1; }
-  .tbtn { padding: 9px 12px; border-radius: 12px; font-size: .85rem; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
+  .top { gap: 8px; }
+  .tbtn { padding: 9px 10px; border-radius: 12px; font-size: .85rem; font-weight: 700; display: inline-flex; gap: 6px; align-items: center; }
   .tbtn .ico { width: 18px; height: 18px; }
+  body.ingame #vkMe { display: none !important; }
+  @media (max-width: 400px) { .tbtn .ico { display: none; } .top .av { width: 36px; height: 36px; } .ptime { font-size: 1.1rem; } }
   #view { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch; padding-top: 12px; }
+  body:not(.ingame) #view { padding-bottom: 58px; }
   .center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 14px; padding: 6px 0; }
   .big { font: 400 2rem/1.05 var(--type); text-transform: uppercase; margin: 0; }
   .hint { color: var(--muted); font-size: .95rem; line-height: 1.5; max-width: 340px; margin: 0; }
@@ -102,9 +107,10 @@
   /* Apgalvojumi */
   .claims { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; width: 100%; }
   .claims button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 6px; border-radius: 12px; font-size: .82rem; }
-  .claims .mc { display: flex; gap: 3px; }
-  .claims .mc i { width: 16px; height: 22px; border-radius: 3px; }
-  .claims .mc i.P { background: var(--pblue); } .claims .mc i.N { background: var(--nred); }
+  .claims .mcs { display: flex; gap: 3px; }
+  .claims .mcs i { width: 16px; height: 22px; border-radius: 3px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.25); }
+  .claims .mcs i.P { background: linear-gradient(160deg, var(--pblue-hi), var(--pblue)); } .claims .mcs i.N { background: linear-gradient(160deg, var(--nred-hi), var(--nred)); }
+  .claims button { min-height: 64px; line-height: 1.2; }
 
   /* Pārklājumi */
   .sheet { position: fixed; inset: 0; z-index: 30; background: rgba(8,5,20,.88); backdrop-filter: blur(6px); display: flex; flex-direction: column; padding: max(16px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom)); overflow-y: auto; animation: fadeUp .25s both; }
@@ -212,19 +218,22 @@ function render() {
   if (!mine) return;
   $('av').textContent = mine.name[0].toUpperCase();
   const inGame = P.inGame && ph !== 'lobby';
+  document.body.classList.toggle('ingame', inGame); // spēles laikā selfija poga netraucē pogām
   const sub = ph === 'lobby' ? 'Gaidām sākumu' : !inGame ? 'Skatītājs' : !P.alive ? 'Arestēts' : me.id === S.director ? 'Direktors' : me.id === S.deputy ? 'Vietnieks' : 'Spēlē';
-  $('nm').innerHTML = `${esc(mine.name)}<small>${sub}${S.round ? ' · kārta ' + S.round : ''}</small>`;
+  $('nm').innerHTML = `<span>${esc(mine.name)}</span><small>${sub}</small>`;
   $('roleBtn').classList.toggle('hidden', !inGame || ph === 'roles');
   if (inGame) $('roleBtnIco').innerHTML = KM.I.dossier;
   $('logBtn').classList.toggle('hidden', !inGame || (!S.settings.log && !S.settings.suspicion) || ph === 'roles' || ph === 'end');
   fillLog();
 
+  if (ph !== 'roles') roleOpen = false;
   if (ph === 'lobby') return lobby();
+  if (!P.inGame && ph === 'end') return setView('spectEnd', `<div class="center">${ico('mole', 'hero')}<div class="big">Spēle beigusies</div><p class="hint">Uzvarētāji un visas lomas redzamas uz TV. Nākamajā spēlē būsi iekšā — gaidi, kad vadītājs sāks.</p></div>`);
   if (!P.inGame) return setView('spect', `<div class="center">${ico('eye', 'hero')}<div class="big">Spēle jau notiek</div><p class="hint">Tu pievienojies pēc sākuma. Vēro TV — nākamajā spēlē būsi iekšā!</p></div>`);
   if (ph === 'end') return endView();
   if (ph === 'roles') return rolesView();
   if (ph === 'lastwords') return lastWords();
-  if (!P.alive) return setView('dead', `<div class="center">${ico('cuffs', 'hero')}<div class="big">Tu esi arestēts</div><p class="hint">Tu vairs nebalso un nerunā par savu lomu. Bet vari vērot un smaidīt noslēpumaini.</p></div>`);
+  if (!P.alive) return setView('dead', `<div class="center">${ico('cuffs', 'hero')}<div class="big">Tu esi arestēts</div><p class="hint">Tu vairs nebalso un nestāsti par savu lomu. Vēro spēli uz TV un smaidi noslēpumaini.</p></div>`);
   const fn = { nominate, vote, voted, legislate1, legislate2, veto, enacted: after, failed: after, power }[ph];
   if (fn) fn();
 }
@@ -255,16 +264,13 @@ function lobby() {
     <a href="/kurmis/noteikumi.html" target="_blank" class="tbtn" style="color:var(--gold)">Izlasīt noteikumus →</a></div>`);
 }
 
+let roleOpen = false; // atvērtā lomas kartīte paliek atvērta, arī ja citi tikmēr nospiež „Gatavs”
 function rolesView() {
   if (P.ready) return setView('rready', `<div class="center">${secret(`<div class="rcwrap">${KM.roleCard(P.role, alliesHtml(), S.need, P.mission)}</div>`)}<p class="hint wait">Gaidām pārējos (${S.seats.filter((x) => x.ready).length}/${S.seats.length})…</p></div>`);
+  if (roleOpen) return setView('ropen', `<div class="center">${secret(`<div class="rcwrap">${KM.roleCard(P.role, alliesHtml(), S.need, P.mission)}</div>${S.settings.help ? `<div class="helpbox" style="margin-top:12px"><b>Kā uzvarēt</b>${KM.ROLE[P.role].tip}</div>` : ''}`, true)}
+        <button class="gold btn-main" id="ready">Esmu gatavs</button><p class="hint">Lomu vēlāk var apskatīt ar pogu „Loma” augšā.</p></div>`, () => { $('ready').onclick = () => emit('km:ready'); });
   setView('rsealed', `<div class="center"><button class="sealed paper" id="seal"><span class="flap">${ico('dossier')}Personas lieta<small>Pieskaries, lai atvērtu. Neļauj citiem redzēt!</small></span><span class="stamp">SLEPENI</span></button></div>`, () => {
-    $('seal').onclick = () => {
-      vib(40);
-      viewKey = 'ropen';
-      $('view').innerHTML = `<div class="center">${secret(`<div class="rcwrap">${KM.roleCard(P.role, alliesHtml(), S.need, P.mission)}</div>${S.settings.help ? `<div class="helpbox" style="margin-top:12px"><b>Kā uzvarēt</b>${KM.ROLE[P.role].tip}</div>` : ''}`, true)}
-        <button class="gold btn-main" id="ready">Esmu gatavs</button><p class="hint">Lomu vēlāk var apskatīt ar pogu „Loma” augšā.</p></div>`;
-      $('ready').onclick = () => emit('km:ready');
-    };
+    $('seal').onclick = () => { vib(40); roleOpen = true; rolesView(); };
   });
 }
 
@@ -292,7 +298,7 @@ function vote() {
 }
 function voted() {
   const lv = S.lastVotes || {};
-  waiting('voted' + S.round, 'dossier', 'Skaitām balsis', `Tu balsoji: <b>${lv[me.id] ? 'Uzticos' : 'Pret'}</b>. Skaties uz TV!`);
+  waiting('voted' + S.round, 'dossier', 'Skaitām balsis', lv[me.id] === undefined ? 'Tu nenobalsoji — tava balss skaitās kā atturēšanās. Skaties uz TV!' : `Tu balsoji: <b>${lv[me.id] ? 'Uzticos' : 'Pret'}</b>. Skaties uz TV!`);
 }
 
 function legislate1() {
@@ -313,7 +319,7 @@ function legislate2() {
     <p class="hint">Otra tiks iznīcināta. Pieņemtā tiks atklāta visiem.</p>
     <div class="hand enact" id="hand">${P.hand.map((c, i) => `<button data-i="${i}">${KM.card(c)}</button>`).join('')}</div>
     <button class="gold btn-main" id="go" disabled>Izvēlies kārti</button>
-    ${canVeto ? `<button class="btn-main" id="veto" style="padding:12px">${'Pieprasīt veto (abas iznīcināt)'}</button>` : S.vetoDenied ? '<p class="hint">Direktors noraidīja veto — tev jāpieņem viena kārts.</p>' : ''}${helpBox()}</div>`, () => {
+    ${canVeto ? `<button class="btn-main" id="veto" style="padding:12px">${'Pieprasīt veto (iznīcināt abas)'}</button>` : S.vetoDenied ? '<p class="hint">Direktors noraidīja veto — tev jāpieņem viena kārts.</p>' : ''}${helpBox()}</div>`, () => {
     $('hand').onclick = (e) => { const b = e.target.closest('button'); if (!b) return; vib(15); ui.sel = +b.dataset.i; $('hand').classList.add('has');
       document.querySelectorAll('#hand button').forEach((x) => x.classList.toggle('sel', x === b)); $('go').disabled = false; $('go').textContent = 'Pieņemt šo kārti'; };
     $('go').onclick = () => { if (ui.sel == null) return; vib([20, 40, 60]); emit('km:enact', ui.sel); };
@@ -322,7 +328,7 @@ function legislate2() {
 }
 function veto() {
   if (me.id !== S.director) return waiting('vw' + S.round, 'veto', 'Veto?', `<b>${nm(S.deputy)}</b> pieprasīja veto. Direktors lemj.`);
-  setView('v' + S.round, `<div class="center">${ico('veto', 'hero sm')}<div class="big">Vietnieks pieprasa veto</div>
+  setView('v' + S.round + (P.hand || []).join(''), `<div class="center">${ico('veto', 'hero sm')}<div class="big">Vietnieks pieprasa veto</div>
     <div class="hand">${(P.hand || []).map((c) => `<div>${KM.card(c)}</div>`).join('')}</div>
     <p class="hint">Ja piekrīti — abas kārtis tiek iznīcinātas, un Krīzes skala pieaug par 1.</p>
     <div class="vbtns" id="vb"><button class="vbtn y" data-v="1" style="aspect-ratio:auto;padding:18px">Piekrītu</button><button class="vbtn n" data-v="0" style="aspect-ratio:auto;padding:18px">Noraidu</button></div></div>`, () => {
@@ -337,8 +343,8 @@ function claimBox() {
   if (S.claims[me.id] !== undefined) return `<p class="hint">Tavs apgalvojums ierakstīts žurnālā.</p>`;
   const max = isD ? 3 : 2;
   const opts = Array.from({ length: max + 1 }, (_, n) => n).reverse();
-  return `<div class="helpbox" style="width:100%"><b>Ko tu saņēmi? (neobligāti)</b>Paziņo pārējiem, kādas kārtis tev bija rokā. Drīksti arī melot!
-    <div class="claims" id="claims" style="margin-top:10px">${opts.map((n) => `<button data-n="${n}"><span class="mc">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'N' : 'P'}"></i>`).join('')}</span>${KM.cardsTxt(n, max)}</button>`).join('')}</div></div>`;
+  return `<div class="helpbox" style="width:100%"><b>Ko tu saņēmi? (neobligāti)</b>Paziņo pārējiem, kādas kārtis tev bija rokā. Vari arī samelot!
+    <div class="claims" id="claims" style="margin-top:10px">${opts.map((n) => `<button data-n="${n}"><span class="mcs">${Array.from({ length: max }, (_, i) => `<i class="${i < n ? 'N' : 'P'}"></i>`).join('')}</span>${KM.cardsTxt(n, max)}</button>`).join('')}</div></div>`;
 }
 function bindClaims() { if ($('claims')) $('claims').onclick = (e) => { const b = e.target.closest('[data-n]'); if (b) emit('km:claim', +b.dataset.n); }; }
 
@@ -356,7 +362,7 @@ function after() {
 function power() {
   const pw = S.power, T = KM.POWER_TEXT[pw];
   if (me.id !== S.director) return setView('pww' + S.round + ':' + (S.claims[me.id] ?? ''), `<div class="center">${ico(KM.POWER_ICON[pw], 'hero sm wait')}<div class="big">${T[0]}</div><p class="hint">${nm(S.director)}: ${T[1]}</p>${claimBox()}${helpBox()}</div>`, bindClaims);
-  if (pw === 'peek') return setView('pk' + S.round, `<div class="center">${ico('eye', 'hero sm')}<div class="big">Pārtverti dati</div><p class="hint">Šīs ir 3 nākamās kārtis kavā (pirmā — kreisajā pusē). Tikai tu tās redzi.</p>
+  if (pw === 'peek') return setView('pk' + S.round + (P.peek || []).join(''), `<div class="center">${ico('eye', 'hero sm')}<div class="big">Pārtverti dati</div><p class="hint">Šīs ir 3 nākamās kārtis kavā (pirmā — kreisajā pusē). Tikai tu tās redzi.</p>
     ${secret(`<div class="hand">${(P.peek || []).map((c) => `<div>${KM.card(c)}</div>`).join('')}</div>`, true)}<button class="gold btn-main" id="ok">Sapratu</button>${claimBox()}</div>`, () => { bindClaims(); $('ok').onclick = () => emit('km:power', null); });
   if (pw === 'investigate' && P.inv) return setView('inv' + S.round, `<div class="center"><div class="eyebrow">Drošības pārbaude</div><div class="big">${esc(P.inv.name)}</div>
     ${secret(`<div class="rcwrap" style="font-size:13px"><div class="rcard ${P.inv.team === 'agent' ? 'agent' : 'network'}"><div class="rc-head"><span>PĀRBAUDES REZULTĀTS</span><span>${esc(P.inv.name)}</span></div>
@@ -367,7 +373,7 @@ function power() {
     <div class="picks" id="picks">${list.map((x) => { const dis = pw === 'investigate' && S.investigated.includes(x.id); return `<button data-id="${x.id}" ${dis ? 'disabled' : ''}>${avatar(x.name)}${esc(x.name)}${dis ? '<small>jau pārbaudīts</small>' : ''}</button>`; }).join('')}</div>${claimBox()}</div>`, () => {
     bindClaims();
     $('picks').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled) return;
-      if (pw === 'arrest' && !confirm(`Arestēt ${b.textContent.trim()}?`)) return; vib(40); emit('km:power', b.dataset.id); };
+      if (pw === 'arrest' && !confirm(`Arestēt ${(S.seats.find((x) => x.id === b.dataset.id) || {}).name}? To nevar atsaukt.`)) return; vib(40); emit('km:power', b.dataset.id); };
   });
 }
 
