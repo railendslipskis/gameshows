@@ -8,7 +8,8 @@
 <link rel="stylesheet" href="/style.css">
 <link rel="stylesheet" href="/app.css">
 <style>
-  body { display: flex; flex-direction: column; min-height: 100dvh; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); user-select: none; }
+  /* apakšā vieta selfija pogai (📷 kreisajā apakšējā stūrī), lai tā neaizsedz rezultātus */
+  body { display: flex; flex-direction: column; min-height: 100dvh; padding: 14px 16px calc(70px + env(safe-area-inset-bottom)); user-select: none; }
   #join { margin: auto; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px; animation: fadeUp .4s both; }
   #join h1 { margin: 4px 0 2px; font-size: 2rem; font-weight: 800; letter-spacing: -.03em; }
   #join p { margin: 0 0 8px; }
@@ -100,15 +101,16 @@
         <div class="ok" id="tpErr"></div>
       </div>
 
-      <form class="form hidden" id="ddForm">
+      <form class="form hidden" id="ddForm" novalidate>
         <h2>Divkāršā likme!</h2>
         <div>Cik punktus liksi? (0 – <span id="ddMax"></span>)</div>
         <input id="ddWager" type="number" inputmode="numeric" min="0">
         <div class="quick" id="ddQuick"></div>
         <button class="gold">Apstiprināt likmi</button>
+        <div class="ok" id="ddOk"></div>
       </form>
 
-      <form class="form hidden" id="fwForm">
+      <form class="form hidden" id="fwForm" novalidate>
         <h2>Fināls</h2>
         <div>Kategorija: <b class="gold-text" id="fwCat"></b></div>
         <div>Tava likme (0 – <span id="fwMax"></span>)</div>
@@ -209,7 +211,7 @@ function quickButtons(container, input, max) {
 
 $('ddForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  socket.emit('player:ddWager', Number($('ddWager').value) || 0);
+  socket.emit('player:ddWager', Number($('ddWager').value) || 0, (res) => { $('ddOk').textContent = res && res.error ? res.error : ''; });
 });
 $('fwForm').addEventListener('submit', (e) => {
   e.preventDefault();
@@ -220,8 +222,10 @@ $('fwForm').addEventListener('submit', (e) => {
 });
 $('faForm').addEventListener('submit', (e) => {
   e.preventDefault();
-  socket.emit('player:finalAnswer', $('faAnswer').value, (res) => {
-    if (res.ok) { myFinal.answer = $('faAnswer').value; $('faOk').textContent = '✔ Atbilde nosūtīta (vari vēl labot)'; }
+  const v = $('faAnswer').value.trim();
+  if (!v) { $('faOk').textContent = 'Ieraksti atbildi'; return; }
+  socket.emit('player:finalAnswer', v, (res) => {
+    if (res.ok) { myFinal.answer = v; $('faOk').textContent = '✔ Atbilde nosūtīta (vari vēl labot)'; }
     else $('faOk').textContent = res.error;
   });
 });
@@ -256,7 +260,7 @@ function render() {
   const sc = $('score');
   VK.countUp(sc, lastScore ?? player.score, player.score, 700);
   sc.classList.toggle('neg', player.score < 0);
-  if (lastScore !== null && player.score !== lastScore) {
+  if (lastScore !== null && player.score !== lastScore && S.phase !== 'lobby') {
     const d = player.score - lastScore;
     const el = document.createElement('div');
     el.className = 'delta ' + (d > 0 ? 'up' : 'down');
@@ -288,6 +292,9 @@ function render() {
   btn.disabled = !(ph === 'question' && S.buzzOpen && !S.buzzed && !locked);
   btn.classList.toggle('won', iWon);
   btn.classList.toggle('ready', !btn.disabled);
+  // pogas uzraksts saka, kas notiek
+  const lbl = iWon ? 'ATBILDI!' : !btn.disabled ? 'SPIED!' : locked && ph === 'question' ? 'GAIDI' : 'SPIED';
+  if (btn.textContent !== lbl) btn.textContent = lbl;
   if (S.buzzSeq !== lastSeq) {
     if (iWon) VK.flash('gold');
     if (iWon && navigator.vibrate) navigator.vibrate([100, 50, 200]);
@@ -309,14 +316,17 @@ function render() {
     if (prevDDKey !== key) { $('ddWager').value = ''; quickButtons('ddQuick', 'ddWager', max); prevDDKey = key; }
   }
   // Fināla formas
+  const teamWagered = TM && F && F.wagered.includes(myKey), teamAnswered = TM && F && F.submitted.includes(myKey);
   if (ph === 'final_wager' && inFinal) {
     const max = Math.max(0, player.score);
+    if (teamWagered && myFinal.wager == null) $('fwOk').textContent = '✔ Komanda likmi jau iesniegusi (to var mainīt)';
     $('fwCat').textContent = F.category; $('fwMax').textContent = max; $('fwWager').max = max;
     if (prevPhase !== ph) { quickButtons('fwQuick', 'fwWager', max); $('fwWager').value = myFinal.wager ?? ''; $('fwOk').textContent = myFinal.wager != null ? `✔ Likme iesniegta: ${myFinal.wager}` : ''; }
   }
   if (ph === 'final_q' && inFinal) {
     $('faQ').textContent = F.text || '';
     if (prevPhase !== ph) { $('faAnswer').value = myFinal.answer ?? ''; $('faOk').textContent = myFinal.answer ? '✔ Atbilde nosūtīta' : ''; }
+    if (teamAnswered && myFinal.answer == null) $('faOk').textContent = '✔ Komanda atbildi jau iesniegusi (to var labot)';
   }
   if (ph === 'end' && !endShown) {
     endShown = true;
@@ -333,7 +343,7 @@ function render() {
   const tName = (k) => S.players.find((p) => p.id === k)?.name;
   if (ph === 'lobby') status = TM ? `Tu esi komandā „${player.name}”. Gaidām sākumu…` : 'Gaidām, kad vadītājs sāks spēli…';
   else if (ph === 'board') status = S.controller === myKey ? (TM ? 'Jūsu komanda izvēlas jautājumu — sakiet vadītājam!' : 'Tu izvēlies nākamo jautājumu') : `${ctrlName || 'Kāds'} izvēlas jautājumu…`;
-  else if (ph === 'dd_wager') status = isDD ? (TM ? 'Vienojieties par likmi — likmi var ievadīt jebkurš komandā' : '') : `Divkāršā likme — ${tName(S.dd.playerId)} liek likmi…`;
+  else if (ph === 'dd_wager') status = isDD ? (TM ? 'Vienojieties par likmi — to var ievadīt jebkurš komandas biedrs' : '') : `Divkāršā likme — ${TM ? 'komanda „' + tName(S.dd.playerId) + '”' : tName(S.dd.playerId)} liek likmi…`;
   else if (ph === 'question') {
     if (S.dd) status = isDD ? (TM ? `Jūsu komanda atbild! Likme: ${S.dd.wager}` : `Atbildi! Likme: ${S.dd.wager}`) : `${TM ? tName(S.dd.playerId) : buzzedName} atbild (likme ${S.dd.wager})`;
     else if (iWon) status = 'Tu biji pirmais — atbildi!';
@@ -344,9 +354,9 @@ function render() {
     else if (S.autoOpenAt != null) status = '⏳ Gatavojies…';
     else status = 'Klausies jautājumu…';
   } else if (ph === 'reveal') status = 'Atbilde: ' + (S.current?.answer || '');
-  else if (ph === 'final_wager') status = inFinal ? (TM ? 'Komandas likme — pēdējā iesniegtā skaitās' : '') : (TM ? 'Jūsu komanda finālā nepiedalās (vajag vairāk par 0 punktiem) — vēro ekrānu!' : 'Tu finālā nepiedalies (vajag vairāk par 0 punktiem) — vēro ekrānu!');
-  else if (ph === 'final_q') status = inFinal ? (TM ? 'Viena komandas atbilde — pēdējā iesniegtā skaitās' : '') : 'Spēlētāji raksta atbildes…';
-  else if (ph === 'final_judge') status = inFinal ? `${TM ? 'Komandas' : 'Tava'} atbilde: „${myFinal.answer || '—'}”. Seko ekrānam!` : 'Vērtējam atbildes — skaties ekrānā!';
+  else if (ph === 'final_wager') status = inFinal ? (TM ? 'Likme ir viena visai komandai — spēkā pēdējā iesniegtā' : '') : (TM ? 'Finālā piedalās tikai komandas, kurām ir vairāk par 0 punktiem. Vēro ekrānu!' : 'Finālā piedalās tikai tie, kam ir vairāk par 0 punktiem. Vēro ekrānu!');
+  else if (ph === 'final_q') status = inFinal ? (TM ? 'Atbilde ir viena visai komandai — spēkā pēdējā iesniegtā' : '') : 'Spēlētāji raksta atbildes…';
+  else if (ph === 'final_judge') status = inFinal ? (myFinal.answer ? `${TM ? 'Jūsu' : 'Tava'} atbilde: „${myFinal.answer}”. Seko ekrānam!` : TM && teamAnswered ? 'Komandas atbilde iesniegta. Seko ekrānam!' : 'Atbilde netika iesniegta. Seko ekrānam!') : 'Vērtējam atbildes — skaties ekrānā!';
   if ($('status').textContent !== status) { $('status').textContent = status; VK.restart($('status'), 'chg'); }
   $('qmeta').textContent = S.current && ['question', 'reveal', 'dd_wager'].includes(ph)
     ? `${S.current.category} — ${S.current.value}` : '';

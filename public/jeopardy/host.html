@@ -40,6 +40,8 @@
   td.sc { font-family: var(--display); color: var(--gold); font-size: 1.3rem; width: 90px; }
   td input { width: 90px; padding: .4em .6em; }
   td button { padding: .45em .75em; font-size: .85rem; }
+  /* Telefonā pašreizējais jautājums/fināls ir pašā augšā — nav jāritina garām iestatījumiem */
+  @media (max-width: 640px) { #app { display: flex; flex-direction: column; } #cur, #fin { order: -1; } }
   .vol { display: flex; align-items: center; gap: 8px; flex: 1; max-width: 260px; color: var(--muted); font-size: .85rem; }
 </style>
 </head>
@@ -234,7 +236,7 @@ $('finTable').onclick = (e) => {
 $('board').addEventListener('click', (e) => {
   const cell = e.target.closest('.cell'); if (!cell) return;
   if (['final_wager', 'final_q', 'final_judge', 'end'].includes(S.phase)) return alert('Vispirms atgriezies uz laukumu.');
-  if (cell.classList.contains('used') && !confirm('Šis jautājums jau izmantots. Atvērt vēlreiz?')) return;
+  if (cell.classList.contains('used') && !confirm('Šis jautājums jau izspēlēts. Atvērt vēlreiz?')) return;
   emit('host:select', { c: +cell.dataset.c, q: +cell.dataset.q });
 });
 // ilgs pieskāriens telefonā/planšetē = labais klikšķis
@@ -348,7 +350,7 @@ function renderCurrent() {
 
   let info;
   if (ph === 'dd_wager') info = `${pname(S.dd.playerId)} ievada likmi telefonā… (jautājums ekrānā vēl nav redzams)`;
-  else if (ph === 'reveal') info = 'Atbilde parādīta. Spied "Uz laukumu".';
+  else if (ph === 'reveal') info = 'Atbilde parādīta. Spied „Uz laukumu”.';
   else if (S.dd) info = `${pname(S.dd.playerId)} atbild, likme ${S.dd.wager}. Nolasi jautājumu!`;
   else if (buzzed) info = `${buzzedLbl} spieda pirmais`;
   else if (S.buzzOpen) info = 'Pogas atvērtas — gaidām…';
@@ -380,7 +382,7 @@ function renderFinal() {
   $('finInfo').textContent =
     ph === 'final_wager' ? `Likmes: ${F.wagered.length}/${F.eligible.length}. Kad visi gatavi — rādi jautājumu.` :
     ph === 'final_q' ? `Atbildes: ${F.submitted.length}/${F.eligible.length}` :
-    'Vērtē pa vienam: "Rādīt ekrānā" → ✔/✘. Beigās — 🏆 Apbalvošana.';
+    `Vērtē pa ${S.teamMode ? 'vienai komandai' : 'vienam'}: „Rādīt ekrānā” → ✔ vai ✘. Beigās — „Apbalvošana”.`;
   $('finTable').innerHTML = F.results.map((r) => `
     <tr data-id="${r.id}">
       <td><b>${esc(pname(r.id))}</b></td>
@@ -459,11 +461,11 @@ function guide(s) {
       acts.push({ label: 'Beigt spēli', ev: 'host:end', gold: !acts.length });
       return { step: 'Laukums tukšs', text: 'Visi jautājumi izspēlēti!', actions: acts };
     }
-    return { step: 'Laukums', text: `<b>${VK.esc(nm(s.controller))}</b> izvēlas jautājumu — uzspied to laukumā augšā (atlikuši ${free}).` };
+    return { step: 'Laukums', text: `<b>${VK.esc(nm(s.controller))}</b> izvēlas jautājumu — pieskaries tam laukumā (neizspēlēti: ${free}).` };
   }
   if (s.phase === 'dd_wager') return { step: 'Divkāršā likme', text: `${VK.esc(nm(s.dd?.playerId))} liek likmi telefonā (vai ievadi to panelī).` };
   if (s.phase === 'question') {
-    if (s.buzzed) return { step: 'Atbilde', text: `Atbild <b>${VK.esc(s.teamMode && s.buzzedBy ? s.buzzedBy.name + ' (' + nm(s.buzzed) + ')' : nm(s.buzzed))}</b>. Pareiza atbilde ir redzama panelī.`, actions: [{ label: '✓ Pareizi', ev: 'host:correct', gold: true }, { label: '✗ Nepareizi', ev: 'host:wrong', red: true }] };
+    if (s.buzzed) return { step: 'Atbilde', text: `Atbild <b>${VK.esc(s.teamMode && s.buzzedBy ? s.buzzedBy.name + ' (' + nm(s.buzzed) + ')' : nm(s.buzzed))}</b>. Pareizā atbilde redzama panelī.`, actions: [{ label: '✓ Pareizi', ev: 'host:correct', gold: true }, { label: '✗ Nepareizi', ev: 'host:wrong', red: true }] };
     if (!s.buzzOpen) return { step: 'Jautājums', text: 'Nolasi jautājumu skaļi, tad atver pogas.', actions: [{ label: 'Atvērt pogas ▶', ev: 'host:openBuzz', gold: true }, { label: 'Rādīt atbildi', ev: 'host:reveal' }] };
     return { step: 'Jautājums', text: 'Pogas atvērtas — gaidām, kurš nospiedīs pirmais.', actions: [{ label: 'Neviens nezina → atbilde', ev: 'host:reveal' }] };
   }
@@ -472,7 +474,7 @@ function guide(s) {
   if (s.phase === 'final_q') return { step: 'Fināls', text: 'Spēlētāji raksta atbildes telefonā.', actions: [{ label: 'Apturēt laiku', ev: 'host:finalStopTime', gold: true }] };
   if (s.phase === 'final_judge') {
     const F = s.final || {}, left = (F.results || []).filter((r) => r.judged == null).length;
-    if (left) return { step: 'Fināls', text: `Novērtē atbildes panelī (atlikušas ${left}) — ✓ vai ✗ pie katra spēlētāja.` };
+    if (left) return { step: 'Fināls', text: `Novērtē atbildes panelī — ✓ vai ✗ pie ${s.teamMode ? 'katras komandas' : 'katra spēlētāja'} (vēl jānovērtē: ${left}).` };
     if (!F.answerShown) return { step: 'Fināls', text: 'Visi novērtēti.', actions: [{ label: 'Rādīt pareizo atbildi', ev: 'host:finalShowAnswer', gold: true }] };
     return { step: 'Fināls', text: 'Paziņo uzvarētāju!', actions: [{ label: 'Beigt spēli 🏆', ev: 'host:end', gold: true }] };
   }

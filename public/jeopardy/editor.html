@@ -47,6 +47,8 @@
   .mrow audio { height: 32px; }
   .mrow .playing { background: var(--gold); color: var(--ink); }
   .new-item { animation: pop .4s both; }
+  /* šaurā ekrānā "span 2" lauks nedrīkst radīt otru kolonnu (horizontāla ritjosla) */
+  @media (max-width: 520px) { #finalBox > label { grid-column: auto !important; } .cats { grid-template-columns: minmax(0, 1fr); } .media { min-width: 0; } }
   .startdlg { max-width: 560px; width: calc(100vw - 32px); border: 1px solid var(--line, #3a3150); border-radius: 16px; background: var(--bg-2, #1d1530); color: inherit; padding: 22px; }
   .startdlg::backdrop { background: rgba(10,6,16,.7); }
   .startdlg h3 { margin: 0 0 14px; font-family: var(--display, serif); font-weight: 400; font-size: 1.6rem; }
@@ -223,7 +225,7 @@ $('importFile').onchange = async (e) => {
     const data = JSON.parse(await f.text());
     if (!Array.isArray(data.categories)) throw new Error('Failā nav "categories"');
     if (!confirm('Aizstāt visus pašreizējos jautājumus ar šī faila saturu?')) return;
-    load(data); changed(); toast('Importēts — nespied aizmirst "Saglabāt"');
+    load(data); changed(); toast('Importēts — neaizmirsti nospiest „Saglabāt”');
   } catch (err) { alert('Nevarēja nolasīt failu: ' + err.message); }
 };
 
@@ -542,13 +544,13 @@ $('mediaFile').onchange = async (e) => {
     toast('Apstrādā failu…');
     musicList(mediaTarget.slice(6)).push(await readData(f));
     renderAll(); changed();
-    return toast('Pievienots — nespied aizmirst "Saglabāt"');
+    return toast('Pievienots — neaizmirsti nospiest „Saglabāt”');
   }
   toast('Apstrādā failu…');
   const data = kind === 'img' && !/gif|svg/.test(f.type) ? await shrinkImage(f) : await readData(f);
   getObj(mediaTarget)[kind] = data;
   renderAll(); changed();
-  toast('Pievienots — nespied aizmirst "Saglabāt"');
+  toast('Pievienots — neaizmirsti nospiest „Saglabāt”');
 };
 const readData = (f) => new Promise((res) => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
 async function shrinkImage(f) {

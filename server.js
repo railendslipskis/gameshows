@@ -548,10 +548,15 @@ io.on('connection', (socket) => {
   socket.on('player:join', ({ name, token } = {}, cb = () => {}) => {
     name = str(name).slice(0, 20);
     let player = token && Object.values(state.players).find((p) => p.token === token);
+    // Telefons pazaudējis savu žetonu (cits pārlūks, notīrīta atmiņa)? Atvienotu spēlētāju ar to pašu vārdu var "pārņemt" — punkti saglabājas
+    if (!player && name) {
+      const same = Object.values(state.players).find((p) => p.name.toLowerCase() === name.toLowerCase());
+      const online = same && [...io.sockets.values()].some((s) => s.data.playerId === same.id);
+      if (same && online) return cb({ error: 'Šis vārds jau ir aizņemts — izvēlies citu' });
+      if (same) player = same;
+    }
     if (!player) {
       if (!name) return cb({ error: 'Ievadi vārdu' });
-      if (Object.values(state.players).some((p) => p.name.toLowerCase() === name.toLowerCase()))
-        return cb({ error: 'Šāds vārds jau ir aizņemts' });
       const id = crypto.randomBytes(4).toString('hex');
       player = { id, token: crypto.randomBytes(16).toString('hex'), name, score: 0, connected: true };
       state.players[id] = player;
@@ -575,7 +580,7 @@ io.on('connection', (socket) => {
   socket.on('player:team', (tid, cb = () => {}) => {
     if (typeof cb !== 'function') cb = () => {};
     const p = myPlayer();
-    if (!p || !state.teamMode) return cb({ error: 'Nav komandu režīma' });
+    if (!p || !state.teamMode) return cb({ error: 'Komandu režīms nav ieslēgts' });
     if (!teamById(tid)) return cb({ error: 'Nav tādas komandas' });
     if (state.phase !== 'lobby' && teamById(p.teamId)) return cb({ error: 'Komandu var mainīt tikai pirms spēles' });
     p.teamId = tid;
@@ -593,7 +598,8 @@ io.on('connection', (socket) => {
 
   socket.on('player:ddWager', (n, cb = () => {}) => {
     const p = myPlayer();
-    if (!p || state.phase !== 'dd_wager' || !state.dd || keyOf(state.dd.playerId) !== keyOf(p.id)) return cb({ error: 'Nevar' });
+    if (!p || state.phase !== 'dd_wager' || !state.dd) return cb({ error: 'Likmi vairs nevar ievadīt' });
+    if (keyOf(state.dd.playerId) !== keyOf(p.id)) return cb({ error: 'Likmi liek tikai izvēlētājs' });
     applyDDWager(n);
     cb({ ok: true });
     broadcast();
@@ -833,7 +839,13 @@ io.on('connection', (socket) => {
     delete state.players[id];
     state.order = state.order.filter((x) => x !== id);
     if (state.controller === id) state.controller = state.order.find(canPlay) || null;
-    if (state.buzzed === id) state.buzzed = null;
+    // izmests tieši tas, kurš atbild — spēle neiestrēgst
+    if (state.buzzed === id) {
+      state.buzzed = null; clearTimer();
+      if (state.dd) { state.phase = 'reveal'; markUsed(); } else if (state.phase === 'question') { state.buzzOpen = true; state.buzzOpenedAt = Date.now(); }
+    }
+    if (state.dd && state.dd.playerId === id && state.phase === 'dd_wager') { state.phase = 'reveal'; markUsed(); }
+    if (state.final && !state.teamMode) state.final.eligible = state.final.eligible.filter((x) => x !== id);
   });
 
   socket.on('host:getBoard', (cb = () => {}) => {
