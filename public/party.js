@@ -2,7 +2,7 @@
 window.Party = (() => {
   const $ = (id) => document.getElementById(id);
   const esc = (s) => VK.esc(s);
-  const pl = (n, one, many) => (n % 10 === 1 && n % 100 !== 11 ? one : many);
+  const pl = (n, one, many, zero = many) => (n === 0 ? zero : n % 10 === 1 && n % 100 !== 11 ? one : many); // 0 → ģenitīvs („0 spēlētāju”)
 
   // ---------- Telefons: pievienošanās, komandas izvēle, rezultāti ----------
   // Lapai vajag elementus: #join (forma ar #name, #err), #pick ar #teamList, #game ar #tName, #who, #tScore, #lb, #changeTeam
@@ -59,7 +59,7 @@ window.Party = (() => {
       const inPick = st.picking || !team;
       show('pick', inPick); show('game', !inPick);
       if (inPick) {
-        $('teamList').innerHTML = S.teams.map((t) => `<button data-id="${t.id}" class="${team?.id === t.id ? 'sel' : ''}" style="--tc:${t.color}"><b>${esc(t.name)}</b><span>${t.members.length} ${pl(t.members.length, 'spēlētājs', 'spēlētāji')}</span></button>`).join('');
+        $('teamList').innerHTML = S.teams.map((t) => `<button data-id="${t.id}" class="${team?.id === t.id ? 'sel' : ''}" style="--tc:${t.color}"><b>${esc(t.name)}</b><span>${t.members.length} ${pl(t.members.length, 'spēlētājs', 'spēlētāji', 'spēlētāju')}</span></button>`).join('');
         return;
       }
       document.body.style.setProperty('--c', team.color);

@@ -542,6 +542,7 @@ window.VK = (() => {
 .vk-selfie .err{color:#ff6b55}
 #vkMe{position:fixed;z-index:8999;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:50%;padding:0;border:2px solid rgba(242,233,216,.45);background:rgba(18,12,28,.75);color:#f2e9d8;font-size:20px;display:grid;place-items:center;overflow:hidden;cursor:pointer;backdrop-filter:blur(6px);box-shadow:0 4px 14px rgba(0,0,0,.4)}
 #vkMe.has{border-color:#ff4a32}
+body.vk-has-me{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
 #vkMe[hidden]{display:none}
 #vkMeSheet{position:fixed;z-index:9001;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
 #vkMeSheet[hidden]{display:none}
@@ -625,7 +626,9 @@ window.VK = (() => {
     }
     const sync = () => {
       const formHidden = form.classList.contains('hidden') || form.offsetParent === null;
-      btn.hidden = !(formHidden && window.__vkFace && window.__vkFace.joined()) || !sheet.hidden;
+      const on = !!(formHidden && window.__vkFace && window.__vkFace.joined());
+      btn.hidden = !on || !sheet.hidden;
+      document.body.classList.toggle('vk-has-me', on); // vieta lapas apakšā, lai poga neko neaizsedz
     };
     btn.onclick = () => { paint(); say(''); sheet.hidden = false; sync(); };
     const close = () => { sheet.hidden = true; sync(); };
